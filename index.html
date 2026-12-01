@@ -245,11 +245,11 @@
   <div class="wrap topbar-in">
     <a class="brand" href="#library" aria-label="IAmAcrena home">
       <span class="brand-mark" aria-hidden="true">A</span>
-      <span>IAmAcrena<small>The Game Library · iamacrena.com</small></span>
+      <span><span data-edit="headerTitle">IAmAcrena</span><small data-edit="headerSubtitle">The Game Library · iamacrena.com</small></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <button type="button" data-open="shopPanel" class="hide-m">Shop</button>
-      <button type="button" data-open="aboutPanel" class="hide-m">About</button>
+      <button type="button" data-open="shopPanel" class="hide-m" data-edit="shopButtonLabel">Shop</button>
+      <button type="button" data-open="aboutPanel" class="hide-m" data-edit="aboutButtonLabel">About</button>
     </nav>
   </div>
 </header>
@@ -258,8 +258,8 @@
   <div class="wrap">
     <div class="toolbar">
       <div>
-        <h1>Browse the shelves.</h1>
-        <p class="sub">Games by <strong>David Wagner</strong> · Carthage, Mo. — Yahtzoku is on the shelf and playable now, with more on the way.</p>
+        <h1 data-edit="pageHeading">Browse the shelves.</h1>
+        <p class="sub" id="lineUnderHeading">Games by <strong>David Wagner</strong> · Carthage, Mo. — Yahtzoku is on the shelf and playable now, with more on the way.</p>
       </div>
       <div class="tools">
         <label class="search">
@@ -267,10 +267,10 @@
           <input id="searchInput" type="search" placeholder="Search the shelves…" aria-label="Search games by title or kind" />
         </label>
         <div class="filters" role="group" aria-label="Filter games on the shelves">
-          <button class="filter" type="button" data-filter="all" aria-pressed="true">Everything</button>
-          <button class="filter" type="button" data-filter="playable" aria-pressed="false">Playable</button>
-          <button class="filter" type="button" data-filter="soon" aria-pressed="false">Coming soon</button>
-          <button class="filter" type="button" data-filter="extras" aria-pressed="false">Blog &amp; paper</button>
+          <button class="filter" type="button" data-filter="all" aria-pressed="true" data-edit="filterEverythingLabel">Everything</button>
+          <button class="filter" type="button" data-filter="playable" aria-pressed="false" data-edit="filterPlayableLabel">Playable</button>
+          <button class="filter" type="button" data-filter="soon" aria-pressed="false" data-edit="filterComingSoonLabel">Coming soon</button>
+          <button class="filter" type="button" data-filter="extras" aria-pressed="false" data-edit="filterBlogAndPaperLabel">Blog &amp; paper</button>
         </div>
       </div>
     </div>
@@ -278,50 +278,50 @@
     <div class="library" id="library">
       <section class="feature" aria-label="Staff pick — Yahtzoku">
         <div class="stack">
-          <span class="pick-tag">Staff pick · Playable now</span>
-          <p class="genre">Dice · Puzzle</p>
-          <h2>Yahtzoku</h2>
-          <p class="desc">Yahtzee meets Sudoku. Roll 5d6, place each die next to the same number or ±1 — lowest score wins, 0 is perfect.</p>
-          <div class="meta"><span>Daily</span><span>Challenge a Friend</span><span>DW · 001</span></div>
+          <span class="pick-tag" data-edit="staffPickTag">Staff pick · Playable now</span>
+          <p class="genre" data-edit="staffPickGenre">Dice · Puzzle</p>
+          <h2 data-edit="staffPickTitle">Yahtzoku</h2>
+          <p class="desc" data-edit="staffPickDescription">Yahtzee meets Sudoku. Roll 5d6, place each die next to the same number or ±1 — lowest score wins, 0 is perfect.</p>
+          <div class="meta"><span data-edit="staffPickBadgeDaily">Daily</span><span data-edit="staffPickBadgeChallenge">Challenge a Friend</span><span data-edit="staffPickBadgeCode">DW · 001</span></div>
           <div class="board-row">
             <div class="mini-board" id="miniBoard" aria-hidden="true"></div>
             <div class="dice-col">
               <div class="dice" id="dice" aria-live="polite"></div>
-              <button class="roll-btn" id="rollBtn" type="button">Roll again</button>
+              <button class="roll-btn" id="rollBtn" type="button" data-edit="rollAgainButton">Roll again</button>
             </div>
           </div>
         </div>
-        <a class="play-btn" href="https://yahtzoku.iamacrena.com" target="_blank" rel="noopener">Play Yahtzoku →</a>
+        <a class="play-btn" href="https://yahtzoku.iamacrena.com" target="_blank" rel="noopener" data-edit="playYahtzokuButton">Play Yahtzoku →</a>
       </section>
 
       <div class="bookcase" id="bookcase">
         <section class="shelf" aria-label="Shelf one">
-          <p class="shelf-label"><span>Shelf 01</span><b>Standing spine-out, like the real shelf</b></p>
+          <p class="shelf-label"><span data-edit="shelfOneLabel">Shelf 01</span><b data-edit="shelfOneNote">Standing spine-out, like the real shelf</b></p>
           <div class="shelf-books">
             <a class="book w-wide" data-cat="playable tabletop" data-search="yahtzoku dice puzzle sudoku yahtzee daily challenge" href="https://yahtzoku.iamacrena.com" target="_blank" rel="noopener" aria-label="Yahtzoku — play the game">
-              <div class="cover c-amber"><div class="cover-top"><span class="genre">Dice · Puzzle</span><span class="status">Playable</span></div><h3>Yahtzoku</h3><p>Yahtzee meets Sudoku. Roll 5d6, place by adjacency — lowest score wins, 0 is perfect.</p><div class="meta"><span>Daily</span><span>5d6 · 6×6</span></div><div class="foot"><span class="callno">DW · 001</span><span class="open">→</span></div></div>
+              <div class="cover c-amber"><div class="cover-top"><span class="genre" data-edit="yahtzokuBoxGenre">Dice · Puzzle</span><span class="status" data-edit="yahtzokuBoxStatus">Playable</span></div><h3 data-edit="yahtzokuBoxTitle">Yahtzoku</h3><p data-edit="yahtzokuBoxSubtitle">Yahtzee meets Sudoku. Roll 5d6, place by adjacency — lowest score wins, 0 is perfect.</p><div class="meta"><span>Daily</span><span>5d6 · 6×6</span></div><div class="foot"><span class="callno">DW · 001</span><span class="open">→</span></div></div>
             </a>
             <div class="book w-mid soon" data-cat="soon" data-search="coming soon unannounced new game in the works" role="img" aria-label="Coming soon — a new game in the works">
-              <div class="cover c-soon"><div class="cover-top"><span class="status">Soon</span></div><h3>Coming Soon</h3><div class="foot"><span class="callno">DW · —</span></div></div>
+              <div class="cover c-soon"><div class="cover-top"><span class="status" data-edit="comingSoonStatus">Soon</span></div><h3 data-edit="firstComingSoonTitle">Coming Soon</h3><div class="foot"><span class="callno">DW · —</span></div></div>
             </div>
             <div class="book w-wide h-short soon" data-cat="soon" data-search="coming soon unannounced new game in the works" role="img" aria-label="Coming soon — another new game in the works">
-              <div class="cover c-soon"><div class="cover-top"><span class="status">Soon</span></div><h3>Coming Soon</h3><div class="foot"><span class="callno">DW · —</span></div></div>
+              <div class="cover c-soon"><div class="cover-top"><span class="status" data-edit="comingSoonStatus">Soon</span></div><h3 data-edit="secondComingSoonTitle">Coming Soon</h3><div class="foot"><span class="callno">DW · —</span></div></div>
             </div>
-            <div class="empty-space" aria-hidden="true"><span>Open shelf<br>space for<br>new games</span></div>
+            <div class="empty-space" aria-hidden="true"><span data-edit-html="openShelfSpaceLabel">Open shelf<br>space for<br>new games</span></div>
           </div>
         </section>
 
         <section class="shelf" aria-label="Shelf two">
-          <p class="shelf-label"><span>Shelf 02</span><b>Blog &amp; print-and-play</b></p>
+          <p class="shelf-label"><span data-edit="shelfTwoLabel">Shelf 02</span><b data-edit="shelfTwoNote">Blog &amp; print-and-play</b></p>
           <div class="shelf-books">
             <a class="book notebook" data-cat="extras" data-search="blog notebook journal design notes news updates writing" href="https://iamacrena.com/blog" aria-label="The Blog — design notes and news from the table">
               <div class="nb">
                 <div class="nb-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                 <div class="nb-page">
-                  <span class="nb-tag">Notebook</span>
-                  <h3>The Blog</h3>
-                  <p>Design notes, new-game news, and what's on the table.</p>
-                  <span class="nb-open">Start reading →</span>
+                  <span class="nb-tag" data-edit="blogTag">Notebook</span>
+                  <h3 data-edit="blogTitle">The Blog</h3>
+                  <p data-edit="blogSubtitle">Design notes, new-game news, and what's on the table.</p>
+                  <span class="nb-open" data-edit="blogLinkText">Start reading →</span>
                 </div>
               </div>
             </a>
@@ -330,40 +330,112 @@
                 <div class="ps-sheet ps-back" aria-hidden="true"></div>
                 <div class="ps-sheet ps-mid" aria-hidden="true"></div>
                 <div class="ps-sheet ps-top">
-                  <span class="ps-tag">Print &amp; Play</span>
+                  <span class="ps-tag" data-edit="printAndPlayTag">Print &amp; Play</span>
                   <div class="ps-grid" aria-hidden="true"></div>
-                  <h3>Printable Games</h3>
-                  <p>The games on paper — print a sheet, grab some dice, play.</p>
-                  <span class="ps-open">Get the sheets →</span>
+                  <h3 data-edit="printAndPlayTitle">Printable Games</h3>
+                  <p data-edit="printAndPlaySubtitle">The games on paper — print a sheet, grab some dice, play.</p>
+                  <span class="ps-open" data-edit="printAndPlayLinkText">Get the sheets →</span>
                 </div>
               </div>
             </a>
-            <div class="empty-space" aria-hidden="true"><span>Open shelf<br>space for<br>new games</span></div>
+            <div class="empty-space" aria-hidden="true"><span data-edit-html="openShelfSpaceLabel">Open shelf<br>space for<br>new games</span></div>
           </div>
         </section>
 
-        <p class="empty" id="emptyMsg">Nothing on the shelves matches that — try another word, or clear the search.</p>
+        <p class="empty" id="emptyMsg" data-edit="noResultsMessage">Nothing on the shelves matches that — try another word, or clear the search.</p>
       </div>
     </div>
 
     <div class="foot">
       <div class="foot-links">
-        <button type="button" data-open="shopPanel">Shop</button>
-        <button type="button" data-open="aboutPanel">About</button>
+        <button type="button" data-open="shopPanel" data-edit="shopButtonLabel">Shop</button>
+        <button type="button" data-open="aboutPanel" data-edit="aboutButtonLabel">About</button>
       </div>
     </div>
   </div>
 </main>
 
 <div class="overlay" id="shopPanel" role="dialog" aria-modal="true" aria-label="Shop">
-  <div class="panel"><button class="close" type="button" data-close>Close ✕</button><h3>Shop</h3><p>Coming soon.</p></div>
+  <div class="panel"><button class="close" type="button" data-close data-edit="closeButtonLabel">Close ✕</button><h3 data-edit="shopPopupHeading">Shop</h3><p data-edit="shopPopupText">Coming soon.</p></div>
 </div>
 <div class="overlay" id="aboutPanel" role="dialog" aria-modal="true" aria-label="About IAmAcrena">
-  <div class="panel"><button class="close" type="button" data-close>Close ✕</button><h3>About IAmAcrena</h3><p>IAmAcrena is David Wagner — a tabletop-first game designer in Carthage, Mo., building dice, card, and board games at the kitchen table and shipping the digital versions from the same desk. Yahtzoku is the flagship.</p><p>@iamacrena · iamacrena.com · yahtzoku.com</p></div>
+  <div class="panel"><button class="close" type="button" data-close data-edit="closeButtonLabel">Close ✕</button><h3 data-edit="aboutPopupHeading">About IAmAcrena</h3><p data-edit="aboutPopupText">IAmAcrena is David Wagner — a tabletop-first game designer in Carthage, Mo., building dice, card, and board games at the kitchen table and shipping the digital versions from the same desk. Yahtzoku is the flagship.</p><p data-edit="aboutPopupContactLine">@iamacrena · iamacrena.com · yahtzoku.com</p></div>
 </div>
 
 <script>
+/* ============================================================================
+   EDIT HERE - CHANGE THE WORDS IN THIS BLOCK ONLY, NO CODE BELOW THIS BLOCK NEEDS EDITING
+   ============================================================================
+   Every word on the page lives in the EDITABLE_TEXT list below.
+   To change any text on the site, just change the words between the
+   quotes on the right-hand side, then save the file.
+   Keep the names on the left of the colons, the quotes, and the commas
+   exactly as they are - those are what the page looks up.
+   ============================================================================ */
+var EDITABLE_TEXT = {
+  headerTitle: "IAmAcrena",
+  headerSubtitle: "The Game Library · iamacrena.com",
+  pageHeading: "Browse the shelves.",
+  lineUnderHeading: "Games by <strong>David Wagner</strong> · Carthage, Mo. — Yahtzoku is on the shelf and playable now, with more on the way.",
+  searchPlaceholder: "Search the shelves…",
+  filterEverythingLabel: "Everything",
+  filterPlayableLabel: "Playable",
+  filterComingSoonLabel: "Coming soon",
+  filterBlogAndPaperLabel: "Blog & paper",
+  staffPickTag: "Staff pick · Playable now",
+  staffPickGenre: "Dice · Puzzle",
+  staffPickTitle: "Yahtzoku",
+  staffPickDescription: "Yahtzee meets Sudoku. Roll 5d6, place each die next to the same number or ±1 — lowest score wins, 0 is perfect.",
+  staffPickBadgeDaily: "Daily",
+  staffPickBadgeChallenge: "Challenge a Friend",
+  staffPickBadgeCode: "DW · 001",
+  rollAgainButton: "Roll again",
+  playYahtzokuButton: "Play Yahtzoku →",
+  shelfOneLabel: "Shelf 01",
+  shelfOneNote: "Standing spine-out, like the real shelf",
+  shelfTwoLabel: "Shelf 02",
+  shelfTwoNote: "Blog & print-and-play",
+  yahtzokuBoxGenre: "Dice · Puzzle",
+  yahtzokuBoxStatus: "Playable",
+  yahtzokuBoxTitle: "Yahtzoku",
+  yahtzokuBoxSubtitle: "Yahtzee meets Sudoku. Roll 5d6, place by adjacency — lowest score wins, 0 is perfect.",
+  comingSoonStatus: "Soon",
+  firstComingSoonTitle: "Coming Soon",
+  secondComingSoonTitle: "Coming Soon",
+  openShelfSpaceLabel: "Open shelf<br>space for<br>new games",
+  blogTag: "Notebook",
+  blogTitle: "The Blog",
+  blogSubtitle: "Design notes, new-game news, and what's on the table.",
+  blogLinkText: "Start reading →",
+  printAndPlayTag: "Print & Play",
+  printAndPlayTitle: "Printable Games",
+  printAndPlaySubtitle: "The games on paper — print a sheet, grab some dice, play.",
+  printAndPlayLinkText: "Get the sheets →",
+  noResultsMessage: "Nothing on the shelves matches that — try another word, or clear the search.",
+  shopButtonLabel: "Shop",
+  shopPopupHeading: "Shop",
+  shopPopupText: "Coming soon.",
+  aboutButtonLabel: "About",
+  aboutPopupHeading: "About IAmAcrena",
+  aboutPopupText: "IAmAcrena is David Wagner — a tabletop-first game designer in Carthage, Mo., building dice, card, and board games at the kitchen table and shipping the digital versions from the same desk. Yahtzoku is the flagship.",
+  aboutPopupContactLine: "@iamacrena · iamacrena.com · yahtzoku.com",
+  closeButtonLabel: "Close ✕"
+};
+
 (function(){
+  // Put the words from EDITABLE_TEXT (above) onto the page.
+  document.querySelectorAll('[data-edit]').forEach(function(el){
+    var key = el.getAttribute('data-edit');
+    if(EDITABLE_TEXT[key] !== undefined) el.textContent = EDITABLE_TEXT[key];
+  });
+  document.querySelectorAll('[data-edit-html]').forEach(function(el){
+    var key = el.getAttribute('data-edit-html');
+    if(EDITABLE_TEXT[key] !== undefined) el.innerHTML = EDITABLE_TEXT[key];
+  });
+  var lineUnderHeadingEl = document.getElementById('lineUnderHeading');
+  if(lineUnderHeadingEl) lineUnderHeadingEl.innerHTML = EDITABLE_TEXT.lineUnderHeading;
+  var searchInputEl = document.getElementById('searchInput');
+  if(searchInputEl) searchInputEl.placeholder = EDITABLE_TEXT.searchPlaceholder;
   var seeds = {7:3, 16:5, 28:2};
   var filled = {0:2,1:3,2:3,3:4,6:1,7:2,8:3,13:4,14:5,15:6,16:5,20:6,21:1,22:2,27:3,28:2,29:3,30:4,33:5,34:6,35:1};
   Object.keys(seeds).forEach(function(k){ filled[k]=seeds[k]; });
