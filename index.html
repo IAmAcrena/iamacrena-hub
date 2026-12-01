@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>IAmAcrena Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wall:#f4f4f1;
+    --paper:#ffffff;
+    --paper-soft:#fafaf7;
+    --ink:#1c2420;
+    --ink-soft:#4c554f;
+    --ink-faint:#7c857f;
+    --line:#e3e2da;
+    --line-dark:#cfcec2;
+    --green:#1e5c3a;
+    --green-dark:#14402a;
+    --green-soft:#e7f0e9;
+    --gold:#d9a441;
+    --gold-dark:#8a5f10;
+    --gold-soft:#faf0d7;
+    --shelf-wood:#dcb87e;
+    --shelf-wood-dark:#bd9250;
+    --red:#b3402a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    margin:0;color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased;
+    font-family:"Public Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 118px, rgba(28,36,32,.045) 118px 119px),
+      linear-gradient(180deg,#f8f8f5, var(--wall));
+    height:100dvh;display:flex;flex-direction:column;
+  }
+  a{color:inherit}
+  button{min-height:36px;font-family:inherit}
+  h1,h2,.cover h3,.feature h2,.panel h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 14px;width:100%}
+  @media(min-width:760px){.wrap{padding:0 22px}}
+
+  /* slim white top bar */
+  .topbar{flex:none;background:var(--paper);border-bottom:1px solid var(--line);z-index:40}
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:1rem}
+  .brand-mark{width:30px;height:30px;border-radius:6px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:"DM Serif Display",Georgia,serif;font-size:.95rem;flex:none}
+  .brand>span:last-child{font-family:"DM Serif Display",Georgia,serif;font-size:1.05rem}
+  .brand small{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .nav{display:flex;gap:2px;align-items:center}
+  .nav button,.nav a{text-decoration:none;color:var(--ink-soft);font-weight:600;font-size:.88rem;padding:7px 10px;border-radius:7px;min-height:36px;display:inline-flex;align-items:center;background:none;border:0;cursor:pointer}
+  .nav button:hover,.nav a:hover{color:var(--ink);background:var(--paper-soft)}
+  .nav a.cta{background:var(--green);color:#fff;margin-left:6px}
+  .nav a.cta:hover{background:var(--green-dark);color:#fff}
+  @media(max-width:639px){.nav .hide-m{display:none}}
+
+  main{flex:1;min-height:0;display:flex;flex-direction:column}
+  main>.wrap{flex:1;min-height:0;display:flex;flex-direction:column;height:100%}
+
+  /* toolbar — heading, search, filters */
+  .toolbar{flex:none;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;padding:14px 0 10px;flex-wrap:wrap}
+  .toolbar h1{font-size:clamp(1.5rem,3vw,2.15rem);line-height:1.02;margin:0 0 3px}
+  .toolbar .sub{margin:0;color:var(--ink-soft);font-size:.86rem}
+  .toolbar .sub strong{color:var(--green)}
+  .tools{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+  .search{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line-dark);border-radius:8px;padding:0 12px;min-height:40px;width:min(340px,100%);box-shadow:0 1px 2px rgba(28,36,32,.05)}
+  .search svg{flex:none;color:var(--ink-faint)}
+  .search input{border:0;outline:0;font:inherit;font-size:.9rem;width:100%;background:none;color:var(--ink);min-height:38px}
+  .search input::placeholder{color:var(--ink-faint)}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .filter{border:1px solid var(--line-dark);background:var(--paper);color:var(--ink-soft);border-radius:999px;padding:5px 12px;font-weight:600;font-size:.78rem;cursor:pointer;min-height:32px}
+  .filter:hover{border-color:var(--ink-faint);color:var(--ink)}
+  .filter[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  @media(max-width:760px){
+    .toolbar{padding:9px 0 8px;gap:8px}
+    .toolbar .sub{display:none}
+    .tools{flex-direction:row;flex-wrap:wrap;align-items:center;width:100%}
+    .search{flex:1;min-width:170px}
+    .filters{flex-wrap:nowrap}
+    .filter{font-size:.7rem;padding:4px 9px;min-height:30px}
+  }
+
+  /* library — featured pick + bookcase, one screen, no scroll */
+  .library{flex:1;min-height:0;display:grid;grid-template-columns:318px minmax(0,1fr);gap:16px;padding-bottom:10px}
+  @media(max-width:900px){.library{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px}}
+
+  /* staff pick */
+  .feature{background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:9px;box-shadow:0 10px 24px rgba(28,36,32,.07);min-height:0;overflow:hidden}
+  .pick-tag{align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:.6rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;background:var(--gold-soft);color:var(--gold-dark);border:1px solid #ecd28f;padding:4px 8px;border-radius:4px}
+  .feature .genre{font-family:"IBM Plex Mono",monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin:0}
+  .feature h2{font-size:clamp(1.9rem,3.4vw,2.5rem);line-height:1;margin:0}
+  .feature p.desc{margin:0;color:var(--ink-soft);font-size:.88rem;line-height:1.45}
+  .feature .meta{display:flex;flex-wrap:wrap;gap:5px}
+  .feature .meta span{font-family:"IBM Plex Mono",monospace;font-size:.6rem;padding:3px 7px;border-radius:4px;background:var(--green-soft);color:var(--green-dark);border:1px solid #cbdfcf}
+  .board-row{display:flex;gap:12px;align-items:center;margin-top:2px}
+  .mini-board{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:var(--paper-soft);border:1px solid var(--line);border-radius:8px;padding:6px;width:128px;flex:none}
+  .mini-board i{aspect-ratio:1;border-radius:3px;background:#fff;border:1px solid #ddd6ba;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.6rem;color:var(--ink)}
+  .mini-board i.f{background:#f3ecd2} .mini-board i.s{background:var(--gold);border-color:#bd9250} .mini-board i.e{color:transparent}
+  .dice-col{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .dice{display:flex;gap:5px;flex-wrap:wrap}
+  .die{width:27px;height:27px;border-radius:6px;background:#fff;border:1px solid var(--line-dark);color:var(--ink);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:4px;box-shadow:0 2px 5px rgba(28,36,32,.12)}
+  .die i{width:5px;height:5px;border-radius:50%;background:var(--ink);place-self:center;visibility:hidden}
+  .die i.on{visibility:visible}
+  .die.rolling{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(6deg)}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  .roll-btn{background:#fff;color:var(--ink);border:1px solid var(--line-dark);border-radius:7px;padding:6px 11px;font-weight:700;cursor:pointer;min-height:34px;font-size:.8rem}
+  .roll-btn:hover{border-color:var(--ink-faint)}
+  .play-btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--gold);color:#2a1e05;text-decoration:none;font-weight:800;font-size:.95rem;border-radius:8px;padding:11px 14px;min-height:44px;box-shadow:0 2px 0 #bd9250}
+  .play-btn:hover{background:#e5b654}
+  @media(max-width:900px){
+    .feature{flex-direction:row;align-items:center;padding:11px 13px;gap:12px;border-top-width:4px}
+    .feature .stack{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+    .feature p.desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem}
+    .board-row{display:none}
+    .play-btn{margin-top:0;flex:none;padding:10px 13px;font-size:.85rem}
+    .feature h2{font-size:1.55rem}
+    .feature .meta{display:none}
+  }
+
+  /* bookcase — white cubby shelves, game boxes spine-out like the photo */
+  .bookcase{background:#fff;border:10px solid #fff;border-radius:6px;box-shadow:0 10px 24px rgba(28,36,32,.10), inset 0 0 0 1px var(--line);padding:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .shelf{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 0;position:relative;background:linear-gradient(180deg,#eceae2,#f7f6f0 22%,#f4f3ec);box-shadow:inset 0 10px 14px -10px rgba(28,36,32,.28)}
+  .shelf + .shelf{border-top:14px solid #fff;box-shadow:inset 0 12px 14px -10px rgba(28,36,32,.30), 0 -1px 0 var(--line)}
+  .shelf[hidden]{display:none}
+  .shelf-label{font-family:"IBM Plex Mono",monospace;font-size:.56rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 5px;display:flex;justify-content:space-between;gap:8px;flex:none}
+  .shelf-label b{color:var(--green);font-weight:600}
+  .shelf-books{flex:1;min-height:0;display:flex;gap:3px;align-items:flex-end;justify-content:flex-start;padding:0 2px}
+  /* open shelf space deliberately left for future games */
+  .empty-space{flex:1 1 auto;align-self:stretch;min-width:64px;margin:2px 0 0 10px;border:1.5px dashed rgba(28,36,32,.20);border-bottom:0;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(28,36,32,.06) 46px 48px)}
+  .empty-space span{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);text-align:center;padding:6px;line-height:1.7}
+  @media(max-width:640px){.empty-space{min-width:34px;margin-left:6px}.empty-space span{font-size:.46rem;padding:3px}}
+
+  /* game boxes standing spine-out on the shelf */
+  .book{display:block;text-decoration:none;position:relative;min-height:0;flex:none;height:100%;border-radius:2px 3px 0 0;transition:transform .16s ease}
+  .book[hidden]{display:none}
+  .book:hover{transform:translateY(-5px);z-index:3}
+  .book:focus-visible{outline:3px solid var(--green);outline-offset:2px;z-index:3}
+  .book.w-thin{width:46px}.book.w-mid{width:58px}.book.w-wide{width:72px}.book.w-xl{width:86px}
+  .book.h-short{height:92%}.book.h-mid{height:97%}
+  @media(max-width:640px){.book.w-thin{width:30px}.book.w-mid{width:37px}.book.w-wide{width:45px}.book.w-xl{width:54px}}
+  .cover{height:100%;border-radius:2px 3px 0 0;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;overflow:hidden;color:#fdfcf6;box-shadow:inset 3px 0 0 rgba(255,255,255,.22), inset -3px 0 0 rgba(0,0,0,.22), inset 0 -14px 18px -14px rgba(0,0,0,.5), 2px 0 5px rgba(28,36,32,.18);text-align:center}
+  .cover::after{content:"";position:absolute;left:5px;right:5px;top:34px;height:1px;background:rgba(253,252,246,.35)}
+  .cover-top{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+  .genre{display:none}
+  .status{font-family:"IBM Plex Mono",monospace;font-size:.44rem;letter-spacing:.05em;text-transform:uppercase;padding:2px 3px;border-radius:3px;background:rgba(255,255,255,.94);color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden}
+  .cover h3{margin:auto 0;font-size:clamp(.85rem,1.25vw,1rem);line-height:1.12;text-shadow:0 1px 0 rgba(0,0,0,.3);writing-mode:vertical-rl;transform:rotate(180deg);max-height:68%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .cover p,.cover .meta{display:none}
+  .cover .foot{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:0}
+  .callno{font-family:"IBM Plex Mono",monospace;font-size:.5rem;letter-spacing:.06em;opacity:.9;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .open{font-weight:800;font-size:.72rem;line-height:1}
+  @media(max-width:640px){
+    .cover h3{font-size:.82rem}
+    .status{font-size:.38rem}
+    .callno{display:none}
+    .open{font-size:.6rem}
+  }
+  .c-navy{background:linear-gradient(155deg,#2c5282,#1a3355)} .c-green{background:linear-gradient(155deg,#2e7d4f,#175232)}
+  .c-smoke{background:linear-gradient(155deg,#4a4741,#26241f)} .c-sky{background:linear-gradient(155deg,#3a6ea5,#1e4066)}
+  .c-gold{background:linear-gradient(155deg,#b07d1e,#6e4c0d)} .c-teal{background:linear-gradient(155deg,#177e70,#0c4a41)}
+  .c-rust{background:linear-gradient(155deg,#a34a2e,#5f2812)} .c-plum{background:linear-gradient(155deg,#7a3b63,#45203a)}
+  .c-sage{background:linear-gradient(155deg,#6b8f5e,#3c5a31)}
+  .c-amber{background:linear-gradient(155deg,#c96a1b,#7c3408)}
+
+  /* coming soon — grayed-out spines, not links yet */
+  .c-soon{background:linear-gradient(155deg,#a3a69f,#74776f)}
+  .book.soon{cursor:default;filter:grayscale(1);opacity:.72}
+  .book.soon:hover{transform:none}
+  .book.soon .cover{box-shadow:inset 3px 0 0 rgba(255,255,255,.18), inset -3px 0 0 rgba(0,0,0,.18), inset 0 -14px 18px -14px rgba(0,0,0,.4), 2px 0 5px rgba(28,36,32,.14)}
+  .book.soon .status{background:rgba(255,255,255,.82);color:#555a54}
+
+  /* spiral-bound notebook — the blog, standing face-out on the bottom shelf */
+  .book.notebook{width:178px;height:97%}
+  .nb{height:100%;display:flex;background:#fffdf3;border:1px solid var(--line-dark);border-radius:3px 9px 9px 3px;overflow:hidden;box-shadow:2px 3px 8px rgba(28,36,32,.16), inset 0 -12px 16px -14px rgba(28,36,32,.35);text-align:left}
+  .nb-rings{width:21px;flex:none;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:5px 0;background:linear-gradient(90deg,#e6e1cd,#f5f2e3);border-right:1px dashed #c9c2a6}
+  .nb-rings i{width:11px;height:11px;border-radius:50%;border:2px solid #8d8770;background:#f4f3ec;box-shadow:0 1px 1px rgba(28,36,32,.25)}
+  .nb-page{flex:1;min-width:0;padding:13px 12px 11px;display:flex;flex-direction:column;gap:6px;background:repeating-linear-gradient(180deg,transparent 0 20px,rgba(58,110,165,.16) 20px 21px)}
+  .nb-tag{align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:.56rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;background:var(--gold-soft);color:var(--gold-dark);border:1px solid #ecd28f;padding:3px 7px;border-radius:4px}
+  .nb-page h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:1.45rem;line-height:1.05;margin:0;color:var(--ink)}
+  .nb-page p{margin:0;color:var(--ink-soft);font-size:.76rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .nb-open{margin-top:auto;font-weight:800;font-size:.78rem;color:var(--green)}
+  @media(max-width:640px){
+    .book.notebook{width:128px}
+    .nb-page{padding:9px 8px 8px;gap:4px}
+    .nb-page h3{font-size:1.08rem}
+    .nb-page p{font-size:.64rem;-webkit-line-clamp:2}
+    .nb-open{font-size:.68rem}
+    .nb-rings{width:16px}.nb-rings i{width:8px;height:8px;border-width:1.5px}
+  }
+
+  /* print & play — a small stack of printed game sheets on the bottom shelf */
+  .book.printstack{width:196px;height:88%;margin-left:16px}
+  .ps{position:relative;height:100%}
+  .ps-sheet{position:absolute;inset:0;background:#fff;border:1px solid var(--line-dark);border-radius:3px;box-shadow:2px 3px 7px rgba(28,36,32,.14)}
+  .ps-back{transform:rotate(-4deg) translate(-5px,3px);background:#f3f1e6}
+  .ps-mid{transform:rotate(2.6deg) translate(4px,1px);background:#faf8ee}
+  .ps-top{transform:rotate(-.6deg);padding:12px 13px 10px;display:flex;flex-direction:column;gap:6px;text-align:left;overflow:hidden}
+  .ps-tag{align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:.56rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;background:var(--green-soft);color:var(--green-dark);border:1px solid #cbdfcf;padding:3px 7px;border-radius:4px}
+  .ps-grid{height:40px;flex:none;border:1px solid #ddd6ba;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 15px,#e6dfc2 15px 16px),repeating-linear-gradient(0deg,transparent 0 12px,#e6dfc2 12px 13px),#fbf8ea;position:relative}
+  .ps-grid::after{content:"2 3 · 5";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;letter-spacing:.35em;color:rgba(28,36,32,.55)}
+  .ps-top h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:1.22rem;line-height:1.05;margin:0;color:var(--ink)}
+  .ps-top p{margin:0;color:var(--ink-soft);font-size:.74rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ps-open{margin-top:auto;font-weight:800;font-size:.78rem;color:var(--green)}
+  @media(max-width:640px){
+    .book.printstack{width:140px;margin-left:9px}
+    .ps-top{padding:8px 9px 7px;gap:4px}
+    .ps-grid{height:26px}
+    .ps-top h3{font-size:.95rem}
+    .ps-top p{display:none}
+    .ps-open{font-size:.66rem}
+  }
+
+  .empty{display:none;padding:18px;text-align:center;color:var(--ink-soft);font-size:.9rem}
+  .empty.show{display:block}
+
+  /* foot strip */
+  .foot{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 0 10px;flex-wrap:wrap}
+  .foot-links{display:flex;gap:6px}
+  .foot-links button{background:var(--paper);color:var(--ink-soft);border:1px solid var(--line-dark);border-radius:7px;padding:6px 11px;font-weight:600;font-size:.78rem;cursor:pointer;min-height:34px}
+  .foot-links button:hover{color:var(--ink);border-color:var(--ink-faint)}
+  @media(max-width:640px){.foot{padding-bottom:7px}}
+
+  /* overlay panels */
+  .overlay{position:fixed;inset:0;background:rgba(28,36,32,.5);display:none;place-items:center;padding:16px;z-index:80}
+  .overlay.open{display:grid}
+  .panel{background:var(--paper);color:var(--ink);border-radius:12px;padding:22px;max-width:640px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 24px 50px rgba(0,0,0,.35)}
+  .panel h3{font-size:1.6rem;margin:0 0 8px}
+  .panel p,.panel li{color:var(--ink-soft);font-size:.95rem}
+  .panel .close{float:right;background:var(--green);color:#fff;border:0;border-radius:7px;padding:8px 12px;font-weight:700;cursor:pointer}
+  .steps-mini{display:grid;gap:10px;margin-top:12px}
+  @media(min-width:560px){.steps-mini{grid-template-columns:repeat(3,1fr)}}
+  .steps-mini div{background:var(--paper-soft);border:1px solid var(--line);border-radius:9px;padding:12px}
+  .steps-mini strong{display:block;margin-bottom:4px}
+  .steps-mini p{margin:0;font-size:.88rem}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#library" aria-label="IAmAcrena home">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span>IAmAcrena<small>The Game Library · iamacrena.com</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <button type="button" data-open="shopPanel" class="hide-m">Shop</button>
+      <button type="button" data-open="aboutPanel" class="hide-m">About</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="toolbar">
+      <div>
+        <h1>Browse the shelves.</h1>
+        <p class="sub">Games by <strong>David Wagner</strong> · Carthage, Mo. — Yahtzoku is on the shelf and playable now, with more on the way.</p>
+      </div>
+      <div class="tools">
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+          <input id="searchInput" type="search" placeholder="Search the shelves…" aria-label="Search games by title or kind" />
+        </label>
+        <div class="filters" role="group" aria-label="Filter games on the shelves">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">Everything</button>
+          <button class="filter" type="button" data-filter="playable" aria-pressed="false">Playable</button>
+          <button class="filter" type="button" data-filter="soon" aria-pressed="false">Coming soon</button>
+          <button class="filter" type="button" data-filter="extras" aria-pressed="false">Blog &amp; paper</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="library" id="library">
+      <section class="feature" aria-label="Staff pick — Yahtzoku">
+        <div class="stack">
+          <span class="pick-tag">Staff pick · Playable now</span>
+          <p class="genre">Dice · Puzzle</p>
+          <h2>Yahtzoku</h2>
+          <p class="desc">Yahtzee meets Sudoku. Roll 5d6, place each die next to the same number or ±1 — lowest score wins, 0 is perfect.</p>
+          <div class="meta"><span>Daily</span><span>Challenge a Friend</span><span>DW · 001</span></div>
+          <div class="board-row">
+            <div class="mini-board" id="miniBoard" aria-hidden="true"></div>
+            <div class="dice-col">
+              <div class="dice" id="dice" aria-live="polite"></div>
+              <button class="roll-btn" id="rollBtn" type="button">Roll again</button>
+            </div>
+          </div>
+        </div>
+        <a class="play-btn" href="https://yahtzoku.iamacrena.com" target="_blank" rel="noopener">Play Yahtzoku →</a>
+      </section>
+
+      <div class="bookcase" id="bookcase">
+        <section class="shelf" aria-label="Shelf one">
+          <p class="shelf-label"><span>Shelf 01</span><b>Standing spine-out, like the real shelf</b></p>
+          <div class="shelf-books">
+            <a class="book w-wide" data-cat="playable tabletop" data-search="yahtzoku dice puzzle sudoku yahtzee daily challenge" href="https://yahtzoku.iamacrena.com" target="_blank" rel="noopener" aria-label="Yahtzoku — play the game">
+              <div class="cover c-amber"><div class="cover-top"><span class="genre">Dice · Puzzle</span><span class="status">Playable</span></div><h3>Yahtzoku</h3><p>Yahtzee meets Sudoku. Roll 5d6, place by adjacency — lowest score wins, 0 is perfect.</p><div class="meta"><span>Daily</span><span>5d6 · 6×6</span></div><div class="foot"><span class="callno">DW · 001</span><span class="open">→</span></div></div>
+            </a>
+            <div class="book w-mid soon" data-cat="soon" data-search="coming soon unannounced new game in the works" role="img" aria-label="Coming soon — a new game in the works">
+              <div class="cover c-soon"><div class="cover-top"><span class="status">Soon</span></div><h3>Coming Soon</h3><div class="foot"><span class="callno">DW · —</span></div></div>
+            </div>
+            <div class="book w-wide h-short soon" data-cat="soon" data-search="coming soon unannounced new game in the works" role="img" aria-label="Coming soon — another new game in the works">
+              <div class="cover c-soon"><div class="cover-top"><span class="status">Soon</span></div><h3>Coming Soon</h3><div class="foot"><span class="callno">DW · —</span></div></div>
+            </div>
+            <div class="empty-space" aria-hidden="true"><span>Open shelf<br>space for<br>new games</span></div>
+          </div>
+        </section>
+
+        <section class="shelf" aria-label="Shelf two">
+          <p class="shelf-label"><span>Shelf 02</span><b>Blog &amp; print-and-play</b></p>
+          <div class="shelf-books">
+            <a class="book notebook" data-cat="extras" data-search="blog notebook journal design notes news updates writing" href="https://iamacrena.com/blog" aria-label="The Blog — design notes and news from the table">
+              <div class="nb">
+                <div class="nb-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="nb-page">
+                  <span class="nb-tag">Notebook</span>
+                  <h3>The Blog</h3>
+                  <p>Design notes, new-game news, and what's on the table.</p>
+                  <span class="nb-open">Start reading →</span>
+                </div>
+              </div>
+            </a>
+            <a class="book printstack" data-cat="extras" data-search="print and play printable printables pdf sheets download games paper" href="https://iamacrena.com/print-and-play" aria-label="Print and Play — printable versions of the games">
+              <div class="ps">
+                <div class="ps-sheet ps-back" aria-hidden="true"></div>
+                <div class="ps-sheet ps-mid" aria-hidden="true"></div>
+                <div class="ps-sheet ps-top">
+                  <span class="ps-tag">Print &amp; Play</span>
+                  <div class="ps-grid" aria-hidden="true"></div>
+                  <h3>Printable Games</h3>
+                  <p>The games on paper — print a sheet, grab some dice, play.</p>
+                  <span class="ps-open">Get the sheets →</span>
+                </div>
+              </div>
+            </a>
+            <div class="empty-space" aria-hidden="true"><span>Open shelf<br>space for<br>new games</span></div>
+          </div>
+        </section>
+
+        <p class="empty" id="emptyMsg">Nothing on the shelves matches that — try another word, or clear the search.</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="foot-links">
+        <button type="button" data-open="shopPanel">Shop</button>
+        <button type="button" data-open="aboutPanel">About</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="shopPanel" role="dialog" aria-modal="true" aria-label="Shop">
+  <div class="panel"><button class="close" type="button" data-close>Close ✕</button><h3>Shop</h3><p>Coming soon.</p></div>
+</div>
+<div class="overlay" id="aboutPanel" role="dialog" aria-modal="true" aria-label="About IAmAcrena">
+  <div class="panel"><button class="close" type="button" data-close>Close ✕</button><h3>About IAmAcrena</h3><p>IAmAcrena is David Wagner — a tabletop-first game designer in Carthage, Mo., building dice, card, and board games at the kitchen table and shipping the digital versions from the same desk. Yahtzoku is the flagship.</p><p>@iamacrena · iamacrena.com · yahtzoku.com</p></div>
+</div>
+
+<script>
+(function(){
+  var seeds = {7:3, 16:5, 28:2};
+  var filled = {0:2,1:3,2:3,3:4,6:1,7:2,8:3,13:4,14:5,15:6,16:5,20:6,21:1,22:2,27:3,28:2,29:3,30:4,33:5,34:6,35:1};
+  Object.keys(seeds).forEach(function(k){ filled[k]=seeds[k]; });
+  var mini = document.getElementById('miniBoard');
+  for(var m=0;m<36;m++){
+    var mi = document.createElement('i');
+    if(filled[m] !== undefined){ mi.textContent = filled[m]; mi.className = (seeds[m] !== undefined ? 's' : 'f'); }
+    else { mi.className = 'e'; mi.textContent = '·'; }
+    mini.appendChild(mi);
+  }
+  var pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  var diceEl = document.getElementById('dice');
+  function makeDie(v){
+    var d = document.createElement('div'); d.className='die';
+    for(var p=0;p<9;p++){ var pip=document.createElement('i'); if(pips[v].indexOf(p)!==-1) pip.className='on'; d.appendChild(pip); }
+    d.setAttribute('aria-label','Die showing '+v); return d;
+  }
+  function roll(animate){
+    var values=[]; diceEl.innerHTML='';
+    for(var k=0;k<5;k++){ var v=1+Math.floor(Math.random()*6); values.push(v); var die=makeDie(v); if(animate) die.classList.add('rolling'); diceEl.appendChild(die); }
+    diceEl.setAttribute('aria-label','Rolled: '+values.join(', '));
+  }
+  roll(false);
+  document.getElementById('rollBtn').addEventListener('click', function(){ roll(true); });
+
+  // search + category filters, combined
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var books = Array.prototype.slice.call(document.querySelectorAll('#bookcase .book'));
+  var shelves = Array.prototype.slice.call(document.querySelectorAll('#bookcase .shelf'));
+  var emptyEl = document.getElementById('emptyMsg');
+  var searchEl = document.getElementById('searchInput');
+  var activeCat = 'all';
+  function applyFilters(){
+    var q = (searchEl.value || '').trim().toLowerCase();
+    var shown = 0;
+    books.forEach(function(b){
+      var cats = (b.getAttribute('data-cat') || '').split(' ');
+      var catOk = (activeCat === 'all' || cats.indexOf(activeCat) !== -1);
+      var qOk = (!q || (b.getAttribute('data-search') || '').toLowerCase().indexOf(q) !== -1);
+      var show = catOk && qOk;
+      b.hidden = !show;
+      if(show) shown++;
+    });
+    shelves.forEach(function(s){
+      var any = Array.prototype.some.call(s.querySelectorAll('.book'), function(b){ return !b.hidden; });
+      s.hidden = !any;
+    });
+    emptyEl.className = 'empty' + (shown === 0 ? ' show' : '');
+    filters.forEach(function(f){ f.setAttribute('aria-pressed', f.getAttribute('data-filter') === activeCat ? 'true' : 'false'); });
+  }
+  filters.forEach(function(f){ f.addEventListener('click', function(){ activeCat = f.getAttribute('data-filter'); applyFilters(); }); });
+  searchEl.addEventListener('input', applyFilters);
+  applyFilters();
+
+  // overlay panels
+  document.querySelectorAll('[data-open]').forEach(function(b){
+    b.addEventListener('click', function(){ document.getElementById(b.getAttribute('data-open')).classList.add('open'); });
+  });
+  document.querySelectorAll('.overlay').forEach(function(o){
+    o.addEventListener('click', function(e){ if(e.target===o) o.classList.remove('open'); });
+    var c=o.querySelector('[data-close]'); if(c) c.addEventListener('click', function(){ o.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(function(o){ o.classList.remove('open'); }); });
+})();
+</script>
+</body>
+</html>
