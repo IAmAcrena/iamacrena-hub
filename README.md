@@ -3,6 +3,7 @@
 The IAmAcrena.com hub - David Wagner's game library.
 
 - `index.html` is the whole site, deployed to Cloudflare Pages at https://iamacrena.com
+- Connected to GitHub: every push to `main` redeploys the live site automatically.
 
 ## Editing the words on the site
 
