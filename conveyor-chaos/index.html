@@ -676,13 +676,13 @@
         <ul class="rulesList">
           <li><b>Load.</b> At the start of your turn, one package from your pool is loaded onto your dock (while you still have packages to load).</li>
           <li><b>Roll.</b> Roll two dice. Each die lets you rotate one tile 90° — a conveyor tile showing that die's number, or a LOAD dock when you roll a 1 or a 6. You may use either or both dice, in either direction, or save your twists and run the belts.</li>
-          <li><b>Locked tiles.</b> A tile holding only your opponent's packages can't be rotated — and neither can a tile both players' packages sit on. A tile under your own package is yours to twist, package and all. The drop-off and the Void never rotate.</li>
+          <li><b>Locked tiles.</b> A tile holding only your opponent's packages can't be rotated — and neither can a tile both players' packages sit on. A tile under your own package is yours to twist, package and all. You also can't rotate your opponent's LOAD HERE dock — only its owner can twist it. The drop-off and the Void never rotate.</li>
           <li><b>Run the belts.</b> Every tile activates at once. Each package rides its own color's chevrons — <span class="b">blue chevrons carry blue packages</span>, <span class="r">red chevrons carry red</span> — following them tile to tile. Both players' packages move on every activation.</li>
           <li><b>Head-on stop.</b> If the next tile's chevrons for your package's color point straight back at it, the package stops where it is.</li>
           <li><b>Off the edge, or into the Void,</b> and the package returns to its owner's pool, ready to load again.</li>
           <li><b>Delivered!</b> A package that reaches the center drop-off stays delivered. A LOAD dock carries any package standing on it in the direction of its chevrons.</li>
           <li><b>Computer difficulty.</b> Facing the computer? After you pick Play vs Computer, choose how it plays: <b>Casual</b> twists on instinct and fumbles dice, <b>Standard</b> reads the belts and plans real routes, and <b>Master</b> thinks a full turn ahead and plays around your best reply.</li>
-          <li><b>Win.</b> First player to deliver all 8 of their packages wins. If one activation delivers both players' last packages, the player whose turn it is takes the game.</li>
+          <li><b>Win.</b> First player to deliver all 8 of their packages wins. If one activation delivers both players' 8th packages at the same time, the player who initiated the simultaneous delivery — the player whose turn it is — wins.</li>
         </ul>
         <button class="btn primary" id="btnRulesClose" type="button" style="width:100%">Got it</button>
       </div>
@@ -1003,9 +1003,10 @@ function rotationBlockReason(x, y, player) {
   const tile = tileAt(x, y);
   if (tile.kind === "drop") return "The drop-off never rotates.";
   if (tile.kind === "void") return "The Void has nothing to rotate.";
+  const me = player || state.current;
+  if (tile.kind === "load" && tile.owner !== me) return "That's your opponent's LOAD HERE dock — only its owner can rotate it.";
   const pkgs = pkgAt(x, y);
   if (pkgs.length > 0) {
-    const me = player || state.current;
     const ownHere = pkgs.some(p => p.color === me);
     const foeHere = pkgs.some(p => p.color !== me);
     if (ownHere && foeHere) return "Both players have packages on that tile — it's contested and can't rotate.";
@@ -1194,7 +1195,7 @@ function afterRoll() {
            "Nothing can twist. Run the belts when ready.");
   } else {
     setMsg(NAME[state.current] + " rolled " + state.dice.join(" + ") + ". Tap a glowing tile to twist it 90°, then run the belts.",
-           "Each die twists one tile. Tiles holding only your opponent's packages are locked — tiles under your own packages can still twist.");
+           "Each die twists one tile. Tiles holding only your opponent's packages are locked, and you can't rotate your opponent's LOAD HERE dock — tiles under your own packages can still twist.");
   }
   refreshAll();
 }
@@ -1344,7 +1345,8 @@ async function runBelts() {
   }
 
   state.busy = false;
-  // win check — active player wins a tie
+  // win check — if both players bank their 8th on the same run, the player
+  // who initiated the simultaneous delivery (the player whose turn it is) wins
   const cur = state.current, opp = OTHER[cur];
   if (state.delivered[cur] >= 8 || state.delivered[opp] >= 8) {
     const winner = state.delivered[cur] >= 8 ? cur : opp;
@@ -1360,10 +1362,15 @@ async function runBelts() {
 function endGame(winner) {
   state.phase = "over";
   Snd.win();
-  log("<b>" + escHtml(playerName(winner)) + " wins!</b> All 8 packages delivered in " + state.round + " rounds.");
+  const simultaneous = state.delivered.blue >= 8 && state.delivered.red >= 8;
+  log("<b>" + escHtml(playerName(winner)) + " wins!</b> All 8 packages delivered in " + state.round + " rounds." +
+      (simultaneous ? " Both players banked their 8th on the same run — " + escHtml(playerName(winner)) + " wins as the player who initiated the simultaneous delivery." : ""));
   $("#winTitle").textContent = playerName(winner) + " wins!";
   $("#winTitle").className = winner;
   $("#winDetail").textContent =
+    (simultaneous
+      ? "Both players delivered their 8th package on the same belt run — " + playerName(winner) + " wins as the player who initiated the simultaneous delivery. "
+      : "") +
     (state.mode === "cpu"
       ? (winner === "blue" ? "You out-routed the computer. " : "The computer's freight got there first. ")
       : "A hard-fought delivery race. ") +
@@ -1381,9 +1388,11 @@ const DIFFS = {
 
 // Occupancy + tile-kind gate for a twist (the die match is the caller's job).
 // A tile holding any of the opponent's packages — theirs alone, or contested — is locked.
+// A LOAD HERE dock only ever answers to its owner.
 function twistAllowed(tiles, pkgs, x, y, player) {
   const t = tiles[y*5 + x];
   if (t.kind !== "belt" && t.kind !== "load") return false;
+  if (t.kind === "load" && t.owner !== player) return false;
   return !pkgs.some(p => p.x === x && p.y === y && p.color !== player);
 }
 
@@ -1592,7 +1601,9 @@ function showToast(msg) {
 }
 function inviteLink() {
   if (!state.online) return "";
-  return location.origin + location.pathname + "?room=" + state.online.code;
+  // Canonical home of the game — never the address of whatever frame or
+  // preview happens to be hosting this page, which may not be shareable.
+  return "https://iamacrena.com/conveyor-chaos/?room=" + state.online.code;
 }
 async function copyText(text, okMsg) {
   try { await navigator.clipboard.writeText(text); showToast(okMsg || "Copied!"); return; }
@@ -1818,7 +1829,8 @@ function handleOnlineMessage(msg) {
         }
       }
       if (restored && msg.phase === "over") {
-        const winner = state.delivered.blue >= 8 ? "blue" : (state.delivered.red >= 8 ? "red" : null);
+        const bothDone = state.delivered.blue >= 8 && state.delivered.red >= 8;
+        const winner = bothDone ? state.current : (state.delivered.blue >= 8 ? "blue" : (state.delivered.red >= 8 ? "red" : null));
         if (winner && state.phase !== "over") endGame(winner);
       }
       if (!restored && msg.phase === "playing" && msg.seed != null) {
@@ -1987,6 +1999,8 @@ async function onlineRunBelts(nextTurn) {
     log("The belts run… and nothing budges. Head-on chevrons everywhere.");
   }
   state.busy = false;
+  // Same initiator-wins rule online: on a simultaneous 8th delivery, the
+  // player whose turn initiated the run (still state.current here) wins.
   const cur = state.current, opp = OTHER[cur];
   if (state.delivered[cur] >= 8 || state.delivered[opp] >= 8) {
     const winner = state.delivered[cur] >= 8 ? cur : opp;
