@@ -446,6 +446,9 @@
       #chatInput:focus { outline: none; border-color: var(--accent); }
       #chatForm .btn { padding: 9px 14px; }
       #log li.chatMsg { border-bottom-style: solid; }
+      #log li.aiChat { background: var(--red-soft); border-radius: 8px; padding: 5px 8px; border-bottom: none; margin-bottom: 4px; }
+      #winChat { font-size: 1.05rem; font-weight: 600; margin-top: 10px; }
+      #winChat .who { color: var(--red); }
       #log li .chatName { font-weight: 700; }
       #log li .chatName.blue { color: var(--blue); }
       #log li .chatName.red { color: var(--red); }
@@ -554,23 +557,23 @@
     <!-- Difficulty step (shown after choosing Play vs Computer) -->
     <div class="overlay" id="diffOverlay" hidden>
       <div class="sheet">
-        <h2>Computer difficulty</h2>
-        <p class="sub">You run the blue dock — how sharp should the computer's red dock be?</p>
+        <h2>Pick your opponent</h2>
+        <p class="sub">You run the blue dock. Each rival runs red — and each one plays a completely different game.</p>
         <div class="modeBtns">
           <button class="modeBtn diffBtn" type="button" data-diff="casual">
             <span class="curPick" hidden>Last played</span>
-            <span class="mt">Casual</span>
-            <span class="md">A cheerful forklift driver. Twists for whatever looks good right now, judges distance by eye — and still fumbles a die now and then.</span>
+            <span class="mt">Bo — The Showoff (Casual)</span>
+            <span class="md">Plays for the big moment — longest chains, lots of packages at once, and not a single thought spared for defense.</span>
           </button>
           <button class="modeBtn diffBtn" type="button" data-diff="standard">
             <span class="curPick" hidden>Last played</span>
-            <span class="mt">Standard</span>
-            <span class="md">Reads the whole floor. Plans real routes to the drop-off, guards its own freight, and will happily aim your dock at the wall.</span>
+            <span class="mt">Kit — The Tinkerer (Standard)</span>
+            <span class="md">Plays to be clever — sets up combos, traps, and weird loops, even when the simple move was right there.</span>
           </button>
           <button class="modeBtn diffBtn" type="button" data-diff="master">
             <span class="curPick" hidden>Last played</span>
-            <span class="mt">Master</span>
-            <span class="md">Thinks a full turn ahead. Before it commits, it plays out your best reply — expect traps, blocks, and very few gifts.</span>
+            <span class="mt">Ace — The Champion (Master)</span>
+            <span class="md">Plays to win — optimal twists, blocks your routes, times every delivery, and punishes mistakes. Thinks a full turn ahead.</span>
           </button>
         </div>
         <button class="btn" id="btnDiffBack" type="button" style="width:100%">← Back to main menu</button>
@@ -681,7 +684,7 @@
           <li><b>Head-on stop.</b> If the next tile's chevrons for your package's color point straight back at it, the package stops where it is.</li>
           <li><b>Off the edge, or into the Void,</b> and the package returns to its owner's pool, ready to load again.</li>
           <li><b>Delivered!</b> A package that reaches the center drop-off stays delivered. A LOAD dock carries any package standing on it in the direction of its chevrons.</li>
-          <li><b>Computer difficulty.</b> Facing the computer? After you pick Play vs Computer, choose how it plays: <b>Casual</b> twists on instinct and fumbles dice, <b>Standard</b> reads the belts and plans real routes, and <b>Master</b> thinks a full turn ahead and plays around your best reply.</li>
+          <li><b>Your rivals.</b> Facing the computer? Pick your opponent: <b>Bo — The Showoff</b> (Casual) chases the biggest, splashiest run and never defends, <b>Kit — The Tinkerer</b> (Standard) builds combos, traps, and weird loops, and <b>Ace — The Champion</b> (Master) plays the optimal line, blocks you, and thinks a full turn ahead. They'll talk while they play — it's part of the show.</li>
           <li><b>Win.</b> First player to deliver all 8 of their packages wins. If one activation delivers both players' 8th packages at the same time, the player who initiated the simultaneous delivery — the player whose turn it is — wins.</li>
         </ul>
         <button class="btn primary" id="btnRulesClose" type="button" style="width:100%">Got it</button>
@@ -694,6 +697,7 @@
         <img class="winCube" src="data:image/png;base64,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" alt="Drop Off For Delivery tile" />
         <h2 id="winTitle">Blue wins!</h2>
         <p id="winDetail" class="sub"></p>
+        <p id="winChat" hidden></p>
         <div class="winBtns">
           <button class="btn primary big" id="btnAgain" type="button">Play again</button>
           <button class="btn" id="btnWinMenu" type="button">Main menu</button>
@@ -927,7 +931,8 @@ function renderPips() {
     $("#on-" + color).textContent = state.pkgs.filter(p => p.color === color).length;
     $("#pcard-" + color).classList.toggle("active", state.gameOn && state.current === color && state.phase !== "over");
     const nameEl = $("#pname-" + color);
-    if (nameEl) nameEl.textContent = state.mode === "online" ? playerName(color) : NAME[color];
+    if (nameEl) nameEl.textContent = state.mode === "online" ? playerName(color)
+      : (state.mode === "cpu" && color === "red" ? DIFFS[state.difficulty].name + " — " + DIFFS[state.difficulty].title : NAME[color]);
     if (state.mode === "cpu") {
       $("#ptag-" + color).textContent = color === "blue" ? "You" : "Computer · " + DIFFS[state.difficulty].label;
     } else if (state.mode === "online" && state.online) {
@@ -971,7 +976,7 @@ function setBanner() {
     const mine = state.current === state.online.myColor;
     $("#turnText").textContent = playerName(state.current) + "'s turn" + (mine ? " — your move" : " — waiting for them");
   }
-  else $("#turnText").textContent = NAME[state.current] + "'s turn" + (state.mode === "cpu" && state.current === "red" ? " — computer is playing" : "");
+  else $("#turnText").textContent = (state.mode === "cpu" && state.current === "red" ? DIFFS[state.difficulty].name : NAME[state.current]) + "'s turn" + (state.mode === "cpu" && state.current === "red" ? " — computer is playing" : "");
   $("#roundLabel").textContent = "Round " + state.round;
 }
 
@@ -1124,7 +1129,8 @@ function startGame(mode) {
   renderTokens();
   logEl.innerHTML = "";
   log("New game dealt — fresh floor, one Void hiding out there. " + bName("blue") + " loads first." +
-      (mode === "cpu" ? " The computer runs red at " + DIFFS[state.difficulty].label + " difficulty." : ""));
+      (mode === "cpu" ? " " + DIFFS[state.difficulty].name + " — " + DIFFS[state.difficulty].title + " runs red (" + DIFFS[state.difficulty].label + ")." : ""));
+  if (mode === "cpu") aiSay("intro");
   $("#menuOverlay").hidden = true;
   $("#diffOverlay").hidden = true;
   $("#winOverlay").hidden = true;
@@ -1344,6 +1350,17 @@ async function runBelts() {
     log("The belts run… and nothing budges. Head-on chevrons everywhere.");
   }
 
+  // Table talk (vs computer only): the rival reacts to what the run just did.
+  if (state.mode === "cpu") {
+    const rDel = state.delivered.red - beforeDel.red, bDel = state.delivered.blue - beforeDel.blue;
+    const rLost = state.pool.red - beforePool.red, bLost = state.pool.blue - beforePool.blue;
+    if (rDel >= 2) aiSay("aiDeliverBig");
+    else if (rDel === 1) aiSay("aiDeliver");
+    else if (rLost > 0) aiSay("aiLost");
+    if (bDel > 0) aiSay("playerDeliver");
+    else if (bLost > 0 && rDel === 0 && rLost === 0) aiSay("playerLost");
+  }
+
   state.busy = false;
   // win check — if both players bank their 8th on the same run, the player
   // who initiated the simultaneous delivery (the player whose turn it is) wins
@@ -1372,19 +1389,91 @@ function endGame(winner) {
       ? "Both players delivered their 8th package on the same belt run — " + playerName(winner) + " wins as the player who initiated the simultaneous delivery. "
       : "") +
     (state.mode === "cpu"
-      ? (winner === "blue" ? "You out-routed the computer. " : "The computer's freight got there first. ")
+      ? (winner === "blue" ? "You out-routed " + DIFFS[state.difficulty].name + ". " : DIFFS[state.difficulty].name + "'s freight got there first. ")
       : "A hard-fought delivery race. ") +
     "Final score — Blue " + state.delivered.blue + "/8, Red " + state.delivered.red + "/8, over " + state.round + " rounds.";
+  const wc = $("#winChat");
+  if (state.mode === "cpu") {
+    const line = aiSay(winner === "red" ? "aiWin" : "aiLose");
+    if (line) {
+      wc.innerHTML = "";
+      wc.appendChild(document.createTextNode("“" + line + "” — "));
+      const who = document.createElement("span");
+      who.className = "who";
+      who.textContent = DIFFS[state.difficulty].name + ", " + DIFFS[state.difficulty].title;
+      wc.appendChild(who);
+      wc.hidden = false;
+    } else wc.hidden = true;
+  } else wc.hidden = true;
   $("#winOverlay").hidden = false;
   refreshAll();
 }
 
 /* ================= computer opponent ================= */
 const DIFFS = {
-  casual:   { label: "Casual",   desc: "A cheerful forklift driver. Twists for whatever looks good right now, judges distance by eye — and still fumbles a die now and then." },
-  standard: { label: "Standard", desc: "Reads the whole floor. Plans real routes to the drop-off, guards its own freight, and will happily aim your dock at the wall." },
-  master:   { label: "Master",   desc: "Thinks a full turn ahead. Before it commits, it plays out your best reply — expect traps, blocks, and very few gifts." }
+  casual:   { name: "Bo",  title: "The Showoff",  label: "Casual",
+              desc: "Plays for the big moment — longest chains, lots of packages at once, and not a single thought spared for defense.",
+              lines: {
+                intro:        ["Bo's here! Forget baby moves — I'm sending EVERYTHING at once. Watch this!", "I'm Bo, and I play BIG. Longest chains, most packages, zero regrets!"],
+                aiDeliver:    ["YES! Did you see that ride?! That's a delivery!", "BOOM! Delivered! The crowd goes wild — probably!"],
+                aiDeliverBig: ["MULTIPLE DELIVERIES! Did everybody SEE that?! Best day ever!", "TWO AT ONCE! That's not luck, that's SHOWMANSHIP!"],
+                playerDeliver:["Whoa, nice one! Okay — my turn to top it!", "You delivered? Great! Now watch me go bigger!"],
+                aiLost:       ["It flew right off the edge! …Honestly? Worth it. What a launch!", "Gone! Off the belt and into legend!"],
+                playerLost:   ["Ouch, off it goes! Don't worry — comebacks are the best stories!", "Into the Void! Shake it off — go big next turn!"],
+                trap:         ["Ooh, ooh — stand back. Something BIG is lining up…", "Wait for it… wait for it… this is gonna be huge!"],
+                aiWin:        ["I WON?! I mean — OF COURSE I won! What a game!", "Victory! And what a show it was!"],
+                aiLose:       ["You beat me?! That was AMAZING. Rematch — I have an even bigger idea!", "Defeat! But what a spectacular game!"]
+              } },
+  standard: { name: "Kit", title: "The Tinkerer", label: "Standard",
+              desc: "Plays to be clever — sets up combos, traps, and weird loops, even when the simple move was right there.",
+              lines: {
+                intro:        ["Kit, at your service. Three schemes are already running — you just can't see them yet.", "Ah, a fresh board. So many moving parts. Let's make them dance."],
+                aiDeliver:    ["Right on schedule. That was step four of seven, by the way.", "Delivered — the contraption provides."],
+                aiDeliverBig: ["Two at once — the loop feeds itself! I do love a working machine.", "A double delivery! Every gear exactly where I left it."],
+                playerDeliver:["Hmm. Didn't plan for that one. Recalculating…", "A delivery for you? Fine. It changes nothing. Probably."],
+                aiLost:       ["That was a controlled experiment. Yes. Science.", "A minor malfunction. The blueprint survives."],
+                playerLost:   ["Oh dear — that tile was load-bearing. Sorry. Mostly.", "Off the edge! Gravity: the one part I didn't build."],
+                trap:         ["Go ahead, run the belts. I may have… arranged something.", "Everything is connected. Especially that tile. Especially now."],
+                aiWin:        ["And the machine completes itself. Beautiful. Good game!", "Victory, by design. Mostly by design."],
+                aiLose:       ["Foiled by my own contraption! …I respect it. Good game.", "You out-tinkered me. Impressive. And annoying. Mostly impressive."]
+              } },
+  master:   { name: "Ace", title: "The Champion", label: "Master",
+              desc: "Plays to win — optimal twists, blocks your routes, times every delivery, and punishes mistakes. Thinks a full turn ahead.",
+              lines: {
+                intro:        ["Ace. I play to win — bring your best game.", "Ace, champion of this dock. Let's see what you've got."],
+                aiDeliver:    ["Delivered. Exactly as planned.", "One more. On pace."],
+                aiDeliverBig: ["Two in one run. That's what preparation looks like.", "Multiple deliveries. Efficiency wins games."],
+                playerDeliver:["Good delivery. It won't be enough.", "Noted. I'll answer it."],
+                aiLost:       ["A miscalculation. It won't happen twice.", "Lost one. Adjusting."],
+                playerLost:   ["That route was never safe. I counted on you taking it.", "Off the edge. Mistakes cost games."],
+                trap:         ["I've seen this position before. It doesn't end well for you.", "Careful. Not every belt is your friend."],
+                aiWin:        ["Good game. Study the replay — I left lessons in it.", "Victory. Earned, not given. Good game."],
+                aiLose:       ["Well played. You earned that one. Rematch?", "A loss. Rare — and instructive. Well played."]
+              } }
 };
+
+/* AI table talk — Play vs Computer only. Posts a short in-character line
+   into the log for a board event and returns the line (or null). */
+let lastAiLine = "";
+function aiSay(kind) {
+  if (state.mode !== "cpu") return null;
+  const d = DIFFS[state.difficulty];
+  const pool = (d.lines && d.lines[kind]) || [];
+  if (!pool.length) return null;
+  let line = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && line === lastAiLine) line = pool[(pool.indexOf(line) + 1) % pool.length];
+  lastAiLine = line;
+  const li = document.createElement("li");
+  li.className = "chatMsg aiChat";
+  const nm = document.createElement("span");
+  nm.className = "chatName red";
+  nm.textContent = d.name + ": ";
+  li.appendChild(nm);
+  li.appendChild(document.createTextNode(line));
+  logEl.prepend(li);
+  while (logEl.children.length > 60) logEl.lastChild.remove();
+  return line;
+}
 
 // Occupancy + tile-kind gate for a twist (the die match is the caller's job).
 // A tile holding any of the opponent's packages — theirs alone, or contested — is locked.
@@ -1507,9 +1596,23 @@ function replyScore(tilesAfter, simAfter, me) {
   return total / sampleRolls.length;
 }
 
-function casualPlan() {
+// Bo's read of the board: pure spectacle. Deliveries count double when they
+// come in bunches, every red package surging toward the middle is worth
+// points, and freight still in motion is showmanship. The opponent's
+// packages are worth exactly nothing — defense is somebody else's hobby.
+function boEval(sim, me) {
+  let s = Math.pow(sim.counts.delivered[me], 2) * 60;
+  for (const p of sim.pkgs) {
+    if (p.color !== me) continue;
+    s += (8 - (Math.abs(p.x - CENTER.x) + Math.abs(p.y - CENTER.y))) * 7;
+  }
+  s += sim.pkgs.filter(p => p.color === me).length * 4;
+  return s + Math.random() * 2.5;
+}
+
+function boPlan() {
   const me = state.current;
-  if (Math.random() < 0.3) {
+  if (Math.random() < 0.2) {
     // Fumble: grab whatever the dice allow, no plan at all.
     const moves = [];
     state.dice.forEach((dv, di) => {
@@ -1522,7 +1625,34 @@ function casualPlan() {
     return moves;
   }
   return searchTurn(state.tiles, state.pkgs, {pool: state.pool, delivered: state.delivered}, me, state.dice,
-    (t, sim, pl) => manhattanEval(sim, pl) + Math.random() * 2.5, 1)[0].moves;
+    (t, sim, pl) => boEval(sim, pl), 1)[0].moves;
+}
+
+// Kit's read of the board: a solid result now, plus setup value — packages
+// left primed one clean run from home, genuine loops (a route that circles
+// back on itself), and red packages stacked together as combo pieces. The
+// big random jitter is deliberate: Kit will happily take the weird line
+// over the optimal one.
+function kitEval(tiles, sim, me) {
+  let s = evaluateBoard(tiles, sim.pkgs, sim.counts, me) * 0.7;
+  const cells = {};
+  for (const p of sim.pkgs) {
+    if (p.color !== me) continue;
+    const c = routeCost(tiles, me, p.x, p.y);
+    if (c <= 3) s += 55;                 // primed: one clean run from delivered
+    else if (c >= 14 && c < 30) s += 35; // a real loop — Kit can't resist
+    const k = p.x + "," + p.y;
+    cells[k] = (cells[k] || 0) + 1;
+  }
+  for (const k in cells) if (cells[k] > 1) s += 25 * (cells[k] - 1);
+  return s + Math.random() * 9;
+}
+
+function kitPlan() {
+  const me = state.current;
+  const counts = {pool: state.pool, delivered: state.delivered};
+  return searchTurn(state.tiles, state.pkgs, counts, me, state.dice,
+    (t, sim, pl) => kitEval(t, sim, pl), 1)[0].moves;
 }
 
 function masterPlan() {
@@ -1539,12 +1669,11 @@ function masterPlan() {
 }
 
 function cpuPlanTwists() {
-  const me = state.current;
-  if (state.difficulty === "casual") return casualPlan();
+  // Each rival pursues a different goal, not just a different error rate:
+  // Bo chases spectacle, Kit chases setups, Ace chases the win.
+  if (state.difficulty === "casual") return boPlan();
   if (state.difficulty === "master") return masterPlan();
-  const counts = {pool: state.pool, delivered: state.delivered};
-  return searchTurn(state.tiles, state.pkgs, counts, me, state.dice,
-    (t, sim, pl) => evaluateBoard(t, sim.pkgs, sim.counts, pl), 1)[0].moves;
+  return kitPlan();
 }
 
 async function cpuTurn() {
@@ -1565,6 +1694,13 @@ async function cpuTurn() {
     if (gid !== state.gameId) return;
   }
   if (moves.length === 0) log(bName("red") + " leaves the floor as it is.");
+  else {
+    // Did those twists set something up? A blue package now routed off the
+    // edge / into the Void, or a red package primed one clean run from home.
+    const trapSet = state.pkgs.some(p => p.color === "blue" && routeCost(state.tiles, "blue", p.x, p.y) >= 30) ||
+                    state.pkgs.some(p => p.color === "red" && routeCost(state.tiles, "red", p.x, p.y) <= 2);
+    if (trapSet && Math.random() < 0.75) aiSay("trap");
+  }
   await sleep(400);
   if (gid !== state.gameId) return;
   runBelts();
