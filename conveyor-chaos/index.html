@@ -376,6 +376,7 @@
         #sideBtns { grid-column: 1 / -1; }
         #sideBtns .btn { padding: 7px 10px; font-size: 0.9rem; }
         #logPanel { grid-column: 1 / -1; max-height: 92px; padding: 7px 10px; }
+        #logPanel.chatMode { max-height: 168px; }
         #logPanel h3 { font-size: 0.92rem; margin-bottom: 3px; }
         #log { font-size: 0.85rem; }
         #turnBanner { font-size: 0.94rem; }
@@ -400,6 +401,65 @@
         .die { width: 40px; height: 40px; }
         #logPanel { padding: 8px 10px; }
       }
+      /* ---------- online play ---------- */
+      .field { display: block; margin: 12px 0; }
+      .field .flabel { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+      .field input {
+        width: 100%; font: inherit; font-size: 1.05rem; font-weight: 600;
+        padding: 11px 13px; border-radius: 10px; border: 2px solid var(--line);
+        background: var(--panel); color: var(--ink);
+      }
+      .field input:focus { outline: none; border-color: var(--accent); }
+      .field input.codeInput { text-transform: uppercase; letter-spacing: 0.22em; font-size: 1.3rem; text-align: center; }
+      .formErr { color: var(--red); font-weight: 600; min-height: 1.4em; margin: 6px 0; }
+      .roomCodeBig {
+        font-family: "Barlow Condensed", sans-serif; font-size: 2.6rem; font-weight: 700;
+        letter-spacing: 0.3em; text-align: center; background: var(--panel-2);
+        border: 2px dashed var(--line); border-radius: 12px; padding: 8px 4px 8px 12px; margin: 10px 0;
+      }
+      .shareRow { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+      .shareRow .btn { flex: 1; white-space: nowrap; }
+      .playerRow {
+        display: flex; align-items: center; gap: 10px;
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 12px; margin: 7px 0; background: var(--panel-2);
+      }
+      .playerRow .pname2 { font-weight: 700; font-size: 1.05rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .connDot { width: 11px; height: 11px; border-radius: 50%; flex: none; background: #b0b7bd; }
+      .connDot.on { background: #2e9e4f; }
+      .connTxt { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+      .waitingTxt { color: var(--muted); font-weight: 600; text-align: center; margin: 10px 0; }
+      #roomBar {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 12px; display: none; align-items: center; gap: 8px; flex: none; flex-wrap: wrap;
+      }
+      #roomBar.show { display: flex; }
+      #roomBar .rc { font-weight: 700; letter-spacing: 0.14em; }
+      #roomBar .btn { padding: 6px 11px; font-size: 0.88rem; }
+      #chatForm { display: none; gap: 8px; margin-top: 8px; flex: none; }
+      #logPanel.chatMode #chatForm { display: flex; }
+      #chatInput {
+        flex: 1; min-width: 0; font: inherit; font-size: 0.95rem;
+        padding: 9px 11px; border-radius: 10px; border: 2px solid var(--line);
+        background: var(--panel); color: var(--ink);
+      }
+      #chatInput:focus { outline: none; border-color: var(--accent); }
+      #chatForm .btn { padding: 9px 14px; }
+      #log li.chatMsg { border-bottom-style: solid; }
+      #log li .chatName { font-weight: 700; }
+      #log li .chatName.blue { color: var(--blue); }
+      #log li .chatName.red { color: var(--red); }
+      #onlineToast {
+        position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--bg); font-weight: 600; font-size: 0.95rem;
+        padding: 10px 18px; border-radius: 999px; box-shadow: var(--shadow);
+        opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+        z-index: 60; max-width: calc(100vw - 24px); text-align: center;
+      }
+      #onlineToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .connTag { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+      .connTag.on { color: #2e9e4f; }
+      .connTag.off { color: var(--red); }
       @media (prefers-reduced-motion: reduce) {
         .cell img, .tok { transition: none; }
         .cell.can-rotate::after { animation: none; }
@@ -427,7 +487,7 @@
 
       <aside id="sideCol">
         <div class="pcard" id="pcard-blue">
-          <div class="phead"><span class="pdot blue"></span><span class="pname">Blue</span><span class="ptag" id="ptag-blue"></span></div>
+          <div class="phead"><span class="pdot blue"></span><span class="pname" id="pname-blue">Blue</span><span class="ptag" id="ptag-blue"></span></div>
           <div class="pips" id="pips-blue"></div>
           <div class="pstats">
             <span>Delivered <b id="del-blue">0</b>/8</span>
@@ -436,7 +496,7 @@
           </div>
         </div>
         <div class="pcard" id="pcard-red">
-          <div class="phead"><span class="pdot red"></span><span class="pname">Red</span><span class="ptag" id="ptag-red"></span></div>
+          <div class="phead"><span class="pdot red"></span><span class="pname" id="pname-red">Red</span><span class="ptag" id="ptag-red"></span></div>
           <div class="pips" id="pips-red"></div>
           <div class="pstats">
             <span>Delivered <b id="del-red">0</b>/8</span>
@@ -444,14 +504,24 @@
             <span>On belts <b id="on-red">0</b></span>
           </div>
         </div>
+        <div id="roomBar">
+          <span>Room <span class="rc" id="roomBarCode"></span></span>
+          <span class="connTag on" id="roomBarConn">Connected</span>
+          <button class="btn" id="btnShowPlayers" type="button" style="margin-left:auto">Players</button>
+          <button class="btn" id="btnCopyLink2" type="button">Copy invite link</button>
+        </div>
         <div id="sideBtns">
           <button class="btn" id="btnRules" type="button">How to play</button>
           <button class="btn" id="btnSound" type="button">Sound: on</button>
           <button class="btn" id="btnMenu" type="button">Main menu</button>
         </div>
         <div id="logPanel">
-          <h3>Warehouse log</h3>
+          <h3 id="logTitle">Warehouse log</h3>
           <ul id="log"></ul>
+          <form id="chatForm">
+            <input id="chatInput" type="text" maxlength="300" placeholder="Message your opponent…" autocomplete="off" aria-label="Chat message" />
+            <button class="btn primary" id="btnChatSend" type="submit">Send</button>
+          </form>
         </div>
       </aside>
     </div>
@@ -506,6 +576,97 @@
         <button class="btn" id="btnDiffBack" type="button" style="width:100%">← Back to main menu</button>
       </div>
     </div>
+
+    <!-- 2 Players: local or online -->
+    <div class="overlay" id="twoPlayerOverlay" hidden>
+      <div class="sheet">
+        <h2>2 Players</h2>
+        <p class="sub">Play together on this device, or online with a room code.</p>
+        <div class="modeBtns">
+          <button class="modeBtn" id="btnLocal2p" type="button">
+            <span class="mt">Local</span>
+            <span class="md">Pass and play on this device — one dock each, same screen.</span>
+          </button>
+          <button class="modeBtn" id="btnOnline2p" type="button">
+            <span class="mt">Online</span>
+            <span class="md">Play over the web. One player hosts a room, the other joins with a code or a link.</span>
+          </button>
+        </div>
+        <button class="btn" id="btnTwoBack" type="button" style="width:100%">← Back to main menu</button>
+      </div>
+    </div>
+
+    <!-- Online: host or join -->
+    <div class="overlay" id="onlineMenuOverlay" hidden>
+      <div class="sheet">
+        <h2>Online game</h2>
+        <p class="sub">No accounts — just a name for this session and a room code.</p>
+        <div class="modeBtns">
+          <button class="modeBtn" id="btnGoHost" type="button">
+            <span class="mt">Host</span>
+            <span class="md">Create a room and get a code to share. You play Blue and go first.</span>
+          </button>
+          <button class="modeBtn" id="btnGoJoin" type="button">
+            <span class="mt">Join</span>
+            <span class="md">Enter a room code from the host. You play Red.</span>
+          </button>
+        </div>
+        <button class="btn" id="btnOnlineBack" type="button" style="width:100%">← Back</button>
+      </div>
+    </div>
+
+    <!-- Host setup -->
+    <div class="overlay" id="hostOverlay" hidden>
+      <div class="sheet">
+        <h2>Host a room</h2>
+        <p class="sub">You'll play Blue and go first. Share the room code with your opponent once the room is open.</p>
+        <label class="field">
+          <span class="flabel">Your name</span>
+          <input id="hostName" type="text" maxlength="24" placeholder="Blue" autocomplete="off" />
+        </label>
+        <p class="formErr" id="hostErr"></p>
+        <button class="btn primary big" id="btnCreateRoom" type="button">Create room</button>
+        <button class="btn" id="btnHostBack" type="button" style="width:100%;margin-top:10px">← Back</button>
+      </div>
+    </div>
+
+    <!-- Join setup -->
+    <div class="overlay" id="joinOverlay" hidden>
+      <div class="sheet">
+        <h2>Join a room</h2>
+        <p class="sub">You'll play Red. The host starts the game once you're both in.</p>
+        <label class="field">
+          <span class="flabel">Your name</span>
+          <input id="joinName" type="text" maxlength="24" placeholder="Red" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span class="flabel">Room code</span>
+          <input id="joinCode" class="codeInput" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" />
+        </label>
+        <p class="formErr" id="joinErr"></p>
+        <button class="btn primary big" id="btnJoinRoom" type="button">Join room</button>
+        <button class="btn" id="btnJoinBack" type="button" style="width:100%;margin-top:10px">← Back</button>
+      </div>
+    </div>
+
+    <!-- Lobby / Players window -->
+    <div class="overlay" id="lobbyOverlay" hidden>
+      <div class="sheet">
+        <h2>Players</h2>
+        <p class="sub" id="lobbyStatus">Waiting for players…</p>
+        <div class="roomCodeBig" id="lobbyCode">------</div>
+        <div class="shareRow">
+          <button class="btn" id="btnCopyLink" type="button">Copy invite link</button>
+          <button class="btn" id="btnShareLink" type="button">Share</button>
+        </div>
+        <div id="lobbyPlayers"></div>
+        <button class="btn primary big" id="btnStartOnline" type="button" hidden>Start game</button>
+        <p class="waitingTxt" id="lobbyWait" hidden>Waiting for the host to start…</p>
+        <button class="btn" id="btnLeaveRoom" type="button" style="width:100%;margin-top:10px">Leave room</button>
+      </div>
+    </div>
+
+    <div id="onlineToast" role="status"></div>
 
     <!-- Rules -->
     <div class="overlay" id="rulesOverlay" hidden>
@@ -569,7 +730,8 @@ const state = {
   busy: false,
   nextId: 1,
   gameOn: false,
-  gameId: 0
+  gameId: 0,
+  online: null   // online session: {ws, code, playerId, myName, myColor, isHost, players, seq, serverPhase, intentionalClose, reconnectTimer, pingTimer}
 };
 
 const $ = (s) => document.querySelector(s);
@@ -591,12 +753,23 @@ function dirFor(tile, color) {
   return null;
 }
 
-function shuffle(a) {
+function shuffle(a, rand) {
+  const r = rand || Math.random;
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(r() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+// Deterministic RNG so both online clients build the identical board from the server seed.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 function d6() { return 1 + Math.floor(Math.random() * 6); }
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -630,32 +803,35 @@ const Snd = {
 };
 
 /* ================= setup ================= */
-function buildDeck() {
+function buildDeck(rand) {
   const copies = {1:2, 2:3, 3:3, 4:3, 5:3, 6:2};   // the prototype's print counts
   const deck = [];
   for (let v = 1; v <= 6; v++)
     for (const redUp of [true, false])
       for (let i = 0; i < copies[v]; i++) deck.push({value: v, redUp});
-  return shuffle(deck);
+  return shuffle(deck, rand);
 }
 
-function dealBoard() {
-  const deck = buildDeck();
+function dealBoardWith(rand) {
+  const r = rand || Math.random;
+  const deck = buildDeck(r);
   const specials = new Set([CENTER.y*5+CENTER.x, BLUE_DOCK.y*5+BLUE_DOCK.x, RED_DOCK.y*5+RED_DOCK.x]);
   const freeCells = [];
   for (let i = 0; i < 25; i++) if (!specials.has(i)) freeCells.push(i);
-  const voidIdx = freeCells[Math.floor(Math.random() * freeCells.length)];
+  const voidIdx = freeCells[Math.floor(r() * freeCells.length)];
 
   state.tiles = [];
   for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
     const idx = y*5 + x;
     if (x === CENTER.x && y === CENTER.y) state.tiles.push({kind:"drop"});
-    else if (x === BLUE_DOCK.x && y === BLUE_DOCK.y) state.tiles.push({kind:"load", owner:"blue", rot: Math.floor(Math.random()*4)});
-    else if (x === RED_DOCK.x && y === RED_DOCK.y) state.tiles.push({kind:"load", owner:"red", rot: Math.floor(Math.random()*4)});
+    else if (x === BLUE_DOCK.x && y === BLUE_DOCK.y) state.tiles.push({kind:"load", owner:"blue", rot: Math.floor(r()*4)});
+    else if (x === RED_DOCK.x && y === RED_DOCK.y) state.tiles.push({kind:"load", owner:"red", rot: Math.floor(r()*4)});
     else if (idx === voidIdx) state.tiles.push({kind:"void"});
-    else { const c = deck.pop(); state.tiles.push({kind:"belt", value:c.value, redUp:c.redUp, rot: Math.floor(Math.random()*4)}); }
+    else { const c = deck.pop(); state.tiles.push({kind:"belt", value:c.value, redUp:c.redUp, rot: Math.floor(r()*4)}); }
   }
 }
+function dealBoard() { dealBoardWith(Math.random); }
+function dealBoardSeeded(seed) { dealBoardWith(mulberry32(seed)); }
 
 function cardImg(tile) {
   if (tile.kind === "belt") return "assets/card-d" + tile.value + (tile.redUp ? "-red-up" : "-red-down") + ".png";
@@ -750,20 +926,40 @@ function renderPips() {
     $("#pool-" + color).textContent = state.pool[color];
     $("#on-" + color).textContent = state.pkgs.filter(p => p.color === color).length;
     $("#pcard-" + color).classList.toggle("active", state.gameOn && state.current === color && state.phase !== "over");
-    $("#ptag-" + color).textContent =
-      state.mode === "cpu"
-        ? (color === "blue" ? "You" : "Computer · " + DIFFS[state.difficulty].label)
-        : "Player";
+    const nameEl = $("#pname-" + color);
+    if (nameEl) nameEl.textContent = state.mode === "online" ? playerName(color) : NAME[color];
+    if (state.mode === "cpu") {
+      $("#ptag-" + color).textContent = color === "blue" ? "You" : "Computer · " + DIFFS[state.difficulty].label;
+    } else if (state.mode === "online" && state.online) {
+      const p = (state.online.players || []).find(pl => pl.color === color);
+      const conn = p ? (p.connected === false ? "Disconnected" : "Connected") : "Waiting…";
+      $("#ptag-" + color).textContent = (color === state.online.myColor ? "You · " : "") + conn;
+    } else {
+      $("#ptag-" + color).textContent = "Player";
+    }
   }
+  exposeOnlineState();
 }
 
 function log(html) {
   const li = document.createElement("li");
   li.innerHTML = html;
   logEl.prepend(li);
-  while (logEl.children.length > 40) logEl.lastChild.remove();
+  while (logEl.children.length > 60) logEl.lastChild.remove();
 }
-function bName(color) { return '<b class="' + color + '">' + NAME[color] + "</b>"; }
+// The name a player goes by: their session name online, otherwise the color name.
+function playerName(color) {
+  if (state.mode === "online" && state.online) {
+    const p = (state.online.players || []).find(pl => pl.color === color);
+    if (p && p.name && String(p.name).trim()) return String(p.name).trim();
+    if (state.online.myColor === color && state.online.myName) return state.online.myName;
+  }
+  return NAME[color];
+}
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function bName(color) { return '<b class="' + color + '">' + escHtml(playerName(color)) + "</b>"; }
 
 function setBanner() {
   const dot = $("#turnDot");
@@ -771,6 +967,10 @@ function setBanner() {
   dot.id = "turnDot";
   if (!state.gameOn) { $("#turnText").textContent = "Setting up the warehouse…"; $("#roundLabel").textContent = ""; return; }
   if (state.phase === "over") { $("#turnText").textContent = "Game over"; }
+  else if (state.mode === "online" && state.online) {
+    const mine = state.current === state.online.myColor;
+    $("#turnText").textContent = playerName(state.current) + "'s turn" + (mine ? " — your move" : " — waiting for them");
+  }
   else $("#turnText").textContent = NAME[state.current] + "'s turn" + (state.mode === "cpu" && state.current === "red" ? " — computer is playing" : "");
   $("#roundLabel").textContent = "Round " + state.round;
 }
@@ -836,7 +1036,12 @@ function refreshRotateHighlights() {
 }
 
 function isHumanTurn() {
-  return state.gameOn && state.phase !== "over" && (state.mode === "2p" || state.current === "blue");
+  if (!state.gameOn || state.phase === "over") return false;
+  if (state.mode === "online") return !!state.online && state.current === state.online.myColor;
+  return state.mode === "2p" || state.current === "blue";
+}
+function isMyOnlineTurn() {
+  return state.mode === "online" && !!state.online && state.current === state.online.myColor;
 }
 
 /* ================= controls ================= */
@@ -851,7 +1056,8 @@ function renderControls() {
       btn.addEventListener("click", () => { Snd.ensure(); humanRoll(); });
       controlsEl.appendChild(btn);
     } else {
-      const s = document.createElement("span"); s.className = "ctl-label"; s.textContent = "Computer is rolling…";
+      const s = document.createElement("span"); s.className = "ctl-label";
+      s.textContent = state.mode === "online" ? "Waiting for " + playerName(state.current) + " to roll…" : "Computer is rolling…";
       controlsEl.appendChild(s);
     }
     return;
@@ -873,16 +1079,22 @@ function renderControls() {
       seg.appendChild(cw); seg.appendChild(ccw);
       controlsEl.appendChild(seg);
 
-      const undo = document.createElement("button");
-      undo.className = "btn"; undo.type = "button"; undo.textContent = "Undo twist";
-      undo.disabled = state.undoStack.length === 0;
-      undo.addEventListener("click", undoTwist);
-      controlsEl.appendChild(undo);
+      if (state.mode !== "online") {
+        const undo = document.createElement("button");
+        undo.className = "btn"; undo.type = "button"; undo.textContent = "Undo twist";
+        undo.disabled = state.undoStack.length === 0;
+        undo.addEventListener("click", undoTwist);
+        controlsEl.appendChild(undo);
+      }
 
       const run = document.createElement("button");
       run.className = "btn primary"; run.type = "button"; run.textContent = "Run the belts ▶";
       run.addEventListener("click", () => { Snd.ensure(); runBelts(); });
       controlsEl.appendChild(run);
+    }
+    if (state.phase === "rotate" && !isHumanTurn() && state.mode === "online") {
+      const s = document.createElement("span"); s.className = "ctl-label"; s.textContent = "Waiting for " + playerName(state.current) + "…";
+      controlsEl.appendChild(s);
     }
     if (state.phase === "belts") {
       const s = document.createElement("span"); s.className = "ctl-label"; s.textContent = "Belts running…";
@@ -895,6 +1107,7 @@ function refreshAll() { renderPips(); setBanner(); renderControls(); refreshRota
 
 /* ================= turn flow ================= */
 function startGame(mode) {
+  if (state.online && mode !== "online") teardownOnline();
   state.gameId++;
   state.mode = mode;
   state.pool = {blue:8, red:8};
@@ -914,6 +1127,13 @@ function startGame(mode) {
   $("#menuOverlay").hidden = true;
   $("#diffOverlay").hidden = true;
   $("#winOverlay").hidden = true;
+  $("#twoPlayerOverlay").hidden = true;
+  $("#onlineMenuOverlay").hidden = true;
+  $("#hostOverlay").hidden = true;
+  $("#joinOverlay").hidden = true;
+  $("#lobbyOverlay").hidden = true;
+  setChatMode(false);
+  $("#roomBar").classList.remove("show");
   beginTurn();
 }
 
@@ -959,6 +1179,7 @@ async function rollDiceAnimated() {
 
 async function humanRoll() {
   if (state.busy || state.phase !== "roll") return;
+  if (state.mode === "online") { onlineSendAction({type: "roll"}); setMsg("Rolling on the server…"); return; }
   await rollDiceAnimated();
   state.phase = "rotate";
   log(bName(state.current) + " rolls " + state.dice[0] + " and " + state.dice[1] + ".");
@@ -985,7 +1206,13 @@ function onTileTap(x, y, cell) {
   if (reason) {
     cell.classList.remove("shake"); void cell.offsetWidth; cell.classList.add("shake");
     Snd.click();
-    setMsg(NAME[state.current] + " rolled " + state.dice.join(" + ") + ".", reason);
+    setMsg(playerName(state.current) + " rolled " + state.dice.join(" + ") + ".", reason);
+    return;
+  }
+  if (state.mode === "online") {
+    const dieIdx = spendDieFor(x, y);
+    if (dieIdx < 0) return;
+    onlineSendAction({type: "rotate", tile: y * 5 + x, dir: state.rotDir, value: state.dice[dieIdx]});
     return;
   }
   applyTwist(x, y, state.rotDir, true);
@@ -1073,6 +1300,7 @@ function simulateBelts(tiles, pkgs, counts) {
 
 async function runBelts() {
   if (state.busy || state.phase !== "rotate") return;
+  if (state.mode === "online") { onlineSendAction({type: "run"}); setMsg("Running the belts…"); return; }
   const gid = state.gameId;
   state.busy = true;
   state.phase = "belts";
@@ -1132,8 +1360,8 @@ async function runBelts() {
 function endGame(winner) {
   state.phase = "over";
   Snd.win();
-  log("<b>" + NAME[winner] + " wins!</b> All 8 packages delivered in " + state.round + " rounds.");
-  $("#winTitle").textContent = NAME[winner] + " wins!";
+  log("<b>" + escHtml(playerName(winner)) + " wins!</b> All 8 packages delivered in " + state.round + " rounds.");
+  $("#winTitle").textContent = playerName(winner) + " wins!";
   $("#winTitle").className = winner;
   $("#winDetail").textContent =
     (state.mode === "cpu"
@@ -1350,6 +1578,432 @@ function applyTwistCpu(m) {
   refreshAll();
 }
 
+/* ================= online play ================= */
+const ONLINE_SERVER = "https://conveyor-chaos-rooms.johndavidwagner91.workers.dev";
+const ONLINE_WS = "wss://conveyor-chaos-rooms.johndavidwagner91.workers.dev";
+let toastTimer = null;
+
+function showToast(msg) {
+  const t = $("#onlineToast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3400);
+}
+function inviteLink() {
+  if (!state.online) return "";
+  return location.origin + location.pathname + "?room=" + state.online.code;
+}
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); showToast(okMsg || "Copied!"); return; }
+  catch (e) { /* fall through to the legacy path */ }
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast(okMsg || "Copied!"); }
+  catch (e) { showToast("Copy this link: " + text); }
+  ta.remove();
+}
+function setChatMode(on) {
+  $("#logPanel").classList.toggle("chatMode", !!on);
+  $("#logTitle").textContent = on ? "Chat" : "Warehouse log";
+}
+function addChatLine(from, text) {
+  const li = document.createElement("li");
+  li.className = "chatMsg";
+  const nm = document.createElement("span");
+  nm.className = "chatName " + (from && from.color ? from.color : "");
+  nm.textContent = (from && from.name ? from.name : "Player") + ": ";
+  li.appendChild(nm);
+  li.appendChild(document.createTextNode(String(text == null ? "" : text)));
+  logEl.prepend(li);
+  while (logEl.children.length > 60) logEl.lastChild.remove();
+}
+function exposeOnlineState() {
+  if (state.mode === "online" && state.online) {
+    window.__ccOnlineState = {
+      code: state.online.code,
+      myColor: state.online.myColor,
+      isHost: !!state.online.isHost,
+      players: (state.online.players || []).map(p => ({name: p.name, color: p.color, isHost: !!p.isHost, connected: p.connected !== false})),
+      serverPhase: state.online.serverPhase,
+      phase: state.phase,
+      turn: state.current,
+      tiles: state.tiles.map(t => ({...t})),
+      pkgs: state.pkgs.map(p => ({id: p.id, color: p.color, x: p.x, y: p.y})),
+      pool: {...state.pool},
+      delivered: {...state.delivered},
+      dice: [...state.dice],
+      spent: [...state.spent],
+      round: state.round
+    };
+  } else if (window.__ccOnlineState) {
+    delete window.__ccOnlineState;
+  }
+}
+function snapshotState() {
+  return {
+    tiles: state.tiles.map(t => ({...t})),
+    pkgs: state.pkgs.map(p => ({id: p.id, color: p.color, x: p.x, y: p.y})),
+    pool: {...state.pool}, delivered: {...state.delivered},
+    current: state.current, round: state.round,
+    dice: [...state.dice], spent: [...state.spent],
+    phase: state.phase, nextId: state.nextId
+  };
+}
+function applySnapshot(snap) {
+  if (!snap || !Array.isArray(snap.tiles) || snap.tiles.length !== 25) return false;
+  state.tiles = snap.tiles.map(t => ({...t}));
+  state.pkgs = (snap.pkgs || []).map(p => ({id: p.id, color: p.color, x: p.x, y: p.y, visited: new Set()}));
+  state.pool = {...snap.pool}; state.delivered = {...snap.delivered};
+  state.current = snap.current || state.current;
+  state.round = snap.round || state.round;
+  state.dice = Array.isArray(snap.dice) ? [...snap.dice] : [];
+  state.spent = Array.isArray(snap.spent) ? [...snap.spent] : [false, false];
+  state.phase = snap.phase || "roll";
+  if (snap.nextId) state.nextId = snap.nextId;
+  state.gameOn = true;
+  renderBoard(); renderTokens(); refreshAll();
+  return true;
+}
+function onlineSend(obj) {
+  const o = state.online;
+  if (o && o.ws && o.ws.readyState === WebSocket.OPEN) {
+    try { o.ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+  return false;
+}
+function onlineSendAction(obj) { return onlineSend(obj); }
+function sendSnapshot() {
+  if (state.mode !== "online" || !state.online) return;
+  onlineSend({type: "snapshot", state: snapshotState(), seq: state.online.seq || 0});
+}
+function teardownOnline() {
+  const o = state.online;
+  if (o) {
+    o.intentionalClose = true;
+    if (o.reconnectTimer) clearTimeout(o.reconnectTimer);
+    if (o.pingTimer) clearInterval(o.pingTimer);
+    if (o.ws) { try { o.ws.close(); } catch (e) {} }
+  }
+  state.online = null;
+  setChatMode(false);
+  $("#roomBar").classList.remove("show");
+  $("#lobbyOverlay").hidden = true;
+  exposeOnlineState();
+}
+function renderLobby() {
+  const o = state.online;
+  if (!o) return;
+  $("#lobbyCode").textContent = o.code || "------";
+  const wrap = $("#lobbyPlayers");
+  wrap.innerHTML = "";
+  const players = o.players || [];
+  if (players.length === 0) {
+    const d = document.createElement("p");
+    d.className = "waitingTxt"; d.textContent = "Connecting…";
+    wrap.appendChild(d);
+  }
+  for (const p of players) {
+    const row = document.createElement("div"); row.className = "playerRow";
+    const dot = document.createElement("span"); dot.className = "pdot " + p.color;
+    const nm = document.createElement("span"); nm.className = "pname2";
+    nm.textContent = (p.name && String(p.name).trim()) ? String(p.name).trim() : NAME[p.color];
+    const tags = document.createElement("span");
+    const conn = document.createElement("span"); conn.className = "connDot" + (p.connected === false ? "" : " on");
+    const ct = document.createElement("span"); ct.className = "connTxt";
+    ct.textContent = (p.isHost ? "Host · " : "") + (p.connected === false ? "Disconnected" : "Connected");
+    tags.appendChild(conn); tags.appendChild(document.createTextNode(" ")); tags.appendChild(ct);
+    row.appendChild(dot); row.appendChild(nm); row.appendChild(tags);
+    wrap.appendChild(row);
+  }
+  const connectedCount = players.filter(p => p.connected !== false).length;
+  const inLobby = o.serverPhase !== "playing" && state.phase !== "over";
+  $("#btnStartOnline").hidden = !(o.isHost && inLobby && connectedCount >= 2);
+  $("#lobbyWait").hidden = !(!o.isHost && inLobby && connectedCount >= 2);
+  $("#lobbyStatus").textContent =
+    state.phase === "over" ? "Game over — thanks for playing!" :
+    !inLobby ? "Game in progress." :
+    connectedCount >= 2 ? "Both players are in — ready to play!" :
+    o.isHost ? "Share the code or invite link — waiting for your opponent to join…" :
+               "You're in! Waiting for the host to start…";
+  const rb = $("#roomBar");
+  rb.classList.toggle("show", true);
+  $("#roomBarCode").textContent = o.code || "";
+  const me = players.find(p => p.color === o.myColor);
+  const connEl = $("#roomBarConn");
+  const myConn = o.ws && o.ws.readyState === WebSocket.OPEN;
+  connEl.textContent = myConn ? "Connected" : "Reconnecting…";
+  connEl.className = "connTag " + (myConn ? "on" : "off");
+  renderPips();
+  exposeOnlineState();
+}
+function connectOnline(code, name) {
+  const prev = state.online;
+  const session = {
+    code, myName: name || "", myColor: null, isHost: false,
+    playerId: (prev && prev.playerId) || (crypto.randomUUID ? crypto.randomUUID() : "p-" + Date.now() + "-" + Math.floor(Math.random() * 1e9)),
+    players: [], seq: 0, serverPhase: "lobby", ws: null,
+    intentionalClose: false, reconnectTimer: null, pingTimer: null, welcomed: false
+  };
+  state.online = session;
+  state.mode = "online";
+  setChatMode(true);
+  openSocket(session);
+  renderLobby();
+}
+function openSocket(session) {
+  if (session.pingTimer) clearInterval(session.pingTimer);
+  const ws = new WebSocket(ONLINE_WS + "/api/rooms/" + encodeURIComponent(session.code) + "/ws");
+  session.ws = ws;
+  ws.addEventListener("open", () => {
+    onlineSend({type: "join", name: session.myName, playerId: session.playerId});
+    session.pingTimer = setInterval(() => onlineSend({type: "ping"}), 25000);
+    renderLobby();
+  });
+  ws.addEventListener("message", (ev) => {
+    let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    handleOnlineMessage(msg);
+  });
+  ws.addEventListener("close", () => {
+    if (session.pingTimer) clearInterval(session.pingTimer);
+    if (state.online !== session || session.intentionalClose) return;
+    showToast("Connection dropped — reconnecting…");
+    renderLobby();
+    session.reconnectTimer = setTimeout(() => {
+      if (state.online === session && !session.intentionalClose) openSocket(session);
+    }, 2500);
+  });
+  ws.addEventListener("error", () => { /* the close handler drives reconnect */ });
+}
+function handleOnlineMessage(msg) {
+  const o = state.online;
+  if (!o || !msg || !msg.type) return;
+  if (typeof msg.seq === "number") o.seq = msg.seq;
+  switch (msg.type) {
+    case "welcome": {
+      o.welcomed = true;
+      if (msg.you) {
+        o.myColor = msg.you.color; o.isHost = !!msg.you.isHost;
+        if (msg.you.name) o.myName = msg.you.name;
+      }
+      if (Array.isArray(msg.players)) o.players = msg.players;
+      if (msg.phase) o.serverPhase = msg.phase;
+      if (msg.turn) state.current = msg.turn;
+      if (msg.dice && msg.dice.d1 != null) {
+        state.dice = [msg.dice.d1, msg.dice.d2];
+        state.spent = [false, false];
+        if (Array.isArray(msg.dice.used)) {
+          for (const v of msg.dice.used) {
+            const di = state.dice.findIndex((d, i) => !state.spent[i] && d === v);
+            if (di >= 0) state.spent[di] = true;
+          }
+        }
+      }
+      // Restore chat history (server sends oldest first; the panel shows newest on top)
+      if (Array.isArray(msg.chat) && msg.chat.length) {
+        for (let i = msg.chat.length - 1; i >= 0; i--) {
+          const c = msg.chat[i];
+          if (c && c.from) addChatLine(c.from, c.text);
+        }
+      }
+      let restored = false;
+      if (msg.snapshot) {
+        state.mode = "online";
+        restored = applySnapshot(msg.snapshot);
+        if (restored) {
+          state.gameOn = true;
+          $("#lobbyOverlay").hidden = true;
+          log(bName(o.myColor || "blue") + " reconnected — game restored.");
+        }
+      }
+      if (restored && msg.phase === "over") {
+        const winner = state.delivered.blue >= 8 ? "blue" : (state.delivered.red >= 8 ? "red" : null);
+        if (winner && state.phase !== "over") endGame(winner);
+      }
+      if (!restored && msg.phase === "playing" && msg.seed != null) {
+        onlineBeginFromSeed(msg.seed);
+      } else if (!restored) {
+        $("#lobbyOverlay").hidden = false;
+      }
+      renderLobby();
+      refreshAll();
+      break;
+    }
+    case "players": {
+      if (Array.isArray(msg.players)) o.players = msg.players;
+      renderLobby(); refreshAll();
+      break;
+    }
+    case "start": {
+      o.serverPhase = "playing";
+      onlineBeginFromSeed(msg.seed);
+      if (isMyOnlineTurn()) setTimeout(() => maybeAutoLoad(), 400);
+      break;
+    }
+    case "action": applyOnlineAction(msg); break;
+    case "chat": addChatLine(msg.from, msg.text); break;
+    case "gameover": {
+      o.serverPhase = "over";
+      if (state.phase !== "over" && msg.winner) endGame(msg.winner);
+      renderLobby();
+      break;
+    }
+    case "error": showToast(msg.message || "That move was rejected by the server."); break;
+    case "pong": break;
+  }
+}
+function onlineBeginFromSeed(seed) {
+  state.gameId++;
+  state.mode = "online";
+  state.pool = {blue: 8, red: 8};
+  state.delivered = {blue: 0, red: 0};
+  state.pkgs = [];
+  state.current = "blue";
+  state.round = 1;
+  state.dice = []; state.spent = [false, false];
+  state.undoStack = [];
+  state.busy = false;
+  state.gameOn = true;
+  state.phase = "loading";
+  dealBoardSeeded(seed);
+  renderBoard();
+  renderTokens();
+  logEl.innerHTML = "";
+  setChatMode(true);
+  for (const id of ["#menuOverlay", "#diffOverlay", "#winOverlay", "#twoPlayerOverlay", "#onlineMenuOverlay", "#hostOverlay", "#joinOverlay", "#lobbyOverlay"]) $(id).hidden = true;
+  log("Online game started — identical floor dealt on both screens. " + bName("blue") + " loads first.");
+  setMsg("Loading the first package…");
+  renderLobby();
+  refreshAll();
+}
+function maybeAutoLoad() {
+  if (state.mode === "online" && state.gameOn && state.phase === "loading" && isMyOnlineTurn()) {
+    onlineSendAction({type: "load"});
+  }
+}
+function applyOnlineAction(msg) {
+  const o = state.online;
+  if (!o) return;
+  if (msg.action === "load") {
+    const color = state.current;
+    const dock = color === "blue" ? BLUE_DOCK : RED_DOCK;
+    if (state.pool[color] > 0) {
+      state.pool[color]--;
+      const pkg = {id: state.nextId++, color, x: dock.x, y: dock.y, visited: new Set()};
+      state.pkgs.push(pkg);
+      renderTokens(new Set([pkg.id]));
+      log(bName(color) + " loads a package onto the dock. (" + state.pool[color] + " left in the pool)");
+    } else {
+      log(bName(color) + " has no packages left to load — it's all on the belts now.");
+    }
+    state.phase = "roll";
+    setMsg(playerName(color) + " to roll.");
+    refreshAll();
+    sendSnapshot();
+  } else if (msg.action === "roll") {
+    if (msg.dice) { state.dice = [msg.dice.d1, msg.dice.d2]; }
+    state.spent = [false, false];
+    state.phase = "rotate";
+    Snd.roll();
+    log(bName(state.current) + " rolls " + state.dice[0] + " and " + state.dice[1] + ".");
+    afterRoll();
+    sendSnapshot();
+  } else if (msg.action === "rotate") {
+    const idx = msg.tile, x = idx % 5, y = Math.floor(idx / 5);
+    const tile = tileAt(x, y);
+    if (tile && tile.rot != null) {
+      tile.rot = (tile.rot + msg.dir + 4) % 4;
+      syncTileRot(x, y);
+    }
+    if (msg.dice) {
+      state.dice = [msg.dice.d1, msg.dice.d2];
+      if (Array.isArray(msg.dice.used)) {
+        // The server reports spent dice by VALUE (e.g. used:[6]) — mark one unspent die per used value.
+        state.spent = [false, false];
+        for (const v of msg.dice.used) {
+          const di = state.dice.findIndex((d, i) => !state.spent[i] && d === v);
+          if (di >= 0) state.spent[di] = true;
+        }
+      } else if (msg.value != null) {
+        const di = state.dice.findIndex((d, i) => !state.spent[i] && d === msg.value);
+        if (di >= 0) state.spent[di] = true;
+      }
+    }
+    Snd.rotate();
+    const what = tile ? (tile.kind === "load" ? "the " + NAME[tile.owner] + " dock" : "a " + tile.value + " tile") : "a tile";
+    log(bName(state.current) + " twists " + what + " " + (msg.dir === 1 ? "clockwise" : "counter-clockwise") + " (die: " + msg.value + ").");
+    if (isMyOnlineTurn()) {
+      const left = state.dice.filter((d, i) => !state.spent[i]);
+      if (left.length === 0) setMsg("Both dice spent. Run the belts when you're happy with the floor.");
+      else setMsg("One die left (" + left.join(", ") + ") — twist another tile, or run the belts.");
+    } else {
+      setMsg(playerName(state.current) + " is twisting tiles…");
+    }
+    refreshAll();
+    sendSnapshot();
+  } else if (msg.action === "run") {
+    onlineRunBelts(msg.nextTurn);
+  }
+}
+async function onlineRunBelts(nextTurn) {
+  if (state.busy) return;
+  const gid = state.gameId;
+  state.busy = true;
+  state.phase = "belts";
+  setMsg("Belts running — every package rides its own color…");
+  refreshAll();
+  for (const p of state.pkgs) p.visited = new Set([p.x + "," + p.y]);
+  const counts = {pool: state.pool, delivered: state.delivered};
+  const beforeDel = {...state.delivered}, beforePool = {...state.pool};
+  let ticks = 0;
+  while (ticks++ < 80) {
+    const changed = beltTick(state.pkgs, counts, state.tiles);
+    const goners = state.pkgs.filter(p => p.gone);
+    for (const p of goners) {
+      const el = tokensEl.querySelector('[data-pid="' + p.id + '"] .pkgimg');
+      if (el) el.classList.add(p.gone === "delivered" ? "delivered" : "lost");
+    }
+    if (goners.some(p => p.gone === "delivered")) Snd.deliver();
+    if (goners.some(p => p.gone === "pool")) Snd.lost();
+    renderTokens();
+    if (goners.length) await sleep(430);
+    if (gid !== state.gameId) return;
+    state.pkgs = state.pkgs.filter(p => !p.gone);
+    renderTokens();
+    if (!changed) break;
+    Snd.tick();
+    await sleep(300);
+    if (gid !== state.gameId) return;
+  }
+  for (const color of ["blue", "red"]) {
+    const d = state.delivered[color] - beforeDel[color];
+    const lost = state.pool[color] - beforePool[color];
+    if (d > 0) log(bName(color) + " delivered " + d + " package" + (d > 1 ? "s" : "") + "! (" + state.delivered[color] + "/8)");
+    if (lost > 0) log(bName(color) + " lost " + lost + " package" + (lost > 1 ? "s" : "") + " off the belts — back to the pool.");
+  }
+  if (!Object.keys(beforeDel).some(c => state.delivered[c] !== beforeDel[c]) &&
+      !Object.keys(beforePool).some(c => state.pool[c] !== beforePool[c])) {
+    log("The belts run… and nothing budges. Head-on chevrons everywhere.");
+  }
+  state.busy = false;
+  const cur = state.current, opp = OTHER[cur];
+  if (state.delivered[cur] >= 8 || state.delivered[opp] >= 8) {
+    const winner = state.delivered[cur] >= 8 ? cur : opp;
+    sendSnapshot();
+    onlineSend({type: "win", winner});
+    endGame(winner);
+    return;
+  }
+  state.current = nextTurn || opp;
+  if (state.current === "blue") state.round++;
+  state.phase = "loading";
+  setMsg("Loading the next package…");
+  refreshAll();
+  sendSnapshot();
+  if (isMyOnlineTurn()) setTimeout(() => maybeAutoLoad(), 400);
+}
+
 /* ================= wiring ================= */
 $("#btnVsCpu").addEventListener("click", () => {
   Snd.ensure(); Snd.click();
@@ -1369,13 +2023,106 @@ document.querySelectorAll(".diffBtn").forEach(btn => {
     startGame("cpu");
   });
 });
-$("#btnVsHuman").addEventListener("click", () => { Snd.ensure(); Snd.click(); startGame("2p"); });
-$("#btnAgain").addEventListener("click", () => { Snd.ensure(); startGame(state.mode); });
-$("#btnWinMenu").addEventListener("click", () => { $("#winOverlay").hidden = true; $("#menuOverlay").hidden = false; state.gameOn = false; state.gameId++; state.phase = "menu"; state.busy = false; refreshAll(); setBanner(); });
+$("#btnVsHuman").addEventListener("click", () => {
+  Snd.ensure(); Snd.click();
+  $("#menuOverlay").hidden = true;
+  $("#twoPlayerOverlay").hidden = false;
+});
+$("#btnTwoBack").addEventListener("click", () => { Snd.click(); $("#twoPlayerOverlay").hidden = true; $("#menuOverlay").hidden = false; });
+$("#btnLocal2p").addEventListener("click", () => { Snd.ensure(); Snd.click(); startGame("2p"); });
+$("#btnOnline2p").addEventListener("click", () => { Snd.click(); $("#twoPlayerOverlay").hidden = true; $("#onlineMenuOverlay").hidden = false; });
+$("#btnOnlineBack").addEventListener("click", () => { Snd.click(); $("#onlineMenuOverlay").hidden = true; $("#twoPlayerOverlay").hidden = false; });
+$("#btnGoHost").addEventListener("click", () => { Snd.click(); $("#onlineMenuOverlay").hidden = true; $("#hostOverlay").hidden = false; });
+$("#btnGoJoin").addEventListener("click", () => { Snd.click(); $("#onlineMenuOverlay").hidden = true; $("#joinOverlay").hidden = false; });
+$("#btnHostBack").addEventListener("click", () => { Snd.click(); $("#hostOverlay").hidden = true; $("#onlineMenuOverlay").hidden = false; });
+$("#btnJoinBack").addEventListener("click", () => { Snd.click(); $("#joinOverlay").hidden = true; $("#onlineMenuOverlay").hidden = false; });
+$("#btnCreateRoom").addEventListener("click", async () => {
+  Snd.ensure(); Snd.click();
+  const name = $("#hostName").value.trim();
+  const err = $("#hostErr"); err.textContent = "";
+  const btn = $("#btnCreateRoom"); btn.disabled = true; btn.textContent = "Creating room…";
+  try {
+    const res = await fetch(ONLINE_SERVER + "/api/rooms", {method: "POST"});
+    if (!res.ok) throw new Error("server " + res.status);
+    const data = await res.json();
+    if (!data || !data.code) throw new Error("no code");
+    $("#hostOverlay").hidden = true;
+    $("#lobbyOverlay").hidden = false;
+    connectOnline(String(data.code).toUpperCase(), name);
+  } catch (e) {
+    err.textContent = "Couldn't create a room — check your connection and try again.";
+  }
+  btn.disabled = false; btn.textContent = "Create room";
+});
+$("#btnJoinRoom").addEventListener("click", async () => {
+  Snd.ensure(); Snd.click();
+  const name = $("#joinName").value.trim();
+  const code = $("#joinCode").value.trim().toUpperCase();
+  const err = $("#joinErr"); err.textContent = "";
+  if (code.length !== 6) { err.textContent = "Enter the 6-character room code from the host."; return; }
+  const btn = $("#btnJoinRoom"); btn.disabled = true; btn.textContent = "Checking room…";
+  try {
+    const res = await fetch(ONLINE_SERVER + "/api/rooms/" + encodeURIComponent(code) + "/status");
+    if (res.ok) {
+      const st = await res.json();
+      if (st && st.exists === false) { err.textContent = "That room doesn't exist — check the code and try again."; btn.disabled = false; btn.textContent = "Join room"; return; }
+    }
+  } catch (e) { /* if the check itself fails, still try the socket — it will report errors */ }
+  btn.disabled = false; btn.textContent = "Join room";
+  $("#joinOverlay").hidden = true;
+  $("#lobbyOverlay").hidden = false;
+  connectOnline(code, name);
+});
+$("#btnStartOnline").addEventListener("click", () => { Snd.ensure(); Snd.click(); onlineSend({type: "start"}); });
+$("#btnLeaveRoom").addEventListener("click", () => {
+  Snd.click();
+  teardownOnline();
+  state.gameId++; state.gameOn = false; state.phase = "menu"; state.busy = false;
+  if (state.mode === "online") state.mode = "2p";
+  $("#lobbyOverlay").hidden = true;
+  $("#menuOverlay").hidden = false;
+  refreshAll(); setBanner();
+});
+$("#btnCopyLink").addEventListener("click", () => copyText(inviteLink(), "Invite link copied!"));
+$("#btnCopyLink2").addEventListener("click", () => copyText(inviteLink(), "Invite link copied!"));
+$("#btnShareLink").addEventListener("click", async () => {
+  const link = inviteLink();
+  if (navigator.share) {
+    try { await navigator.share({title: "Conveyor Chaos", text: "Join my Conveyor Chaos game — room " + (state.online ? state.online.code : ""), url: link}); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  copyText(link, "Invite link copied!");
+});
+$("#btnShowPlayers").addEventListener("click", () => { renderLobby(); $("#lobbyOverlay").hidden = false; });
+$("#chatForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = $("#chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  if (onlineSend({type: "chat", text})) input.value = "";
+  else showToast("Not connected — message not sent.");
+});
+$("#btnAgain").addEventListener("click", () => {
+  Snd.ensure();
+  if (state.mode === "online") {
+    teardownOnline();
+    state.gameId++; state.gameOn = false; state.phase = "menu"; state.busy = false; state.mode = "2p";
+    $("#winOverlay").hidden = true;
+    $("#menuOverlay").hidden = false;
+    refreshAll(); setBanner();
+    showToast("Start a new room from 2 Players → Online for a rematch.");
+    return;
+  }
+  startGame(state.mode);
+});
+$("#btnWinMenu").addEventListener("click", () => { if (state.online) teardownOnline(); if (state.mode === "online") state.mode = "2p"; $("#winOverlay").hidden = true; $("#menuOverlay").hidden = false; state.gameOn = false; state.gameId++; state.phase = "menu"; state.busy = false; refreshAll(); setBanner(); });
 $("#btnMenu").addEventListener("click", () => {
   // Abandon the current game and return to the title screen
+  if (state.online) teardownOnline();
+  if (state.mode === "online") state.mode = "2p";
   state.gameId++; state.gameOn = false; state.phase = "menu"; state.busy = false;
   $("#winOverlay").hidden = true;
+  $("#lobbyOverlay").hidden = true;
   $("#menuOverlay").hidden = false;
   refreshAll(); setBanner();
 });
@@ -1402,6 +2149,17 @@ function syncDiffUI() {
 
 syncDiffUI();
 setBanner();
+// Invite link: ?room=CODE goes straight to the Join screen with the code prefilled.
+(function () {
+  try {
+    const code = new URLSearchParams(location.search).get("room");
+    if (code && code.trim()) {
+      $("#joinCode").value = code.trim().toUpperCase().slice(0, 6);
+      $("#menuOverlay").hidden = true;
+      $("#joinOverlay").hidden = false;
+    }
+  } catch (e) { /* no invite param — normal menu */ }
+})();
 </script>
   </body>
 </html>
