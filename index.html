@@ -34,9 +34,7 @@
   body{
     margin:0;color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased;
     font-family:"Public Sans",system-ui,-apple-system,Segoe UI,sans-serif;
-    background:
-      repeating-linear-gradient(90deg, transparent 0 118px, rgba(28,36,32,.045) 118px 119px),
-      linear-gradient(180deg,#f8f8f5, var(--wall));
+    background:linear-gradient(180deg,#f8f8f5, var(--wall));
     height:100dvh;display:flex;flex-direction:column;
   }
   a{color:inherit}
@@ -132,7 +130,7 @@
   .shelf-label b{color:var(--green);font-weight:600}
   .shelf-books{flex:1;min-height:0;display:flex;gap:3px;align-items:flex-end;justify-content:flex-start;padding:0 2px}
   /* open shelf space deliberately left for future games */
-  .empty-space{flex:1 1 auto;align-self:stretch;min-width:64px;margin:2px 0 0 10px;border:1.5px dashed rgba(28,36,32,.20);border-bottom:0;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(28,36,32,.06) 46px 48px)}
+  .empty-space{flex:1 1 auto;align-self:stretch;min-width:64px;margin:2px 0 0 10px;display:flex;align-items:center;justify-content:center}
   .empty-space span{font-family:"IBM Plex Mono",monospace;font-size:.55rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);text-align:center;padding:6px;line-height:1.7}
   @media(max-width:640px){.empty-space{min-width:34px;margin-left:6px}.empty-space span{font-size:.46rem;padding:3px}}
 
@@ -426,7 +424,7 @@ var EDITABLE_TEXT = {
   aboutButtonLabel: "About",
   aboutPopupHeading: "About IAmAcrena",
   aboutPopupText: "IAmAcrena is David Wagner — a tabletop-first game designer in Carthage, Mo., building dice, card, and board games at the kitchen table and shipping the digital versions from the same desk. Yahtzoku is the flagship.",
-  aboutPopupContactLine: "@iamacrena · iamacrena.com",
+  aboutPopupContactLine: "@iamacrena · iamacrena.com · yahtzoku.com",
   closeButtonLabel: "Close ✕"
 };
 
