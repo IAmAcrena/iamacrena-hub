@@ -2353,18 +2353,33 @@ $("#chatForm").addEventListener("submit", (e) => {
 });
 /* Keep the chat input visible above the on-screen keyboard: while it is
    focused and the visual viewport shrinks (keyboard up), size the app to
-   the visual viewport and scroll the input into view. */
+   the visual viewport and scroll the input into view if it is covered.
+   Keyboard detection compares the visual viewport against the height
+   recorded while the input was unfocused (the keyboard-closed height):
+   the old check (window.innerHeight - vv.height) only works where the
+   layout viewport does not resize (iOS). On Android Chrome the layout
+   viewport resizes too, but the visual viewport shrinks a few ms ahead
+   of it, so the old check spiked above its threshold mid-animation and
+   kb-open flickered on/off, yanking the focused input around and
+   scrolling while the keyboard was opening — which dismisses the
+   keyboard on Android. The baseline comparison is monotonic, so kb-open
+   engages exactly once per keyboard open/close on both platforms. */
 (function () {
   const input = $("#chatInput");
   if (!input || !window.visualViewport) return;
   const vv = window.visualViewport;
+  let fullH = vv.height;
   function syncKb() {
     const focused = document.activeElement === input;
-    const kbUp = focused && (window.innerHeight - vv.height > 80);
+    if (!focused) fullH = vv.height;
+    const kbUp = focused && (fullH - vv.height > 80);
     if (kbUp) {
       document.documentElement.style.setProperty("--vvh", vv.height + "px");
       document.body.classList.add("kb-open");
-      try { input.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+      const r = input.getBoundingClientRect();
+      if (r.bottom > vv.height + 1 || r.top < 0) {
+        try { input.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+      }
     } else {
       document.documentElement.style.removeProperty("--vvh");
       document.body.classList.remove("kb-open");
