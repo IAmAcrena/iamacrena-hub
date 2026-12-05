@@ -297,7 +297,7 @@
       #log li b.blue { color: var(--blue); }
       #log li b.red { color: var(--red); }
       #sideBtns { display: flex; gap: 8px; flex-wrap: wrap; flex: none; min-width: 0; max-width: 100%; }
-      #sideBtns .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+      #sideBtns .btn { flex: 1 1 0; min-width: 0; white-space: normal; text-align: center; line-height: 1.2; }
 
       /* ---------- overlays ---------- */
       .overlay {
@@ -310,6 +310,7 @@
       }
       .overlay[hidden] { display: none; }
       .sheet {
+        position: relative;
         background: var(--panel);
         color: var(--ink);
         border-radius: 18px;
@@ -322,6 +323,16 @@
         padding: 22px 22px 18px;
         margin: auto;
       }
+      .sheetClose {
+        position: absolute; top: 10px; right: 10px;
+        width: 40px; height: 40px; padding: 0;
+        border: 1px solid var(--line); border-radius: 50%;
+        background: var(--panel-2); color: var(--ink);
+        font-size: 1.45rem; line-height: 1; font-weight: 600;
+        display: grid; place-items: center; cursor: pointer;
+      }
+      .sheetClose:hover { filter: brightness(1.06); }
+      .sheetClose:active { transform: translateY(1px); }
       .sheet h1 { font-size: clamp(1.9rem, 8.5vw, 2.6rem); line-height: 1.02; font-weight: 700; }
       .sheet h1 .chaos { color: var(--accent); }
       .sheet h2 { font-size: 1.7rem; margin-bottom: 10px; }
@@ -403,7 +414,7 @@
         #sideCol .pstats { gap: 2px 8px; font-size: 0.78rem; flex-wrap: wrap; }
         #sideCol .pstats b { font-size: 0.88rem; }
         #sideBtns { grid-column: 1 / -1; gap: 6px; flex-wrap: nowrap; min-width: 0; }
-        #sideBtns .btn { padding: 6px 4px; font-size: 0.88rem; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        #sideBtns .btn { padding: 6px 4px; font-size: 0.88rem; flex: 1 1 0; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; }
         #logPanel { grid-column: 1 / -1; min-height: 0; min-width: 0; padding: 7px 10px; }
         #logPanel h3 { font-size: 0.9rem; margin-bottom: 3px; }
         #log { font-size: 0.85rem; min-width: 0; }
@@ -477,8 +488,8 @@
         #chatForm { flex-wrap: wrap; }
         #chatInput { flex: 1 1 100%; }
         #chatForm .btn { flex: 1 1 auto; }
-        #sideBtns { gap: 6px; }
-        #sideBtns .btn { padding: 6px 8px; font-size: 0.86rem; white-space: normal; }
+        #sideBtns { gap: 6px; flex-wrap: wrap; }
+        #sideBtns .btn { flex: 1 1 40%; padding: 6px 6px; font-size: 0.86rem; white-space: normal; overflow: visible; text-overflow: clip; }
         #logPanel { flex: 1 1 auto; min-height: 90px; padding: 7px 10px; display: flex; }
         #logPanel h3 { font-size: 0.9rem; margin-bottom: 3px; }
         #log { font-size: 0.84rem; }
@@ -755,6 +766,7 @@
     <!-- Lobby / Players window -->
     <div class="overlay" id="lobbyOverlay" hidden>
       <div class="sheet">
+        <button class="sheetClose" id="btnLobbyClose" type="button" aria-label="Close players window">&times;</button>
         <h2>Players</h2>
         <p class="sub" id="lobbyStatus">Waiting for players…</p>
         <div class="roomCodeBig" id="lobbyCode">------</div>
@@ -2323,6 +2335,15 @@ $("#btnShareLink").addEventListener("click", async () => {
   copyText(link, "Invite link copied!");
 });
 $("#btnShowPlayers").addEventListener("click", () => { renderLobby(); $("#lobbyOverlay").hidden = false; });
+/* Dismissing the Players window only hides the sheet — the online session
+   stays connected, and the Players button reopens it. "Leave room" is the
+   only control that ends the session. */
+function closeLobbySheet() { $("#lobbyOverlay").hidden = true; }
+$("#btnLobbyClose").addEventListener("click", () => { Snd.click(); closeLobbySheet(); });
+$("#lobbyOverlay").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeLobbySheet(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#lobbyOverlay").hidden) closeLobbySheet();
+});
 $("#chatForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const input = $("#chatInput");
