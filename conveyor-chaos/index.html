@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Conveyor Chaos</title>
@@ -53,8 +53,8 @@
         font-size: 16px;
         line-height: 1.45;
         -webkit-font-smoothing: antialiased;
-        height: 100dvh;
-        max-height: 100dvh;
+        height: var(--vvh, 100dvh);
+        max-height: var(--vvh, 100dvh);
         overflow: hidden;
         overscroll-behavior: none;
       }
@@ -69,8 +69,8 @@
         grid-template-columns: minmax(0, 1fr) 300px;
         gap: 12px;
         align-items: stretch;
-        height: 100dvh;
-        max-height: 100dvh;
+        height: var(--vvh, 100dvh);
+        max-height: var(--vvh, 100dvh);
         overflow: hidden;
       }
       #boardCol {
@@ -104,7 +104,7 @@
       #turnDot { width: 16px; height: 16px; border-radius: 50%; flex: none; background: var(--muted); box-shadow: inset 0 -3px 5px rgba(0,0,0,.25); }
       #turnDot.blue { background: var(--blue); }
       #turnDot.red { background: var(--red); }
-      #turnText { flex: 1; }
+      #turnText { flex: 1 1 auto; min-width: 0; }
       #roundLabel { color: var(--muted); font-weight: 500; font-size: 0.9rem; white-space: nowrap; }
 
       /* ---------- board ---------- */
@@ -224,7 +224,8 @@
       #phaseMsg { font-weight: 600; margin-bottom: 7px; min-height: 1.45em; }
       #phaseMsg .why { display: block; font-weight: 500; color: var(--accent-dark); font-size: 0.92rem; }
       @media (prefers-color-scheme: dark) { #phaseMsg .why { color: var(--gold); } }
-      #controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      #controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; max-width: 100%; }
+      #controls > * { min-width: 0; }
       .dice-row { display: flex; gap: 8px; align-items: center; }
       .die {
         width: 46px; height: 46px;
@@ -259,7 +260,8 @@
       .btn:disabled { opacity: 0.45; cursor: not-allowed; }
       .btn.primary { background: var(--accent); border-color: var(--accent-dark); color: var(--accent-ink); font-size: 1.05rem; padding: 11px 20px; }
       .btn.big { font-size: 1.12rem; padding: 13px 22px; width: 100%; }
-      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-width: 0; max-width: 100%; }
+      .seg button { min-width: 0; }
       .seg button {
         border: none; background: var(--panel-2); color: var(--ink);
         font-weight: 600; font-size: 0.95rem; padding: 9px 13px; cursor: pointer;
@@ -276,31 +278,36 @@
         padding: 10px 12px;
         transition: box-shadow 0.2s ease, border-color 0.2s ease;
         flex: none;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
       }
+      .pcard .phead { min-width: 0; }
       .pcard.active.blue { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
       .pcard.active.red { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); }
       .pcard .phead { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
       .pdot { width: 15px; height: 15px; border-radius: 4px; flex: none; box-shadow: inset 0 -3px 4px rgba(0,0,0,.25); }
       .pdot.blue { background: var(--blue); }
       .pdot.red { background: var(--red); }
-      .pname { font-family: "Barlow Condensed", sans-serif; font-size: 1.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; flex: 1; }
-      .ptag { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+      .pname { font-family: "Barlow Condensed", sans-serif; font-size: 1.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ptag { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; flex: 0 1 auto; min-width: 0; }
       .pips { display: flex; gap: 5px; margin: 4px 0 9px; }
       .pip8 { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); background: var(--panel-2); }
       .pip8.full.blue { background: var(--blue); border-color: var(--blue); }
       .pip8.full.red { background: var(--red); border-color: var(--red); }
-      .pstats { display: flex; gap: 16px; font-size: 0.92rem; color: var(--muted); font-weight: 500; }
+      .pstats { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.92rem; color: var(--muted); font-weight: 500; min-width: 0; }
+      .pstats span { white-space: nowrap; }
       .pstats b { color: var(--ink); font-size: 1.02rem; }
 
-      #logPanel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+      #logPanel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; flex: 1 1 auto; min-height: 0; min-width: 0; max-width: 100%; display: flex; flex-direction: column; overflow: hidden; }
       #logPanel h3 { font-size: 1.05rem; margin-bottom: 6px; color: var(--muted); flex: none; }
       #log { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 0.92rem; overscroll-behavior: contain; }
-      #log li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+      #log li { padding: 4px 0; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; }
       #log li:last-child { border-bottom: none; }
       #log li b.blue { color: var(--blue); }
       #log li b.red { color: var(--red); }
-      #sideBtns { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
-      #sideBtns .btn { flex: 1; white-space: nowrap; }
+      #sideBtns { display: flex; gap: 8px; flex-wrap: wrap; flex: none; min-width: 0; max-width: 100%; }
+      #sideBtns .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 
       /* ---------- overlays ---------- */
       .overlay {
@@ -358,37 +365,139 @@
       #winTitle.blue { color: var(--blue); }
       #winTitle.red { color: var(--red); }
       .winBtns { display: grid; gap: 10px; margin-top: 16px; }
-      /* ---------- fit-to-screen: tablet / phone ---------- */
+      /* ---------- phones, portrait: the board owns the screen ----------
+         The board is sized off the screen WIDTH (not the leftover height),
+         and everything else is compacted so it can't squeeze the board:
+         slim banner, small hint text, mini player cards in one row, a
+         one-line room row, and the log in whatever space remains. */
       @media (max-width: 900px) {
+        #app { display: flex; flex-direction: column; padding: 6px; gap: 6px; width: 100%; max-width: 100vw; }
+        #boardCol { flex: none; min-width: 0; width: 100%; max-width: 100%; }
+        #turnBanner { min-height: 34px; padding: 5px 10px; margin-bottom: 6px; font-size: 0.92rem; }
+        #boardWrap {
+          container-type: normal;
+          flex: none;
+          width: min(100%, max(210px, calc(var(--vvh, 100dvh) - 345px)));
+          aspect-ratio: 1 / 1;
+          margin: 0 auto;
+          display: block;
+        }
+        #board { width: 100%; height: 100%; }
+        #tokens { left: 0; top: 0; transform: none; width: 100%; height: 100%; }
+        #actionBar { margin-top: 6px; padding: 7px 9px; }
+        #phaseMsg { font-size: 0.92rem; margin-bottom: 5px; }
+        #phaseMsg .why { font-size: 0.8rem; line-height: 1.3; }
+        #controls { gap: 7px; }
+        .die { width: 36px; height: 36px; padding: 6px; }
+        .btn { padding: 8px 12px; }
+        .btn.primary { padding: 9px 14px; font-size: 1rem; }
+        .seg button { padding: 7px 9px; font-size: 0.88rem; }
         #sideCol {
+          flex: 1 1 auto;
+          min-height: 0;
+          min-width: 0;
+          width: 100%;
+          max-width: 100%;
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          grid-template-rows: auto auto auto minmax(0, 1fr);
+          gap: 6px;
           overflow: hidden;
         }
-        #sideCol .pcard { padding: 8px 10px; }
-        #sideCol .phead { margin-bottom: 4px; }
-        #sideCol .pname { font-size: 1.1rem; }
-        #sideCol .pips { margin: 2px 0 5px; gap: 4px; }
-        #sideCol .pip8 { width: 16px; height: 16px; border-radius: 5px; }
-        #sideCol .pstats { gap: 8px; font-size: 0.8rem; flex-wrap: wrap; }
-        #sideCol .pstats b { font-size: 0.9rem; }
-        #sideBtns { grid-column: 1 / -1; }
-        #sideBtns .btn { padding: 7px 10px; font-size: 0.9rem; }
-        #logPanel { grid-column: 1 / -1; max-height: 92px; padding: 7px 10px; }
-        #logPanel.chatMode { max-height: 168px; }
-        #logPanel h3 { font-size: 0.92rem; margin-bottom: 3px; }
-        #log { font-size: 0.85rem; }
-        #turnBanner { font-size: 0.94rem; }
-        #actionBar { padding: 8px 10px; }
-        #phaseMsg { font-size: 0.94rem; }
-        .die { width: 40px; height: 40px; }
-        .btn { padding: 8px 12px; }
-        .btn.primary { padding: 9px 16px; }
+        #sideCol > * { min-width: 0; max-width: 100%; }
+        #sideCol .pcard { padding: 6px 9px; min-width: 0; }
+        #sideCol .phead { margin-bottom: 2px; gap: 6px; flex-wrap: wrap; row-gap: 2px; }
+        #sideCol .pname { font-size: 1.05rem; }
+        #sideCol .ptag { font-size: 0.66rem; line-height: 1.15; text-align: right; letter-spacing: 0.03em; margin-left: auto; }
+        #sideCol .pips { display: none; }
+        #sideCol .pstats { gap: 2px 8px; font-size: 0.78rem; flex-wrap: wrap; }
+        #sideCol .pstats b { font-size: 0.88rem; }
+        #roomBar { grid-column: 1 / -1; padding: 5px 9px; flex-wrap: wrap; font-size: 0.88rem; min-width: 0; }
+        #roomBar .btn { padding: 5px 10px; font-size: 0.85rem; flex: 0 1 auto; }
+        #btnCopyLink2 { display: none; } /* the same invite link lives in the Players window */
+        #sideBtns { grid-column: 1 / -1; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+        #sideBtns .btn { padding: 6px 4px; font-size: 0.88rem; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        #logPanel { grid-column: 1 / -1; min-height: 0; min-width: 0; padding: 7px 10px; }
+        #logPanel h3 { font-size: 0.9rem; margin-bottom: 3px; }
+        #log { font-size: 0.85rem; min-width: 0; }
+        #chatInput { font-size: 16px; padding: 8px 10px; }
+        #chatForm { gap: 6px; }
+        #chatForm .btn { padding: 8px 12px; }
       }
       @media (max-width: 900px) and (max-height: 700px) {
         #logPanel { display: none; }
+        #logPanel.chatMode { display: flex; max-height: 118px; }
+      }
+      /* ---------- chat above the board (portrait phones, online) ----------
+         JS moves #logPanel into #boardCol under the banner and tags <body>
+         .chatTop; the board gives up some width so banner + chat + board +
+         action bar + the side rows all fit the screen height. The panel is
+         the flexible piece — its message list shrinks and scrolls first. */
+      @media (max-width: 900px) and (orientation: portrait) {
+        body.chatTop #logPanel { flex: 0 1 auto; min-height: 84px; max-height: 148px; margin-bottom: 6px; }
+        body.chatTop #boardWrap { width: min(100%, max(200px, calc(var(--vvh, 100dvh) - 485px))); }
+      }
+      /* ---------- phones sideways: board on the left, panels beside it ----------
+         Banner across the top, board bottom-left sized off the screen
+         HEIGHT, dice + Run the belts in a column right of the board, and
+         the player / room / log column on the far right, scrollable. */
+      @media (orientation: landscape) and (max-height: 600px) {
+        #app {
+          display: grid;
+          grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr);
+          padding: 6px;
+          gap: 8px;
+        }
+        #boardCol {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          grid-template-rows: auto minmax(0, 1fr);
+          grid-template-areas: "banner banner" "board action";
+          gap: 6px;
+          min-height: 0;
+          min-width: 0;
+        }
+        #turnBanner { grid-area: banner; margin-bottom: 0; min-height: 32px; padding: 4px 10px; font-size: 0.9rem; }
+        #boardWrap {
+          grid-area: board;
+          container-type: normal;
+          width: min(calc(var(--vvh, 100dvh) - 56px), 48vw);
+          aspect-ratio: 1 / 1;
+          display: block;
+        }
+        #board { width: 100%; height: 100%; }
+        #tokens { left: 0; top: 0; transform: none; width: 100%; height: 100%; }
+        #actionBar { grid-area: action; margin-top: 0; padding: 7px 9px; overflow: hidden; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+        #phaseMsg { font-size: 0.88rem; margin-bottom: 5px; line-height: 1.3; flex: none; }
+        #phaseMsg .why { font-size: 0.76rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        #controls { gap: 6px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; align-content: flex-start; padding-bottom: 2px; }
+        #controls .btn.primary { position: sticky; bottom: 0; }
+        .die { width: 30px; height: 30px; padding: 5px; }
+        .btn { padding: 6px 10px; }
+        .btn.primary { padding: 7px 12px; font-size: 0.96rem; }
+        .seg button { padding: 5px 7px; font-size: 0.82rem; }
+        #sideCol { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; min-width: 0; }
+        #sideCol > * { min-width: 0; max-width: 100%; }
+        #sideCol .pcard { padding: 6px 9px; }
+        #sideCol .phead { margin-bottom: 2px; gap: 6px; flex-wrap: wrap; row-gap: 2px; }
+        #sideCol .pname { font-size: 1.05rem; }
+        #sideCol .ptag { font-size: 0.68rem; line-height: 1.15; text-align: right; margin-left: auto; }
         #sideCol .pips { display: none; }
+        #sideCol .pstats { gap: 2px 8px; font-size: 0.78rem; flex-wrap: wrap; }
+        #sideCol .pstats b { font-size: 0.88rem; }
+        #chatInput { font-size: 16px; }
+        #chatForm { flex-wrap: wrap; }
+        #chatInput { flex: 1 1 100%; }
+        #chatForm .btn { flex: 1 1 auto; }
+        #roomBar { padding: 5px 9px; font-size: 0.86rem; flex-wrap: wrap; }
+        #roomBar .btn { padding: 5px 9px; font-size: 0.83rem; }
+        #btnCopyLink2 { display: none; } /* the same invite link lives in the Players window */
+        #sideBtns { gap: 6px; }
+        #sideBtns .btn { padding: 6px 8px; font-size: 0.86rem; white-space: normal; }
+        #logPanel { flex: 1 1 auto; min-height: 90px; padding: 7px 10px; display: flex; }
+        #logPanel h3 { font-size: 0.9rem; margin-bottom: 3px; }
+        #log { font-size: 0.84rem; }
       }
       /* ---------- fit-to-screen: short desktop windows ---------- */
       @media (max-height: 760px) and (min-width: 901px) {
@@ -400,6 +509,29 @@
         .pip8 { width: 18px; height: 18px; }
         .die { width: 40px; height: 40px; }
         #logPanel { padding: 8px 10px; }
+      }
+      /* ---------- on-screen keyboard: keep the focused chat input visible ----------
+         JS sets --vvh to the visual viewport height and adds .kb-open to
+         <body> while the chat input is focused and the keyboard is up, so
+         the layout shrinks to the area above the keyboard instead of the
+         input being covered by it. */
+      @media (max-width: 900px) {
+        body.kb-open #boardWrap, body.kb-open #actionBar { display: none; }
+        body.kb-open #sideCol { flex: 1 1 auto; }
+        body.kb-open #logPanel, body.kb-open #logPanel.chatMode { display: flex !important; max-height: none; }
+      }
+      @media (orientation: landscape) and (max-height: 600px) {
+        body.kb-open #sideCol { overflow-y: auto; }
+        body.kb-open #logPanel { min-height: 0; }
+      }
+      /* Keyboard open with the chat above the board: the board column takes
+         exactly the space above the side rows, the chat panel flexes to fill
+         it, and the message list scrolls inside — so the input and Send sit
+         fully above the keyboard with no page scrolling involved. */
+      @media (max-width: 900px) and (orientation: portrait) {
+        body.kb-open.chatTop #boardCol { flex: 1 1 auto; min-height: 0; }
+        body.kb-open.chatTop #logPanel { flex: 1 1 auto; min-height: 0; max-height: none; margin-bottom: 0; }
+        body.kb-open.chatTop #sideCol { flex: none; }
       }
       /* ---------- online play ---------- */
       .field { display: block; margin: 12px 0; }
@@ -432,11 +564,13 @@
       #roomBar {
         background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
         padding: 8px 12px; display: none; align-items: center; gap: 8px; flex: none; flex-wrap: wrap;
+        min-width: 0; max-width: 100%;
       }
+      #roomBar > * { min-width: 0; }
       #roomBar.show { display: flex; }
       #roomBar .rc { font-weight: 700; letter-spacing: 0.14em; }
       #roomBar .btn { padding: 6px 11px; font-size: 0.88rem; }
-      #chatForm { display: none; gap: 8px; margin-top: 8px; flex: none; }
+      #chatForm { display: none; gap: 8px; margin-top: 8px; flex: none; min-width: 0; max-width: 100%; width: 100%; }
       #logPanel.chatMode #chatForm { display: flex; }
       #chatInput {
         flex: 1; min-width: 0; font: inherit; font-size: 0.95rem;
@@ -444,7 +578,7 @@
         background: var(--panel); color: var(--ink);
       }
       #chatInput:focus { outline: none; border-color: var(--accent); }
-      #chatForm .btn { padding: 9px 14px; }
+      #chatForm .btn { padding: 9px 14px; flex: none; min-width: 0; }
       #log li.chatMsg { border-bottom-style: solid; }
       #log li.aiChat { background: var(--red-soft); border-radius: 8px; padding: 5px 8px; border-bottom: none; margin-bottom: 4px; }
       #winChat { font-size: 1.05rem; font-weight: 600; margin-top: 10px; }
@@ -947,6 +1081,9 @@ function renderPips() {
 }
 
 function log(html) {
+  // Online, the panel is the player chat — it carries only messages the
+  // players type (addChatLine). Game events never post there.
+  if (state.mode === "online") return;
   const li = document.createElement("li");
   li.innerHTML = html;
   logEl.prepend(li);
@@ -1128,8 +1265,6 @@ function startGame(mode) {
   renderBoard();
   renderTokens();
   logEl.innerHTML = "";
-  log("New game dealt — fresh floor, one Void hiding out there. " + bName("blue") + " loads first." +
-      (mode === "cpu" ? " " + DIFFS[state.difficulty].name + " — " + DIFFS[state.difficulty].title + " runs red (" + DIFFS[state.difficulty].label + ")." : ""));
   if (mode === "cpu") aiSay("intro");
   $("#menuOverlay").hidden = true;
   $("#diffOverlay").hidden = true;
@@ -1156,9 +1291,6 @@ async function beginTurn() {
     const pkg = {id: state.nextId++, color, x: dock.x, y: dock.y, visited: new Set()};
     state.pkgs.push(pkg);
     renderTokens(new Set([pkg.id]));
-    log(bName(color) + " loads a package onto the dock. (" + state.pool[color] + " left in the pool)");
-  } else {
-    log(bName(color) + " has no packages left to load — it's all on the belts now.");
   }
   setMsg(NAME[color] + " to roll.");
   refreshAll();
@@ -1189,7 +1321,6 @@ async function humanRoll() {
   if (state.mode === "online") { onlineSendAction({type: "roll"}); setMsg("Rolling on the server…"); return; }
   await rollDiceAnimated();
   state.phase = "rotate";
-  log(bName(state.current) + " rolls " + state.dice[0] + " and " + state.dice[1] + ".");
   afterRoll();
 }
 
@@ -1200,8 +1331,7 @@ function afterRoll() {
     setMsg(NAME[state.current] + " rolled " + state.dice.join(" + ") + " — no tile on the floor answers to those dice.",
            "Nothing can twist. Run the belts when ready.");
   } else {
-    setMsg(NAME[state.current] + " rolled " + state.dice.join(" + ") + ". Tap a glowing tile to twist it 90°, then run the belts.",
-           "Each die twists one tile. Tiles holding only your opponent's packages are locked, and you can't rotate your opponent's LOAD HERE dock — tiles under your own packages can still twist.");
+    setMsg(NAME[state.current] + " rolled " + state.dice.join(" + ") + ". Tap a glowing tile to twist it 90°, then run the belts.");
   }
   refreshAll();
 }
@@ -1234,8 +1364,6 @@ function applyTwist(x, y, dir, byHuman) {
   state.spent[dieIdx] = true;
   syncTileRot(x, y);
   Snd.rotate();
-  const what = tile.kind === "load" ? "the " + NAME[tile.owner] + " dock" : "a " + tile.value + " tile";
-  log(bName(state.current) + " twists " + what + " " + (dir === 1 ? "clockwise" : "counter-clockwise") + " (die: " + state.dice[dieIdx] + ").");
   if (byHuman) {
     const left = state.dice.filter((d, i) => !state.spent[i]);
     if (left.length === 0) setMsg("Both dice spent. Run the belts when you're happy with the floor.");
@@ -1258,7 +1386,6 @@ function undoTwist() {
   state.spent[last.dieIdx] = false;
   syncTileRot(last.x, last.y);
   Snd.click();
-  log(bName(state.current) + " undoes a twist.");
   setMsg(NAME[state.current] + " rolled " + state.dice.join(" + ") + ". Tap a glowing tile to twist it.");
   refreshAll();
 }
@@ -1345,11 +1472,6 @@ async function runBelts() {
     if (d > 0) log(bName(color) + " delivered " + d + " package" + (d > 1 ? "s" : "") + "! (" + state.delivered[color] + "/8)");
     if (lost > 0) log(bName(color) + " lost " + lost + " package" + (lost > 1 ? "s" : "") + " off the belts — back to the pool.");
   }
-  if (!Object.keys(beforeDel).some(c => state.delivered[c] !== beforeDel[c]) &&
-      !Object.keys(beforePool).some(c => state.pool[c] !== beforePool[c])) {
-    log("The belts run… and nothing budges. Head-on chevrons everywhere.");
-  }
-
   // Table talk (vs computer only): the rival reacts to what the run just did.
   if (state.mode === "cpu") {
     const rDel = state.delivered.red - beforeDel.red, bDel = state.delivered.blue - beforeDel.blue;
@@ -1682,7 +1804,6 @@ async function cpuTurn() {
   await rollDiceAnimated();
   if (gid !== state.gameId) return;
   state.phase = "rotate";
-  log(bName("red") + " rolls " + state.dice[0] + " and " + state.dice[1] + ".");
   setMsg("Red rolled " + state.dice.join(" + ") + " and is eyeing the floor…");
   refreshAll();
   await sleep(state.difficulty === "master" ? 1050 : 750);
@@ -1693,8 +1814,7 @@ async function cpuTurn() {
     await sleep(560);
     if (gid !== state.gameId) return;
   }
-  if (moves.length === 0) log(bName("red") + " leaves the floor as it is.");
-  else {
+  if (moves.length > 0) {
     // Did those twists set something up? A blue package now routed off the
     // edge / into the Void, or a red package primed one clean run from home.
     const trapSet = state.pkgs.some(p => p.color === "blue" && routeCost(state.tiles, "blue", p.x, p.y) >= 30) ||
@@ -1718,8 +1838,6 @@ function applyTwistCpu(m) {
   state.spent[dieIdx] = true;
   syncTileRot(m.x, m.y);
   Snd.rotate();
-  const what = tile.kind === "load" ? "the " + NAME[tile.owner] + " dock" : "a " + tile.value + " tile";
-  log(bName("red") + " twists " + what + " " + (m.dir === 1 ? "clockwise" : "counter-clockwise") + " (die: " + state.dice[dieIdx] + ").");
   refreshAll();
 }
 
@@ -1754,7 +1872,27 @@ async function copyText(text, okMsg) {
 function setChatMode(on) {
   $("#logPanel").classList.toggle("chatMode", !!on);
   $("#logTitle").textContent = on ? "Chat" : "Warehouse log";
+  placeLogPanel();
 }
+/* On a portrait phone in an online game the chat sits above the board:
+   banner, chat, board, then the dice / Run the belts. The panel node is
+   moved under the turn banner for that layout and back to the end of the
+   side column everywhere else (landscape phones keep the side-by-side
+   arrangement, desktop keeps the side column). */
+const portraitPhoneMQ = window.matchMedia("(max-width: 900px) and (orientation: portrait)");
+function placeLogPanel() {
+  const panel = $("#logPanel");
+  const aboveBoard = panel.classList.contains("chatMode") && portraitPhoneMQ.matches;
+  if (aboveBoard) {
+    $("#boardCol").insertBefore(panel, $("#boardWrap"));
+    document.body.classList.add("chatTop");
+  } else {
+    $("#sideCol").appendChild(panel);
+    document.body.classList.remove("chatTop");
+  }
+}
+if (portraitPhoneMQ.addEventListener) portraitPhoneMQ.addEventListener("change", placeLogPanel);
+else if (portraitPhoneMQ.addListener) portraitPhoneMQ.addListener(placeLogPanel);
 function addChatLine(from, text) {
   const li = document.createElement("li");
   li.className = "chatMsg";
@@ -1961,7 +2099,6 @@ function handleOnlineMessage(msg) {
         if (restored) {
           state.gameOn = true;
           $("#lobbyOverlay").hidden = true;
-          log(bName(o.myColor || "blue") + " reconnected — game restored.");
         }
       }
       if (restored && msg.phase === "over") {
@@ -2020,7 +2157,6 @@ function onlineBeginFromSeed(seed) {
   logEl.innerHTML = "";
   setChatMode(true);
   for (const id of ["#menuOverlay", "#diffOverlay", "#winOverlay", "#twoPlayerOverlay", "#onlineMenuOverlay", "#hostOverlay", "#joinOverlay", "#lobbyOverlay"]) $(id).hidden = true;
-  log("Online game started — identical floor dealt on both screens. " + bName("blue") + " loads first.");
   setMsg("Loading the first package…");
   renderLobby();
   refreshAll();
@@ -2041,9 +2177,6 @@ function applyOnlineAction(msg) {
       const pkg = {id: state.nextId++, color, x: dock.x, y: dock.y, visited: new Set()};
       state.pkgs.push(pkg);
       renderTokens(new Set([pkg.id]));
-      log(bName(color) + " loads a package onto the dock. (" + state.pool[color] + " left in the pool)");
-    } else {
-      log(bName(color) + " has no packages left to load — it's all on the belts now.");
     }
     state.phase = "roll";
     setMsg(playerName(color) + " to roll.");
@@ -2054,7 +2187,6 @@ function applyOnlineAction(msg) {
     state.spent = [false, false];
     state.phase = "rotate";
     Snd.roll();
-    log(bName(state.current) + " rolls " + state.dice[0] + " and " + state.dice[1] + ".");
     afterRoll();
     sendSnapshot();
   } else if (msg.action === "rotate") {
@@ -2079,8 +2211,6 @@ function applyOnlineAction(msg) {
       }
     }
     Snd.rotate();
-    const what = tile ? (tile.kind === "load" ? "the " + NAME[tile.owner] + " dock" : "a " + tile.value + " tile") : "a tile";
-    log(bName(state.current) + " twists " + what + " " + (msg.dir === 1 ? "clockwise" : "counter-clockwise") + " (die: " + msg.value + ").");
     if (isMyOnlineTurn()) {
       const left = state.dice.filter((d, i) => !state.spent[i]);
       if (left.length === 0) setMsg("Both dice spent. Run the belts when you're happy with the floor.");
@@ -2129,10 +2259,6 @@ async function onlineRunBelts(nextTurn) {
     const lost = state.pool[color] - beforePool[color];
     if (d > 0) log(bName(color) + " delivered " + d + " package" + (d > 1 ? "s" : "") + "! (" + state.delivered[color] + "/8)");
     if (lost > 0) log(bName(color) + " lost " + lost + " package" + (lost > 1 ? "s" : "") + " off the belts — back to the pool.");
-  }
-  if (!Object.keys(beforeDel).some(c => state.delivered[c] !== beforeDel[c]) &&
-      !Object.keys(beforePool).some(c => state.pool[c] !== beforePool[c])) {
-    log("The belts run… and nothing budges. Head-on chevrons everywhere.");
   }
   state.busy = false;
   // Same initiator-wins rule online: on a simultaneous 8th delivery, the
@@ -2252,6 +2378,29 @@ $("#chatForm").addEventListener("submit", (e) => {
   if (onlineSend({type: "chat", text})) input.value = "";
   else showToast("Not connected — message not sent.");
 });
+/* Keep the chat input visible above the on-screen keyboard: while it is
+   focused and the visual viewport shrinks (keyboard up), size the app to
+   the visual viewport and scroll the input into view. */
+(function () {
+  const input = $("#chatInput");
+  if (!input || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  function syncKb() {
+    const focused = document.activeElement === input;
+    const kbUp = focused && (window.innerHeight - vv.height > 80);
+    if (kbUp) {
+      document.documentElement.style.setProperty("--vvh", vv.height + "px");
+      document.body.classList.add("kb-open");
+      try { input.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+    } else {
+      document.documentElement.style.removeProperty("--vvh");
+      document.body.classList.remove("kb-open");
+    }
+  }
+  vv.addEventListener("resize", syncKb);
+  input.addEventListener("focus", () => { syncKb(); setTimeout(syncKb, 250); setTimeout(syncKb, 600); });
+  input.addEventListener("blur", () => setTimeout(syncKb, 60));
+})();
 $("#btnAgain").addEventListener("click", () => {
   Snd.ensure();
   if (state.mode === "online") {
