@@ -89,23 +89,13 @@
         }
       }
 
-      /* ---------- turn banner ---------- */
-      #turnBanner {
-        display: flex; align-items: center; gap: 10px;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        padding: 7px 12px;
-        margin-bottom: 8px;
-        font-weight: 600;
-        min-height: 40px;
-        flex: none;
-      }
-      #turnDot { width: 16px; height: 16px; border-radius: 50%; flex: none; background: var(--muted); box-shadow: inset 0 -3px 5px rgba(0,0,0,.25); }
+      /* ---------- phase header (single turn display, inside the action bar) ---------- */
+      #phaseTop { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 7px; }
+      #turnDot { width: 14px; height: 14px; border-radius: 50%; flex: none; margin-top: 4px; background: var(--muted); box-shadow: inset 0 -3px 5px rgba(0,0,0,.25); }
       #turnDot.blue { background: var(--blue); }
       #turnDot.red { background: var(--red); }
-      #turnText { flex: 1 1 auto; min-width: 0; }
-      #roundLabel { color: var(--muted); font-weight: 500; font-size: 0.9rem; white-space: nowrap; }
+      #roundLabel { color: var(--muted); font-weight: 500; font-size: 0.9rem; white-space: nowrap; margin-left: auto; padding-left: 8px; }
+      #btnShowPlayers[hidden] { display: none !important; }
 
       /* ---------- board ---------- */
       #boardWrap {
@@ -221,7 +211,7 @@
         padding: 9px 12px;
         flex: none;
       }
-      #phaseMsg { font-weight: 600; margin-bottom: 7px; min-height: 1.45em; }
+      #phaseMsg { font-weight: 600; margin-bottom: 0; min-height: 1.45em; flex: 1 1 auto; min-width: 0; }
       #phaseMsg .why { display: block; font-weight: 500; color: var(--accent-dark); font-size: 0.92rem; }
       @media (prefers-color-scheme: dark) { #phaseMsg .why { color: var(--gold); } }
       #controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; max-width: 100%; }
@@ -368,16 +358,16 @@
       /* ---------- phones, portrait: the board owns the screen ----------
          The board is sized off the screen WIDTH (not the leftover height),
          and everything else is compacted so it can't squeeze the board:
-         slim banner, small hint text, mini player cards in one row, a
-         one-line room row, and the log in whatever space remains. */
+         small hint text, mini player cards in one row, and the log in
+         whatever space remains. */
       @media (max-width: 900px) {
         #app { display: flex; flex-direction: column; padding: 6px; gap: 6px; width: 100%; max-width: 100vw; }
         #boardCol { flex: none; min-width: 0; width: 100%; max-width: 100%; }
-        #turnBanner { min-height: 34px; padding: 5px 10px; margin-bottom: 6px; font-size: 0.92rem; }
+        #phaseTop { margin-bottom: 5px; }
         #boardWrap {
           container-type: normal;
           flex: none;
-          width: min(100%, max(210px, calc(var(--vvh, 100dvh) - 345px)));
+          width: min(100%, max(210px, calc(var(--vvh, 100dvh) - 305px)));
           aspect-ratio: 1 / 1;
           margin: 0 auto;
           display: block;
@@ -385,7 +375,7 @@
         #board { width: 100%; height: 100%; }
         #tokens { left: 0; top: 0; transform: none; width: 100%; height: 100%; }
         #actionBar { margin-top: 6px; padding: 7px 9px; }
-        #phaseMsg { font-size: 0.92rem; margin-bottom: 5px; }
+        #phaseMsg { font-size: 0.92rem; }
         #phaseMsg .why { font-size: 0.8rem; line-height: 1.3; }
         #controls { gap: 7px; }
         .die { width: 36px; height: 36px; padding: 6px; }
@@ -400,7 +390,7 @@
           max-width: 100%;
           display: grid;
           grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-          grid-template-rows: auto auto auto minmax(0, 1fr);
+          grid-template-rows: auto auto minmax(0, 1fr);
           gap: 6px;
           overflow: hidden;
         }
@@ -412,9 +402,6 @@
         #sideCol .pips { display: none; }
         #sideCol .pstats { gap: 2px 8px; font-size: 0.78rem; flex-wrap: wrap; }
         #sideCol .pstats b { font-size: 0.88rem; }
-        #roomBar { grid-column: 1 / -1; padding: 5px 9px; flex-wrap: wrap; font-size: 0.88rem; min-width: 0; }
-        #roomBar .btn { padding: 5px 10px; font-size: 0.85rem; flex: 0 1 auto; }
-        #btnCopyLink2 { display: none; } /* the same invite link lives in the Players window */
         #sideBtns { grid-column: 1 / -1; gap: 6px; flex-wrap: nowrap; min-width: 0; }
         #sideBtns .btn { padding: 6px 4px; font-size: 0.88rem; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
         #logPanel { grid-column: 1 / -1; min-height: 0; min-width: 0; padding: 7px 10px; }
@@ -429,18 +416,18 @@
         #logPanel.chatMode { display: flex; max-height: 118px; }
       }
       /* ---------- chat above the board (portrait phones, online) ----------
-         JS moves #logPanel into #boardCol under the banner and tags <body>
-         .chatTop; the board gives up some width so banner + chat + board +
+         JS moves #logPanel into #boardCol at the top and tags <body>
+         .chatTop; the board gives up some width so chat + board +
          action bar + the side rows all fit the screen height. The panel is
          the flexible piece — its message list shrinks and scrolls first. */
       @media (max-width: 900px) and (orientation: portrait) {
         body.chatTop #logPanel { flex: 0 1 auto; min-height: 84px; max-height: 148px; margin-bottom: 6px; }
-        body.chatTop #boardWrap { width: min(100%, max(200px, calc(var(--vvh, 100dvh) - 485px))); }
+        body.chatTop #boardWrap { width: min(100%, max(200px, calc(var(--vvh, 100dvh) - 445px))); }
       }
       /* ---------- phones sideways: board on the left, panels beside it ----------
-         Banner across the top, board bottom-left sized off the screen
-         HEIGHT, dice + Run the belts in a column right of the board, and
-         the player / room / log column on the far right, scrollable. */
+         Board on the left sized off the screen HEIGHT, dice + Run the
+         belts in a column right of the board, and the player / log
+         column on the far right, scrollable. */
       @media (orientation: landscape) and (max-height: 600px) {
         #app {
           display: grid;
@@ -452,24 +439,24 @@
         #boardCol {
           display: grid;
           grid-template-columns: auto minmax(0, 1fr);
-          grid-template-rows: auto minmax(0, 1fr);
-          grid-template-areas: "banner banner" "board action";
+          grid-template-rows: minmax(0, 1fr);
+          grid-template-areas: "board action";
           gap: 6px;
           min-height: 0;
           min-width: 0;
         }
-        #turnBanner { grid-area: banner; margin-bottom: 0; min-height: 32px; padding: 4px 10px; font-size: 0.9rem; }
         #boardWrap {
           grid-area: board;
           container-type: normal;
-          width: min(calc(var(--vvh, 100dvh) - 56px), 48vw);
+          width: min(calc(var(--vvh, 100dvh) - 18px), 48vw);
           aspect-ratio: 1 / 1;
           display: block;
         }
         #board { width: 100%; height: 100%; }
         #tokens { left: 0; top: 0; transform: none; width: 100%; height: 100%; }
         #actionBar { grid-area: action; margin-top: 0; padding: 7px 9px; overflow: hidden; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
-        #phaseMsg { font-size: 0.88rem; margin-bottom: 5px; line-height: 1.3; flex: none; }
+        #phaseTop { margin-bottom: 5px; flex: none; }
+        #phaseMsg { font-size: 0.88rem; line-height: 1.3; }
         #phaseMsg .why { font-size: 0.76rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         #controls { gap: 6px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; align-content: flex-start; padding-bottom: 2px; }
         #controls .btn.primary { position: sticky; bottom: 0; }
@@ -490,9 +477,6 @@
         #chatForm { flex-wrap: wrap; }
         #chatInput { flex: 1 1 100%; }
         #chatForm .btn { flex: 1 1 auto; }
-        #roomBar { padding: 5px 9px; font-size: 0.86rem; flex-wrap: wrap; }
-        #roomBar .btn { padding: 5px 9px; font-size: 0.83rem; }
-        #btnCopyLink2 { display: none; } /* the same invite link lives in the Players window */
         #sideBtns { gap: 6px; }
         #sideBtns .btn { padding: 6px 8px; font-size: 0.86rem; white-space: normal; }
         #logPanel { flex: 1 1 auto; min-height: 90px; padding: 7px 10px; display: flex; }
@@ -501,9 +485,8 @@
       }
       /* ---------- fit-to-screen: short desktop windows ---------- */
       @media (max-height: 760px) and (min-width: 901px) {
-        #turnBanner { min-height: 36px; padding: 5px 10px; margin-bottom: 6px; }
         #actionBar { margin-top: 6px; padding: 7px 10px; }
-        #phaseMsg { margin-bottom: 5px; }
+        #phaseTop { margin-bottom: 5px; }
         .pcard { padding: 8px 10px; }
         .pips { margin: 2px 0 5px; }
         .pip8 { width: 18px; height: 18px; }
@@ -561,15 +544,6 @@
       .connDot.on { background: #2e9e4f; }
       .connTxt { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
       .waitingTxt { color: var(--muted); font-weight: 600; text-align: center; margin: 10px 0; }
-      #roomBar {
-        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-        padding: 8px 12px; display: none; align-items: center; gap: 8px; flex: none; flex-wrap: wrap;
-        min-width: 0; max-width: 100%;
-      }
-      #roomBar > * { min-width: 0; }
-      #roomBar.show { display: flex; }
-      #roomBar .rc { font-weight: 700; letter-spacing: 0.14em; }
-      #roomBar .btn { padding: 6px 11px; font-size: 0.88rem; }
       #chatForm { display: none; gap: 8px; margin-top: 8px; flex: none; min-width: 0; max-width: 100%; width: 100%; }
       #logPanel.chatMode #chatForm { display: flex; }
       #chatInput {
@@ -594,9 +568,7 @@
         z-index: 60; max-width: calc(100vw - 24px); text-align: center;
       }
       #onlineToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-      .connTag { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-      .connTag.on { color: #2e9e4f; }
-      .connTag.off { color: var(--red); }
+
       @media (prefers-reduced-motion: reduce) {
         .cell img, .tok { transition: none; }
         .cell.can-rotate::after { animation: none; }
@@ -607,17 +579,16 @@
   <body>
     <div id="app">
       <section id="boardCol">
-        <div id="turnBanner">
-          <span id="turnDot"></span>
-          <span id="turnText">Setting up the warehouse…</span>
-          <span id="roundLabel"></span>
-        </div>
         <div id="boardWrap">
           <div id="board" aria-label="Conveyor Chaos board"></div>
           <div id="tokens"></div>
         </div>
         <div id="actionBar">
-          <div id="phaseMsg">Pick a game mode to start.</div>
+          <div id="phaseTop">
+            <span id="turnDot"></span>
+            <div id="phaseMsg">Pick a game mode to start.</div>
+            <span id="roundLabel"></span>
+          </div>
           <div id="controls"></div>
         </div>
       </section>
@@ -641,16 +612,11 @@
             <span>On belts <b id="on-red">0</b></span>
           </div>
         </div>
-        <div id="roomBar">
-          <span>Room <span class="rc" id="roomBarCode"></span></span>
-          <span class="connTag on" id="roomBarConn">Connected</span>
-          <button class="btn" id="btnShowPlayers" type="button" style="margin-left:auto">Players</button>
-          <button class="btn" id="btnCopyLink2" type="button">Copy invite link</button>
-        </div>
         <div id="sideBtns">
           <button class="btn" id="btnRules" type="button">How to play</button>
           <button class="btn" id="btnSound" type="button">Sound: on</button>
           <button class="btn" id="btnMenu" type="button">Main menu</button>
+          <button class="btn" id="btnShowPlayers" type="button" hidden>Players</button>
         </div>
         <div id="logPanel">
           <h3 id="logTitle">Warehouse log</h3>
@@ -1104,17 +1070,12 @@ function escHtml(s) {
 function bName(color) { return '<b class="' + color + '">' + escHtml(playerName(color)) + "</b>"; }
 
 function setBanner() {
+  // Single turn display lives in the action bar: the phase message carries
+  // whose turn it is; here we only keep its dot colour and the round number.
   const dot = $("#turnDot");
-  dot.className = state.gameOn ? state.current : "";
-  dot.id = "turnDot";
-  if (!state.gameOn) { $("#turnText").textContent = "Setting up the warehouse…"; $("#roundLabel").textContent = ""; return; }
-  if (state.phase === "over") { $("#turnText").textContent = "Game over"; }
-  else if (state.mode === "online" && state.online) {
-    const mine = state.current === state.online.myColor;
-    $("#turnText").textContent = playerName(state.current) + "'s turn" + (mine ? " — your move" : " — waiting for them");
-  }
-  else $("#turnText").textContent = (state.mode === "cpu" && state.current === "red" ? DIFFS[state.difficulty].name : NAME[state.current]) + "'s turn" + (state.mode === "cpu" && state.current === "red" ? " — computer is playing" : "");
-  $("#roundLabel").textContent = "Round " + state.round;
+  if (dot) { dot.className = state.gameOn ? state.current : ""; dot.id = "turnDot"; }
+  const rl = $("#roundLabel");
+  if (rl) rl.textContent = state.gameOn ? "Round " + state.round : "";
 }
 
 function setMsg(html, why) {
@@ -1275,7 +1236,7 @@ function startGame(mode) {
   $("#joinOverlay").hidden = true;
   $("#lobbyOverlay").hidden = true;
   setChatMode(false);
-  $("#roomBar").classList.remove("show");
+  { const pb = $("#btnShowPlayers"); if (pb) pb.hidden = true; }
   beginTurn();
 }
 
@@ -1875,10 +1836,10 @@ function setChatMode(on) {
   placeLogPanel();
 }
 /* On a portrait phone in an online game the chat sits above the board:
-   banner, chat, board, then the dice / Run the belts. The panel node is
-   moved under the turn banner for that layout and back to the end of the
-   side column everywhere else (landscape phones keep the side-by-side
-   arrangement, desktop keeps the side column). */
+   chat, board, then the dice / Run the belts. The panel node is
+   moved to the top of the board column for that layout and back to the
+   end of the side column everywhere else (landscape phones keep the
+   side-by-side arrangement, desktop keeps the side column). */
 const portraitPhoneMQ = window.matchMedia("(max-width: 900px) and (orientation: portrait)");
 function placeLogPanel() {
   const panel = $("#logPanel");
@@ -1973,7 +1934,7 @@ function teardownOnline() {
   }
   state.online = null;
   setChatMode(false);
-  $("#roomBar").classList.remove("show");
+  { const pb = $("#btnShowPlayers"); if (pb) pb.hidden = true; }
   $("#lobbyOverlay").hidden = true;
   exposeOnlineState();
 }
@@ -2012,14 +1973,7 @@ function renderLobby() {
     connectedCount >= 2 ? "Both players are in — ready to play!" :
     o.isHost ? "Share the code or invite link — waiting for your opponent to join…" :
                "You're in! Waiting for the host to start…";
-  const rb = $("#roomBar");
-  rb.classList.toggle("show", true);
-  $("#roomBarCode").textContent = o.code || "";
-  const me = players.find(p => p.color === o.myColor);
-  const connEl = $("#roomBarConn");
-  const myConn = o.ws && o.ws.readyState === WebSocket.OPEN;
-  connEl.textContent = myConn ? "Connected" : "Reconnecting…";
-  connEl.className = "connTag " + (myConn ? "on" : "off");
+  { const pb = $("#btnShowPlayers"); if (pb) pb.hidden = false; }
   renderPips();
   exposeOnlineState();
 }
@@ -2360,7 +2314,6 @@ $("#btnLeaveRoom").addEventListener("click", () => {
   refreshAll(); setBanner();
 });
 $("#btnCopyLink").addEventListener("click", () => copyText(inviteLink(), "Invite link copied!"));
-$("#btnCopyLink2").addEventListener("click", () => copyText(inviteLink(), "Invite link copied!"));
 $("#btnShareLink").addEventListener("click", async () => {
   const link = inviteLink();
   if (navigator.share) {
