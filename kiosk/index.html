@@ -111,7 +111,11 @@
       linear-gradient(160deg, #1d4638, #122a21);
     background-size: auto, 18px 18px, auto;
   }
-  #diceResult { text-align:center; min-height:230px; display:flex; align-items:center; justify-content:center; }
+  #diceStage { position:relative; }
+  #speedLines { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+  #diceStage.rolling #speedLines { animation: speedflash .55s ease-out; }
+  @keyframes speedflash { 0% {opacity:0;} 25% {opacity:.9;} 70% {opacity:.55;} 100% {opacity:0;} }
+  #diceResult { position:relative; text-align:center; min-height:230px; display:flex; align-items:center; justify-content:center; }
   #diceResult svg { margin:0 6px; }
   #diceDetail { text-align:center; font-size:24px; color:#e8c877; min-height:34px; margin-bottom:14px; }
   @keyframes tumble {
@@ -210,7 +214,7 @@
   <section id="view-dice" class="view">
     <div class="panel">
       <h2>&#127922; Dice</h2>
-      <div id="diceResult"></div>
+      <div id="diceStage"><svg id="speedLines" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice"></svg><div id="diceResult"></div></div>
       <div id="diceDetail">Tap a die to roll</div>
       <div class="row" id="diceButtons"></div>
       <div class="row" style="margin-top:12px">
@@ -337,7 +341,7 @@ function roughPath(pts){
   var d='',i,n=pts.length;
   for(i=0;i<n;i++){
     var a=pts[i], b=pts[(i+1)%n];
-    var mx=(a[0]+b[0])/2 + ((i%2)?2.2:-2.2), my=(a[1]+b[1])/2 + ((i%3)-1)*2.4;
+    var mx=(a[0]+b[0])/2 + ((i%2)?3.8:-3.8), my=(a[1]+b[1])/2 + ((i%3)-1)*4.2;
     if(i===0) d+='M'+a[0]+','+a[1];
     d+=' Q'+mx.toFixed(1)+','+my.toFixed(1)+' '+b[0]+','+b[1];
   }
@@ -365,6 +369,10 @@ function dieSVG(sides,value,size,dim){
     +'<g clip-path="url(#cp'+id+')">'
     +'<path d="M4,58 Q50,44 96,56 L96,100 L4,100 Z" fill="url(#tone'+id+')" opacity=".55"/>'
     +'<path d="M58,96 L96,58 M70,96 L96,70 M82,96 L96,82" stroke="rgba(35,32,58,.35)" stroke-width="2" stroke-linecap="round"/>'
+    +'<ellipse cx="30" cy="30" rx="34" ry="24" fill="url(#wash'+id+')" transform="rotate(-18 30 30)"/>'
+    +'<ellipse cx="74" cy="72" rx="30" ry="22" fill="url(#wash2'+id+')" transform="rotate(14 74 72)"/>'
+    +'<circle cx="18" cy="66" r="3" fill="'+c[1]+'" opacity=".5"/><circle cx="84" cy="24" r="2.4" fill="'+c[1]+'" opacity=".5"/>'
+    +'<circle cx="66" cy="14" r="1.8" fill="'+c[1]+'" opacity=".45"/><circle cx="24" cy="84" r="2" fill="'+c[1]+'" opacity=".45"/>'
     +'</g>';
   if(sides===20)
     shape+='<path d="M50,25 Q74,62 73,63 Q50,66 27,63 Q38,42 50,25 Z" fill="rgba(255,255,255,.38)" stroke="#23203a" stroke-width="2.6" stroke-linejoin="round"/>'
@@ -399,15 +407,27 @@ function dieSVG(sides,value,size,dim){
     +'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'
     +'<stop offset="0%" stop-color="'+c[0]+'"/><stop offset="100%" stop-color="'+c[1]+'"/></linearGradient>'
     +'<pattern id="tone'+id+'" width="7" height="7" patternUnits="userSpaceOnUse">'
-    +'<circle cx="2" cy="2" r="1.5" fill="rgba(35,32,58,.5)"/></pattern></defs>'
+    +'<circle cx="2" cy="2" r="1.5" fill="rgba(35,32,58,.5)"/></pattern>'
+    +'<radialGradient id="wash'+id+'"><stop offset="0%" stop-color="rgba(255,255,255,.55)"/><stop offset="70%" stop-color="rgba(255,255,255,.18)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient>'
+    +'<radialGradient id="wash2'+id+'"><stop offset="0%" stop-color="'+c[1]+'" stop-opacity=".38"/><stop offset="70%" stop-color="'+c[1]+'" stop-opacity=".14"/><stop offset="100%" stop-color="'+c[1]+'" stop-opacity="0"/></radialGradient></defs>'
     +'<g transform="rotate('+tilt+' 50 50)">' + shape + '</g></svg>';
 }
+(function(){
+  var lines='',i;
+  for(i=0;i<42;i++){
+    var a=(i/42)*Math.PI*2 + (i%5)*0.03, r1=118+((i*37)%46), r2=r1+52+((i*53)%88);
+    lines+='<line x1="'+(300+Math.cos(a)*r1).toFixed(0)+'" y1="'+(130+Math.sin(a)*r1*0.62).toFixed(0)
+      +'" x2="'+(300+Math.cos(a)*r2).toFixed(0)+'" y2="'+(130+Math.sin(a)*r2*0.62).toFixed(0)
+      +'" stroke="rgba(255,244,200,'+(0.35+((i*29)%40)/100)+')" stroke-width="'+(1.6+((i*17)%3))+'" stroke-linecap="round"/>';
+  }
+  $('speedLines').innerHTML=lines;
+})();
 function showDice(html){
-  var el=$('diceResult');
+  var el=$('diceResult'), st=$('diceStage');
   el.innerHTML=html;
-  el.classList.remove('rolling');
+  el.classList.remove('rolling'); st.classList.remove('rolling');
   void el.offsetWidth;
-  el.classList.add('rolling');
+  el.classList.add('rolling'); st.classList.add('rolling');
 }
 function rollOne(n){
   var r=rand(n);
