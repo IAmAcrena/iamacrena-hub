@@ -103,9 +103,18 @@
   }
   .player input { width: 85%; text-align:center; font-size:21px; }
   .scoreNum { font-size:76px; color:#fff; line-height:1.2; }
-  .keys { font-size:40px; letter-spacing:8px; }
-  .keys span { opacity:.22; filter:grayscale(1); }
-  .keys .on { opacity:1; filter:none; }
+  .keys { margin:6px 0 2px; }
+  .keys svg { width:80px; height:80px; margin:0 5px; vertical-align:middle; }
+  .keys .off { opacity:.28; filter:grayscale(.9); }
+  .keys .on { opacity:1; filter:drop-shadow(0 0 7px rgba(240,184,74,.75)); }
+  /* KeyForge Call of the Archons flare: red / blue / gold */
+  #view-keyforge h2 { color:#f0d48a; letter-spacing:1px; }
+  #view-keyforge .player { border-width:2px; background:linear-gradient(160deg, rgba(20,26,48,.85), rgba(0,0,0,.35)); }
+  #kfPlayers .player:first-child { border-color:rgba(216,64,64,.75); box-shadow:inset 0 0 24px rgba(176,30,36,.25); }
+  #kfPlayers .player:last-child { border-color:rgba(84,140,220,.75); box-shadow:inset 0 0 24px rgba(29,79,156,.30); }
+  #view-keyforge .scoreNum { color:#f0b84a; text-shadow:0 0 14px rgba(240,184,74,.45); }
+  .tribar { height:6px; border-radius:3px; margin:0 0 14px;
+    background:linear-gradient(90deg,#b01e24 0 33%,#c9971c 33% 66%,#1d4f9c 66% 100%); }
   .small { font-size:15px; color:#b9a888; }
   /* initiative */
   table { width:100%; border-collapse:collapse; font-size:20px; }
@@ -216,7 +225,8 @@
   <!-- KEYFORGE -->
   <section id="view-keyforge" class="view">
     <div class="panel">
-      <h2>&#128273; KeyForge Tracker</h2>
+      <h2>KeyForge Tracker</h2>
+    <div class="tribar"></div>
       <div class="players" id="kfPlayers"></div>
       <div class="row" style="margin-top:14px">
         <button class="btn dark" onclick="resetKF()">New game</button>
@@ -365,11 +375,35 @@ drawScores();
 
 /* keyforge */
 var kf=recall('kf',[{name:'Player 1',aember:0,keys:0,chains:0},{name:'Player 2',aember:0,keys:0,chains:0}]);
+/* Archon key: silver disc, coloured enamel, amber orbs (red/blue/gold) */
+function keySVG(k,on){
+  var enamel=[['#d63a3a','#7d1218'],['#3a78d6','#123a73'],['#e0aa2e','#8a5f10']][k];
+  var orbs=[[50,26,11],[30,44,8],[66,52,9],[44,68,7],[72,30,6]];
+  var o='';
+  for(var j=0;j<orbs.length;j++){
+    o+='<circle cx="'+orbs[j][0]+'" cy="'+orbs[j][1]+'" r="'+(orbs[j][2]+2.5)+'" fill="#c9ccd4"/>'
+      +'<circle cx="'+orbs[j][0]+'" cy="'+orbs[j][1]+'" r="'+orbs[j][2]+'" fill="url(#amb)"/>'
+      +'<circle cx="'+(orbs[j][0]-orbs[j][2]*.35)+'" cy="'+(orbs[j][1]-orbs[j][2]*.35)+'" r="'+(orbs[j][2]*.32)+'" fill="rgba(255,255,255,.75)"/>';
+  }
+  return '<svg class="'+(on?'on':'off')+'" viewBox="0 0 100 100" aria-label="key">'
+    +'<defs>'
+    +'<radialGradient id="amb" cx="38%" cy="32%"><stop offset="0%" stop-color="#fff3c4"/><stop offset="55%" stop-color="#f0c65a"/><stop offset="100%" stop-color="#b57f1e"/></radialGradient>'
+    +'<radialGradient id="en'+k+'" cx="40%" cy="35%"><stop offset="0%" stop-color="'+enamel[0]+'"/><stop offset="100%" stop-color="'+enamel[1]+'"/></radialGradient>'
+    +'<linearGradient id="sil" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2f3f6"/><stop offset="50%" stop-color="#9aa0ab"/><stop offset="100%" stop-color="#e3e6ec"/></linearGradient>'
+    +'</defs>'
+    +'<circle cx="50" cy="50" r="47" fill="url(#sil)"/>'
+    +'<circle cx="50" cy="50" r="41" fill="url(#en'+k+')"/>'
+    +'<circle cx="50" cy="50" r="41" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>'
+    +'<circle cx="42" cy="44" r="24" fill="none" stroke="url(#sil)" stroke-width="5" opacity=".9"/>'
+    +'<circle cx="60" cy="60" r="17" fill="none" stroke="url(#sil)" stroke-width="4" opacity=".8"/>'
+    + o
+    +'</svg>';
+}
 function drawKF(){
   var html='';
   for(var i=0;i<kf.length;i++){
     var p=kf[i], keys='';
-    for(var k=0;k<3;k++) keys+='<span class="'+(k<p.keys?'on':'')+'">&#128273;</span>';
+    for(var k=0;k<3;k++) keys+=keySVG(k, k<p.keys);
     html+='<div class="player">'
       +'<input type="text" value="'+p.name.replace(/"/g,'&quot;')+'" onchange="renameKF('+i+',this.value)">'
       +'<div class="keys">'+keys+'</div>'
