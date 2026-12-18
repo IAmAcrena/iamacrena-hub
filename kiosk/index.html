@@ -40,7 +40,13 @@
   .grid {
     display:grid; grid-template-columns: repeat(4, 1fr); gap:14px;
   }
-  @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    h1 { font-size: 24px; }
+    h1 small { font-size: 11px; letter-spacing: 2px; }
+    #clock { font-size: 20px; }
+    header { padding: 10px 14px 4px; }
+  }
   @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } h1{font-size:23px;} }
   .tile {
     display:flex; flex-direction:column; align-items:center; justify-content:center;
