@@ -53,11 +53,11 @@
     .tile { padding: 8px 6px; }
     .tile .icon { font-size: 30px; }
     .tile .name { font-size: 18px; }
-    .grid { gap: 10px; grid-template-rows: auto 1fr 1fr auto 1fr 1fr 1fr; padding:10px 14px 14px; }
+    .grid { gap: 10px; grid-template-rows: auto 1fr 1fr auto 1fr 1fr; padding:10px 14px 14px; }
     footer { display: none; }
   }
   @media (max-width: 600px) {
-    .grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto 1fr 1fr auto 1fr 1fr 1fr 1fr; }
+    .grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto 1fr 1fr auto 1fr 1fr 1fr; }
     h1 { font-size:23px; }
     .tile .icon { font-size: 26px; }
     .tile .name { font-size: 16px; }
@@ -183,9 +183,6 @@
       <a class="tile slate" href="http://192.168.1.193:8096">
         <span class="icon">&#127916;</span><span class="name">Jellyfin</span>
         <span class="sub">Movies &amp; shows (home Wi-Fi)</span></a>
-      <div class="tile" onclick="goFullscreen()">
-        <span class="icon">&#9974;</span><span class="name">Fullscreen</span>
-        <span class="sub">Hide the browser bars</span></div>
     </div>
   </section>
 
@@ -295,12 +292,6 @@ function show(name){
   $('view-'+name).classList.add('active');
   $('backBtn').style.display = name==='home' ? 'none' : 'block';
   window.scrollTo(0,0);
-}
-function goFullscreen(){
-  var el=document.documentElement;
-  if(el.requestFullscreen) el.requestFullscreen();
-  else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen'); }catch(e){}
 }
 
 /* clock */
