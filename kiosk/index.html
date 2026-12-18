@@ -35,7 +35,8 @@
     background:#17352b; color:#f3e9d2; border:2px solid #c9a44c; border-radius:12px;
     padding:10px 18px; margin: 4px 18px 0;
   }
-  main { padding: 12px 18px 20px; overflow-y: auto; -webkit-overflow-scrolling: touch; height: calc(100% - 150px); }
+  main { padding: 12px 18px 20px; overflow: hidden; height: calc(100% - 92px); }
+  #view-initiative .panel { max-height: calc(100vh - 190px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .view { display:none; }
   .view.active { display:block; }
   .grid {
@@ -47,6 +48,11 @@
     h1 small { font-size: 11px; letter-spacing: 2px; }
     #clock { font-size: 20px; }
     header { padding: 10px 14px 4px; }
+    .tile { min-height: 100px; padding: 10px 6px; }
+    .tile .icon { font-size: 30px; }
+    .tile .name { font-size: 18px; }
+    .grid { gap: 10px; }
+    footer { display: none; }
   }
   @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } h1{font-size:23px;} }
   .tile {
@@ -267,7 +273,9 @@ document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
 document.addEventListener('dblclick', function(e){ e.preventDefault(); });
 document.addEventListener('touchmove', function(e){
-  if(e.touches.length>1){ e.preventDefault(); }
+  var t=e.target;
+  while(t && t.id!=='view-initiative'){ t=t.parentNode; }
+  if(!t){ e.preventDefault(); }
 }, {passive:false});
 function $(id){ return document.getElementById(id); }
 function store(k,v){ try{ localStorage.setItem('kiosk-'+k, JSON.stringify(v)); }catch(e){} }
