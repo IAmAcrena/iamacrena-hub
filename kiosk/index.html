@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tabletop">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17352b">
+<title>IAmAcrena Tabletop Kiosk</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #2b1d12;
+    background-image: radial-gradient(ellipse at center, #3a2817 0%, #241709 75%);
+    color: #f3e9d2;
+    overflow-x: hidden;
+    user-select: none; -webkit-user-select: none;
+  }
+  header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 10px 18px 4px;
+  }
+  h1 { font-size: 30px; margin:0; letter-spacing: 1px; color:#e8c877; font-weight: normal; }
+  h1 small { display:block; font-size:13px; letter-spacing:3px; color:#b9a888; text-transform:uppercase; }
+  #clock { text-align:right; font-size:26px; color:#e8c877; line-height:1.1; }
+  #clock small { display:block; font-size:13px; color:#b9a888; letter-spacing:1px; }
+  #backBtn {
+    display:none; font-family:inherit; font-size:18px; cursor:pointer;
+    background:#17352b; color:#f3e9d2; border:2px solid #c9a44c; border-radius:12px;
+    padding:10px 18px; margin: 4px 18px 0;
+  }
+  main { padding: 12px 18px 20px; }
+  .view { display:none; }
+  .view.active { display:block; }
+  .grid {
+    display:grid; grid-template-columns: repeat(4, 1fr); gap:14px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } h1{font-size:23px;} }
+  .tile {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height: 170px; padding:14px 8px; text-align:center; cursor:pointer;
+    background: linear-gradient(160deg, #1d4638, #122a21);
+    border:2px solid #c9a44c; border-radius:18px;
+    color:#f3e9d2; text-decoration:none;
+    box-shadow: 0 6px 14px rgba(0,0,0,.45), inset 0 0 0 4px rgba(201,164,76,.15);
+  }
+  .tile:active { transform: scale(.97); }
+  .tile .icon { font-size:46px; line-height:1.15; }
+  .tile .name { font-size:21px; margin-top:6px; color:#e8c877; }
+  .tile .sub { font-size:13px; color:#b9a888; margin-top:3px; font-style:italic; }
+  .tile.warm { background: linear-gradient(160deg, #6b3410, #472108); }
+  .tile.plum { background: linear-gradient(160deg, #43284f, #2b1836); }
+  .tile.slate { background: linear-gradient(160deg, #2c3e50, #1a2733); }
+  .sectionLabel {
+    grid-column: 1 / -1; font-size:14px; letter-spacing:3px; text-transform:uppercase;
+    color:#b9a888; margin: 8px 2px -4px;
+  }
+  /* tool panels */
+  .panel {
+    background: linear-gradient(160deg, #1d4638, #122a21);
+    border:2px solid #c9a44c; border-radius:18px; padding:18px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.45);
+  }
+  .panel h2 { margin:0 0 14px; color:#e8c877; font-weight:normal; font-size:26px; text-align:center; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center; }
+  button.btn, .btn {
+    font-family:inherit; font-size:19px; cursor:pointer;
+    background:#f3e9d2; color:#2b1d12; border:2px solid #c9a44c; border-radius:12px;
+    padding:12px 18px; min-height:52px;
+  }
+  button.btn:active { transform: scale(.96); }
+  button.btn.dark { background:#17352b; color:#f3e9d2; }
+  button.btn.big { font-size:24px; padding:16px 30px; }
+  input[type=text], input[type=number] {
+    font-family:inherit; font-size:19px; padding:11px 12px; border-radius:10px;
+    border:2px solid #c9a44c; background:#fffaf0; color:#2b1d12;
+  }
+  .hint { text-align:center; color:#b9a888; font-style:italic; font-size:14px; margin-top:12px; }
+  /* dice */
+  #diceResult { font-size:84px; text-align:center; color:#fff; min-height:110px; line-height:1.2; }
+  #diceDetail { text-align:center; font-size:22px; color:#e8c877; min-height:30px; }
+  /* timer */
+  #timerDisplay { font-size:110px; text-align:center; color:#fff; line-height:1.15; font-variant-numeric: tabular-nums; }
+  #timerDisplay.done { color:#ff9d5c; }
+  /* scores / keyforge */
+  .players { display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+  @media (max-width: 700px) { .players { grid-template-columns: 1fr; } }
+  .player {
+    background: rgba(0,0,0,.25); border:1px solid rgba(201,164,76,.5);
+    border-radius:14px; padding:14px; text-align:center;
+  }
+  .player input { width: 85%; text-align:center; font-size:21px; }
+  .scoreNum { font-size:76px; color:#fff; line-height:1.2; }
+  .keys { font-size:40px; letter-spacing:8px; }
+  .keys span { opacity:.22; filter:grayscale(1); }
+  .keys .on { opacity:1; filter:none; }
+  .small { font-size:15px; color:#b9a888; }
+  /* initiative */
+  table { width:100%; border-collapse:collapse; font-size:20px; }
+  td, th { padding:10px 8px; border-bottom:1px solid rgba(201,164,76,.35); text-align:left; }
+  tr.turn td { background: rgba(232,200,119,.22); color:#fff; }
+  td button { font-size:16px; padding:7px 12px; min-height:40px; }
+  footer { text-align:center; color:#8a7a5c; font-size:13px; padding: 0 18px 16px; font-style:italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>IAmAcrena <small>Tabletop Kiosk</small></h1>
+  <div id="clock">--:--<small></small></div>
+</header>
+<button id="backBtn" onclick="show('home')">&#8592; Home</button>
+
+<main>
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div class="grid">
+      <div class="sectionLabel">Play</div>
+      <a class="tile warm" href="https://yahtzoku.iamacrena.com">
+        <span class="icon">&#127922;</span><span class="name">Yahtzoku</span>
+        <span class="sub">Daily &amp; challenge a friend</span></a>
+      <a class="tile" href="https://iamacrena.com">
+        <span class="icon">&#128218;</span><span class="name">Game Shelf</span>
+        <span class="sub">All of David's games</span></a>
+      <a class="tile slate" href="https://iamacrena.com/conveyor-chaos/">
+        <span class="icon">&#128230;</span><span class="name">Conveyor Chaos</span>
+        <span class="sub">Deliver 8 packages</span></a>
+      <a class="tile plum" href="https://iamacrena.com/personality-dehancements/">
+        <span class="icon">&#127917;</span><span class="name">Personality Dehancements</span>
+        <span class="sub">Deal everyone a personality</span></a>
+
+      <div class="sectionLabel">Table Tools</div>
+      <div class="tile" onclick="show('dice')">
+        <span class="icon">&#127922;</span><span class="name">Dice</span>
+        <span class="sub">d4 to d100, plus 5d6</span></div>
+      <div class="tile" onclick="show('timer')">
+        <span class="icon">&#9201;</span><span class="name">Turn Timer</span>
+        <span class="sub">Keep the game moving</span></div>
+      <div class="tile" onclick="show('scores')">
+        <span class="icon">&#127942;</span><span class="name">Score Counter</span>
+        <span class="sub">Up to 4 players</span></div>
+      <div class="tile warm" onclick="show('keyforge')">
+        <span class="icon">&#128273;</span><span class="name">KeyForge Tracker</span>
+        <span class="sub">&AElig;mber, keys &amp; chains</span></div>
+      <div class="tile plum" onclick="show('initiative')">
+        <span class="icon">&#9876;</span><span class="name">Initiative</span>
+        <span class="sub">D&amp;D turn order &amp; HP</span></div>
+      <a class="tile slate" href="http://192.168.1.193:8096">
+        <span class="icon">&#127916;</span><span class="name">Jellyfin</span>
+        <span class="sub">Movies &amp; shows (home Wi-Fi)</span></a>
+      <div class="tile" onclick="goFullscreen()">
+        <span class="icon">&#9974;</span><span class="name">Fullscreen</span>
+        <span class="sub">Hide the browser bars</span></div>
+    </div>
+  </section>
+
+  <!-- DICE -->
+  <section id="view-dice" class="view">
+    <div class="panel">
+      <h2>&#127922; Dice</h2>
+      <div id="diceResult">?</div>
+      <div id="diceDetail">Tap a die to roll</div>
+      <div class="row" id="diceButtons"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn big" onclick="rollMany(6,5)">Roll 5d6 (Yahtzoku)</button>
+        <button class="btn dark" onclick="rollAdv(true)">d20 Advantage</button>
+        <button class="btn dark" onclick="rollAdv(false)">d20 Disadvantage</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMER -->
+  <section id="view-timer" class="view">
+    <div class="panel">
+      <h2>&#9201; Turn Timer</h2>
+      <div id="timerDisplay">1:00</div>
+      <div class="row">
+        <button class="btn" onclick="setTimer(30)">0:30</button>
+        <button class="btn" onclick="setTimer(60)">1:00</button>
+        <button class="btn" onclick="setTimer(120)">2:00</button>
+        <button class="btn" onclick="setTimer(300)">5:00</button>
+        <button class="btn dark" onclick="addTimer(30)">+0:30</button>
+        <button class="btn dark" onclick="addTimer(-30)">-0:30</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn big" id="timerToggle" onclick="toggleTimer()">Start</button>
+        <button class="btn big dark" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="hint">Beeps and flashes when time is up.</div>
+    </div>
+  </section>
+
+  <!-- SCORES -->
+  <section id="view-scores" class="view">
+    <div class="panel">
+      <h2>&#127942; Score Counter</h2>
+      <div class="players" id="scorePlayers"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn dark" onclick="resetScores()">Reset scores</button>
+      </div>
+      <div class="hint">Tap a name to rename. Scores are remembered on this tablet.</div>
+    </div>
+  </section>
+
+  <!-- KEYFORGE -->
+  <section id="view-keyforge" class="view">
+    <div class="panel">
+      <h2>&#128273; KeyForge Tracker</h2>
+      <div class="players" id="kfPlayers"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn dark" onclick="resetKF()">New game</button>
+      </div>
+      <div class="hint">Forge spends 6 &aelig;mber (adjust first if chains or effects changed the cost). First to 3 keys wins.</div>
+    </div>
+  </section>
+
+  <!-- INITIATIVE -->
+  <section id="view-initiative" class="view">
+    <div class="panel">
+      <h2>&#9876; Initiative &mdash; Round <span id="roundNum">1</span></h2>
+      <div class="row">
+        <input type="text" id="initName" placeholder="Name" style="width:220px">
+        <input type="number" id="initRoll" placeholder="Init" style="width:90px">
+        <input type="number" id="initHP" placeholder="HP" style="width:90px">
+        <button class="btn" onclick="addCombatant()">Add</button>
+        <button class="btn dark" onclick="rollInitForAll()">Roll d20 for all</button>
+      </div>
+      <table style="margin-top:12px">
+        <thead><tr><th></th><th>Name</th><th>Init</th><th>HP</th><th></th></tr></thead>
+        <tbody id="initBody"></tbody>
+      </table>
+      <div class="row" style="margin-top:14px">
+        <button class="btn big" onclick="nextTurn()">Next turn &#8594;</button>
+        <button class="btn dark" onclick="clearInit()">Clear all</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Built for the Galaxy Tab 3 &middot; works offline except the game &amp; Jellyfin tiles</footer>
+
+<script>
+function $(id){ return document.getElementById(id); }
+function store(k,v){ try{ localStorage.setItem('kiosk-'+k, JSON.stringify(v)); }catch(e){} }
+function recall(k,d){ try{ var v=localStorage.getItem('kiosk-'+k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+
+function show(name){
+  var views=document.querySelectorAll('.view');
+  for(var i=0;i<views.length;i++) views[i].classList.remove('active');
+  $('view-'+name).classList.add('active');
+  $('backBtn').style.display = name==='home' ? 'none' : 'block';
+  window.scrollTo(0,0);
+}
+function goFullscreen(){
+  var el=document.documentElement;
+  if(el.requestFullscreen) el.requestFullscreen();
+  else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen'); }catch(e){}
+}
+
+/* clock */
+function tickClock(){
+  var d=new Date(), h=d.getHours(), m=d.getMinutes();
+  var ap=h>=12?'PM':'AM'; h=h%12; if(h===0)h=12;
+  $('clock').innerHTML=h+':'+(m<10?'0':'')+m+' '+ap+
+    '<small>'+d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</small>';
+}
+tickClock(); setInterval(tickClock, 10000);
+
+/* dice */
+var diceSizes=[4,6,8,10,12,20,100];
+(function(){
+  var html='';
+  for(var i=0;i<diceSizes.length;i++)
+    html+='<button class="btn big" onclick="rollOne('+diceSizes[i]+')">d'+diceSizes[i]+'</button>';
+  $('diceButtons').innerHTML=html;
+})();
+function rand(n){ return 1+Math.floor(Math.random()*n); }
+function rollOne(n){
+  var r=rand(n);
+  $('diceResult').textContent=r;
+  $('diceDetail').textContent='d'+n+(n===20&&r===20?' — NATURAL 20!':n===20&&r===1?' — natural 1…':'');
+}
+function rollMany(n,count){
+  var rolls=[],total=0,i;
+  for(i=0;i<count;i++){ var r=rand(n); rolls.push(r); total+=r; }
+  $('diceResult').textContent=rolls.join('  ');
+  $('diceResult').style.fontSize = count>3 ? '64px' : '84px';
+  $('diceDetail').textContent=count+'d'+n+'  ·  total '+total;
+}
+function rollAdv(adv){
+  var a=rand(20),b=rand(20),keep=adv?Math.max(a,b):Math.min(a,b);
+  $('diceResult').style.fontSize='84px';
+  $('diceResult').textContent=keep;
+  $('diceDetail').textContent=(adv?'Advantage':'Disadvantage')+': rolled '+a+' and '+b;
+}
+
+/* timer */
+var timerTotal=60, timerLeft=60, timerInt=null;
+function fmt(s){ return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60); }
+function drawTimer(){
+  $('timerDisplay').textContent=fmt(Math.max(0,timerLeft));
+  $('timerDisplay').className = timerLeft<=0 ? 'done' : '';
+}
+function setTimer(s){ stopTimer(); timerTotal=s; timerLeft=s; drawTimer(); }
+function addTimer(s){ timerLeft=Math.max(0,timerLeft+s); timerTotal=Math.max(timerTotal,timerLeft); drawTimer(); }
+function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } $('timerToggle').textContent='Start'; }
+function resetTimer(){ stopTimer(); timerLeft=timerTotal; drawTimer(); }
+function toggleTimer(){
+  if(timerInt){ stopTimer(); return; }
+  if(timerLeft<=0) timerLeft=timerTotal;
+  $('timerToggle').textContent='Pause';
+  timerInt=setInterval(function(){
+    timerLeft--; drawTimer();
+    if(timerLeft<=0){ stopTimer(); beep(); }
+  },1000);
+}
+function beep(){
+  try{
+    var ctx=new (window.AudioContext||window.webkitAudioContext)();
+    for(var i=0;i<3;i++){
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=880; g.gain.value=0.25;
+      o.start(ctx.currentTime+i*0.35); o.stop(ctx.currentTime+i*0.35+0.25);
+    }
+  }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([200,100,200,100,300]);
+}
+drawTimer();
+
+/* scores */
+var scores=recall('scores',[{name:'Player 1',score:0},{name:'Player 2',score:0},{name:'Player 3',score:0},{name:'Player 4',score:0}]);
+function drawScores(){
+  var html='';
+  for(var i=0;i<scores.length;i++){
+    html+='<div class="player">'
+      +'<input type="text" value="'+scores[i].name.replace(/"/g,'&quot;')+'" onchange="renameScore('+i+',this.value)">'
+      +'<div class="scoreNum">'+scores[i].score+'</div>'
+      +'<div class="row">'
+      +'<button class="btn dark" onclick="bumpScore('+i+',-5)">-5</button>'
+      +'<button class="btn dark" onclick="bumpScore('+i+',-1)">-1</button>'
+      +'<button class="btn" onclick="bumpScore('+i+',1)">+1</button>'
+      +'<button class="btn" onclick="bumpScore('+i+',5)">+5</button>'
+      +'</div></div>';
+  }
+  $('scorePlayers').innerHTML=html;
+  store('scores',scores);
+}
+function bumpScore(i,d){ scores[i].score+=d; drawScores(); }
+function renameScore(i,v){ scores[i].name=v||('Player '+(i+1)); drawScores(); }
+function resetScores(){ for(var i=0;i<scores.length;i++) scores[i].score=0; drawScores(); }
+drawScores();
+
+/* keyforge */
+var kf=recall('kf',[{name:'Player 1',aember:0,keys:0,chains:0},{name:'Player 2',aember:0,keys:0,chains:0}]);
+function drawKF(){
+  var html='';
+  for(var i=0;i<kf.length;i++){
+    var p=kf[i], keys='';
+    for(var k=0;k<3;k++) keys+='<span class="'+(k<p.keys?'on':'')+'">&#128273;</span>';
+    html+='<div class="player">'
+      +'<input type="text" value="'+p.name.replace(/"/g,'&quot;')+'" onchange="renameKF('+i+',this.value)">'
+      +'<div class="keys">'+keys+'</div>'
+      +'<div class="scoreNum">'+p.aember+'</div><div class="small">&aelig;mber</div>'
+      +'<div class="row" style="margin-top:8px">'
+      +'<button class="btn dark" onclick="bumpKF('+i+',\'aember\',-1)">-1</button>'
+      +'<button class="btn" onclick="bumpKF('+i+',\'aember\',1)">+1</button>'
+      +'<button class="btn" onclick="forge('+i+')" '+(p.aember<6||p.keys>=3?'disabled style="opacity:.45"':'')+'>Forge key</button>'
+      +'</div>'
+      +'<div class="row" style="margin-top:8px"><span class="small">Chains: <b style="color:#fff">'+p.chains+'</b></span>'
+      +'<button class="btn dark" onclick="bumpKF('+i+',\'chains\',-1)">-</button>'
+      +'<button class="btn dark" onclick="bumpKF('+i+',\'chains\',1)">+</button>'
+      +'<button class="btn dark" onclick="bumpKF('+i+',\'keys\',-1)">Unforge</button>'
+      +'</div>'
+      +(p.keys>=3?'<div style="font-size:24px;color:#e8c877;margin-top:8px">&#127942; Winner!</div>':'')
+      +'</div>';
+  }
+  $('kfPlayers').innerHTML=html;
+  store('kf',kf);
+}
+function bumpKF(i,field,d){ kf[i][field]=Math.max(0,kf[i][field]+d); if(field==='keys') kf[i].keys=Math.min(3,kf[i].keys); drawKF(); }
+function forge(i){ if(kf[i].aember>=6&&kf[i].keys<3){ kf[i].aember-=6; kf[i].keys++; drawKF(); } }
+function renameKF(i,v){ kf[i].name=v||('Player '+(i+1)); drawKF(); }
+function resetKF(){ for(var i=0;i<kf.length;i++){ kf[i].aember=0; kf[i].keys=0; kf[i].chains=0; } drawKF(); }
+drawKF();
+
+/* initiative */
+var combat=recall('combat',[]), turnIdx=recall('turnIdx',0), round=recall('round',1);
+function drawInit(){
+  combat.sort(function(a,b){ return b.init-a.init; });
+  if(turnIdx>=combat.length) turnIdx=0;
+  var html='';
+  for(var i=0;i<combat.length;i++){
+    var c=combat[i];
+    html+='<tr class="'+(i===turnIdx?'turn':'')+'">'
+      +'<td>'+(i===turnIdx?'&#9654;':'')+'</td>'
+      +'<td>'+c.name.replace(/</g,'&lt;')+'</td>'
+      +'<td>'+c.init+'</td>'
+      +'<td><button class="btn dark" onclick="bumpHP('+i+',-1)">-</button> <b>'+c.hp+'</b> '
+      +'<button class="btn dark" onclick="bumpHP('+i+',1)">+</button></td>'
+      +'<td><button class="btn dark" onclick="removeCombatant('+i+')">Remove</button></td></tr>';
+  }
+  $('initBody').innerHTML=html||'<tr><td colspan="5" class="small">No combatants yet — add some above.</td></tr>';
+  $('roundNum').textContent=round;
+  store('combat',combat); store('turnIdx',turnIdx); store('round',round);
+}
+function addCombatant(){
+  var name=$('initName').value.trim(); if(!name) return;
+  var init=parseInt($('initRoll').value,10); if(isNaN(init)) init=rand(20);
+  var hp=parseInt($('initHP').value,10); if(isNaN(hp)) hp=10;
+  combat.push({name:name,init:init,hp:hp});
+  $('initName').value=''; $('initRoll').value=''; $('initHP').value='';
+  drawInit();
+}
+function rollInitForAll(){ for(var i=0;i<combat.length;i++) combat[i].init=rand(20); turnIdx=0; round=1; drawInit(); }
+function bumpHP(i,d){ combat[i].hp+=d; drawInit(); }
+function removeCombatant(i){ combat.splice(i,1); drawInit(); }
+function nextTurn(){
+  if(!combat.length) return;
+  turnIdx++;
+  if(turnIdx>=combat.length){ turnIdx=0; round++; }
+  drawInit();
+}
+function clearInit(){ combat=[]; turnIdx=0; round=1; drawInit(); }
+drawInit();
+</script>
+</body>
+</html>
