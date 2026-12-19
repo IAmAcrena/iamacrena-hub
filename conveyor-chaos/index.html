@@ -579,65 +579,6 @@
       }
       #onlineToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-      /* ---------- old Safari fallback (iPad Air 1 / iOS 12) ----------
-         iOS 12 Safari has no container-query units (cqw/cqh), dvh,
-         aspect-ratio, inset, clamp, or flexbox gap, so the board sizing
-         above collapses there. Everything in this block is gated behind
-         @supports not (width: 1cqw): modern browsers skip it entirely and
-         render exactly as before; old Safari gets vh sizing, explicit
-         square board dimensions, and margin spacing instead. */
-      @supports not (width: 1cqw) {
-        body, #app {
-          height: 100vh;
-          height: var(--vvh, 100vh);
-          max-height: 100vh;
-          max-height: var(--vvh, 100vh);
-        }
-        .sheet { max-height: calc(100vh - 24px); }
-        .sheet h1 { font-size: 2.2rem; }
-        .overlay { top: 0; right: 0; bottom: 0; left: 0; }
-        .cell.can-rotate::after { top: 0; right: 0; bottom: 0; left: 0; }
-        /* board: square without container units or aspect-ratio */
-        #board { grid-template-rows: repeat(5, 1fr); }
-        .tok { height: 7.73%; }
-        @media (min-width: 901px) {
-          #boardWrap { display: flex; align-items: center; justify-content: center; }
-          #board, #tokens {
-            width: min(100%, calc(100vh - 215px));
-            height: min(100%, calc(100vh - 215px));
-          }
-        }
-        @media (max-width: 900px) {
-          #boardWrap { height: calc(100vw - 12px); }
-        }
-        @media (orientation: landscape) and (max-height: 600px) {
-          #boardWrap {
-            width: min(calc(100vh - 18px), 48vw);
-            height: min(calc(100vh - 18px), 48vw);
-          }
-        }
-        /* flexbox gap spacing, via margins */
-        #phaseMsg { margin-left: 8px; }
-        #controls > * { margin: 0 10px 10px 0; }
-        .dice-row .die + .die { margin-left: 8px; }
-        .pcard .phead > * + * { margin-left: 9px; }
-        .pips .pip8 + .pip8 { margin-left: 5px; }
-        .pstats span { margin: 0 16px 4px 0; }
-        #sideBtns .btn + .btn { margin-left: 8px; }
-        .menuArt img { margin-right: 12px; }
-        .shareRow .btn + .btn { margin-left: 8px; }
-        .playerRow > * + * { margin-left: 10px; }
-        #chatForm .btn { margin-left: 8px; }
-        @media (min-width: 901px) {
-          #sideCol > * + * { margin-top: 10px; }
-        }
-        @media (max-width: 900px) {
-          #controls > * { margin: 0 7px 7px 0; }
-          #sideCol .pstats span { margin: 0 8px 2px 0; }
-          #sideBtns .btn + .btn { margin-left: 6px; }
-        }
-      }
-
       @media (prefers-reduced-motion: reduce) {
         .cell img, .tok { transition: none; }
         .cell.can-rotate::after { animation: none; }
@@ -845,7 +786,7 @@
     <div class="overlay" id="rulesOverlay" hidden>
       <div class="sheet">
         <h2>How to play</h2>
-        <p><b>The board.</b> A 5×5 warehouse floor dealt fresh each game from the 32-card prototype deck: tiles land in random positions, and every tile — docks included — starts facing a random direction. The <b>Drop Off For Delivery</b> sits in the center and never moves. Your <b>LOAD HERE</b> dock sits in your corner — blue bottom-left, red top-right — and one tile is the <b>Void</b>.</p>
+        <p><b>The board.</b> A 5×5 warehouse floor dealt fresh each game from the 32-card prototype deck: tiles land in random positions, and every conveyor tile starts facing a random direction. The <b>Drop Off For Delivery</b> sits in the center and never moves. Your <b>LOAD HERE</b> dock sits in your corner — blue bottom-left, red top-right — always starting faced into the warehouse, toward another tile, never off the edge. One tile is the <b>Void</b>.</p>
         <ul class="rulesList">
           <li><b>Load.</b> At the start of your turn, one package from your pool is loaded onto your dock (while you still have packages to load).</li>
           <li><b>Roll.</b> Roll two dice. Each die lets you rotate one tile 90° — a conveyor tile showing that die's number, or a LOAD dock when you roll a 1 or a 6. You may use either or both dice, in either direction, or save your twists and run the belts.</li>
@@ -986,6 +927,13 @@ function buildDeck(rand) {
   return shuffle(deck, rand);
 }
 
+// A LOAD HERE dock always starts facing another tile — into the board, never
+// off the edge. (Setup only; owners may still twist their dock during play.)
+function dockStartRot(dock, r) {
+  const legal = DIRS.map((d, i) => i).filter(i => inBounds(dock.x + DIRS[i].dx, dock.y + DIRS[i].dy));
+  return legal[Math.floor(r() * legal.length)];
+}
+
 function dealBoardWith(rand) {
   const r = rand || Math.random;
   const deck = buildDeck(r);
@@ -998,8 +946,8 @@ function dealBoardWith(rand) {
   for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
     const idx = y*5 + x;
     if (x === CENTER.x && y === CENTER.y) state.tiles.push({kind:"drop"});
-    else if (x === BLUE_DOCK.x && y === BLUE_DOCK.y) state.tiles.push({kind:"load", owner:"blue", rot: Math.floor(r()*4)});
-    else if (x === RED_DOCK.x && y === RED_DOCK.y) state.tiles.push({kind:"load", owner:"red", rot: Math.floor(r()*4)});
+    else if (x === BLUE_DOCK.x && y === BLUE_DOCK.y) state.tiles.push({kind:"load", owner:"blue", rot: dockStartRot(BLUE_DOCK, r)});
+    else if (x === RED_DOCK.x && y === RED_DOCK.y) state.tiles.push({kind:"load", owner:"red", rot: dockStartRot(RED_DOCK, r)});
     else if (idx === voidIdx) state.tiles.push({kind:"void"});
     else { const c = deck.pop(); state.tiles.push({kind:"belt", value:c.value, redUp:c.redUp, rot: Math.floor(r()*4)}); }
   }
