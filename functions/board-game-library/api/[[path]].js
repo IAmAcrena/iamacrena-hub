@@ -67,7 +67,7 @@ async function ensureSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS decks (
       id TEXT PRIMARY KEY, game_id TEXT NOT NULL, name TEXT NOT NULL,
       detail TEXT DEFAULT '', cover_url TEXT DEFAULT '',
-      card_list TEXT DEFAULT '',
+      card_list TEXT DEFAULT '', card_images TEXT DEFAULT '',
       sample INTEGER DEFAULT 0,
       created_at TEXT DEFAULT '', updated_at TEXT DEFAULT '')`),
     db.prepare(`CREATE TABLE IF NOT EXISTS loans (
@@ -90,6 +90,10 @@ async function ensureSchema(db) {
   // Same for the deck card list (free text, parsed client-side).
   try {
     await db.prepare("ALTER TABLE decks ADD COLUMN card_list TEXT DEFAULT ''").run();
+  } catch (e) { /* column already exists */ }
+  // Same for imported card images (JSON map card title -> image URL).
+  try {
+    await db.prepare("ALTER TABLE decks ADD COLUMN card_images TEXT DEFAULT ''").run();
   } catch (e) { /* column already exists */ }
   const seeded = await db.prepare("SELECT value FROM meta WHERE key='seeded'").first();
   if (!seeded) {
@@ -154,6 +158,33 @@ async function seedSamples(db) {
   await db.batch(stmts);
 }
 
+// Card images: JSON map of card title -> https image URL, from KeyForge
+// auto-import. Stored as a JSON string; anything malformed reads back {}.
+function parseCardImages(v) {
+  if (v && typeof v === "object" && !Array.isArray(v)) return cleanCardImages(v);
+  if (typeof v !== "string" || !v) return {};
+  try { return cleanCardImages(JSON.parse(v)); } catch (e) { return {}; }
+}
+function cleanCardImages(obj) {
+  const out = {};
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+  Object.keys(obj).slice(0, 200).forEach(function (name) {
+    const key = cleanStr(name, 160);
+    const url = cleanStr(obj[name], 2000);
+    if (key && /^https:\/\//i.test(url)) out[key] = url;
+  });
+  // Cap total size; drop entries from the end rather than storing a
+  // truncated (unparseable) JSON string.
+  let text = JSON.stringify(out);
+  while (text.length > 12000) {
+    const keys = Object.keys(out);
+    if (!keys.length) break;
+    delete out[keys[keys.length - 1]];
+    text = JSON.stringify(out);
+  }
+  return out;
+}
+
 async function loadAll(db, includeCovers) {
   const games = (await db.prepare(
     `SELECT g.*, CASE WHEN c.game_id IS NULL THEN 0 ELSE 1 END AS has_cover
@@ -194,7 +225,8 @@ async function loadAll(db, includeCovers) {
       return {
         id: d.id, gameId: d.game_id, name: d.name, detail: d.detail || "",
         coverUrl: d.cover_url || "", hasCover: !!d.has_cover,
-        cardList: d.card_list || "", sample: !!d.sample,
+        cardList: d.card_list || "", cardImages: parseCardImages(d.card_images),
+        sample: !!d.sample,
       };
     }),
     loans: loans.map(function (l) {
@@ -299,15 +331,26 @@ async function saveDeck(db, body) {
   const cardList = typeof body.cardList === "string"
     ? body.cardList.slice(0, 8000)
     : (existing ? (existing.card_list || "") : "");
+  // Card images (auto-import): object or JSON string. Absent = unchanged on
+  // edit (same pattern as cardList); {} or "" clears.
+  let cardImages;
+  if (body.cardImages === undefined || body.cardImages === null) {
+    cardImages = existing ? (existing.card_images || "") : "";
+  } else if (body.cardImages === "") {
+    cardImages = "";
+  } else {
+    const cleaned = parseCardImages(body.cardImages);
+    cardImages = Object.keys(cleaned).length ? JSON.stringify(cleaned) : "";
+  }
   if (existing) {
     await db.prepare(
-      "UPDATE decks SET game_id=?, name=?, detail=?, cover_url=?, card_list=?, updated_at=? WHERE id=?"
-    ).bind(gameId, name, detail, coverUrl, cardList, now, id).run();
+      "UPDATE decks SET game_id=?, name=?, detail=?, cover_url=?, card_list=?, card_images=?, updated_at=? WHERE id=?"
+    ).bind(gameId, name, detail, coverUrl, cardList, cardImages, now, id).run();
   } else {
     await db.prepare(
-      `INSERT INTO decks (id, game_id, name, detail, cover_url, card_list, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)`
-    ).bind(id, gameId, name, detail, coverUrl, cardList, now, now).run();
+      `INSERT INTO decks (id, game_id, name, detail, cover_url, card_list, card_images, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+    ).bind(id, gameId, name, detail, coverUrl, cardList, cardImages, now, now).run();
   }
   const coverError = await saveCover(db, id, body.coverData);
   if (coverError) return coverError;
@@ -518,12 +561,14 @@ async function importAll(db, body) {
     const name = cleanStr(d.name, 160);
     if (!name || !gameIds[gid] || gameIds[id] || deckIds[id]) return;
     deckIds[id] = 1;
+    const importedImages = parseCardImages(d.cardImages);
     stmts.push(db.prepare(
-      `INSERT INTO decks (id, game_id, name, detail, cover_url, card_list, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO decks (id, game_id, name, detail, cover_url, card_list, card_images, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(id, gid, name, cleanStr(d.detail, 300),
       /^https?:\/\//i.test(d.coverUrl || "") ? cleanStr(d.coverUrl, 2000) : "",
       typeof d.cardList === "string" ? d.cardList.slice(0, 8000) : "",
+      Object.keys(importedImages).length ? JSON.stringify(importedImages) : "",
       d.sample ? 1 : 0, now, now));
     const cover = data.covers && data.covers[id];
     if (typeof cover === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(cover) && cover.length < 600000) {
@@ -579,6 +624,153 @@ async function importAll(db, body) {
   });
   await db.batch(stmts);
   return json({ ok: true });
+}
+
+// KeyForge auto-import: look a deck up in the Master Vault by exact name,
+// deck UUID, or a URL containing the UUID (keyforgegame.com/deck-details/…,
+// decksofkeyforge.com/decks/…). Returns everything the deck form needs;
+// nothing is saved here — David checks the filled form and taps Save.
+const KF_SETS = {
+  341: "Call of the Archons", 435: "Age of Ascension", 452: "Worlds Collide",
+  453: "Mass Mutation", 479: "Dark Tidings", 496: "Winds of Exchange",
+};
+async function kfFetch(url) {
+  const opts = { headers: { "Accept": "application/json", "User-Agent": "IAmAcrena Board Game Library" } };
+  let timer = null;
+  if (typeof AbortController !== "undefined") {
+    const controller = new AbortController();
+    opts.signal = controller.signal;
+    timer = setTimeout(function () { controller.abort(); }, 10000);
+  }
+  try {
+    return await fetch(url, opts);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+function kfDeckResult(deck, linkedCards) {
+  const byId = {};
+  (linkedCards || []).forEach(function (c) { if (c && c.id) byId[c.id] = c; });
+  const houses = (deck._links && Array.isArray(deck._links.houses))
+    ? deck._links.houses.map(function (h) { return cleanStr(h, 60); }).filter(Boolean)
+    : [];
+  const cardIds = (deck._links && Array.isArray(deck._links.cards)) ? deck._links.cards : [];
+  const notes = [];
+  const cards = [];
+  const cardImages = {};
+  cardIds.forEach(function (cid) {
+    const c = byId[cid];
+    if (!c || !c.card_title) return;
+    const title = cleanStr(c.card_title, 160);
+    cards.push({ title: title, house: cleanStr(c.house, 60),
+      maverick: !!c.is_maverick, anomaly: !!c.is_anomaly });
+    const img = cleanStr(c.front_image, 2000);
+    if (img && /^https:\/\//i.test(img) && !cardImages[title]) cardImages[title] = img;
+  });
+  if (cards.length !== 36) {
+    notes.push("Master Vault returned " + cards.length + " cards, not 36 — check the list before saving.");
+  }
+  // Group by house in deck-house order. A maverick/anomaly is printed in a
+  // house outside the deck's three; it occupies a slot in the house that is
+  // short of 12 printed cards. Its name stays plain in the list (a
+  // "(maverick)" suffix would break the client parser and image lookup), so
+  // mavericks are called out in notes instead.
+  const groups = {};
+  houses.forEach(function (h) { groups[h] = []; });
+  const strays = [];
+  cards.forEach(function (c) {
+    if (groups[c.house]) groups[c.house].push(c.title);
+    else strays.push(c);
+  });
+  strays.forEach(function (c) {
+    let target = null;
+    houses.forEach(function (h) {
+      if (target === null && groups[h].length < 12) target = h;
+    });
+    if (target === null) target = houses[0] || c.house || "Cards";
+    if (!groups[target]) { groups[target] = []; houses.push(target); }
+    groups[target].push(c.title);
+    notes.push(c.title + " is a " + (c.anomaly ? "anomaly" : "maverick") +
+      " (printed " + (c.house || "unknown house") + ", listed under " + target + ").");
+  });
+  cards.forEach(function (c) {
+    if ((c.maverick || c.anomaly) && groups[c.house]) {
+      notes.push(c.title + " is a " + (c.anomaly ? "anomaly" : "maverick") + ".");
+    }
+  });
+  const lines = houses.filter(function (h) { return groups[h] && groups[h].length; })
+    .map(function (h) {
+      const counts = {}, order = [];
+      groups[h].forEach(function (title) {
+        if (!(title in counts)) { counts[title] = 0; order.push(title); }
+        counts[title]++;
+      });
+      return h + ": " + order.map(function (title) {
+        return counts[title] > 1 ? title + " x" + counts[title] : title;
+      }).join(", ");
+    });
+  const expansion = (typeof deck.expansion === "number") ? deck.expansion : null;
+  return json({
+    ok: true,
+    name: cleanStr(deck.name, 160),
+    houses: houses,
+    expansion: expansion,
+    setName: (expansion !== null && KF_SETS[expansion]) ? KF_SETS[expansion] : "",
+    cardCount: cards.length,
+    cardList: lines.join("\n"),
+    cardImages: cardImages,
+    notes: notes,
+  });
+}
+async function kfImport(body) {
+  const query = cleanStr(body.query, 500);
+  if (!query) return fail("Type a deck name, or paste its Master Vault link or deck ID.");
+  const uuidMatch = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/.exec(query);
+  let resp;
+  try {
+    if (uuidMatch) {
+      resp = await kfFetch("https://www.keyforgegame.com/api/decks/" +
+        encodeURIComponent(uuidMatch[0].toLowerCase()) + "/?links=cards");
+    } else {
+      resp = await kfFetch("https://www.keyforgegame.com/api/decks/?page=1&page_size=10&search=" +
+        encodeURIComponent(query) + "&links=cards");
+    }
+  } catch (e) {
+    return fail("KeyForge's Master Vault could not be reached. Check the name, or type the list in by hand.", 502);
+  }
+  if (resp.status === 404) {
+    return fail(uuidMatch
+      ? "Master Vault has no deck with that ID. Check the link and try again."
+      : "No deck by that name in Master Vault. Check the spelling — it has to match the printed name.", 404);
+  }
+  if (!resp.ok) return fail("Master Vault lookup failed (" + resp.status + "). Try again in a bit.", 502);
+  const data = await resp.json().catch(function () { return null; });
+  if (!data) return fail("Master Vault sent something unreadable. Try again in a bit.", 502);
+  const linkedCards = (data._linked && Array.isArray(data._linked.cards)) ? data._linked.cards : [];
+  if (uuidMatch) {
+    const deck = Array.isArray(data.data) ? data.data[0] : (data.data || data);
+    if (!deck || !deck.name) return fail("Master Vault has no deck with that ID. Check the link and try again.", 404);
+    return kfDeckResult(deck, linkedCards);
+  }
+  const decks = Array.isArray(data.data) ? data.data : [];
+  const exact = decks.filter(function (d) {
+    return d && typeof d.name === "string" && d.name.toLowerCase() === query.toLowerCase();
+  });
+  if (exact.length === 1) return kfDeckResult(exact[0], linkedCards);
+  if (!decks.length) {
+    return fail("No deck by that name in Master Vault. Check the spelling — it has to match the printed name.", 404);
+  }
+  const candidates = [];
+  decks.forEach(function (d) {
+    if (d && d.name && candidates.indexOf(d.name) === -1) candidates.push(cleanStr(d.name, 160));
+  });
+  return json({
+    ok: false,
+    error: exact.length > 1
+      ? "More than one deck has that exact name — paste its Master Vault link or deck ID instead."
+      : "No exact match for that name. Did you mean one of these?",
+    candidates: candidates.slice(0, 10),
+  });
 }
 
 async function upcLookup(body) {
@@ -688,6 +880,7 @@ export async function onRequest(context) {
       case "clearSamples": return await clearSamples(db);
       case "import": return await importAll(db, body);
       case "upcLookup": return await upcLookup(body);
+      case "kfImport": return await kfImport(body);
       default: return fail("Unknown action.");
     }
   } catch (e) {

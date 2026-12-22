@@ -171,6 +171,14 @@
   .cardModalBox h3 { margin:0 0 12px; color:#e8c877; font-weight:normal; font-size:24px; }
   .cardModalBox img { width:100%; max-width:340px; border-radius:12px;
     border:2px solid rgba(201,164,76,.65); background:#122a21; }
+  .kfBox { background:rgba(0,0,0,.25); border:1px dashed rgba(201,164,76,.7);
+    border-radius:12px; padding:12px; margin-bottom:14px; }
+  .kfBox input { margin:8px 0; }
+  .kfCandidate { display:block; width:100%; text-align:left; font-family:inherit;
+    font-size:17px; cursor:pointer; background:#17352b; color:#f3e9d2;
+    border:2px solid rgba(201,164,76,.65); border-radius:12px;
+    padding:12px; margin:0 0 8px; min-height:48px; }
+  .kfCandidate:active { background:rgba(201,164,76,.18); }
   .empty { text-align:center; padding:34px 12px; color:#b9a888; font-style:italic; font-size:17px; line-height:1.5; }
   footer { text-align:center; color:#8a7554; font-size:13px; margin-top:26px; font-style:italic; }
 </style>
@@ -203,6 +211,7 @@ var state = { games: [], plays: [], loans: [], decks: [], loaded: false };
 var ui = { search: "", status: "all", sort: "title", playerSort: "wins" };
 var formPrefill = null;      // for add-game form (UPC scan results)
 var formCoverData = null;    // undefined = unchanged, "" = remove, string = new upload
+var formCardImages = undefined; // undefined = unchanged, object = imported card images
 var formKind = "";           // "game" or "deck" — stops a deck cover leaking into the game form
 var scanMode = "library";    // "library" or "gameForm"
 var scanReader = null;
@@ -252,6 +261,18 @@ function api(action, body) {
   }).then(function(data){
     if (!data.ok) throw new Error(data.error || "Something went wrong.");
     return data;
+  });
+}
+// Like api(), but returns the parsed body even when ok is false (kfImport
+// answers ok:false with a candidate list the form needs to show).
+function apiRaw(action, body) {
+  body = body || {}; body.action = action;
+  return fetch(API, {
+    method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){ return { ok:false, error:"Server sent something unreadable." }; });
   });
 }
 function reload() {
@@ -728,12 +749,14 @@ function parseCardList(text) {
   };
 }
 var modalCardNames = []; // names behind the tappable rows on the deck page
+var modalCardImages = {}; // imported official images for the deck on screen
 function cardListSectionHtml(d, g) {
   if (!d.cardList || !d.cardList.trim()) return "";
   var parsed = parseCardList(d.cardList);
   if (!parsed.total) return "";
   var tappable = !!(g && /keyforge/i.test(g.title));
   modalCardNames = [];
+  modalCardImages = d.cardImages || {};
   var html = '<h3>Card list (' + parsed.total + (parsed.total === 1 ? " card" : " cards") + ')</h3>';
   if (tappable) html += '<p class="muted" style="margin-top:0">Tap a card to see it.</p>';
   parsed.groups.forEach(function(group){
@@ -762,11 +785,16 @@ function showCardModal(idx) {
   fallback.style.display = "none";
   img.style.display = "block";
   img.alt = name;
+  // Official Master Vault image first (from auto-import), Archon Arcana
+  // second, fallback text last.
+  var primary = modalCardImages[name] || "";
+  var wiki = cardImageUrl(name);
   img.onerror = function(){
+    if (primary && img.src !== wiki) { img.src = wiki; return; }
     img.style.display = "none";
     fallback.style.display = "block";
   };
-  img.src = cardImageUrl(name);
+  img.src = primary || wiki;
   document.getElementById("cardModal").style.display = "block";
 }
 function closeCardModal() {
@@ -841,11 +869,23 @@ function renderDeckForm(gameId, deckId) {
   if (!g) { location.hash = "#/"; return; }
   formKind = "deck";
   formCoverData = undefined;
+  formCardImages = undefined;
   var coverPreview = "";
   if (d && d.hasCover) coverPreview = API + "cover/" + encodeURIComponent(d.id);
   else if (d && d.coverUrl) coverPreview = d.coverUrl;
+  var kfBox = "";
+  if (/keyforge/i.test(g.title)) {
+    kfBox = '<div class="kfBox"><b style="color:#e8c877">Auto-import from KeyForge</b>' +
+      '<span class="muted"> — type the deck name exactly as printed, or paste its ' +
+      'Master Vault link / deck ID, and the houses, set, card list, and card ' +
+      'images fill in for you.</span>' +
+      '<input type="text" id="kf_query" placeholder="Deck name, Master Vault link, or deck ID" ' +
+      'value="' + esc(d ? d.name : "") + '">' +
+      '<button class="btn" id="kfImportBtn" onclick="kfImportRun()">⬇ Import deck</button>' +
+      '<div id="kfStatus" class="muted"></div><div id="kfCandidates"></div></div>';
+  }
   var html = '<div class="panel"><h2>' + (d ? "Edit deck" : "Add deck") + '</h2>' +
-    '<p class="muted" style="margin-top:0">Deck for <b>' + esc(g.title) + '</b>.</p>' +
+    '<p class="muted" style="margin-top:0">Deck for <b>' + esc(g.title) + '</b>.</p>' + kfBox +
     '<label class="field">Deck name *<input type="text" id="d_name" value="' +
       esc(d ? d.name : "") + '" placeholder="e.g. the name printed on the deck"></label>' +
     '<label class="field">Detail (houses / factions / set / tier)' +
@@ -873,6 +913,55 @@ function renderDeckForm(gameId, deckId) {
     '<a class="btn dark" href="' + (d ? "#/deck/" + d.id : "#/game/" + g.id) + '">Cancel</a></div></div>';
   setView("", html);
 }
+var kfCandidateNames = [];
+function kfImportRun(queryOverride) {
+  var query = (typeof queryOverride === "string" && queryOverride)
+    ? queryOverride : fieldVal("kf_query");
+  var status = document.getElementById("kfStatus");
+  var candBox = document.getElementById("kfCandidates");
+  var btn = document.getElementById("kfImportBtn");
+  if (!query) { status.textContent = "Type a deck name, or paste its Master Vault link or deck ID first."; return; }
+  btn.disabled = true; btn.textContent = "Importing…";
+  status.textContent = "Asking Master Vault…";
+  candBox.innerHTML = "";
+  apiRaw("kfImport", { query: query }).then(function(res){
+    btn.disabled = false; btn.textContent = "⬇ Import deck";
+    if (!res.ok) {
+      status.textContent = res.error || "Import failed — you can still type the deck in by hand.";
+      kfCandidateNames = res.candidates || [];
+      candBox.innerHTML = kfCandidateNames.map(function(name, i){
+        return '<button class="kfCandidate" onclick="kfImportCandidate(' + i + ')">' +
+          esc(name) + '</button>';
+      }).join("");
+      return;
+    }
+    var nameEl = document.getElementById("d_name");
+    var keptName = false;
+    if (!nameEl.value.trim()) nameEl.value = res.name;
+    else if (nameEl.value.trim().toLowerCase() !== res.name.toLowerCase()) keptName = true;
+    var detail = (res.setName ? res.setName + " · " : "") + (res.houses || []).join("/");
+    var oldDetail = document.getElementById("d_detail").value;
+    var tier = /Tier[^·]*/.exec(oldDetail);
+    if (tier) detail += " · " + tier[0].trim();
+    document.getElementById("d_detail").value = detail;
+    document.getElementById("d_cardList").value = res.cardList || "";
+    formCardImages = res.cardImages || {};
+    var msg = "Imported " + res.cardCount + " cards — check it over and Save.";
+    if (keptName) msg += " Kept your deck name (Master Vault calls it \u201c" + res.name + "\u201d).";
+    if (res.notes && res.notes.length) msg += " " + res.notes.join(" ");
+    status.textContent = msg;
+    toast("Imported " + res.cardCount + " cards — check and Save.");
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = "⬇ Import deck";
+    status.textContent = "Import failed (" + e.message + ") — you can still type the deck in by hand.";
+  });
+}
+function kfImportCandidate(i) {
+  var name = kfCandidateNames[i];
+  if (!name) return;
+  document.getElementById("kf_query").value = name;
+  kfImportRun(name);
+}
 function saveDeckForm(gameId, id) {
   var name = fieldVal("d_name");
   if (!name) { toast("Give the deck a name first."); return; }
@@ -885,8 +974,10 @@ function saveDeckForm(gameId, id) {
     cardList: document.getElementById("d_cardList").value
   };
   if (formCoverData !== undefined) body.coverData = formCoverData;
+  if (formCardImages !== undefined) body.cardImages = formCardImages;
   api("saveDeck", body).then(function(res){
     formCoverData = undefined;
+    formCardImages = undefined;
     return reload().then(function(){
       toast(id ? "Saved." : name + " added.");
       location.hash = "#/deck/" + res.id;
