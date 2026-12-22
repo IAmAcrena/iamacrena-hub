@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#17352b">
+<title>Board Game Library — IAmAcrena</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: #2b1d12;
+    background-image: radial-gradient(ellipse at center, #3a2817 0%, #241709 75%);
+    color: #f3e9d2; min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 14px 16px 60px; }
+  header.top { text-align:center; padding: 8px 0 4px; }
+  header.top h1 { margin:0; font-size:32px; font-weight:normal; letter-spacing:1px; color:#e8c877; }
+  header.top h1 small { display:block; font-size:12px; letter-spacing:3px; color:#b9a888; text-transform:uppercase; margin-top:2px; }
+  nav.main { text-align:center; margin: 14px 0 18px; }
+  nav.main a, nav.main button {
+    display:inline-block; font-family:inherit; font-size:17px; cursor:pointer;
+    background:#17352b; color:#f3e9d2; border:2px solid #c9a44c; border-radius:12px;
+    padding:10px 16px; margin: 0 4px 8px; text-decoration:none; min-height:48px;
+  }
+  nav.main a.active { background:#f3e9d2; color:#2b1d12; }
+  .panel {
+    background: linear-gradient(160deg, #1d4638, #122a21);
+    border:2px solid #c9a44c; border-radius:18px; padding:18px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.45), inset 0 0 0 4px rgba(201,164,76,.12);
+    margin-bottom:16px;
+  }
+  .panel h2 { margin:0 0 12px; color:#e8c877; font-weight:normal; font-size:26px; }
+  .panel h3 { margin:18px 0 8px; color:#e8c877; font-weight:normal; font-size:20px; }
+  .muted { color:#b9a888; font-style:italic; }
+  .stats { text-align:center; color:#b9a888; font-size:16px; margin-bottom:14px; }
+  .stats b { color:#e8c877; font-weight:normal; }
+  button.btn, a.btn {
+    display:inline-block; font-family:inherit; font-size:17px; cursor:pointer; text-align:center;
+    background:#f3e9d2; color:#2b1d12; border:2px solid #c9a44c; border-radius:12px;
+    padding:11px 16px; margin:0 6px 8px 0; min-height:48px; text-decoration:none;
+  }
+  button.btn.dark, a.btn.dark { background:#17352b; color:#f3e9d2; }
+  button.btn.danger { background:#5a1f16; color:#f3e9d2; border-color:#a34a3a; }
+  button.btn.small { font-size:15px; padding:8px 12px; min-height:42px; }
+  button.btn:active, a.btn:active { transform: scale(.97); }
+  button.btn:disabled { opacity:.55; }
+  input[type=text], input[type=number], input[type=date], input[type=url], select, textarea {
+    font-family:inherit; font-size:17px; padding:11px 12px; border-radius:10px;
+    border:2px solid #c9a44c; background:#fffaf0; color:#2b1d12; width:100%;
+  }
+  label.field { display:block; margin-bottom:13px; font-size:15px; color:#e8c877; letter-spacing:.5px; }
+  label.field input, label.field select, label.field textarea { margin-top:5px; }
+  .cols { overflow:hidden; }
+  .col2 { float:left; width:49%; margin-right:2%; }
+  .col2.last { margin-right:0; }
+  .col3 { float:left; width:32%; margin-right:2%; }
+  .col3.last { margin-right:0; }
+  @media (max-width: 640px) { .col2, .col3 { float:none; width:100%; margin-right:0; } }
+  .toolbar { overflow:hidden; margin-bottom:14px; }
+  .toolbar .search { float:left; width:44%; margin-right:2%; }
+  .toolbar .sel { float:left; width:26%; margin-right:2%; }
+  .toolbar .sel.last { margin-right:0; }
+  @media (max-width: 760px) {
+    .toolbar .search { float:none; width:100%; margin:0 0 10px; }
+    .toolbar .sel { width:49%; }
+  }
+  .grid { overflow:hidden; margin: 0 -7px; }
+  .card {
+    float:left; width:25%; padding:7px; cursor:pointer;
+  }
+  @media (max-width: 900px) { .card { width:33.333%; } }
+  @media (max-width: 620px) { .card { width:50%; } }
+  .cardInner {
+    background: linear-gradient(160deg, #234f3e, #143026);
+    border:2px solid rgba(201,164,76,.65); border-radius:14px; overflow:hidden;
+    box-shadow: 0 5px 12px rgba(0,0,0,.4);
+  }
+  .cardInner:active { transform: scale(.98); }
+  .coverBox { position:relative; width:100%; padding-top:100%; background:#122a21; }
+  .coverBox img, .coverPlaceholder {
+    position:absolute; top:0; left:0; width:100%; height:100%;
+  }
+  .coverBox img { object-fit:cover; }
+  .coverPlaceholder {
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:14px; color:#f3e9d2; font-size:22px; line-height:1.25;
+    text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  }
+  .cardBody { padding:10px 12px 12px; }
+  .cardTitle { font-size:19px; color:#e8c877; line-height:1.2; min-height:23px; }
+  .cardMeta { font-size:14px; color:#b9a888; margin-top:4px; line-height:1.35; }
+  .badge {
+    display:inline-block; font-size:12px; letter-spacing:1px; text-transform:uppercase;
+    border-radius:8px; padding:3px 8px; margin-top:7px; border:1px solid #c9a44c; color:#e8c877;
+  }
+  .badge.lent { background:#6b3410; color:#ffd9a8; border-color:#d98a3d; }
+  .badge.sample { background:#43284f; color:#e3c8f5; border-color:#8a5aa8; }
+  .badge.overdue { background:#5a1f16; color:#ffb3a3; border-color:#a34a3a; }
+  table.list { width:100%; border-collapse:collapse; font-size:16px; }
+  table.list th { text-align:left; color:#b9a888; font-weight:normal; letter-spacing:1px;
+    text-transform:uppercase; font-size:12px; padding:6px 8px; border-bottom:1px solid rgba(201,164,76,.5); }
+  table.list td { padding:9px 8px; border-bottom:1px solid rgba(201,164,76,.22); vertical-align:top; }
+  table.list tr.tap { cursor:pointer; }
+  table.list tr.tap:active td { background:rgba(201,164,76,.14); }
+  .detailTop { overflow:hidden; }
+  .detailCover { float:left; width:240px; margin:0 20px 14px 0; }
+  @media (max-width: 620px) { .detailCover { float:none; width:200px; margin:0 auto 14px; } }
+  .detailCover .coverBox { border:2px solid #c9a44c; border-radius:14px; overflow:hidden; }
+  .infoGrid { font-size:17px; line-height:1.55; }
+  .infoGrid .k { color:#b9a888; display:inline-block; min-width:128px; }
+  .nfcBox { background:rgba(0,0,0,.25); border:1px dashed rgba(201,164,76,.7);
+    border-radius:12px; padding:12px; margin-top:14px; }
+  .nfcBox input { font-size:15px; margin-bottom:8px; }
+  .playRow, .loanRow { border-bottom:1px solid rgba(201,164,76,.22); padding:10px 0; }
+  .playRow:last-child, .loanRow:last-child { border-bottom:none; }
+  .winner { color:#ffd94d; }
+  .banner {
+    background:#43284f; border:2px solid #8a5aa8; color:#f0e2fa; border-radius:14px;
+    padding:13px 16px; margin-bottom:16px; font-size:16px; line-height:1.45;
+  }
+  .notice {
+    background:rgba(201,164,76,.16); border:1px solid rgba(201,164,76,.7);
+    border-radius:12px; padding:11px 14px; margin-bottom:14px; font-size:16px; line-height:1.45;
+  }
+  #toast {
+    position:fixed; left:50%; bottom:22px; margin-left:-160px; width:320px; max-width:92%;
+    background:#f3e9d2; color:#2b1d12; border:2px solid #c9a44c; border-radius:14px;
+    padding:13px 16px; text-align:center; font-size:16px; display:none; z-index:50;
+    box-shadow:0 8px 22px rgba(0,0,0,.55);
+  }
+  .playerRow { overflow:hidden; margin-bottom:10px; }
+  .playerRow .pName { float:left; width:46%; margin-right:2%; }
+  .playerRow .pScore { float:left; width:24%; margin-right:2%; }
+  .playerRow .pWin { float:left; width:24%; padding-top:6px; font-size:16px; }
+  .playerRow .pWin input { width:24px; height:24px; vertical-align:middle; }
+  @media (max-width: 620px) {
+    .playerRow .pName { width:58%; } .playerRow .pScore { width:38%; margin-right:0; }
+    .playerRow .pWin { float:none; clear:both; width:100%; padding-top:8px; }
+  }
+  #scanVideo { width:100%; max-height:60vh; background:#000; border:2px solid #c9a44c; border-radius:14px; }
+  .empty { text-align:center; padding:34px 12px; color:#b9a888; font-style:italic; font-size:17px; line-height:1.5; }
+  footer { text-align:center; color:#8a7554; font-size:13px; margin-top:26px; font-style:italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Board Game Library<small>IAmAcrena Tabletop</small></h1>
+  </header>
+  <nav class="main" id="mainNav"></nav>
+  <div id="app"><div class="panel"><div class="empty">Opening the library…</div></div></div>
+  <footer>Your collection, plays, and loans — saved on iamacrena.com, same on the kiosk and your phone.</footer>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+var API = "/board-game-library/api/";
+var state = { games: [], plays: [], loans: [], loaded: false };
+var ui = { search: "", status: "all", sort: "title", playerSort: "wins" };
+var formPrefill = null;      // for add-game form (UPC scan results)
+var formCoverData = null;    // undefined = unchanged, "" = remove, string = new upload
+var scanMode = "library";    // "library" or "gameForm"
+var scanReader = null;
+var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function esc(s) {
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function fmtDate(d) {
+  if (!d) return "";
+  var p = d.split("-");
+  if (p.length !== 3) return d;
+  return MONTHS[parseInt(p[1],10)-1] + " " + parseInt(p[2],10) + ", " + p[0];
+}
+function todayStr() {
+  var d = new Date();
+  function pad(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function(){ t.style.display = "none"; }, 3400);
+}
+function api(action, body) {
+  body = body || {}; body.action = action;
+  return fetch(API, {
+    method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){ return { ok:false, error:"Server sent something unreadable." }; });
+  }).then(function(data){
+    if (!data.ok) throw new Error(data.error || "Something went wrong.");
+    return data;
+  });
+}
+function reload() {
+  return api("load").then(function(data){
+    state.games = data.games; state.plays = data.plays; state.loans = data.loans;
+    state.loaded = true;
+  });
+}
+function gameById(id) {
+  for (var i=0;i<state.games.length;i++) if (state.games[i].id === id) return state.games[i];
+  return null;
+}
+function openLoanFor(gameId) {
+  for (var i=0;i<state.loans.length;i++) {
+    var l = state.loans[i];
+    if (l.gameId === gameId && !l.returnedDate) return l;
+  }
+  return null;
+}
+function playsForGame(gameId) {
+  return state.plays.filter(function(p){ return p.gameId === gameId; });
+}
+function loansForGame(gameId) {
+  return state.loans.filter(function(l){ return l.gameId === gameId; });
+}
+function knownPlayers() {
+  var seen = {}, out = [];
+  state.plays.forEach(function(p){
+    p.players.forEach(function(n){
+      var k = n.toLowerCase();
+      if (!seen[k]) { seen[k]=1; out.push(n); }
+    });
+  });
+  out.sort(function(a,b){ return a.toLowerCase() < b.toLowerCase() ? -1 : 1; });
+  return out;
+}
+function playerStats() {
+  var map = {};
+  state.plays.forEach(function(p){
+    p.players.forEach(function(n){
+      var k = n.toLowerCase();
+      if (!map[k]) map[k] = { name:n, plays:0, wins:0, playList:[] };
+      map[k].plays++;
+      if (p.winners.some(function(w){ return w.toLowerCase() === k; })) map[k].wins++;
+      map[k].playList.push(p);
+    });
+  });
+  var out = [];
+  for (var k in map) out.push(map[k]);
+  return out;
+}
+function playersLabel(g) {
+  if (g.playersMin && g.playersMax && g.playersMin !== g.playersMax) return g.playersMin + "–" + g.playersMax + " players";
+  if (g.playersMin) return g.playersMin + (g.playersMin === 1 ? " player" : " players");
+  if (g.playersMax) return "up to " + g.playersMax + " players";
+  return "";
+}
+function minutesLabel(g) {
+  if (!g.playMinutes) return "";
+  if (g.playMinutes < 60) return g.playMinutes + " min";
+  var h = Math.floor(g.playMinutes/60), m = g.playMinutes % 60;
+  return h + " hr" + (m ? " " + m + " min" : "");
+}
+var COVER_COLORS = ["#6b3410","#43284f","#2c3e50","#5a1f16","#1d4638","#71510f","#274156","#4a2c14"];
+function coverHtml(g) {
+  if (g.hasCover) return '<div class="coverBox"><img src="' + API + 'cover/' + encodeURIComponent(g.id) + '" alt=""></div>';
+  if (g.coverUrl) return '<div class="coverBox"><img src="' + esc(g.coverUrl) + '" alt=""></div>';
+  var hash = 0;
+  for (var i=0;i<g.title.length;i++) hash = (hash*31 + g.title.charCodeAt(i)) >>> 0;
+  var color = COVER_COLORS[hash % COVER_COLORS.length];
+  return '<div class="coverBox"><div class="coverPlaceholder" style="background:linear-gradient(160deg,' +
+    color + ',#122a21)">' + esc(g.title) + '</div></div>';
+}
+function statusBadge(g) {
+  var loan = openLoanFor(g.id);
+  var html = "";
+  if (loan) {
+    var overdue = loan.dueDate && loan.dueDate < todayStr();
+    html += '<span class="badge lent">Lent out</span>';
+    if (overdue) html += ' <span class="badge overdue">Overdue</span>';
+  } else {
+    html += '<span class="badge">Owned</span>';
+  }
+  if (g.sample) html += ' <span class="badge sample">Sample</span>';
+  return html;
+}
+function navHtml(active) {
+  function link(route, label) {
+    return '<a href="#/' + route + '"' + (active===route ? ' class="active"' : '') + '>' + label + '</a>';
+  }
+  return link("", "📚 Library") + link("loans", "🤝 Loans") + link("players", "🏆 Players") +
+    '<a href="/kiosk/">← Kiosk</a>';
+}
+function setView(active, html) {
+  stopScan();
+  document.getElementById("mainNav").innerHTML = navHtml(active);
+  document.getElementById("app").innerHTML = html;
+  window.scrollTo(0,0);
+}
+
+// ---------- Library ----------
+function renderLibrary() {
+  var lentCount = state.games.filter(function(g){ return !!openLoanFor(g.id); }).length;
+  var hasSamples = state.games.some(function(g){ return g.sample; });
+  var q = ui.search.toLowerCase();
+  var games = state.games.filter(function(g){
+    var lent = !!openLoanFor(g.id);
+    if (ui.status === "owned" && lent) return false;
+    if (ui.status === "lent" && !lent) return false;
+    if (q) {
+      var hay = (g.title + " " + g.storage + " " + g.boughtWhere + " " + g.upc).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  function lastPlayed(g) {
+    var ps = playsForGame(g.id);
+    return ps.length ? ps[0].date : "";
+  }
+  games.sort(function(a,b){
+    if (ui.sort === "newest") return (b.acquiredDate||b.createdAt) < (a.acquiredDate||a.createdAt) ? -1 : 1;
+    if (ui.sort === "lastPlayed") return lastPlayed(b) < lastPlayed(a) ? -1 : 1;
+    if (ui.sort === "mostPlayed") return playsForGame(b.id).length - playsForGame(a.id).length;
+    return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1;
+  });
+  var html = "";
+  if (hasSamples) {
+    html += '<div class="banner">These 3 games, their plays, and the open loan are <b>samples</b> so you can check the layout. ' +
+      'Edit them into real games, or clear them when you are ready.<br><br>' +
+      '<button class="btn small" onclick="clearSamples()">Clear samples</button></div>';
+  }
+  html += '<div class="stats"><b>' + state.games.length + '</b> games · <b>' + state.plays.length +
+    '</b> plays logged · <b>' + lentCount + '</b> lent out</div>';
+  html += '<div style="text-align:center;margin-bottom:14px">' +
+    '<button class="btn" onclick="goAddGame()">＋ Add game</button>' +
+    '<button class="btn dark" onclick="goScan(\'library\')">📷 Scan UPC</button>' +
+    '<a class="btn dark" href="#/log-play">🎲 Log a play</a></div>';
+  html += '<div class="toolbar">' +
+    '<div class="search"><input type="text" id="searchBox" placeholder="Search title, shelf, UPC…" value="' + esc(ui.search) + '" oninput="ui.search=this.value;renderLibraryGrid()"></div>' +
+    '<div class="sel"><select onchange="ui.status=this.value;renderLibraryGrid()">' +
+      '<option value="all"' + (ui.status==="all"?" selected":"") + '>All games</option>' +
+      '<option value="owned"' + (ui.status==="owned"?" selected":"") + '>Owned (here)</option>' +
+      '<option value="lent"' + (ui.status==="lent"?" selected":"") + '>Lent out</option></select></div>' +
+    '<div class="sel last"><select onchange="ui.sort=this.value;renderLibraryGrid()">' +
+      '<option value="title"' + (ui.sort==="title"?" selected":"") + '>Sort: Title</option>' +
+      '<option value="newest"' + (ui.sort==="newest"?" selected":"") + '>Sort: Recently added</option>' +
+      '<option value="lastPlayed"' + (ui.sort==="lastPlayed"?" selected":"") + '>Sort: Last played</option>' +
+      '<option value="mostPlayed"' + (ui.sort==="mostPlayed"?" selected":"") + '>Sort: Most played</option></select></div>' +
+    '</div>';
+  html += '<div id="libraryGrid">' + libraryGridHtml(games) + '</div>';
+  html += '<div class="panel" style="margin-top:18px"><h3 style="margin-top:0">Backup</h3>' +
+    '<p class="muted" style="margin-top:0">Export everything (games, plays, loans, covers) as one JSON file you can import back. ' +
+    'CSV exports are for spreadsheets. Importing replaces the whole library.</p>' +
+    '<button class="btn dark small" onclick="exportJson()">⬇ Export JSON</button>' +
+    '<button class="btn dark small" onclick="exportCsv(\'games\')">⬇ Games CSV</button>' +
+    '<button class="btn dark small" onclick="exportCsv(\'plays\')">⬇ Plays CSV</button>' +
+    '<button class="btn dark small" onclick="exportCsv(\'loans\')">⬇ Loans CSV</button>' +
+    '<button class="btn dark small" onclick="document.getElementById(\'importFile\').click()">⬆ Import JSON</button>' +
+    '<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJson(this)">' +
+    '</div>';
+  setView("", html);
+}
+function libraryGridHtml(games) {
+  if (!games.length) {
+    return '<div class="panel"><div class="empty">' +
+      (state.games.length ? "No games match that search/filter." :
+        "No games yet. Tap <b>Add game</b>, or scan a box UPC with your phone.") + '</div></div>';
+  }
+  var html = '<div class="grid">';
+  games.forEach(function(g){
+    var meta = [playersLabel(g), minutesLabel(g)].filter(Boolean).join(" · ");
+    var plays = playsForGame(g.id).length;
+    if (plays) meta += (meta ? " · " : "") + plays + (plays === 1 ? " play" : " plays");
+    html += '<div class="card" onclick="location.hash=\'#/game/' + g.id + '\'"><div class="cardInner">' +
+      coverHtml(g) + '<div class="cardBody"><div class="cardTitle">' + esc(g.title) + '</div>' +
+      (meta ? '<div class="cardMeta">' + esc(meta) + '</div>' : '') +
+      '<div>' + statusBadge(g) + '</div></div></div></div>';
+  });
+  return html + '</div>';
+}
+function renderLibraryGrid() {
+  // Re-render only the grid so the search box keeps focus while typing.
+  var q = ui.search.toLowerCase();
+  var games = state.games.filter(function(g){
+    var lent = !!openLoanFor(g.id);
+    if (ui.status === "owned" && lent) return false;
+    if (ui.status === "lent" && !lent) return false;
+    if (q && (g.title + " " + g.storage + " " + g.boughtWhere + " " + g.upc).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  function lastPlayed(g){ var ps = playsForGame(g.id); return ps.length ? ps[0].date : ""; }
+  games.sort(function(a,b){
+    if (ui.sort === "newest") return (b.acquiredDate||b.createdAt) < (a.acquiredDate||a.createdAt) ? -1 : 1;
+    if (ui.sort === "lastPlayed") return lastPlayed(b) < lastPlayed(a) ? -1 : 1;
+    if (ui.sort === "mostPlayed") return playsForGame(b.id).length - playsForGame(a.id).length;
+    return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1;
+  });
+  document.getElementById("libraryGrid").innerHTML = libraryGridHtml(games);
+}
+function clearSamples() {
+  if (!confirm("Remove the sample games, sample plays, and sample loan? Anything real you logged stays.")) return;
+  api("clearSamples").then(reload).then(function(){
+    toast("Samples cleared."); renderLibrary();
+  }).catch(function(e){ toast(e.message); });
+}
+
+// ---------- Game detail ----------
+function nfcLink(id) {
+  return location.origin + "/board-game-library/#/game/" + id;
+}
+function playRowHtml(p, showGame) {
+  var scores = p.players.map(function(n){
+    var s = p.scores[n];
+    var isWinner = p.winners.some(function(w){ return w.toLowerCase() === n.toLowerCase(); });
+    return (isWinner ? '<span class="winner">★ ' + esc(n) + '</span>' : esc(n)) + (s ? " (" + esc(s) + ")" : "");
+  }).join(", ");
+  var html = '<div class="playRow"><b>' + fmtDate(p.date) + '</b>';
+  if (showGame) html += ' — ' + (p.gameId && gameById(p.gameId)
+    ? '<a href="#/game/' + p.gameId + '" style="color:#e8c877">' + esc(p.gameTitle) + '</a>'
+    : esc(p.gameTitle));
+  html += '<br>' + scores;
+  if (p.winners.length) html += '<br><span class="muted">Winner' + (p.winners.length>1?"s":"") + ': ' + esc(p.winners.join(", ")) + '</span>';
+  if (p.notes) html += '<br><span class="muted">' + esc(p.notes) + '</span>';
+  html += '<br><button class="btn dark small" onclick="location.hash=\'#/edit-play/' + p.id + '\'">Edit play</button>' +
+    '<button class="btn dark small" onclick="deletePlay(\'' + p.id + '\')">Delete</button></div>';
+  return html;
+}
+function loanRowHtml(l, showGame) {
+  var g = gameById(l.gameId);
+  var overdue = !l.returnedDate && l.dueDate && l.dueDate < todayStr();
+  var html = '<div class="loanRow">';
+  if (showGame) html += '<b>' + (g ? '<a href="#/game/' + g.id + '" style="color:#e8c877">' + esc(g.title) + '</a>' : "Removed game") + '</b> — ';
+  html += 'lent to <b>' + esc(l.borrower) + '</b> on ' + fmtDate(l.dateOut);
+  if (l.dueDate) html += ', due ' + fmtDate(l.dueDate);
+  if (l.fee) html += ', fee ' + esc(l.fee);
+  if (l.returnedDate) html += '<br><span class="muted">Returned ' + fmtDate(l.returnedDate) + '</span>';
+  else if (overdue) html += ' <span class="badge overdue">Overdue</span>';
+  html += '<br>';
+  if (!l.returnedDate) html += '<button class="btn small" onclick="returnLoan(\'' + l.id + '\')">✓ Mark returned</button>';
+  html += '<button class="btn dark small" onclick="location.hash=\'#/edit-loan/' + l.id + '\'">Edit</button>' +
+    '<button class="btn dark small" onclick="deleteLoan(\'' + l.id + '\')">Delete</button></div>';
+  return html;
+}
+function renderGame(id) {
+  var g = gameById(id);
+  if (!g) {
+    setView("", '<div class="panel"><div class="empty">That game is not in the library anymore ' +
+      '(it may have been sold/removed).<br><br><a class="btn" href="#/">Back to Library</a></div></div>');
+    return;
+  }
+  var loan = openLoanFor(g.id);
+  var plays = playsForGame(g.id);
+  var loans = loansForGame(g.id);
+  var winCounts = {};
+  plays.forEach(function(p){
+    p.players.forEach(function(n){
+      var k = n.toLowerCase();
+      if (!winCounts[k]) winCounts[k] = { name:n, plays:0, wins:0 };
+      winCounts[k].plays++;
+      if (p.winners.some(function(w){ return w.toLowerCase()===k; })) winCounts[k].wins++;
+    });
+  });
+  var winList = Object.keys(winCounts).map(function(k){ return winCounts[k]; })
+    .sort(function(a,b){ return b.wins - a.wins || b.plays - a.plays; });
+  function infoRow(k, v) { return v ? '<div><span class="k">' + k + '</span>' + esc(v) + '</div>' : ""; }
+  var html = '<div class="panel"><div class="detailTop">' +
+    '<div class="detailCover">' + coverHtml(g) + '</div>' +
+    '<h2 style="margin-bottom:4px">' + esc(g.title) + '</h2>' +
+    '<div style="margin-bottom:12px">' + statusBadge(g) + '</div>' +
+    '<div class="infoGrid">' +
+    infoRow("Players", playersLabel(g)) +
+    infoRow("Play time", minutesLabel(g)) +
+    infoRow("Acquired", fmtDate(g.acquiredDate)) +
+    infoRow("Bought at", g.boughtWhere) +
+    infoRow("Storage spot", g.storage) +
+    infoRow("Condition", g.condition) +
+    infoRow("UPC", g.upc) +
+    infoRow("Plays logged", String(plays.length)) +
+    (loan ? '<div><span class="k">Lent to</span>' + esc(loan.borrower) + ' since ' + fmtDate(loan.dateOut) +
+      (loan.dueDate ? ' (due ' + fmtDate(loan.dueDate) + ')' : '') + '</div>' : '') +
+    '</div></div>';
+  html += '<div style="margin-top:16px">' +
+    '<a class="btn" href="#/log-play/' + g.id + '">🎲 Log a play</a>' +
+    (loan
+      ? '<button class="btn" onclick="returnLoan(\'' + loan.id + '\')">✓ Return game</button>'
+      : '<a class="btn dark" href="#/lend/' + g.id + '">🤝 Lend this game</a>') +
+    '<a class="btn dark" href="#/edit/' + g.id + '">✏️ Edit</a>' +
+    '<button class="btn danger" onclick="removeGame(\'' + g.id + '\')">Sold / Remove</button></div>';
+  html += '<div class="nfcBox"><b style="color:#e8c877">NFC tag link</b> ' +
+    '<span class="muted">— write only this link to the sticker on the box. Tapping it opens this game.</span>' +
+    '<input type="text" readonly id="nfcLink" value="' + esc(nfcLink(g.id)) + '" onclick="this.select()">' +
+    '<button class="btn small" onclick="copyNfc()">Copy link</button>' +
+    '<span class="muted">Game ID: ' + esc(g.id) + '</span></div>';
+  if (winList.length) {
+    html += '<h3>Wins at this game</h3><table class="list"><tr><th>Player</th><th>Wins</th><th>Plays</th></tr>' +
+      winList.map(function(w){
+        return '<tr class="tap" onclick="location.hash=\'#/player/' + encodeURIComponent(w.name) + '\'"><td>' +
+          esc(w.name) + '</td><td>' + w.wins + '</td><td>' + w.plays + '</td></tr>';
+      }).join("") + '</table>';
+  }
+  html += '<h3>Play history</h3>' +
+    (plays.length ? plays.map(function(p){ return playRowHtml(p, false); }).join("")
+      : '<p class="muted">No plays logged yet.</p>');
+  html += '<h3>Loans</h3>' +
+    (loans.length ? loans.map(function(l){ return loanRowHtml(l, false); }).join("")
+      : '<p class="muted">Never lent out.</p>');
+  html += '</div><a class="btn dark" href="#/">← Library</a>';
+  setView("", html);
+}
+function copyNfc() {
+  var input = document.getElementById("nfcLink");
+  input.select();
+  function done(){ toast("NFC link copied."); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(done, function(){
+      try { document.execCommand("copy"); done(); } catch(e){ toast("Long-press the link to copy it."); }
+    });
+  } else {
+    try { document.execCommand("copy"); done(); } catch(e){ toast("Long-press the link to copy it."); }
+  }
+}
+function removeGame(id) {
+  var g = gameById(id);
+  if (!confirm("Remove “" + g.title + "” from the library?\n\nUse this when it is sold or gone. " +
+    "The game and its loans are deleted; past plays stay under its title so player win counts do not vanish. " +
+    "Its NFC link will stop opening a game.")) return;
+  api("removeGame", { id:id }).then(reload).then(function(){
+    toast(g.title + " removed."); location.hash = "#/";
+  }).catch(function(e){ toast(e.message); });
+}
+function deletePlay(id) {
+  if (!confirm("Delete this play record?")) return;
+  api("deletePlay", { id:id }).then(reload).then(route).catch(function(e){ toast(e.message); });
+}
+function deleteLoan(id) {
+  if (!confirm("Delete this loan record?")) return;
+  api("deleteLoan", { id:id }).then(reload).then(route).catch(function(e){ toast(e.message); });
+}
+function returnLoan(id) {
+  api("returnLoan", { id:id, returnedDate: todayStr() }).then(reload).then(function(){
+    toast("Marked returned."); route();
+  }).catch(function(e){ toast(e.message); });
+}
+
+// ---------- Loans & Players ----------
+function renderLoans() {
+  var open = state.loans.filter(function(l){ return !l.returnedDate; });
+  var past = state.loans.filter(function(l){ return !!l.returnedDate; });
+  var html = '<div class="panel"><h2>Loans</h2>' +
+    '<h3 style="margin-top:0">Out right now (' + open.length + ')</h3>' +
+    (open.length ? open.map(function(l){ return loanRowHtml(l, true); }).join("")
+      : '<p class="muted">Nothing is lent out.</p>') +
+    '<h3>Past loans</h3>' +
+    (past.length ? past.map(function(l){ return loanRowHtml(l, true); }).join("")
+      : '<p class="muted">No past loans yet.</p>') +
+    '</div>';
+  setView("loans", html);
+}
+function renderPlayers() {
+  var players = playerStats();
+  players.sort(function(a,b){
+    if (ui.playerSort === "plays") return b.plays - a.plays || b.wins - a.wins;
+    return b.wins - a.wins || b.plays - a.plays;
+  });
+  var html = '<div class="panel"><h2>Players</h2>' +
+    '<p class="muted" style="margin-top:0">Built automatically from logged plays. Tap a player for their games and wins.</p>' +
+    '<div style="margin-bottom:10px">' +
+    '<button class="btn small' + (ui.playerSort==="wins" ? "" : " dark") + '" onclick="ui.playerSort=\'wins\';renderPlayers()">By wins</button>' +
+    '<button class="btn small' + (ui.playerSort==="plays" ? "" : " dark") + '" onclick="ui.playerSort=\'plays\';renderPlayers()">By plays</button></div>';
+  if (!players.length) {
+    html += '<div class="empty">No plays logged yet, so no players yet.</div>';
+  } else {
+    html += '<table class="list"><tr><th>#</th><th>Player</th><th>Wins</th><th>Plays</th><th>Win rate</th></tr>' +
+      players.map(function(p, i){
+        return '<tr class="tap" onclick="location.hash=\'#/player/' + encodeURIComponent(p.name) + '\'">' +
+          '<td>' + (i+1) + '</td><td>' + esc(p.name) + '</td><td>' + p.wins + '</td><td>' + p.plays +
+          '</td><td>' + (p.plays ? Math.round(p.wins/p.plays*100) + "%" : "—") + '</td></tr>';
+      }).join("") + '</table>';
+  }
+  html += '</div>';
+  setView("players", html);
+}
+function renderPlayer(name) {
+  var stats = playerStats().filter(function(p){
+    return p.name.toLowerCase() === name.toLowerCase();
+  })[0];
+  if (!stats) {
+    setView("players", '<div class="panel"><div class="empty">No plays found for ' + esc(name) +
+      '.<br><br><a class="btn" href="#/players">Back to Players</a></div></div>');
+    return;
+  }
+  var byGame = {};
+  stats.playList.forEach(function(p){
+    var key = p.gameTitle.toLowerCase();
+    if (!byGame[key]) byGame[key] = { title:p.gameTitle, gameId:p.gameId, plays:0, wins:0, winDates:[] };
+    byGame[key].plays++;
+    if (p.winners.some(function(w){ return w.toLowerCase() === name.toLowerCase(); })) {
+      byGame[key].wins++;
+      byGame[key].winDates.push(p.date);
+    }
+  });
+  var games = Object.keys(byGame).map(function(k){ return byGame[k]; })
+    .sort(function(a,b){ return b.wins - a.wins || b.plays - a.plays; });
+  var html = '<div class="panel"><h2>' + esc(stats.name) + '</h2>' +
+    '<div class="stats" style="text-align:left"><b>' + stats.wins + '</b> wins · <b>' + stats.plays +
+    '</b> plays · <b>' + (stats.plays ? Math.round(stats.wins/stats.plays*100) : 0) + '%</b> win rate</div>' +
+    '<h3>Games</h3><table class="list"><tr><th>Game</th><th>Wins</th><th>Plays</th><th>Won on</th></tr>' +
+    games.map(function(g){
+      return '<tr' + (g.gameId && gameById(g.gameId) ? ' class="tap" onclick="location.hash=\'#/game/' + g.gameId + '\'"' : '') +
+        '><td>' + esc(g.title) + '</td><td>' + g.wins + '</td><td>' + g.plays + '</td><td>' +
+        g.winDates.map(fmtDate).join(", ") + '</td></tr>';
+    }).join("") + '</table>' +
+    '<h3>All plays</h3>' +
+    stats.playList.map(function(p){ return playRowHtml(p, true); }).join("") +
+    '</div><a class="btn dark" href="#/players">← Players</a>';
+  setView("players", html);
+}
+
+// ---------- Game form ----------
+function goAddGame() {
+  formPrefill = null; formCoverData = undefined;
+  location.hash = "#/add";
+}
+function renderGameForm(id) {
+  var g = id ? gameById(id) : null;
+  if (id && !g) { location.hash = "#/"; return; }
+  var pre = (formPrefill && (!id || formPrefill._editId === id)) ? formPrefill : {};
+  var rest = pre._rest || {};
+  var v = {
+    title: pre.title ? pre.title : (g ? g.title : ""),
+    coverUrl: pre.coverUrl ? pre.coverUrl : (g ? g.coverUrl : ""),
+    acquiredDate: rest.acquiredDate || (g ? g.acquiredDate : todayStr()),
+    boughtWhere: rest.boughtWhere !== undefined && rest.boughtWhere !== "" ? rest.boughtWhere : (g ? g.boughtWhere : ""),
+    storage: rest.storage ? rest.storage : (g ? g.storage : ""),
+    condition: rest.condition ? rest.condition : (g ? g.condition : ""),
+    playersMin: rest.playersMin ? rest.playersMin : (g && g.playersMin ? g.playersMin : ""),
+    playersMax: rest.playersMax ? rest.playersMax : (g && g.playersMax ? g.playersMax : ""),
+    playMinutes: rest.playMinutes ? rest.playMinutes : (g && g.playMinutes ? g.playMinutes : ""),
+    upc: pre.upc ? pre.upc : (g ? g.upc : "")
+  };
+  if (pre.coverData && formCoverData === undefined) formCoverData = pre.coverData;
+  var coverPreview = "";
+  if (formCoverData) coverPreview = formCoverData;
+  else if (g && g.hasCover && formCoverData !== "") coverPreview = API + "cover/" + encodeURIComponent(g.id);
+  else if (v.coverUrl) coverPreview = v.coverUrl;
+  var html = '<div class="panel"><h2>' + (g ? "Edit game" : "Add game") + '</h2>';
+  if (pre.notice) html += '<div class="notice">' + esc(pre.notice) + '</div>';
+  html += '<label class="field">Title *<input type="text" id="f_title" value="' + esc(v.title) + '"></label>' +
+    '<div class="cols"><div class="col2"><label class="field">UPC / barcode' +
+    '<input type="text" id="f_upc" inputmode="numeric" value="' + esc(v.upc) + '" placeholder="Scan or type it"></label></div>' +
+    '<div class="col2 last" style="padding-top:22px">' +
+    '<button class="btn dark small" onclick="goScan(\'gameForm\')">📷 Scan UPC</button>' +
+    '<button class="btn dark small" onclick="lookupUpcFromForm()">Look up UPC</button></div></div>' +
+    '<div class="cols"><div class="col3"><label class="field">Players (min)' +
+    '<input type="number" id="f_pmin" min="1" value="' + esc(v.playersMin) + '"></label></div>' +
+    '<div class="col3"><label class="field">Players (max)' +
+    '<input type="number" id="f_pmax" min="1" value="' + esc(v.playersMax) + '"></label></div>' +
+    '<div class="col3 last"><label class="field">Play time (minutes)' +
+    '<input type="number" id="f_mins" min="1" value="' + esc(v.playMinutes) + '"></label></div></div>' +
+    '<div class="cols"><div class="col2"><label class="field">Acquired date' +
+    '<input type="date" id="f_acquired" value="' + esc(v.acquiredDate) + '"></label></div>' +
+    '<div class="col2 last"><label class="field">Where I bought it' +
+    '<input type="text" id="f_where" value="' + esc(v.boughtWhere) + '"></label></div></div>' +
+    '<div class="cols"><div class="col2"><label class="field">Storage spot' +
+    '<input type="text" id="f_storage" value="' + esc(v.storage) + '" placeholder="e.g. Hall shelf, top row"></label></div>' +
+    '<div class="col2 last"><label class="field">Condition notes' +
+    '<input type="text" id="f_condition" value="' + esc(v.condition) + '"></label></div></div>' +
+    '<h3>Cover image</h3>' +
+    '<div id="coverPreviewWrap" style="width:160px;margin-bottom:10px;' + (coverPreview ? '' : 'display:none') + '">' +
+    (coverPreview ? '<div><div class="coverBox" style="border:2px solid #c9a44c;border-radius:12px;overflow:hidden"><img id="coverPreviewImg" src="' + esc(coverPreview) + '" alt=""></div></div>' : '<div class="coverBox" style="border:2px solid #c9a44c;border-radius:12px;overflow:hidden"><img id="coverPreviewImg" src="" alt=""></div>') + '</div>' +
+    '<label class="field">Upload a photo of the box<input type="file" id="f_coverFile" accept="image/*" onchange="coverFileChosen(this)"></label>' +
+    '<label class="field">…or paste a cover image URL<input type="url" id="f_coverUrl" value="' + esc(v.coverUrl) + '"></label>' +
+    ((g && g.hasCover) || formCoverData
+      ? '<button class="btn dark small" onclick="removeCoverPreview()">Remove uploaded cover</button><br>' : '') +
+    '<div style="margin-top:14px"><button class="btn" id="saveGameBtn" onclick="saveGameForm(' +
+      (g ? "'" + g.id + "'" : "null") + ')">' + (g ? "Save changes" : "Add to library") + '</button>' +
+    '<a class="btn dark" href="' + (g ? "#/game/" + g.id : "#/") + '">Cancel</a></div></div>';
+  setView("", html);
+}
+function removeCoverPreview() {
+  formCoverData = "";
+  var wrap = document.getElementById("coverPreviewWrap");
+  if (wrap) wrap.style.display = "none";
+  toast("Uploaded cover will be removed when you save.");
+}
+function showCoverPreview(src) {
+  var wrap = document.getElementById("coverPreviewWrap");
+  var img = document.getElementById("coverPreviewImg");
+  if (wrap && img) { img.src = src; wrap.style.display = "block"; }
+}
+function coverFileChosen(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 520;
+      var scale = Math.min(1, max / Math.max(img.width, img.height));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      formCoverData = canvas.toDataURL("image/jpeg", 0.72);
+      showCoverPreview(formCoverData);
+      toast("Cover ready — save to keep it.");
+    };
+    img.onerror = function(){ toast("That image could not be read."); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function fieldVal(id) {
+  var el = document.getElementById(id);
+  return el ? el.value.trim() : "";
+}
+function saveGameForm(id) {
+  var title = fieldVal("f_title");
+  if (!title) { toast("Give the game a title first."); return; }
+  var btn = document.getElementById("saveGameBtn");
+  btn.disabled = true; btn.textContent = "Saving…";
+  var body = {
+    id: id || undefined, title: title, upc: fieldVal("f_upc"),
+    playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
+    playMinutes: fieldVal("f_mins"), acquiredDate: fieldVal("f_acquired"),
+    boughtWhere: fieldVal("f_where"), storage: fieldVal("f_storage"),
+    condition: fieldVal("f_condition"), coverUrl: fieldVal("f_coverUrl")
+  };
+  if (formCoverData !== undefined) body.coverData = formCoverData;
+  api("saveGame", body).then(function(res){
+    formPrefill = null; formCoverData = undefined;
+    return reload().then(function(){
+      toast(id ? "Saved." : title + " added.");
+      location.hash = "#/game/" + res.id;
+    });
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = id ? "Save changes" : "Add to library";
+    toast(e.message);
+  });
+}
+function lookupUpcFromForm() {
+  var upc = fieldVal("f_upc").replace(/\D/g, "");
+  if (!upc) { toast("Type or scan a UPC first."); return; }
+  var existing = findGameByUpc(upc);
+  if (existing) {
+    toast("That UPC is already " + existing.title + " in your library.");
+    location.hash = "#/game/" + existing.id;
+    return;
+  }
+  toast("Looking up UPC…");
+  api("upcLookup", { upc: upc }).then(function(res){
+    if (!res.found) { toast("No match in the UPC database. Fill the title in by hand."); return; }
+    if (res.title && !fieldVal("f_title")) document.getElementById("f_title").value = res.title;
+    if (res.coverData) { formCoverData = res.coverData; showCoverPreview(res.coverData); }
+    else if (res.image && !fieldVal("f_coverUrl")) document.getElementById("f_coverUrl").value = res.image;
+    toast("Found: " + (res.title || "match") + " — check it before saving.");
+  }).catch(function(e){ toast(e.message); });
+}
+function findGameByUpc(upc) {
+  var digits = String(upc).replace(/\D/g, "");
+  var variants = [digits];
+  if (digits.length === 13 && digits.charAt(0) === "0") variants.push(digits.slice(1));
+  if (digits.length === 12) variants.push("0" + digits);
+  for (var i=0;i<state.games.length;i++) {
+    if (variants.indexOf(state.games[i].upc) !== -1) return state.games[i];
+  }
+  return null;
+}
+
+// ---------- Log a play ----------
+var playRows = [{ name:"", score:"", winner:false }, { name:"", score:"", winner:false }];
+function renderPlayForm(gameId, playId) {
+  var existing = null;
+  if (playId) {
+    existing = state.plays.filter(function(p){ return p.id === playId; })[0];
+    if (!existing) { location.hash = "#/"; return; }
+    gameId = existing.gameId;
+    playRows = existing.players.map(function(n){
+      return { name:n, score: existing.scores[n] || "",
+        winner: existing.winners.some(function(w){ return w.toLowerCase() === n.toLowerCase(); }) };
+    });
+  }
+  if (!state.games.length) {
+    setView("", '<div class="panel"><div class="empty">Add a game first, then log plays for it.' +
+      '<br><br><a class="btn" href="#/add">Add game</a></div></div>');
+    return;
+  }
+  var options = state.games.map(function(g){
+    return '<option value="' + g.id + '"' + (g.id === gameId ? " selected" : "") + '>' + esc(g.title) + '</option>';
+  }).join("");
+  var datalist = '<datalist id="playerNames">' + knownPlayers().map(function(n){
+    return '<option value="' + esc(n) + '">';
+  }).join("") + '</datalist>';
+  var html = '<div class="panel"><h2>' + (existing ? "Edit play" : "Log a play") + '</h2>' +
+    '<label class="field">Game<select id="p_game">' + options + '</select></label>' +
+    '<label class="field">Date<input type="date" id="p_date" value="' +
+      (existing ? existing.date : todayStr()) + '"></label>' +
+    '<h3>Players</h3><p class="muted" style="margin-top:0">Names, optional scores, and tick every winner ' +
+    '(ties and co-op wins count for each). No winner ticked is fine for a co-op loss.</p>' +
+    datalist + '<div id="playerRows">' + playRowsHtml() + '</div>' +
+    '<button class="btn dark small" onclick="addPlayerRow()">＋ Add player</button>' +
+    '<label class="field" style="margin-top:12px">Notes<textarea id="p_notes" rows="3">' +
+      esc(existing ? existing.notes : "") + '</textarea></label>' +
+    '<button class="btn" id="savePlayBtn" onclick="savePlayForm(' +
+      (existing ? "'" + existing.id + "'" : "null") + ')">Save play</button>' +
+    '<a class="btn dark" href="' + (gameId ? "#/game/" + gameId : "#/") + '">Cancel</a></div>';
+  setView("", html);
+}
+function playRowsHtml() {
+  return playRows.map(function(r, i){
+    return '<div class="playerRow">' +
+      '<div class="pName"><input type="text" list="playerNames" placeholder="Player name" value="' +
+        esc(r.name) + '" oninput="playRows[' + i + '].name=this.value"></div>' +
+      '<div class="pScore"><input type="text" placeholder="Score" value="' + esc(r.score) +
+        '" oninput="playRows[' + i + '].score=this.value"></div>' +
+      '<div class="pWin"><label><input type="checkbox"' + (r.winner ? " checked" : "") +
+        ' onchange="playRows[' + i + '].winner=this.checked"> Winner</label>' +
+        (playRows.length > 1 ? ' <button class="btn dark small" onclick="removePlayerRow(' + i + ')">✕</button>' : '') +
+      '</div></div>';
+  }).join("");
+}
+function addPlayerRow() {
+  playRows.push({ name:"", score:"", winner:false });
+  document.getElementById("playerRows").innerHTML = playRowsHtml();
+}
+function removePlayerRow(i) {
+  playRows.splice(i, 1);
+  document.getElementById("playerRows").innerHTML = playRowsHtml();
+}
+function savePlayForm(id) {
+  var players = [], winners = [], scores = {};
+  playRows.forEach(function(r){
+    var name = r.name.trim();
+    if (!name) return;
+    if (players.some(function(p){ return p.toLowerCase() === name.toLowerCase(); })) return;
+    players.push(name);
+    if (r.winner) winners.push(name);
+    if (r.score.trim()) scores[name] = r.score.trim();
+  });
+  if (!players.length) { toast("Add at least one player."); return; }
+  var btn = document.getElementById("savePlayBtn");
+  btn.disabled = true; btn.textContent = "Saving…";
+  var gameId = document.getElementById("p_game").value;
+  api("savePlay", {
+    id: id || undefined, gameId: gameId,
+    date: document.getElementById("p_date").value,
+    players: players, winners: winners, scores: scores,
+    notes: document.getElementById("p_notes").value
+  }).then(reload).then(function(){
+    toast("Play saved.");
+    playRows = [{ name:"", score:"", winner:false }, { name:"", score:"", winner:false }];
+    location.hash = "#/game/" + gameId;
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = "Save play"; toast(e.message);
+  });
+}
+
+// ---------- Lend ----------
+function renderLoanForm(gameId, loanId) {
+  var existing = null;
+  if (loanId) {
+    existing = state.loans.filter(function(l){ return l.id === loanId; })[0];
+    if (!existing) { location.hash = "#/loans"; return; }
+    gameId = existing.gameId;
+  }
+  var g = gameById(gameId);
+  if (!g) { location.hash = "#/"; return; }
+  var html = '<div class="panel"><h2>' + (existing ? "Edit loan" : "Lend “" + esc(g.title) + "”") + '</h2>' +
+    '<label class="field">Borrower name<input type="text" id="l_borrower" value="' +
+      esc(existing ? existing.borrower : "") + '"></label>' +
+    '<div class="cols"><div class="col3"><label class="field">Date out' +
+    '<input type="date" id="l_out" value="' + (existing ? existing.dateOut : todayStr()) + '"></label></div>' +
+    '<div class="col3"><label class="field">Due date' +
+    '<input type="date" id="l_due" value="' + (existing ? existing.dueDate : "") + '"></label></div>' +
+    '<div class="col3 last"><label class="field">Fee (if any)' +
+    '<input type="text" id="l_fee" value="' + esc(existing ? existing.fee : "") + '" placeholder="e.g. $5"></label></div></div>' +
+    (existing ? '<label class="field">Returned date (blank = still out)' +
+      '<input type="date" id="l_returned" value="' + existing.returnedDate + '"></label>' : '') +
+    '<button class="btn" id="saveLoanBtn" onclick="saveLoanForm(\'' + g.id + '\',' +
+      (existing ? "'" + existing.id + "'" : "null") + ')">' +
+      (existing ? "Save loan" : "Lend it out") + '</button>' +
+    '<a class="btn dark" href="#/game/' + g.id + '">Cancel</a></div>';
+  setView("loans", html);
+}
+function saveLoanForm(gameId, id) {
+  var borrower = fieldVal("l_borrower");
+  if (!borrower) { toast("Who is borrowing it?"); return; }
+  var btn = document.getElementById("saveLoanBtn");
+  btn.disabled = true; btn.textContent = "Saving…";
+  api("saveLoan", {
+    id: id || undefined, gameId: gameId, borrower: borrower,
+    dateOut: fieldVal("l_out"), dueDate: fieldVal("l_due"), fee: fieldVal("l_fee"),
+    returnedDate: document.getElementById("l_returned") ? fieldVal("l_returned") : ""
+  }).then(reload).then(function(){
+    toast(id ? "Loan saved." : "Lent to " + borrower + ".");
+    location.hash = "#/game/" + gameId;
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = id ? "Save loan" : "Lend it out"; toast(e.message);
+  });
+}
+
+// ---------- UPC scanning ----------
+function goScan(mode) {
+  scanMode = mode;
+  if (mode === "gameForm") stashGameForm();
+  location.hash = "#/scan";
+}
+function scanReturnHash() {
+  if (formPrefill && formPrefill._editId) return "#/edit/" + formPrefill._editId;
+  return "#/add";
+}
+function stashGameForm() {
+  formPrefill = {
+    title: fieldVal("f_title"), upc: fieldVal("f_upc"),
+    coverUrl: fieldVal("f_coverUrl"),
+    notice: ""
+  };
+  // Keep the rest of the typed form too, so scanning mid-edit loses nothing.
+  var editMatch = /^#\/edit\/(.+)$/.exec(location.hash);
+  formPrefill._editId = editMatch ? decodeURIComponent(editMatch[1]) : null;
+  formPrefill._rest = {
+    acquiredDate: fieldVal("f_acquired"), boughtWhere: fieldVal("f_where"),
+    storage: fieldVal("f_storage"), condition: fieldVal("f_condition"),
+    playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
+    playMinutes: fieldVal("f_mins")
+  };
+}
+function renderScan() {
+  var html = '<div class="panel"><h2>Scan UPC</h2>' +
+    '<p class="muted" style="margin-top:0">Point the camera at the barcode on the box. ' +
+    'If that game is already in your library it opens straight up; if not, we look the UPC up ' +
+    'and pre-fill the Add game form with its title and cover. Best on your phone — the old iPad ' +
+    'camera may struggle, and typing the UPC always works.</p>' +
+    '<video id="scanVideo" playsinline muted></video>' +
+    '<div id="scanStatus" class="notice" style="margin-top:12px">Starting camera…</div>' +
+    '<label class="field">…or type the UPC<input type="text" id="scanManual" inputmode="numeric" placeholder="e.g. 029877030650"></label>' +
+    '<button class="btn" onclick="handleUpc(fieldVal(\'scanManual\'))">Use this UPC</button>' +
+    '<button class="btn dark" onclick="cancelScan()">Cancel</button></div>';
+  setView("", html);
+  startScan();
+}
+function cancelScan() {
+  stopScan();
+  if (scanMode === "gameForm") location.hash = scanReturnHash();
+  else location.hash = "#/";
+}
+function stopScan() {
+  if (scanReader) {
+    try { scanReader.reset(); } catch(e) {}
+    scanReader = null;
+  }
+}
+function scanStatus(msg) {
+  var el = document.getElementById("scanStatus");
+  if (el) el.textContent = msg;
+}
+function startScan() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    scanStatus("This browser will not open the camera here. Type the UPC below instead.");
+    return;
+  }
+  function begin() {
+    try {
+      scanReader = new ZXing.BrowserMultiFormatReader();
+      var constraints = { video: { facingMode: { ideal: "environment" } } };
+      scanReader.decodeFromConstraints(constraints, "scanVideo", function(result, err) {
+        if (result) {
+          var code = result.getText();
+          stopScan();
+          handleUpc(code);
+        }
+      }).then(function(){
+        scanStatus("Camera on — hold the barcode steady in view.");
+      }).catch(function(){
+        scanStatus("Camera could not start (permission denied?). Type the UPC below instead.");
+      });
+    } catch(e) {
+      scanStatus("Scanner could not start. Type the UPC below instead.");
+    }
+  }
+  if (window.ZXing) { begin(); return; }
+  scanStatus("Loading scanner…");
+  var script = document.createElement("script");
+  script.src = "/board-game-library/zxing.min.js";
+  script.onload = begin;
+  script.onerror = function(){ scanStatus("Scanner failed to load. Type the UPC below instead."); };
+  document.head.appendChild(script);
+}
+function handleUpc(raw) {
+  var upc = String(raw || "").replace(/\D/g, "");
+  if (upc.length < 8) { toast("That does not look like a UPC."); return; }
+  var existing = findGameByUpc(upc);
+  if (existing) {
+    toast("Found it: " + existing.title);
+    location.hash = "#/game/" + existing.id;
+    return;
+  }
+  toast("Looking up UPC " + upc + "…");
+  api("upcLookup", { upc: upc }).then(function(res){
+    var rest = (formPrefill && formPrefill._rest) || {};
+    var editId = (formPrefill && formPrefill._editId) || null;
+    if (res.found) {
+      formPrefill = {
+        title: res.title || "", upc: upc, coverUrl: res.coverData ? "" : (res.image || ""),
+        coverData: res.coverData || undefined, _rest: rest, _editId: editId,
+        notice: "UPC match found" + (res.brand ? " (" + res.brand + ")" : "") +
+          ". Check the title and cover, fill in the rest, and save. Player count and play time are not in the UPC database."
+      };
+      if (res.coverData) formCoverData = res.coverData;
+    } else {
+      formPrefill = {
+        title: (formPrefill && formPrefill.title) || "", upc: upc, coverUrl: "", _rest: rest, _editId: editId,
+        notice: "That UPC is not in the lookup database (common for Kickstarter and older games). " +
+          "The UPC is saved on the form — type the title in and it will scan straight to this game next time."
+      };
+    }
+    location.hash = scanReturnHash();
+    route();
+  }).catch(function(e){
+    formPrefill = { title:"", upc:upc, coverUrl:"",
+      _editId: (formPrefill && formPrefill._editId) || null,
+      notice: e.message + " The UPC is on the form; fill the rest in by hand." };
+    location.hash = scanReturnHash();
+    route();
+  });
+}
+
+// ---------- Export / import ----------
+function download(name, text, type) {
+  var blob = new Blob([text], { type: type || "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportJson() {
+  toast("Preparing backup…");
+  api("load", { includeCovers: true }).then(function(data){
+    var backup = {
+      app: "board-game-library", version: 1, exportedAt: new Date().toISOString(),
+      games: data.games, plays: data.plays, loans: data.loans,
+      covers: data.covers || {}, removedIds: data.removedIds || []
+    };
+    download("board-game-library-backup-" + todayStr() + ".json",
+      JSON.stringify(backup, null, 2));
+    toast("Backup downloaded.");
+  }).catch(function(e){ toast(e.message); });
+}
+function csvCell(v) {
+  var s = String(v === null || v === undefined ? "" : v);
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function exportCsv(kind) {
+  var rows = [];
+  if (kind === "games") {
+    rows.push(["ID","Title","Status","Players min","Players max","Play minutes","Acquired","Bought where","Storage","Condition","UPC","NFC link"]);
+    state.games.forEach(function(g){
+      rows.push([g.id, g.title, openLoanFor(g.id) ? "Lent out" : "Owned", g.playersMin, g.playersMax,
+        g.playMinutes, g.acquiredDate, g.boughtWhere, g.storage, g.condition, g.upc, nfcLink(g.id)]);
+    });
+  } else if (kind === "plays") {
+    rows.push(["Date","Game","Players","Winners","Scores","Notes"]);
+    state.plays.forEach(function(p){
+      rows.push([p.date, p.gameTitle, p.players.join("; "), p.winners.join("; "),
+        p.players.map(function(n){ return p.scores[n] ? n + ": " + p.scores[n] : ""; }).filter(Boolean).join("; "),
+        p.notes]);
+    });
+  } else {
+    rows.push(["Game","Borrower","Date out","Due date","Returned date","Fee"]);
+    state.loans.forEach(function(l){
+      var g = gameById(l.gameId);
+      rows.push([g ? g.title : "", l.borrower, l.dateOut, l.dueDate, l.returnedDate, l.fee]);
+    });
+  }
+  download("board-game-library-" + kind + "-" + todayStr() + ".csv",
+    rows.map(function(r){ return r.map(csvCell).join(","); }).join("\n"), "text/csv");
+}
+function importJson(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var data;
+    try { data = JSON.parse(reader.result); }
+    catch(e) { toast("That file is not readable JSON."); return; }
+    if (!data || !Array.isArray(data.games)) { toast("That is not a Board Game Library backup."); return; }
+    if (!confirm("Import this backup? It replaces the ENTIRE library (" + data.games.length +
+      " games, " + (data.plays||[]).length + " plays, " + (data.loans||[]).length +
+      " loans). Export a backup first if you are not sure.")) return;
+    api("import", { data: data }).then(reload).then(function(){
+      toast("Library imported."); renderLibrary();
+    }).catch(function(e){ toast(e.message); });
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+
+// ---------- Router ----------
+function route() {
+  if (!state.loaded) return;
+  var hash = location.hash.replace(/^#\/?/, "");
+  var parts = hash.split("/");
+  var page = parts[0] || "";
+  var arg = parts[1] ? decodeURIComponent(parts.slice(1).join("/")) : "";
+  if (page === "") renderLibrary();
+  else if (page === "game") renderGame(arg);
+  else if (page === "loans") renderLoans();
+  else if (page === "players") renderPlayers();
+  else if (page === "player") renderPlayer(arg);
+  else if (page === "add") renderGameForm(null);
+  else if (page === "edit") renderGameForm(arg);
+  else if (page === "log-play") {
+    playRows = [{ name:"", score:"", winner:false }, { name:"", score:"", winner:false }];
+    renderPlayForm(arg || null, null);
+  }
+  else if (page === "edit-play") renderPlayForm(null, arg);
+  else if (page === "lend") renderLoanForm(arg, null);
+  else if (page === "edit-loan") renderLoanForm(null, arg);
+  else if (page === "scan") renderScan();
+  else renderLibrary();
+}
+window.addEventListener("hashchange", route);
+
+// NFC tags may also use ?game=<id> — fold it into the hash route.
+(function init(){
+  var match = /[?&]game=([A-Za-z0-9_-]+)/.exec(location.search);
+  if (match && !location.hash) {
+    history.replaceState(null, "", location.pathname + "#/game/" + match[1]);
+  }
+  reload().then(route).catch(function(e){
+    document.getElementById("app").innerHTML =
+      '<div class="panel"><div class="empty">The library could not load: ' + esc(e.message) +
+      '<br><br><button class="btn" onclick="location.reload()">Try again</button></div></div>';
+  });
+})();
+</script>
+</body>
+</html>
