@@ -399,15 +399,22 @@ async function upcLookup(body) {
   if (!upc) return fail("That does not look like a UPC/EAN barcode.");
   let resp;
   try {
-    resp = await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc=" + encodeURIComponent(upc), {
-      headers: { "Accept": "application/json" },
-    });
+    // Free UPC tier allows ~6 lookups/minute; one patient retry smooths a
+    // scanning session instead of failing the game being added.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      resp = await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc=" + encodeURIComponent(upc), {
+        headers: { "Accept": "application/json" },
+      });
+      if (resp.status !== 429 || attempt === 1) break;
+      await new Promise(function (r) { setTimeout(r, 11000); });
+    }
   } catch (e) {
     return fail("UPC lookup could not be reached. Type the title in instead.", 502);
   }
   if (resp.status === 429) {
     return fail("UPC lookup hit its free daily limit. Type the title in, or try again tomorrow.", 429);
   }
+  if (resp.status === 400) return json({ ok: true, found: false, invalid: true, upc: upc });
   if (!resp.ok) return fail("UPC lookup failed (" + resp.status + "). Type the title in instead.", 502);
   const data = await resp.json().catch(function () { return null; });
   const item = data && Array.isArray(data.items) ? data.items[0] : null;
