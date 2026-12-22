@@ -99,6 +99,10 @@
   .badge.lent { background:#6b3410; color:#ffd9a8; border-color:#d98a3d; }
   .badge.sample { background:#43284f; color:#e3c8f5; border-color:#8a5aa8; }
   .badge.overdue { background:#5a1f16; color:#ffb3a3; border-color:#a34a3a; }
+  .badge.video { background:#274156; color:#bcd7f0; border-color:#4a7ca5; }
+  .videoWrap { position:relative; width:100%; padding-top:56.25%; background:#000;
+    border:2px solid #c9a44c; border-radius:14px; overflow:hidden; margin-bottom:10px; }
+  .videoWrap iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:0; }
   table.list { width:100%; border-collapse:collapse; font-size:16px; }
   table.list th { text-align:left; color:#b9a888; font-weight:normal; letter-spacing:1px;
     text-transform:uppercase; font-size:12px; padding:6px 8px; border-bottom:1px solid rgba(201,164,76,.5); }
@@ -320,6 +324,7 @@ function statusBadge(g) {
     html += '<span class="badge">Owned</span>';
   }
   if (g.sample) html += ' <span class="badge sample">Sample</span>';
+  if (g.videoUrl) html += ' <span class="badge video">▶ Video</span>';
   return html;
 }
 function navHtml(active) {
@@ -483,6 +488,25 @@ function loanRowHtml(l, showGame) {
     '<button class="btn dark small" onclick="deleteLoan(\'' + l.id + '\')">Delete</button></div>';
   return html;
 }
+function youtubeId(url) {
+  if (!url) return "";
+  var m = /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,20})/.exec(url);
+  return m ? m[1] : "";
+}
+function videoSectionHtml(g) {
+  if (!g.videoUrl) return "";
+  var yt = youtubeId(g.videoUrl);
+  var html = '<h3>How to play</h3>';
+  if (yt) {
+    html += '<div class="videoWrap"><iframe src="https://www.youtube-nocookie.com/embed/' + yt +
+      '" title="How to play ' + esc(g.title) + '" allowfullscreen ' +
+      'allow="accelerometer; autoplay; encrypted-media; picture-in-picture"></iframe></div>' +
+      '<a class="btn dark small" href="' + esc(g.videoUrl) + '" target="_blank" rel="noopener">▶ Watch on YouTube</a>';
+  } else {
+    html += '<a class="btn" href="' + esc(g.videoUrl) + '" target="_blank" rel="noopener">▶ Watch how to play</a>';
+  }
+  return html;
+}
 function renderGame(id) {
   var g = gameById(id);
   if (!g) {
@@ -528,6 +552,7 @@ function renderGame(id) {
       : '<a class="btn dark" href="#/lend/' + g.id + '">🤝 Lend this game</a>') +
     '<a class="btn dark" href="#/edit/' + g.id + '">✏️ Edit</a>' +
     '<button class="btn danger" onclick="removeGame(\'' + g.id + '\')">Sold / Remove</button></div>';
+  html += videoSectionHtml(g);
   html += '<div class="nfcBox"><b style="color:#e8c877">NFC tag link</b> ' +
     '<span class="muted">— write only this link to the sticker on the box. Tapping it opens this game.</span>' +
     '<input type="text" readonly id="nfcLink" value="' + esc(nfcLink(g.id)) + '" onclick="this.select()">' +
@@ -676,6 +701,9 @@ function renderDeckForm(gameId, deckId) {
       esc(d ? d.name : "") + '" placeholder="e.g. the name printed on the deck"></label>' +
     '<label class="field">Detail (houses / factions / set / tier)' +
     '<input type="text" id="d_detail" value="' + esc(d ? d.detail : "") + '"></label>' +
+    '<label class="field">How-to-play video link' +
+    '<input type="url" id="f_videoUrl" value="' + esc(v.videoUrl) + '" placeholder="Paste a YouTube link"></label>' +
+    '<p class="muted" style="margin-top:0">Optional. A YouTube link plays right on the game page; any other video link becomes a watch button.</p>' +
     '<h3>Cover image</h3>' +
     '<div id="coverPreviewWrap" style="width:160px;margin-bottom:10px;' + (coverPreview ? '' : 'display:none') + '">' +
     '<div class="coverBox" style="border:2px solid #c9a44c;border-radius:12px;overflow:hidden">' +
@@ -808,7 +836,8 @@ function renderGameForm(id) {
     playersMin: rest.playersMin ? rest.playersMin : (g && g.playersMin ? g.playersMin : ""),
     playersMax: rest.playersMax ? rest.playersMax : (g && g.playersMax ? g.playersMax : ""),
     playMinutes: rest.playMinutes ? rest.playMinutes : (g && g.playMinutes ? g.playMinutes : ""),
-    upc: pre.upc ? pre.upc : (g ? g.upc : "")
+    upc: pre.upc ? pre.upc : (g ? g.upc : ""),
+    videoUrl: rest.videoUrl ? rest.videoUrl : (g ? (g.videoUrl || "") : "")
   };
   if (formKind === "deck") formCoverData = undefined;
   formKind = "game";
@@ -898,7 +927,8 @@ function saveGameForm(id) {
     playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
     playMinutes: fieldVal("f_mins"), acquiredDate: fieldVal("f_acquired"),
     boughtWhere: fieldVal("f_where"), storage: fieldVal("f_storage"),
-    condition: fieldVal("f_condition"), coverUrl: fieldVal("f_coverUrl")
+    condition: fieldVal("f_condition"), coverUrl: fieldVal("f_coverUrl"),
+    videoUrl: fieldVal("f_videoUrl")
   };
   if (formCoverData !== undefined) body.coverData = formCoverData;
   api("saveGame", body).then(function(res){
@@ -1120,7 +1150,7 @@ function stashGameForm() {
     acquiredDate: fieldVal("f_acquired"), boughtWhere: fieldVal("f_where"),
     storage: fieldVal("f_storage"), condition: fieldVal("f_condition"),
     playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
-    playMinutes: fieldVal("f_mins")
+    playMinutes: fieldVal("f_mins"), videoUrl: fieldVal("f_videoUrl")
   };
 }
 function renderScan() {
@@ -1216,6 +1246,7 @@ function handleUpc(raw) {
     route();
   }).catch(function(e){
     formPrefill = { title:"", upc:upc, coverUrl:"",
+      _rest: (formPrefill && formPrefill._rest) || {},
       _editId: (formPrefill && formPrefill._editId) || null,
       notice: e.message + " The UPC is on the form; fill the rest in by hand." };
     location.hash = scanReturnHash();
@@ -1253,10 +1284,10 @@ function csvCell(v) {
 function exportCsv(kind) {
   var rows = [];
   if (kind === "games") {
-    rows.push(["ID","Title","Status","Players min","Players max","Play minutes","Acquired","Bought where","Storage","Condition","UPC","NFC link"]);
+    rows.push(["ID","Title","Status","Players min","Players max","Play minutes","Acquired","Bought where","Storage","Condition","UPC","How-to-play video","NFC link"]);
     state.games.forEach(function(g){
       rows.push([g.id, g.title, openLoanFor(g.id) ? "Lent out" : "Owned", g.playersMin, g.playersMax,
-        g.playMinutes, g.acquiredDate, g.boughtWhere, g.storage, g.condition, g.upc, nfcLink(g.id)]);
+        g.playMinutes, g.acquiredDate, g.boughtWhere, g.storage, g.condition, g.upc, g.videoUrl || "", nfcLink(g.id)]);
     });
   } else if (kind === "plays") {
     rows.push(["Date","Game","Players","Winners","Scores","Decks","Notes"]);

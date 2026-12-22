@@ -53,7 +53,7 @@ async function ensureSchema(db) {
       acquired_date TEXT DEFAULT '', bought_where TEXT DEFAULT '',
       storage TEXT DEFAULT '', condition TEXT DEFAULT '',
       players_min INTEGER, players_max INTEGER, play_minutes INTEGER,
-      upc TEXT DEFAULT '', sample INTEGER DEFAULT 0,
+      upc TEXT DEFAULT '', video_url TEXT DEFAULT '', sample INTEGER DEFAULT 0,
       created_at TEXT DEFAULT '', updated_at TEXT DEFAULT '')`),
     db.prepare(`CREATE TABLE IF NOT EXISTS covers (
       game_id TEXT PRIMARY KEY, data_url TEXT NOT NULL)`),
@@ -81,6 +81,10 @@ async function ensureSchema(db) {
   // NOT EXISTS above cannot add decks_json to the live plays table.
   try {
     await db.prepare("ALTER TABLE plays ADD COLUMN decks_json TEXT DEFAULT '[]'").run();
+  } catch (e) { /* column already exists */ }
+  // Same for the how-to-play video link on games.
+  try {
+    await db.prepare("ALTER TABLE games ADD COLUMN video_url TEXT DEFAULT ''").run();
   } catch (e) { /* column already exists */ }
   const seeded = await db.prepare("SELECT value FROM meta WHERE key='seeded'").first();
   if (!seeded) {
@@ -158,7 +162,8 @@ async function loadAll(db, includeCovers) {
         acquiredDate: g.acquired_date || "", boughtWhere: g.bought_where || "",
         storage: g.storage || "", condition: g.condition || "",
         playersMin: g.players_min, playersMax: g.players_max,
-        playMinutes: g.play_minutes, upc: g.upc || "", sample: !!g.sample,
+        playMinutes: g.play_minutes, upc: g.upc || "", videoUrl: g.video_url || "",
+        sample: !!g.sample,
         createdAt: g.created_at || "",
       };
     }),
@@ -217,16 +222,18 @@ async function saveGame(db, body) {
   if (!id) id = await freshGameId(db);
   const coverUrl = cleanStr(body.coverUrl, 2000);
   if (coverUrl && !/^https?:\/\//i.test(coverUrl)) return fail("Cover URL must start with http:// or https://");
+  const videoUrl = cleanStr(body.videoUrl, 2000);
+  if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return fail("Video link must start with http:// or https://");
   const fields = [
     title, coverUrl, cleanDate(body.acquiredDate), cleanStr(body.boughtWhere, 160),
     cleanStr(body.storage, 160), cleanStr(body.condition, 300),
     cleanInt(body.playersMin, 1, 99), cleanInt(body.playersMax, 1, 99),
-    cleanInt(body.playMinutes, 1, 100000), cleanUpc(body.upc),
+    cleanInt(body.playMinutes, 1, 100000), cleanUpc(body.upc), videoUrl,
   ];
   if (existing) {
     await db.prepare(
       `UPDATE games SET title=?, cover_url=?, acquired_date=?, bought_where=?, storage=?,
-        condition=?, players_min=?, players_max=?, play_minutes=?, upc=?, updated_at=?
+        condition=?, players_min=?, players_max=?, play_minutes=?, upc=?, video_url=?, updated_at=?
        WHERE id=?`
     ).bind(...fields, now, id).run();
     // Keep past-play title snapshots in step with a rename.
@@ -234,8 +241,8 @@ async function saveGame(db, body) {
   } else {
     await db.prepare(
       `INSERT INTO games (id, title, cover_url, acquired_date, bought_where, storage, condition,
-        players_min, players_max, play_minutes, upc, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+        players_min, players_max, play_minutes, upc, video_url, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
     ).bind(id, ...fields, now, now).run();
   }
   const coverError = await saveCover(db, id, body.coverData);
@@ -472,12 +479,13 @@ async function importAll(db, body) {
     gameIds[id] = 1;
     stmts.push(db.prepare(
       `INSERT INTO games (id, title, cover_url, acquired_date, bought_where, storage, condition,
-        players_min, players_max, play_minutes, upc, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        players_min, players_max, play_minutes, upc, video_url, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(id, title, /^https?:\/\//i.test(g.coverUrl || "") ? cleanStr(g.coverUrl, 2000) : "",
       cleanDate(g.acquiredDate), cleanStr(g.boughtWhere, 160), cleanStr(g.storage, 160),
       cleanStr(g.condition, 300), cleanInt(g.playersMin, 1, 99), cleanInt(g.playersMax, 1, 99),
-      cleanInt(g.playMinutes, 1, 100000), cleanUpc(g.upc), g.sample ? 1 : 0,
+      cleanInt(g.playMinutes, 1, 100000), cleanUpc(g.upc),
+      /^https?:\/\//i.test(g.videoUrl || "") ? cleanStr(g.videoUrl, 2000) : "", g.sample ? 1 : 0,
       cleanStr(g.createdAt, 40) || now, now));
     const cover = data.covers && data.covers[id];
     if (typeof cover === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(cover) && cover.length < 600000) {
