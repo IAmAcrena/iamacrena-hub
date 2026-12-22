@@ -25,3 +25,5 @@ export async function onRequest(context) {
     },
   });
 }
+
+// Redeploy marker Dec 21, 2026: pick up re-entered KIOSK_PASSWORD secret.
