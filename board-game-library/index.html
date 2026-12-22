@@ -914,6 +914,157 @@ function renderDeckForm(gameId, deckId) {
   setView("", html);
 }
 var kfCandidateNames = [];
+// KeyForge auto-import runs in the browser: keyforgegame.com refuses
+// Cloudflare's server IPs (403, verified Dec 22, 2026) but answers
+// cross-origin browser fetches fine. This is a faithful port of the
+// backend kfImport action, which stays as a fallback if the direct
+// fetch fails (network/CORS). Result shape matches the backend's.
+var KF_SETS = {
+  341: "Call of the Archons", 435: "Age of Ascension", 452: "Worlds Collide",
+  453: "Mass Mutation", 479: "Dark Tidings", 496: "Winds of Exchange"
+};
+function kfClean(v, max) {
+  if (v === null || v === undefined) return "";
+  return String(v).trim().slice(0, max || 300);
+}
+function kfDeckResult(deck, linkedCards) {
+  var byId = {};
+  (linkedCards || []).forEach(function(c){ if (c && c.id) byId[c.id] = c; });
+  var houses = (deck._links && Array.isArray(deck._links.houses))
+    ? deck._links.houses.map(function(h){ return kfClean(h, 60); }).filter(function(h){ return !!h; })
+    : [];
+  var cardIds = (deck._links && Array.isArray(deck._links.cards))
+    ? deck._links.cards : [];
+  var notes = [];
+  var cards = [];
+  var cardImages = {};
+  cardIds.forEach(function(cid){
+    var c = byId[cid];
+    if (!c || !c.card_title) return;
+    var title = kfClean(c.card_title, 160);
+    cards.push({ title: title, house: kfClean(c.house, 60),
+      maverick: !!c.is_maverick, anomaly: !!c.is_anomaly });
+    var img = kfClean(c.front_image, 2000);
+    if (img && /^https:\/\//i.test(img) && !cardImages[title]) cardImages[title] = img;
+  });
+  if (cards.length !== 36) {
+    notes.push("Master Vault returned " + cards.length + " cards, not 36 — check the list before saving.");
+  }
+  // Group by house in deck-house order. A maverick/anomaly is printed in a
+  // house outside the deck's three; it occupies a slot in the house that is
+  // short of 12 printed cards. Its name stays plain in the list (a
+  // "(maverick)" suffix would break the card-list parser and image lookup),
+  // so mavericks are called out in notes instead.
+  var groups = {};
+  houses.forEach(function(h){ groups[h] = []; });
+  var strays = [];
+  cards.forEach(function(c){
+    if (groups[c.house]) groups[c.house].push(c.title);
+    else strays.push(c);
+  });
+  strays.forEach(function(c){
+    var target = null;
+    houses.forEach(function(h){
+      if (target === null && groups[h].length < 12) target = h;
+    });
+    if (target === null) target = houses[0] || c.house || "Cards";
+    if (!groups[target]) { groups[target] = []; houses.push(target); }
+    groups[target].push(c.title);
+    notes.push(c.title + " is a " + (c.anomaly ? "anomaly" : "maverick") +
+      " (printed " + (c.house || "unknown house") + ", listed under " + target + ").");
+  });
+  cards.forEach(function(c){
+    if ((c.maverick || c.anomaly) && groups[c.house]) {
+      notes.push(c.title + " is a " + (c.anomaly ? "anomaly" : "maverick") + ".");
+    }
+  });
+  var lines = houses.filter(function(h){ return groups[h] && groups[h].length; })
+    .map(function(h){
+      var counts = {}, order = [];
+      groups[h].forEach(function(title){
+        if (!(title in counts)) { counts[title] = 0; order.push(title); }
+        counts[title]++;
+      });
+      return h + ": " + order.map(function(title){
+        return counts[title] > 1 ? title + " x" + counts[title] : title;
+      }).join(", ");
+    });
+  var expansion = (typeof deck.expansion === "number") ? deck.expansion : null;
+  return {
+    ok: true,
+    name: kfClean(deck.name, 160),
+    houses: houses,
+    expansion: expansion,
+    setName: (expansion !== null && KF_SETS[expansion]) ? KF_SETS[expansion] : "",
+    cardCount: cards.length,
+    cardList: lines.join("\n"),
+    cardImages: cardImages,
+    notes: notes
+  };
+}
+// Resolves with the backend-shaped result (ok true, or ok false with
+// error/candidates for a definitive answer like no match). Rejects when
+// the direct fetch itself fails, so the caller can try the backend.
+function kfImportClient(query) {
+  var uuidMatch = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/.exec(query);
+  var url = uuidMatch
+    ? "https://www.keyforgegame.com/api/decks/" +
+      encodeURIComponent(uuidMatch[0].toLowerCase()) + "/?links=cards"
+    : "https://www.keyforgegame.com/api/decks/?page=1&page_size=10&search=" +
+      encodeURIComponent(query) + "&links=cards";
+  var opts = { headers: { "Accept": "application/json" } };
+  var timer = null;
+  if (typeof AbortController !== "undefined") {
+    var controller = new AbortController();
+    opts.signal = controller.signal;
+    timer = setTimeout(function(){ controller.abort(); }, 15000);
+  }
+  function clearTimer(){ if (timer) { clearTimeout(timer); timer = null; } }
+  return fetch(url, opts).then(function(resp){
+    clearTimer();
+    if (resp.status === 404) {
+      return { ok: false, error: uuidMatch
+        ? "Master Vault has no deck with that ID. Check the link and try again."
+        : "No deck by that name in Master Vault. Check the spelling — it has to match the printed name." };
+    }
+    if (!resp.ok) throw new Error("Master Vault lookup failed (" + resp.status + ").");
+    return resp.json();
+  }).then(function(data){
+    if (!data || typeof data !== "object") throw new Error("Master Vault sent something unreadable.");
+    if (data.ok === false) return data; // the 404 answer above
+    var linkedCards = (data._linked && Array.isArray(data._linked.cards))
+      ? data._linked.cards : [];
+    if (uuidMatch) {
+      var deck = Array.isArray(data.data) ? data.data[0] : (data.data || data);
+      if (!deck || !deck.name) {
+        return { ok: false, error: "Master Vault has no deck with that ID. Check the link and try again." };
+      }
+      return kfDeckResult(deck, linkedCards);
+    }
+    var decks = Array.isArray(data.data) ? data.data : [];
+    var exact = decks.filter(function(d){
+      return d && typeof d.name === "string" && d.name.toLowerCase() === query.toLowerCase();
+    });
+    if (exact.length === 1) return kfDeckResult(exact[0], linkedCards);
+    if (!decks.length) {
+      return { ok: false, error: "No deck by that name in Master Vault. Check the spelling — it has to match the printed name." };
+    }
+    var candidates = [];
+    decks.forEach(function(d){
+      if (d && d.name && candidates.indexOf(d.name) === -1) candidates.push(kfClean(d.name, 160));
+    });
+    return {
+      ok: false,
+      error: exact.length > 1
+        ? "More than one deck has that exact name — paste its Master Vault link or deck ID instead."
+        : "No exact match for that name. Did you mean one of these?",
+      candidates: candidates.slice(0, 10)
+    };
+  }).catch(function(e){
+    clearTimer();
+    throw e;
+  });
+}
 function kfImportRun(queryOverride) {
   var query = (typeof queryOverride === "string" && queryOverride)
     ? queryOverride : fieldVal("kf_query");
@@ -924,7 +1075,10 @@ function kfImportRun(queryOverride) {
   btn.disabled = true; btn.textContent = "Importing…";
   status.textContent = "Asking Master Vault…";
   candBox.innerHTML = "";
-  apiRaw("kfImport", { query: query }).then(function(res){
+  // Direct from this browser first; the backend action is the fallback.
+  kfImportClient(query).catch(function(){
+    return apiRaw("kfImport", { query: query });
+  }).then(function(res){
     btn.disabled = false; btn.textContent = "⬇ Import deck";
     if (!res.ok) {
       status.textContent = res.error || "Import failed — you can still type the deck in by hand.";
