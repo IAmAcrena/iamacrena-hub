@@ -620,6 +620,8 @@ function renderGame(id) {
     '<button class="btn small" onclick="copyNfc()">Copy link</button>' +
     '<span class="muted">Game ID: ' + esc(g.id) + '</span></div>';
   var gameDecks = decksForGame(g.id);
+  var showDecks = gameDecks.length > 0 || /keyforge|solforge/i.test(g.title || "");
+  if (showDecks) {
   html += '<h3>Decks' + (gameDecks.length ? ' (' + gameDecks.length + ')' : '') + '</h3>';
   if (gameDecks.length) {
     html += gameDecks.map(function(d){
@@ -639,6 +641,7 @@ function renderGame(id) {
       'KeyForge decks, SolForge Fusion decks, and the like.</p>';
   }
   html += '<div style="margin-top:10px"><a class="btn dark small" href="#/add-deck/' + g.id + '">＋ Add deck</a></div>';
+  }
   if (winList.length) {
     html += '<h3>Wins at this game</h3><table class="list"><tr><th>Player</th><th>Wins</th><th>Plays</th></tr>' +
       winList.map(function(w){
