@@ -82,6 +82,17 @@
     grid-column: 1 / -1; align-self:end; font-size:14px; letter-spacing:3px; text-transform:uppercase;
     color:#b9a888; margin: 8px 2px -4px;
   }
+  @media (max-width: 900px) {
+    .tile { padding: 8px 6px; }
+    .tile .icon { font-size: 30px; }
+    .tile .name { font-size: 18px; line-height: 1.12; }
+  }
+  @media (max-width: 600px) {
+    .tile { padding: 5px 6px; }
+    .tile .icon { font-size: 21px; line-height: 1.1; }
+    .tile .name { font-size: 15px; line-height: 1.12; margin-top: 3px; }
+    .sectionLabel { margin-top: 4px; }
+  }
   /* tool panels */
   .panel {
     background: linear-gradient(160deg, #1d4638, #122a21);
