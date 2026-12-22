@@ -136,6 +136,16 @@
   .playerRow .pScore { float:left; width:24%; margin-right:2%; }
   .playerRow .pWin { float:left; width:24%; padding-top:6px; font-size:16px; }
   .playerRow .pWin input { width:24px; height:24px; vertical-align:middle; }
+  .playerRow .pDeck { clear:both; padding-top:8px; }
+  .deckRow { overflow:hidden; border-bottom:1px solid rgba(201,164,76,.22);
+    padding:10px 0; cursor:pointer; }
+  .deckRow:last-child { border-bottom:none; }
+  .deckRow:active { background:rgba(201,164,76,.10); }
+  .deckThumb { float:left; width:58px; margin-right:14px; }
+  .deckThumb .coverBox { border:2px solid rgba(201,164,76,.65); border-radius:10px; overflow:hidden; }
+  .deckThumb .coverPlaceholder { font-size:13px; padding:6px; }
+  .deckName { font-size:19px; color:#e8c877; line-height:1.25; }
+  .deckMeta { font-size:14px; color:#b9a888; margin-top:3px; line-height:1.4; }
   @media (max-width: 620px) {
     .playerRow .pName { width:58%; } .playerRow .pScore { width:38%; margin-right:0; }
     .playerRow .pWin { float:none; clear:both; width:100%; padding-top:8px; }
@@ -158,10 +168,11 @@
 <script>
 "use strict";
 var API = "/board-game-library/api/";
-var state = { games: [], plays: [], loans: [], loaded: false };
+var state = { games: [], plays: [], loans: [], decks: [], loaded: false };
 var ui = { search: "", status: "all", sort: "title", playerSort: "wins" };
 var formPrefill = null;      // for add-game form (UPC scan results)
 var formCoverData = null;    // undefined = unchanged, "" = remove, string = new upload
+var formKind = "";           // "game" or "deck" — stops a deck cover leaking into the game form
 var scanMode = "library";    // "library" or "gameForm"
 var scanReader = null;
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -204,6 +215,7 @@ function api(action, body) {
 function reload() {
   return api("load").then(function(data){
     state.games = data.games; state.plays = data.plays; state.loans = data.loans;
+    state.decks = data.decks || [];
     state.loaded = true;
   });
 }
@@ -223,6 +235,30 @@ function playsForGame(gameId) {
 }
 function loansForGame(gameId) {
   return state.loans.filter(function(l){ return l.gameId === gameId; });
+}
+function deckById(id) {
+  for (var i=0;i<state.decks.length;i++) if (state.decks[i].id === id) return state.decks[i];
+  return null;
+}
+function decksForGame(gameId) {
+  return state.decks.filter(function(d){ return d.gameId === gameId; })
+    .sort(function(a,b){ return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+}
+function deckRecord(deckId) {
+  var rec = { plays:0, wins:0 };
+  state.plays.forEach(function(p){
+    (p.decks || []).forEach(function(entry){
+      if (entry.deckId !== deckId) return;
+      rec.plays++;
+      if (p.winners.some(function(w){ return w.toLowerCase() === entry.player.toLowerCase(); })) rec.wins++;
+    });
+  });
+  return rec;
+}
+function gameSearchHay(g) {
+  var hay = g.title + " " + g.storage + " " + g.boughtWhere + " " + g.upc;
+  decksForGame(g.id).forEach(function(d){ hay += " " + d.name + " " + d.detail; });
+  return hay.toLowerCase();
 }
 function knownPlayers() {
   var seen = {}, out = [];
@@ -266,11 +302,12 @@ var COVER_COLORS = ["#6b3410","#43284f","#2c3e50","#5a1f16","#1d4638","#71510f",
 function coverHtml(g) {
   if (g.hasCover) return '<div class="coverBox"><img src="' + API + 'cover/' + encodeURIComponent(g.id) + '" alt=""></div>';
   if (g.coverUrl) return '<div class="coverBox"><img src="' + esc(g.coverUrl) + '" alt=""></div>';
+  var label = g.title || g.name || "";
   var hash = 0;
-  for (var i=0;i<g.title.length;i++) hash = (hash*31 + g.title.charCodeAt(i)) >>> 0;
+  for (var i=0;i<label.length;i++) hash = (hash*31 + label.charCodeAt(i)) >>> 0;
   var color = COVER_COLORS[hash % COVER_COLORS.length];
   return '<div class="coverBox"><div class="coverPlaceholder" style="background:linear-gradient(160deg,' +
-    color + ',#122a21)">' + esc(g.title) + '</div></div>';
+    color + ',#122a21)">' + esc(label) + '</div></div>';
 }
 function statusBadge(g) {
   var loan = openLoanFor(g.id);
@@ -308,10 +345,7 @@ function renderLibrary() {
     var lent = !!openLoanFor(g.id);
     if (ui.status === "owned" && lent) return false;
     if (ui.status === "lent" && !lent) return false;
-    if (q) {
-      var hay = (g.title + " " + g.storage + " " + g.boughtWhere + " " + g.upc).toLowerCase();
-      if (hay.indexOf(q) === -1) return false;
-    }
+    if (q && gameSearchHay(g).indexOf(q) === -1) return false;
     return true;
   });
   function lastPlayed(g) {
@@ -326,7 +360,7 @@ function renderLibrary() {
   });
   var html = "";
   if (hasSamples) {
-    html += '<div class="banner">These 3 games, their plays, and the open loan are <b>samples</b> so you can check the layout. ' +
+    html += '<div class="banner">These 3 games, their plays, the open loan, and the 2 sample decks under KeyForge are <b>samples</b> so you can check the layout. ' +
       'Edit them into real games, or clear them when you are ready.<br><br>' +
       '<button class="btn small" onclick="clearSamples()">Clear samples</button></div>';
   }
@@ -337,7 +371,7 @@ function renderLibrary() {
     '<button class="btn dark" onclick="goScan(\'library\')">📷 Scan UPC</button>' +
     '<a class="btn dark" href="#/log-play">🎲 Log a play</a></div>';
   html += '<div class="toolbar">' +
-    '<div class="search"><input type="text" id="searchBox" placeholder="Search title, shelf, UPC…" value="' + esc(ui.search) + '" oninput="ui.search=this.value;renderLibraryGrid()"></div>' +
+    '<div class="search"><input type="text" id="searchBox" placeholder="Search title, deck, shelf, UPC…" value="' + esc(ui.search) + '" oninput="ui.search=this.value;renderLibraryGrid()"></div>' +
     '<div class="sel"><select onchange="ui.status=this.value;renderLibraryGrid()">' +
       '<option value="all"' + (ui.status==="all"?" selected":"") + '>All games</option>' +
       '<option value="owned"' + (ui.status==="owned"?" selected":"") + '>Owned (here)</option>' +
@@ -350,7 +384,7 @@ function renderLibrary() {
     '</div>';
   html += '<div id="libraryGrid">' + libraryGridHtml(games) + '</div>';
   html += '<div class="panel" style="margin-top:18px"><h3 style="margin-top:0">Backup</h3>' +
-    '<p class="muted" style="margin-top:0">Export everything (games, plays, loans, covers) as one JSON file you can import back. ' +
+    '<p class="muted" style="margin-top:0">Export everything (games, decks, plays, loans, covers) as one JSON file you can import back. ' +
     'CSV exports are for spreadsheets. Importing replaces the whole library.</p>' +
     '<button class="btn dark small" onclick="exportJson()">⬇ Export JSON</button>' +
     '<button class="btn dark small" onclick="exportCsv(\'games\')">⬇ Games CSV</button>' +
@@ -386,7 +420,7 @@ function renderLibraryGrid() {
     var lent = !!openLoanFor(g.id);
     if (ui.status === "owned" && lent) return false;
     if (ui.status === "lent" && !lent) return false;
-    if (q && (g.title + " " + g.storage + " " + g.boughtWhere + " " + g.upc).toLowerCase().indexOf(q) === -1) return false;
+    if (q && gameSearchHay(g).indexOf(q) === -1) return false;
     return true;
   });
   function lastPlayed(g){ var ps = playsForGame(g.id); return ps.length ? ps[0].date : ""; }
@@ -410,10 +444,17 @@ function nfcLink(id) {
   return location.origin + "/board-game-library/#/game/" + id;
 }
 function playRowHtml(p, showGame) {
+  var deckByPlayer = {};
+  (p.decks || []).forEach(function(entry){
+    deckByPlayer[entry.player.toLowerCase()] = entry.deckName;
+  });
   var scores = p.players.map(function(n){
     var s = p.scores[n];
+    var deckName = deckByPlayer[n.toLowerCase()];
     var isWinner = p.winners.some(function(w){ return w.toLowerCase() === n.toLowerCase(); });
-    return (isWinner ? '<span class="winner">★ ' + esc(n) + '</span>' : esc(n)) + (s ? " (" + esc(s) + ")" : "");
+    return (isWinner ? '<span class="winner">★ ' + esc(n) + '</span>' : esc(n)) +
+      (deckName ? ' <span class="muted">(' + esc(deckName) + ')</span>' : "") +
+      (s ? " (" + esc(s) + ")" : "");
   }).join(", ");
   var html = '<div class="playRow"><b>' + fmtDate(p.date) + '</b>';
   if (showGame) html += ' — ' + (p.gameId && gameById(p.gameId)
@@ -492,6 +533,26 @@ function renderGame(id) {
     '<input type="text" readonly id="nfcLink" value="' + esc(nfcLink(g.id)) + '" onclick="this.select()">' +
     '<button class="btn small" onclick="copyNfc()">Copy link</button>' +
     '<span class="muted">Game ID: ' + esc(g.id) + '</span></div>';
+  var gameDecks = decksForGame(g.id);
+  html += '<h3>Decks' + (gameDecks.length ? ' (' + gameDecks.length + ')' : '') + '</h3>';
+  if (gameDecks.length) {
+    html += gameDecks.map(function(d){
+      var rec = deckRecord(d.id);
+      var meta = [];
+      if (d.detail) meta.push(esc(d.detail));
+      meta.push(rec.plays ? rec.wins + "–" + (rec.plays - rec.wins) + " · " + rec.plays +
+        (rec.plays === 1 ? " play" : " plays") : "no plays yet");
+      return '<div class="deckRow" onclick="location.hash=\'#/deck/' + d.id + '\'">' +
+        '<div class="deckThumb">' + coverHtml(d) + '</div>' +
+        '<div class="deckName">' + esc(d.name) +
+        (d.sample ? ' <span class="badge sample">Sample</span>' : '') + '</div>' +
+        '<div class="deckMeta">' + meta.join(" · ") + '</div></div>';
+    }).join("");
+  } else {
+    html += '<p class="muted">No decks yet. Add one for each deck you own for this game — ' +
+      'KeyForge decks, SolForge Fusion decks, and the like.</p>';
+  }
+  html += '<div style="margin-top:10px"><a class="btn dark small" href="#/add-deck/' + g.id + '">＋ Add deck</a></div>';
   if (winList.length) {
     html += '<h3>Wins at this game</h3><table class="list"><tr><th>Player</th><th>Wins</th><th>Plays</th></tr>' +
       winList.map(function(w){
@@ -523,7 +584,7 @@ function copyNfc() {
 function removeGame(id) {
   var g = gameById(id);
   if (!confirm("Remove “" + g.title + "” from the library?\n\nUse this when it is sold or gone. " +
-    "The game and its loans are deleted; past plays stay under its title so player win counts do not vanish. " +
+    "The game, its decks, and its loans are deleted; past plays stay under its title so player win counts do not vanish. " +
     "Its NFC link will stop opening a game.")) return;
   api("removeGame", { id:id }).then(reload).then(function(){
     toast(g.title + " removed."); location.hash = "#/";
@@ -541,6 +602,116 @@ function returnLoan(id) {
   api("returnLoan", { id:id, returnedDate: todayStr() }).then(reload).then(function(){
     toast("Marked returned."); route();
   }).catch(function(e){ toast(e.message); });
+}
+
+// ---------- Decks ----------
+function deckNfcLink(id) {
+  return location.origin + "/board-game-library/#/deck/" + id;
+}
+function renderDeck(id) {
+  var d = deckById(id);
+  if (!d) {
+    setView("", '<div class="panel"><div class="empty">That deck is not in the library anymore ' +
+      '(it may have been deleted, or its game was sold/removed).<br><br>' +
+      '<a class="btn" href="#/">Back to Library</a></div></div>');
+    return;
+  }
+  var g = gameById(d.gameId);
+  var rec = deckRecord(d.id);
+  var deckPlays = state.plays.filter(function(p){
+    return (p.decks || []).some(function(entry){ return entry.deckId === d.id; });
+  });
+  function infoRow(k, v) { return v ? '<div><span class="k">' + k + '</span>' + esc(v) + '</div>' : ""; }
+  var html = '<div class="panel"><div class="detailTop">' +
+    '<div class="detailCover">' + coverHtml(d) + '</div>' +
+    '<h2 style="margin-bottom:4px">' + esc(d.name) + '</h2>' +
+    '<div style="margin-bottom:12px">' +
+    (g ? '<a href="#/game/' + g.id + '" style="color:#e8c877">' + esc(g.title) + '</a>' : "Removed game") +
+    (d.sample ? ' <span class="badge sample">Sample</span>' : '') + '</div>' +
+    '<div class="infoGrid">' +
+    infoRow("Detail", d.detail) +
+    '<div><span class="k">Record</span>' + rec.wins + "–" + (rec.plays - rec.wins) +
+      ' (' + rec.plays + (rec.plays === 1 ? " play" : " plays") +
+      (rec.plays ? ", " + Math.round(rec.wins / rec.plays * 100) + "% wins" : "") + ')</div>' +
+    '</div></div>';
+  html += '<div style="margin-top:16px">' +
+    (g ? '<a class="btn" href="#/log-play/' + g.id + '/' + d.id + '">🎲 Log a play</a>' : '') +
+    '<a class="btn dark" href="#/edit-deck/' + d.id + '">✏️ Edit deck</a>' +
+    '<button class="btn danger" onclick="deleteDeck(\'' + d.id + '\')">Delete deck</button></div>';
+  html += '<div class="nfcBox"><b style="color:#e8c877">NFC tag link</b> ' +
+    '<span class="muted">— write only this link to the sticker on the deck box. Tapping it opens this deck.</span>' +
+    '<input type="text" readonly id="nfcLink" value="' + esc(deckNfcLink(d.id)) + '" onclick="this.select()">' +
+    '<button class="btn small" onclick="copyNfc()">Copy link</button>' +
+    '<span class="muted">Deck ID: ' + esc(d.id) + '</span></div>';
+  html += '<h3>Play history</h3>' +
+    (deckPlays.length ? deckPlays.map(function(p){ return playRowHtml(p, false); }).join("")
+      : '<p class="muted">No plays with this deck yet. Log one and pick this deck for a player.</p>');
+  html += '</div>' + (g ? '<a class="btn dark" href="#/game/' + g.id + '">← ' + esc(g.title) + '</a>' : '') +
+    '<a class="btn dark" href="#/">← Library</a>';
+  setView("", html);
+}
+function deleteDeck(id) {
+  var d = deckById(id);
+  if (!confirm("Delete deck \u201c" + d.name + "\u201d?\n\nPast plays keep the deck name in their history. " +
+    "Its NFC link will stop opening a deck.")) return;
+  api("deleteDeck", { id:id }).then(reload).then(function(){
+    toast(d.name + " deleted.");
+    location.hash = gameById(d.gameId) ? "#/game/" + d.gameId : "#/";
+  }).catch(function(e){ toast(e.message); });
+}
+function renderDeckForm(gameId, deckId) {
+  var d = deckId ? deckById(deckId) : null;
+  if (deckId && !d) { location.hash = "#/"; return; }
+  if (d) gameId = d.gameId;
+  var g = gameById(gameId);
+  if (!g) { location.hash = "#/"; return; }
+  formKind = "deck";
+  formCoverData = undefined;
+  var coverPreview = "";
+  if (d && d.hasCover) coverPreview = API + "cover/" + encodeURIComponent(d.id);
+  else if (d && d.coverUrl) coverPreview = d.coverUrl;
+  var html = '<div class="panel"><h2>' + (d ? "Edit deck" : "Add deck") + '</h2>' +
+    '<p class="muted" style="margin-top:0">Deck for <b>' + esc(g.title) + '</b>.</p>' +
+    '<label class="field">Deck name *<input type="text" id="d_name" value="' +
+      esc(d ? d.name : "") + '" placeholder="e.g. the name printed on the deck"></label>' +
+    '<label class="field">Detail (houses / factions / set / tier)' +
+    '<input type="text" id="d_detail" value="' + esc(d ? d.detail : "") + '"></label>' +
+    '<h3>Cover image</h3>' +
+    '<div id="coverPreviewWrap" style="width:160px;margin-bottom:10px;' + (coverPreview ? '' : 'display:none') + '">' +
+    '<div class="coverBox" style="border:2px solid #c9a44c;border-radius:12px;overflow:hidden">' +
+    '<img id="coverPreviewImg" src="' + esc(coverPreview) + '" alt=""></div></div>' +
+    '<label class="field">Upload a photo of the deck box / archon card' +
+    '<input type="file" id="d_coverFile" accept="image/*" onchange="coverFileChosen(this)"></label>' +
+    '<label class="field">…or paste a cover image URL<input type="url" id="d_coverUrl" value="' +
+      esc(d ? d.coverUrl : "") + '"></label>' +
+    (d && d.hasCover
+      ? '<button class="btn dark small" onclick="removeCoverPreview()">Remove uploaded cover</button><br>' : '') +
+    '<div style="margin-top:14px"><button class="btn" id="saveDeckBtn" onclick="saveDeckForm(\'' +
+      g.id + '\',' + (d ? "'" + d.id + "'" : "null") + ')">' +
+      (d ? "Save changes" : "Add deck") + '</button>' +
+    '<a class="btn dark" href="' + (d ? "#/deck/" + d.id : "#/game/" + g.id) + '">Cancel</a></div></div>';
+  setView("", html);
+}
+function saveDeckForm(gameId, id) {
+  var name = fieldVal("d_name");
+  if (!name) { toast("Give the deck a name first."); return; }
+  var btn = document.getElementById("saveDeckBtn");
+  btn.disabled = true; btn.textContent = "Saving…";
+  var body = {
+    id: id || undefined, gameId: gameId, name: name,
+    detail: fieldVal("d_detail"), coverUrl: fieldVal("d_coverUrl")
+  };
+  if (formCoverData !== undefined) body.coverData = formCoverData;
+  api("saveDeck", body).then(function(res){
+    formCoverData = undefined;
+    return reload().then(function(){
+      toast(id ? "Saved." : name + " added.");
+      location.hash = "#/deck/" + res.id;
+    });
+  }).catch(function(e){
+    btn.disabled = false; btn.textContent = id ? "Save changes" : "Add deck";
+    toast(e.message);
+  });
 }
 
 // ---------- Loans & Players ----------
@@ -639,6 +810,8 @@ function renderGameForm(id) {
     playMinutes: rest.playMinutes ? rest.playMinutes : (g && g.playMinutes ? g.playMinutes : ""),
     upc: pre.upc ? pre.upc : (g ? g.upc : "")
   };
+  if (formKind === "deck") formCoverData = undefined;
+  formKind = "game";
   if (pre.coverData && formCoverData === undefined) formCoverData = pre.coverData;
   var coverPreview = "";
   if (formCoverData) coverPreview = formCoverData;
@@ -769,7 +942,8 @@ function findGameByUpc(upc) {
 }
 
 // ---------- Log a play ----------
-var playRows = [{ name:"", score:"", winner:false }, { name:"", score:"", winner:false }];
+var playRows = [{ name:"", score:"", winner:false, deckId:"" }, { name:"", score:"", winner:false, deckId:"" }];
+var playFormGameId = null;
 function renderPlayForm(gameId, playId) {
   var existing = null;
   if (playId) {
@@ -777,10 +951,15 @@ function renderPlayForm(gameId, playId) {
     if (!existing) { location.hash = "#/"; return; }
     gameId = existing.gameId;
     playRows = existing.players.map(function(n){
+      var entry = (existing.decks || []).filter(function(e){
+        return e.player.toLowerCase() === n.toLowerCase();
+      })[0];
       return { name:n, score: existing.scores[n] || "",
+        deckId: entry ? entry.deckId : "",
         winner: existing.winners.some(function(w){ return w.toLowerCase() === n.toLowerCase(); }) };
     });
   }
+  playFormGameId = gameId || (state.games.length ? state.games[0].id : null);
   if (!state.games.length) {
     setView("", '<div class="panel"><div class="empty">Add a game first, then log plays for it.' +
       '<br><br><a class="btn" href="#/add">Add game</a></div></div>');
@@ -793,7 +972,7 @@ function renderPlayForm(gameId, playId) {
     return '<option value="' + esc(n) + '">';
   }).join("") + '</datalist>';
   var html = '<div class="panel"><h2>' + (existing ? "Edit play" : "Log a play") + '</h2>' +
-    '<label class="field">Game<select id="p_game">' + options + '</select></label>' +
+    '<label class="field">Game<select id="p_game" onchange="playGameChanged(this.value)">' + options + '</select></label>' +
     '<label class="field">Date<input type="date" id="p_date" value="' +
       (existing ? existing.date : todayStr()) + '"></label>' +
     '<h3>Players</h3><p class="muted" style="margin-top:0">Names, optional scores, and tick every winner ' +
@@ -808,8 +987,9 @@ function renderPlayForm(gameId, playId) {
   setView("", html);
 }
 function playRowsHtml() {
+  var gameDecks = playFormGameId ? decksForGame(playFormGameId) : [];
   return playRows.map(function(r, i){
-    return '<div class="playerRow">' +
+    var html = '<div class="playerRow">' +
       '<div class="pName"><input type="text" list="playerNames" placeholder="Player name" value="' +
         esc(r.name) + '" oninput="playRows[' + i + '].name=this.value"></div>' +
       '<div class="pScore"><input type="text" placeholder="Score" value="' + esc(r.score) +
@@ -817,11 +997,27 @@ function playRowsHtml() {
       '<div class="pWin"><label><input type="checkbox"' + (r.winner ? " checked" : "") +
         ' onchange="playRows[' + i + '].winner=this.checked"> Winner</label>' +
         (playRows.length > 1 ? ' <button class="btn dark small" onclick="removePlayerRow(' + i + ')">✕</button>' : '') +
-      '</div></div>';
+      '</div>';
+    if (gameDecks.length) {
+      html += '<div class="pDeck"><select onchange="playRows[' + i + '].deckId=this.value">' +
+        '<option value="">— no deck —</option>' +
+        gameDecks.map(function(d){
+          return '<option value="' + d.id + '"' + (d.id === r.deckId ? " selected" : "") + '>' +
+            esc(d.name) + '</option>';
+        }).join("") + '</select></div>';
+    }
+    return html + '</div>';
   }).join("");
 }
+function playGameChanged(gameId) {
+  playFormGameId = gameId;
+  var valid = {};
+  decksForGame(gameId).forEach(function(d){ valid[d.id] = 1; });
+  playRows.forEach(function(r){ if (!valid[r.deckId]) r.deckId = ""; });
+  document.getElementById("playerRows").innerHTML = playRowsHtml();
+}
 function addPlayerRow() {
-  playRows.push({ name:"", score:"", winner:false });
+  playRows.push({ name:"", score:"", winner:false, deckId:"" });
   document.getElementById("playerRows").innerHTML = playRowsHtml();
 }
 function removePlayerRow(i) {
@@ -829,7 +1025,7 @@ function removePlayerRow(i) {
   document.getElementById("playerRows").innerHTML = playRowsHtml();
 }
 function savePlayForm(id) {
-  var players = [], winners = [], scores = {};
+  var players = [], winners = [], scores = {}, decks = [];
   playRows.forEach(function(r){
     var name = r.name.trim();
     if (!name) return;
@@ -837,6 +1033,7 @@ function savePlayForm(id) {
     players.push(name);
     if (r.winner) winners.push(name);
     if (r.score.trim()) scores[name] = r.score.trim();
+    if (r.deckId) decks.push({ player: name, deckId: r.deckId });
   });
   if (!players.length) { toast("Add at least one player."); return; }
   var btn = document.getElementById("savePlayBtn");
@@ -845,11 +1042,11 @@ function savePlayForm(id) {
   api("savePlay", {
     id: id || undefined, gameId: gameId,
     date: document.getElementById("p_date").value,
-    players: players, winners: winners, scores: scores,
+    players: players, winners: winners, scores: scores, decks: decks,
     notes: document.getElementById("p_notes").value
   }).then(reload).then(function(){
     toast("Play saved.");
-    playRows = [{ name:"", score:"", winner:false }, { name:"", score:"", winner:false }];
+    playRows = [{ name:"", score:"", winner:false, deckId:"" }, { name:"", score:"", winner:false, deckId:"" }];
     location.hash = "#/game/" + gameId;
   }).catch(function(e){
     btn.disabled = false; btn.textContent = "Save play"; toast(e.message);
@@ -1041,7 +1238,7 @@ function exportJson() {
   api("load", { includeCovers: true }).then(function(data){
     var backup = {
       app: "board-game-library", version: 1, exportedAt: new Date().toISOString(),
-      games: data.games, plays: data.plays, loans: data.loans,
+      games: data.games, decks: data.decks || [], plays: data.plays, loans: data.loans,
       covers: data.covers || {}, removedIds: data.removedIds || []
     };
     download("board-game-library-backup-" + todayStr() + ".json",
@@ -1062,10 +1259,11 @@ function exportCsv(kind) {
         g.playMinutes, g.acquiredDate, g.boughtWhere, g.storage, g.condition, g.upc, nfcLink(g.id)]);
     });
   } else if (kind === "plays") {
-    rows.push(["Date","Game","Players","Winners","Scores","Notes"]);
+    rows.push(["Date","Game","Players","Winners","Scores","Decks","Notes"]);
     state.plays.forEach(function(p){
       rows.push([p.date, p.gameTitle, p.players.join("; "), p.winners.join("; "),
         p.players.map(function(n){ return p.scores[n] ? n + ": " + p.scores[n] : ""; }).filter(Boolean).join("; "),
+        (p.decks || []).map(function(e){ return e.player + ": " + e.deckName; }).join("; "),
         p.notes]);
     });
   } else {
@@ -1088,7 +1286,8 @@ function importJson(input) {
     catch(e) { toast("That file is not readable JSON."); return; }
     if (!data || !Array.isArray(data.games)) { toast("That is not a Board Game Library backup."); return; }
     if (!confirm("Import this backup? It replaces the ENTIRE library (" + data.games.length +
-      " games, " + (data.plays||[]).length + " plays, " + (data.loans||[]).length +
+      " games, " + (Array.isArray(data.decks) ? data.decks.length + " decks, " : "") +
+      (data.plays||[]).length + " plays, " + (data.loans||[]).length +
       " loans). Export a backup first if you are not sure.")) return;
     api("import", { data: data }).then(reload).then(function(){
       toast("Library imported."); renderLibrary();
@@ -1107,14 +1306,19 @@ function route() {
   var arg = parts[1] ? decodeURIComponent(parts.slice(1).join("/")) : "";
   if (page === "") renderLibrary();
   else if (page === "game") renderGame(arg);
+  else if (page === "deck") renderDeck(arg);
+  else if (page === "add-deck") renderDeckForm(arg, null);
+  else if (page === "edit-deck") renderDeckForm(null, arg);
   else if (page === "loans") renderLoans();
   else if (page === "players") renderPlayers();
   else if (page === "player") renderPlayer(arg);
   else if (page === "add") renderGameForm(null);
   else if (page === "edit") renderGameForm(arg);
   else if (page === "log-play") {
-    playRows = [{ name:"", score:"", winner:false }, { name:"", score:"", winner:false }];
-    renderPlayForm(arg || null, null);
+    var lp = arg.split("/");
+    playRows = [{ name:"", score:"", winner:false, deckId: lp[1] || "" },
+                { name:"", score:"", winner:false, deckId:"" }];
+    renderPlayForm(lp[0] || null, null);
   }
   else if (page === "edit-play") renderPlayForm(null, arg);
   else if (page === "lend") renderLoanForm(arg, null);
@@ -1124,10 +1328,13 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 
-// NFC tags may also use ?game=<id> — fold it into the hash route.
+// NFC tags may also use ?game=<id> / ?deck=<id> — fold into the hash route.
 (function init(){
   var match = /[?&]game=([A-Za-z0-9_-]+)/.exec(location.search);
-  if (match && !location.hash) {
+  var deckMatch = /[?&]deck=([A-Za-z0-9_-]+)/.exec(location.search);
+  if (deckMatch && !location.hash) {
+    history.replaceState(null, "", location.pathname + "#/deck/" + deckMatch[1]);
+  } else if (match && !location.hash) {
     history.replaceState(null, "", location.pathname + "#/game/" + match[1]);
   }
   reload().then(route).catch(function(e){

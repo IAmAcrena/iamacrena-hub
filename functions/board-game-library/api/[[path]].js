@@ -61,8 +61,14 @@ async function ensureSchema(db) {
       id TEXT PRIMARY KEY, game_id TEXT DEFAULT '', game_title TEXT DEFAULT '',
       date TEXT DEFAULT '', players_json TEXT DEFAULT '[]',
       winners_json TEXT DEFAULT '[]', scores_json TEXT DEFAULT '{}',
+      decks_json TEXT DEFAULT '[]',
       notes TEXT DEFAULT '', sample INTEGER DEFAULT 0,
       created_at TEXT DEFAULT '')`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS decks (
+      id TEXT PRIMARY KEY, game_id TEXT NOT NULL, name TEXT NOT NULL,
+      detail TEXT DEFAULT '', cover_url TEXT DEFAULT '',
+      sample INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT '', updated_at TEXT DEFAULT '')`),
     db.prepare(`CREATE TABLE IF NOT EXISTS loans (
       id TEXT PRIMARY KEY, game_id TEXT NOT NULL, borrower TEXT DEFAULT '',
       date_out TEXT DEFAULT '', due_date TEXT DEFAULT '',
@@ -71,6 +77,11 @@ async function ensureSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)`),
     db.prepare(`CREATE TABLE IF NOT EXISTS removed_ids (id TEXT PRIMARY KEY)`),
   ]);
+  // Migration for databases created before decks existed: CREATE TABLE IF
+  // NOT EXISTS above cannot add decks_json to the live plays table.
+  try {
+    await db.prepare("ALTER TABLE plays ADD COLUMN decks_json TEXT DEFAULT '[]'").run();
+  } catch (e) { /* column already exists */ }
   const seeded = await db.prepare("SELECT value FROM meta WHERE key='seeded'").first();
   if (!seeded) {
     await seedSamples(db);
@@ -97,14 +108,27 @@ async function seedSamples(db) {
     { game: "samplecatan", title: "Catan", date: todayPlus(-14), players: ["David", "Jess", "Alex"], winners: ["Jess"], scores: { David: "8", Jess: "10", Alex: "6" }, notes: "Sample play — clear samples to remove." },
     { game: "sampleflip7", title: "Flip Seven", date: todayPlus(-7), players: ["David", "Jess", "Alex"], winners: ["David"], scores: { David: "214", Jess: "167", Alex: "190" }, notes: "Sample play." },
     { game: "sampleflip7", title: "Flip Seven", date: todayPlus(-3), players: ["David", "Jess"], winners: ["Jess"], scores: { David: "141", Jess: "205" }, notes: "Sample play." },
-    { game: "samplekeyforge", title: "KeyForge", date: todayPlus(-2), players: ["David", "Alex"], winners: ["Alex"], scores: {}, notes: "Sample play — Alex forged the third key." },
+    { game: "samplekeyforge", title: "KeyForge", date: todayPlus(-2), players: ["David", "Alex"], winners: ["Alex"], scores: {}, notes: "Sample play — Alex forged the third key.",
+      decks: [{ player: "David", deckId: "sampledeckalpha", deckName: "Sample Deck Alpha" },
+              { player: "Alex", deckId: "sampledeckbeta", deckName: "Sample Deck Beta" }] },
   ];
   plays.forEach(function (p, i) {
     stmts.push(db.prepare(
-      `INSERT OR IGNORE INTO plays (id, game_id, game_title, date, players_json, winners_json, scores_json, notes, sample, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
+      `INSERT OR IGNORE INTO plays (id, game_id, game_title, date, players_json, winners_json, scores_json, decks_json, notes, sample, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`
     ).bind("sampleplay" + i, p.game, p.title, p.date, JSON.stringify(p.players),
-      JSON.stringify(p.winners), JSON.stringify(p.scores), p.notes, now));
+      JSON.stringify(p.winners), JSON.stringify(p.scores),
+      JSON.stringify(p.decks || []), p.notes, now));
+  });
+  const sampleDecks = [
+    { id: "sampledeckalpha", name: "Sample Deck Alpha", detail: "Sample deck — edit me (houses / set / tier)" },
+    { id: "sampledeckbeta", name: "Sample Deck Beta", detail: "Sample deck — edit me (houses / set / tier)" },
+  ];
+  sampleDecks.forEach(function (d) {
+    stmts.push(db.prepare(
+      `INSERT OR IGNORE INTO decks (id, game_id, name, detail, cover_url, sample, created_at, updated_at)
+       VALUES (?, 'samplekeyforge', ?, ?, '', 1, ?, ?)`
+    ).bind(d.id, d.name, d.detail, now, now));
   });
   stmts.push(db.prepare(
     `INSERT OR IGNORE INTO loans (id, game_id, borrower, date_out, due_date, returned_date, fee, created_at)
@@ -120,6 +144,11 @@ async function loadAll(db, includeCovers) {
      ORDER BY g.title COLLATE NOCASE`
   ).all()).results;
   const plays = (await db.prepare("SELECT * FROM plays ORDER BY date DESC, created_at DESC").all()).results;
+  const decks = (await db.prepare(
+    `SELECT d.*, CASE WHEN c.game_id IS NULL THEN 0 ELSE 1 END AS has_cover
+     FROM decks d LEFT JOIN covers c ON c.game_id = d.id
+     ORDER BY d.name COLLATE NOCASE`
+  ).all()).results;
   const loans = (await db.prepare("SELECT * FROM loans ORDER BY date_out DESC, created_at DESC").all()).results;
   const out = {
     ok: true,
@@ -139,7 +168,14 @@ async function loadAll(db, includeCovers) {
         date: p.date || "", players: JSON.parse(p.players_json || "[]"),
         winners: JSON.parse(p.winners_json || "[]"),
         scores: JSON.parse(p.scores_json || "{}"),
+        decks: JSON.parse(p.decks_json || "[]"),
         notes: p.notes || "", sample: !!p.sample,
+      };
+    }),
+    decks: decks.map(function (d) {
+      return {
+        id: d.id, gameId: d.game_id, name: d.name, detail: d.detail || "",
+        coverUrl: d.cover_url || "", hasCover: !!d.has_cover, sample: !!d.sample,
       };
     }),
     loans: loans.map(function (l) {
@@ -164,8 +200,9 @@ async function freshGameId(db) {
   for (let tries = 0; tries < 50; tries++) {
     const id = randomId(6);
     const inGames = await db.prepare("SELECT id FROM games WHERE id = ?").bind(id).first();
+    const inDecks = await db.prepare("SELECT id FROM decks WHERE id = ?").bind(id).first();
     const inRemoved = await db.prepare("SELECT id FROM removed_ids WHERE id = ?").bind(id).first();
-    if (!inGames && !inRemoved) return id;
+    if (!inGames && !inDecks && !inRemoved) return id;
   }
   throw new Error("Could not mint a game ID");
 }
@@ -201,30 +238,87 @@ async function saveGame(db, body) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
     ).bind(id, ...fields, now, now).run();
   }
-  if (typeof body.coverData === "string") {
-    if (body.coverData === "") {
-      await db.prepare("DELETE FROM covers WHERE game_id=?").bind(id).run();
-    } else if (/^data:image\/(jpeg|png|webp);base64,/.test(body.coverData) && body.coverData.length < 600000) {
-      await db.prepare("INSERT OR REPLACE INTO covers (game_id, data_url) VALUES (?, ?)")
-        .bind(id, body.coverData).run();
-    } else {
-      return fail("Cover image was too large or not an image.");
-    }
-  }
+  const coverError = await saveCover(db, id, body.coverData);
+  if (coverError) return coverError;
   return json({ ok: true, id: id });
+}
+
+// Covers are keyed by game OR deck id in the same table; GET cover/<id> is
+// generic. Returns a fail() response, or null on success/no change.
+async function saveCover(db, id, coverData) {
+  if (typeof coverData !== "string") return null;
+  if (coverData === "") {
+    await db.prepare("DELETE FROM covers WHERE game_id=?").bind(id).run();
+    return null;
+  }
+  if (/^data:image\/(jpeg|png|webp);base64,/.test(coverData) && coverData.length < 600000) {
+    await db.prepare("INSERT OR REPLACE INTO covers (game_id, data_url) VALUES (?, ?)")
+      .bind(id, coverData).run();
+    return null;
+  }
+  return fail("Cover image was too large or not an image.");
+}
+
+async function saveDeck(db, body) {
+  const gameId = cleanStr(body.gameId, 40);
+  const game = gameId ? await db.prepare("SELECT id FROM games WHERE id=?").bind(gameId).first() : null;
+  if (!game) return fail("That game no longer exists.", 404);
+  const name = cleanStr(body.name, 160);
+  if (!name) return fail("A deck needs a name.");
+  const coverUrl = cleanStr(body.coverUrl, 2000);
+  if (coverUrl && !/^https?:\/\//i.test(coverUrl)) return fail("Cover URL must start with http:// or https://");
+  const now = new Date().toISOString();
+  let id = cleanStr(body.id, 40);
+  const existing = id ? await db.prepare("SELECT * FROM decks WHERE id = ?").bind(id).first() : null;
+  if (id && !existing) return fail("That deck no longer exists.", 404);
+  if (!id) id = await freshGameId(db);
+  const detail = cleanStr(body.detail, 300);
+  if (existing) {
+    await db.prepare(
+      "UPDATE decks SET game_id=?, name=?, detail=?, cover_url=?, updated_at=? WHERE id=?"
+    ).bind(gameId, name, detail, coverUrl, now, id).run();
+  } else {
+    await db.prepare(
+      `INSERT INTO decks (id, game_id, name, detail, cover_url, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 0, ?, ?)`
+    ).bind(id, gameId, name, detail, coverUrl, now, now).run();
+  }
+  const coverError = await saveCover(db, id, body.coverData);
+  if (coverError) return coverError;
+  return json({ ok: true, id: id });
+}
+
+async function deleteDeck(db, body) {
+  const id = cleanStr(body.id, 40);
+  const deck = await db.prepare("SELECT id FROM decks WHERE id=?").bind(id).first();
+  if (!deck) return fail("That deck no longer exists.", 404);
+  // Past plays keep their deckName snapshot; the id is never reused.
+  await db.batch([
+    db.prepare("DELETE FROM covers WHERE game_id=?").bind(id),
+    db.prepare("INSERT OR IGNORE INTO removed_ids (id) VALUES (?)").bind(id),
+    db.prepare("DELETE FROM decks WHERE id=?").bind(id),
+  ]);
+  return json({ ok: true });
 }
 
 async function removeGame(db, body) {
   const id = cleanStr(body.id, 40);
   const game = await db.prepare("SELECT id FROM games WHERE id=?").bind(id).first();
   if (!game) return fail("That game no longer exists.", 404);
-  await db.batch([
+  const gameDecks = (await db.prepare("SELECT id FROM decks WHERE game_id=?").bind(id).all()).results;
+  const stmts = [
     db.prepare("DELETE FROM loans WHERE game_id=?").bind(id),
     db.prepare("DELETE FROM covers WHERE game_id=?").bind(id),
     db.prepare("UPDATE plays SET game_id='' WHERE game_id=?").bind(id),
     db.prepare("INSERT OR IGNORE INTO removed_ids (id) VALUES (?)").bind(id),
     db.prepare("DELETE FROM games WHERE id=?").bind(id),
-  ]);
+  ];
+  gameDecks.forEach(function (d) {
+    stmts.push(db.prepare("DELETE FROM covers WHERE game_id=?").bind(d.id));
+    stmts.push(db.prepare("INSERT OR IGNORE INTO removed_ids (id) VALUES (?)").bind(d.id));
+  });
+  stmts.push(db.prepare("DELETE FROM decks WHERE game_id=?").bind(id));
+  await db.batch(stmts);
   return json({ ok: true });
 }
 
@@ -260,23 +354,44 @@ async function savePlay(db, body) {
   }
   const date = cleanDate(body.date) || todayPlus(0);
   const notes = cleanStr(body.notes, 1000);
+  // Optional per-player deck picks. Invalid entries (deck of another game,
+  // player not in this play, duplicate player) are dropped, not fatal. The
+  // deck name is snapshotted so history survives the deck being deleted.
+  const playDecks = [];
+  if (Array.isArray(body.decks)) {
+    const seenPlayers = {};
+    for (const entry of body.decks.slice(0, 30)) {
+      if (!entry || typeof entry !== "object") continue;
+      const player = players.find(function (p) {
+        return p.toLowerCase() === cleanStr(entry.player, 60).toLowerCase();
+      });
+      if (!player || seenPlayers[player.toLowerCase()]) continue;
+      const deckId = cleanStr(entry.deckId, 40);
+      if (!deckId) continue;
+      const deck = await db.prepare("SELECT id, name FROM decks WHERE id=? AND game_id=?")
+        .bind(deckId, game.id).first();
+      if (!deck) continue;
+      seenPlayers[player.toLowerCase()] = 1;
+      playDecks.push({ player: player, deckId: deck.id, deckName: deck.name });
+    }
+  }
   const id = cleanStr(body.id, 60);
   if (id) {
     const existing = await db.prepare("SELECT id FROM plays WHERE id=?").bind(id).first();
     if (!existing) return fail("That play no longer exists.", 404);
     await db.prepare(
       `UPDATE plays SET game_id=?, game_title=?, date=?, players_json=?, winners_json=?,
-        scores_json=?, notes=? WHERE id=?`
+        scores_json=?, decks_json=?, notes=? WHERE id=?`
     ).bind(game.id, game.title, date, JSON.stringify(players), JSON.stringify(winners),
-      JSON.stringify(scores), notes, id).run();
+      JSON.stringify(scores), JSON.stringify(playDecks), notes, id).run();
     return json({ ok: true, id: id });
   }
   const newId = "p" + randomId(10);
   await db.prepare(
-    `INSERT INTO plays (id, game_id, game_title, date, players_json, winners_json, scores_json, notes, sample, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
+    `INSERT INTO plays (id, game_id, game_title, date, players_json, winners_json, scores_json, decks_json, notes, sample, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
   ).bind(newId, game.id, game.title, date, JSON.stringify(players), JSON.stringify(winners),
-    JSON.stringify(scores), notes, new Date().toISOString()).run();
+    JSON.stringify(scores), JSON.stringify(playDecks), notes, new Date().toISOString()).run();
   return json({ ok: true, id: newId });
 }
 
@@ -314,7 +429,17 @@ async function saveLoan(db, body) {
 
 async function clearSamples(db) {
   const sampleGames = (await db.prepare("SELECT id FROM games WHERE sample=1").all()).results;
+  const sampleGameIds = {};
+  sampleGames.forEach(function (g) { sampleGameIds[g.id] = 1; });
+  const allDecks = (await db.prepare("SELECT id, game_id, sample FROM decks").all()).results;
   const stmts = [db.prepare("DELETE FROM plays WHERE sample=1")];
+  allDecks.forEach(function (d) {
+    if (d.sample || sampleGameIds[d.game_id]) {
+      stmts.push(db.prepare("DELETE FROM covers WHERE game_id=?").bind(d.id));
+      stmts.push(db.prepare("INSERT OR IGNORE INTO removed_ids (id) VALUES (?)").bind(d.id));
+      stmts.push(db.prepare("DELETE FROM decks WHERE id=?").bind(d.id));
+    }
+  });
   sampleGames.forEach(function (g) {
     stmts.push(db.prepare("DELETE FROM loans WHERE game_id=?").bind(g.id));
     stmts.push(db.prepare("DELETE FROM covers WHERE game_id=?").bind(g.id));
@@ -334,7 +459,8 @@ async function importAll(db, body) {
   const now = new Date().toISOString();
   const stmts = [
     db.prepare("DELETE FROM loans"), db.prepare("DELETE FROM plays"),
-    db.prepare("DELETE FROM covers"), db.prepare("DELETE FROM games"),
+    db.prepare("DELETE FROM covers"), db.prepare("DELETE FROM decks"),
+    db.prepare("DELETE FROM games"),
     db.prepare("DELETE FROM removed_ids"),
     db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('seeded', '1')"),
   ];
@@ -358,17 +484,50 @@ async function importAll(db, body) {
       stmts.push(db.prepare("INSERT OR REPLACE INTO covers (game_id, data_url) VALUES (?, ?)").bind(id, cover));
     }
   });
+  const deckIds = {};
+  (Array.isArray(data.decks) ? data.decks : []).slice(0, 20000).forEach(function (d) {
+    const id = cleanStr(d.id, 40) || randomId(6);
+    const gid = cleanStr(d.gameId, 40);
+    const name = cleanStr(d.name, 160);
+    if (!name || !gameIds[gid] || gameIds[id] || deckIds[id]) return;
+    deckIds[id] = 1;
+    stmts.push(db.prepare(
+      `INSERT INTO decks (id, game_id, name, detail, cover_url, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(id, gid, name, cleanStr(d.detail, 300),
+      /^https?:\/\//i.test(d.coverUrl || "") ? cleanStr(d.coverUrl, 2000) : "",
+      d.sample ? 1 : 0, now, now));
+    const cover = data.covers && data.covers[id];
+    if (typeof cover === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(cover) && cover.length < 600000) {
+      stmts.push(db.prepare("INSERT OR REPLACE INTO covers (game_id, data_url) VALUES (?, ?)").bind(id, cover));
+    }
+  });
   data.plays.slice(0, 20000).forEach(function (p) {
     const players = cleanNames(p.players);
     if (!players.length) return;
+    const playDecks = [];
+    if (Array.isArray(p.decks)) {
+      const seenPlayers = {};
+      p.decks.slice(0, 30).forEach(function (entry) {
+        if (!entry || typeof entry !== "object") return;
+        const player = players.find(function (pl) {
+          return pl.toLowerCase() === cleanStr(entry.player, 60).toLowerCase();
+        });
+        const deckName = cleanStr(entry.deckName, 160);
+        if (!player || !deckName || seenPlayers[player.toLowerCase()]) return;
+        seenPlayers[player.toLowerCase()] = 1;
+        playDecks.push({ player: player, deckId: cleanStr(entry.deckId, 40), deckName: deckName });
+      });
+    }
     stmts.push(db.prepare(
-      `INSERT OR IGNORE INTO plays (id, game_id, game_title, date, players_json, winners_json, scores_json, notes, sample, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT OR IGNORE INTO plays (id, game_id, game_title, date, players_json, winners_json, scores_json, decks_json, notes, sample, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(cleanStr(p.id, 60) || "p" + randomId(10),
       gameIds[cleanStr(p.gameId, 40)] ? cleanStr(p.gameId, 40) : "",
       cleanStr(p.gameTitle, 160), cleanDate(p.date), JSON.stringify(players),
       JSON.stringify(cleanNames(p.winners)),
       JSON.stringify(p.scores && typeof p.scores === "object" ? p.scores : {}),
+      JSON.stringify(playDecks),
       cleanStr(p.notes, 1000), p.sample ? 1 : 0, now));
   });
   const openByGame = {};
@@ -386,7 +545,7 @@ async function importAll(db, body) {
   });
   (Array.isArray(data.removedIds) ? data.removedIds : []).slice(0, 5000).forEach(function (id) {
     const clean = cleanStr(id, 40);
-    if (clean && !gameIds[clean]) {
+    if (clean && !gameIds[clean] && !deckIds[clean]) {
       stmts.push(db.prepare("INSERT OR IGNORE INTO removed_ids (id) VALUES (?)").bind(clean));
     }
   });
@@ -482,6 +641,8 @@ export async function onRequest(context) {
       case "load": return json(await loadAll(db, !!body.includeCovers));
       case "saveGame": return await saveGame(db, body);
       case "removeGame": return await removeGame(db, body);
+      case "saveDeck": return await saveDeck(db, body);
+      case "deleteDeck": return await deleteDeck(db, body);
       case "savePlay": return await savePlay(db, body);
       case "deletePlay":
         await db.prepare("DELETE FROM plays WHERE id=?").bind(cleanStr(body.id, 60)).run();
