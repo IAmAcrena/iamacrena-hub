@@ -67,6 +67,7 @@ async function ensureSchema(db) {
     db.prepare(`CREATE TABLE IF NOT EXISTS decks (
       id TEXT PRIMARY KEY, game_id TEXT NOT NULL, name TEXT NOT NULL,
       detail TEXT DEFAULT '', cover_url TEXT DEFAULT '',
+      card_list TEXT DEFAULT '',
       sample INTEGER DEFAULT 0,
       created_at TEXT DEFAULT '', updated_at TEXT DEFAULT '')`),
     db.prepare(`CREATE TABLE IF NOT EXISTS loans (
@@ -85,6 +86,10 @@ async function ensureSchema(db) {
   // Same for the how-to-play video link on games.
   try {
     await db.prepare("ALTER TABLE games ADD COLUMN video_url TEXT DEFAULT ''").run();
+  } catch (e) { /* column already exists */ }
+  // Same for the deck card list (free text, parsed client-side).
+  try {
+    await db.prepare("ALTER TABLE decks ADD COLUMN card_list TEXT DEFAULT ''").run();
   } catch (e) { /* column already exists */ }
   const seeded = await db.prepare("SELECT value FROM meta WHERE key='seeded'").first();
   if (!seeded) {
@@ -125,14 +130,22 @@ async function seedSamples(db) {
       JSON.stringify(p.decks || []), p.notes, now));
   });
   const sampleDecks = [
-    { id: "sampledeckalpha", name: "Sample Deck Alpha", detail: "Sample deck — edit me (houses / set / tier)" },
-    { id: "sampledeckbeta", name: "Sample Deck Beta", detail: "Sample deck — edit me (houses / set / tier)" },
+    { id: "sampledeckalpha", name: "Sample Deck Alpha", detail: "Sample deck — edit me (houses / set / tier)",
+      cardList: "Brobnar: Anger, Bingle Bangbang, Firespitter, Ganger Chieftain, Groggins, " +
+        "Headhunter, Krump x2, Loot the Bodies, Mighty Javelin, Wardrummer, War Grumpus\n" +
+        "Logos: Batdrone, Brain Eater, Crazy Killing Machine, Doc Bookton, Effervescent Principle, " +
+        "Foggify, Library Access, Mother, Neuro Syphon, Phase Shift, Rocket Boots, Sloppy Labwork\n" +
+        "Shadows: Bait and Switch, Burn the Stockpile, Dodger, Magda the Rat, Miasma, " +
+        "Noddy the Thief, Oubliette, Relentless Whispers, Silvertooth, Speed Sigil, " +
+        "Too Much to Protect, Urchin" },
+    { id: "sampledeckbeta", name: "Sample Deck Beta", detail: "Sample deck — edit me (houses / set / tier)",
+      cardList: "" },
   ];
   sampleDecks.forEach(function (d) {
     stmts.push(db.prepare(
-      `INSERT OR IGNORE INTO decks (id, game_id, name, detail, cover_url, sample, created_at, updated_at)
-       VALUES (?, 'samplekeyforge', ?, ?, '', 1, ?, ?)`
-    ).bind(d.id, d.name, d.detail, now, now));
+      `INSERT OR IGNORE INTO decks (id, game_id, name, detail, cover_url, card_list, sample, created_at, updated_at)
+       VALUES (?, 'samplekeyforge', ?, ?, '', ?, 1, ?, ?)`
+    ).bind(d.id, d.name, d.detail, d.cardList, now, now));
   });
   stmts.push(db.prepare(
     `INSERT OR IGNORE INTO loans (id, game_id, borrower, date_out, due_date, returned_date, fee, created_at)
@@ -180,7 +193,8 @@ async function loadAll(db, includeCovers) {
     decks: decks.map(function (d) {
       return {
         id: d.id, gameId: d.game_id, name: d.name, detail: d.detail || "",
-        coverUrl: d.cover_url || "", hasCover: !!d.has_cover, sample: !!d.sample,
+        coverUrl: d.cover_url || "", hasCover: !!d.has_cover,
+        cardList: d.card_list || "", sample: !!d.sample,
       };
     }),
     loans: loans.map(function (l) {
@@ -280,15 +294,20 @@ async function saveDeck(db, body) {
   if (id && !existing) return fail("That deck no longer exists.", 404);
   if (!id) id = await freshGameId(db);
   const detail = cleanStr(body.detail, 300);
+  // Card list is free text kept verbatim (parsed client-side). Absent means
+  // "unchanged" on edit so an older client cannot wipe it; "" clears it.
+  const cardList = typeof body.cardList === "string"
+    ? body.cardList.slice(0, 8000)
+    : (existing ? (existing.card_list || "") : "");
   if (existing) {
     await db.prepare(
-      "UPDATE decks SET game_id=?, name=?, detail=?, cover_url=?, updated_at=? WHERE id=?"
-    ).bind(gameId, name, detail, coverUrl, now, id).run();
+      "UPDATE decks SET game_id=?, name=?, detail=?, cover_url=?, card_list=?, updated_at=? WHERE id=?"
+    ).bind(gameId, name, detail, coverUrl, cardList, now, id).run();
   } else {
     await db.prepare(
-      `INSERT INTO decks (id, game_id, name, detail, cover_url, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 0, ?, ?)`
-    ).bind(id, gameId, name, detail, coverUrl, now, now).run();
+      `INSERT INTO decks (id, game_id, name, detail, cover_url, card_list, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)`
+    ).bind(id, gameId, name, detail, coverUrl, cardList, now, now).run();
   }
   const coverError = await saveCover(db, id, body.coverData);
   if (coverError) return coverError;
@@ -500,10 +519,11 @@ async function importAll(db, body) {
     if (!name || !gameIds[gid] || gameIds[id] || deckIds[id]) return;
     deckIds[id] = 1;
     stmts.push(db.prepare(
-      `INSERT INTO decks (id, game_id, name, detail, cover_url, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO decks (id, game_id, name, detail, cover_url, card_list, sample, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(id, gid, name, cleanStr(d.detail, 300),
       /^https?:\/\//i.test(d.coverUrl || "") ? cleanStr(d.coverUrl, 2000) : "",
+      typeof d.cardList === "string" ? d.cardList.slice(0, 8000) : "",
       d.sample ? 1 : 0, now, now));
     const cover = data.covers && data.covers[id];
     if (typeof cover === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(cover) && cover.length < 600000) {
