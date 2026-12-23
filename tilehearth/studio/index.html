@@ -450,7 +450,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="tool" data-tool="collision">🧱 Collision</button>
         <button class="tool" data-tool="elevation">⛰ Elevation</button>
         <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
-        <button class="tool" data-tool="pan">✋ Pan the world (or scroll to zoom, middle-drag to move)</button>
+        <button class="tool" data-tool="pan">✋ Pan — or right-drag / middle-drag anywhere on the map</button>
       </div>
       <div class="toolpanel hidden" id="scatterPanel">
         <h4>Scatter brush 🎲</h4>
@@ -528,10 +528,10 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="btn small" id="zoomIn" aria-label="Zoom in">+</button>
         <button class="btn small" id="zoomFit">Fit whole world</button>
         <button class="btn small" id="jumpSpawn">⌂ Hero start</button>
-        <span class="hint maphint">Scroll / pinch to zoom · click the minimap to jump</span>
+        <span class="hint maphint">Scroll to zoom (toward your cursor) · Right-drag to pan · Pinch &amp; minimap work too</span>
         <canvas id="minimap" width="168" height="112" aria-label="Minimap of the whole world. Click or drag to jump to that part of the map."></canvas>
       </div>
-      <div class="canvaswrap"><canvas id="editorCanvas" width="704" height="480" aria-label="Map editor canvas. Paint tiles and place objects with mouse or touch. Scroll to zoom, use the Pan tool to move around a big world."></canvas></div>
+      <div class="canvaswrap"><canvas id="editorCanvas" width="704" height="480" aria-label="Map editor canvas. Paint tiles and place objects with mouse or touch. Scroll the mouse wheel to zoom in and out toward the cursor, hold the right mouse button and drag to pan the view, or use the Pan tool."></canvas></div>
       <div class="statusbar"><span id="cellInfo">Hover the map…</span><span id="mapInfo"></span><span id="autosaveInfo">Autosaves as you build</span></div>
       <div class="panel" style="margin-top:12px" id="inspectorPanel">
         <h3>Inspect</h3>
@@ -1949,7 +1949,10 @@ function zoomEditor(factor,px,py){
  if(px==null){px=edCanvas.width/2;py=edCanvas.height/2}
  var anchorX=edCamX+px/edCell,anchorY=edCamY+py/edCell;
  var fitCell=Math.min(edCanvas.width/project.mapW,edCanvas.height/project.mapH);
- edCell=Math.max(Math.min(0.5,fitCell),Math.min(64,edCell*factor));
+ /* Sensible limits: never zoom out past fit (or 6px/tile on small
+    maps, so the whole world stays in reach), never in past 96px/tile. */
+ var minCell=Math.min(fitCell,6),maxCell=96;
+ edCell=Math.max(minCell,Math.min(maxCell,edCell*factor));
  edCamX=anchorX-px/edCell;edCamY=anchorY-py/edCell;
  clampEdCam();drawEditor();
 }
@@ -2486,11 +2489,20 @@ function pointerDist(){var pts=Object.keys(edPointers).map(function(k){return ed
  var dx=pts[0].x-pts[1].x,dy=pts[0].y-pts[1].y;return Math.sqrt(dx*dx+dy*dy)}
 function pointerMid(){var pts=Object.keys(edPointers).map(function(k){return edPointers[k]});
  return{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2}}
-edCanvas.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+edCanvas.addEventListener("contextmenu",function(ev){ev.preventDefault();ev.stopPropagation()});
 edCanvas.addEventListener("wheel",function(ev){
+ /* Scroll wheel zooms toward the cursor. preventDefault (with
+    passive:false) keeps the page itself from scrolling. deltaMode
+    is normalised — Windows wheels/notches can report in lines —
+    and ctrl+wheel (trackpad pinch) gets a stronger step. Each
+    event's factor is clamped so one flick can't jump wildly. */
  ev.preventDefault();if(!project)return;
- var r=edCanvas.getBoundingClientRect();
- zoomEditor(Math.exp(-ev.deltaY*0.0016),
+ var delta=ev.deltaY;
+ if(ev.deltaMode===1)delta*=16;else if(ev.deltaMode===2)delta*=400;
+ var factor=Math.exp(-delta*(ev.ctrlKey?0.01:0.0016));
+ factor=Math.max(0.6,Math.min(1.67,factor));
+ var r=edCanvas.getBoundingClientRect();if(!r.width||!r.height)return;
+ zoomEditor(factor,
   (ev.clientX-r.left)*(edCanvas.width/r.width),
   (ev.clientY-r.top)*(edCanvas.height/r.height));
 },{passive:false});
@@ -2499,7 +2511,12 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
  edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
  if(Object.keys(edPointers).length===2){painting=false;panning=null;areaDrag=null;pinchDist=pointerDist();return}
  if(tool==="pan"||ev.button===1||ev.button===2||spaceDown){
-  panning={x:ev.clientX,y:ev.clientY,camX:edCamX,camY:edCamY};
+  /* Pan drag — right button (2), middle button (1), the Pan tool or
+     space held. Painting is cancelled so a right-drag can never lay
+     tiles, and we return before any undo snapshot is taken. */
+  painting=false;
+  panning={x:ev.clientX,y:ev.clientY,camX:edCamX,camY:edCamY,button:ev.button,
+   mask:ev.button===2?2:ev.button===1?4:1};
   edCanvas.style.cursor="grabbing";return}
  if(npcMapMode&&ev.button===0){
   var mn=project.npcs.filter(function(q){return q.id===npcMapMode.npcId})[0];
@@ -2533,10 +2550,18 @@ edCanvas.addEventListener("pointermove",function(ev){
   if(d>0)zoomEditor(d/pinchDist,(mid.x-r.left)*(edCanvas.width/r.width),(mid.y-r.top)*(edCanvas.height/r.height));
   pinchDist=d;return}
  if(panning){
-  var scale=edCanvas.width/edCanvas.getBoundingClientRect().width;
-  edCamX=panning.camX-(ev.clientX-panning.x)*scale/edCell;
-  edCamY=panning.camY-(ev.clientY-panning.y)*scale/edCell;
-  clampEdCam();drawEditor();return}
+  /* If a real (trusted) move reports the pan button is no longer
+     held, the pointerup was missed — end the drag cleanly.
+     Synthetic moves don't always carry a buttons mask, so they
+     are left to pointerup/pointercancel as before. */
+  if(ev.isTrusted&&panning.mask&&typeof ev.buttons==="number"&&!(ev.buttons&panning.mask)){
+   panning=null;edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}
+  else{
+   var scale=edCanvas.width/edCanvas.getBoundingClientRect().width;
+   edCamX=panning.camX-(ev.clientX-panning.x)*scale/edCell;
+   edCamY=panning.camY-(ev.clientY-panning.y)*scale/edCell;
+   clampEdCam();drawEditor();return}
+ }
  if(!project)return;
  var c=cellFromEvent(ev);
  if(areaDrag){areaDrag.x1=c.x;areaDrag.y1=c.y;drawEditor()}
@@ -2566,10 +2591,35 @@ function endPointer(ev){
   renderNpcs();drawEditor();autosave();
  }else if(areaDrag){areaDrag=null;drawEditor()}
  if(Object.keys(edPointers).length<2)pinchDist=0;
- if(panning){panning=null;edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}
+ if(panning){panning=null;mousePanning=false;edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}
  endPaint();
 }
 edCanvas.addEventListener("pointerup",endPointer);edCanvas.addEventListener("pointercancel",endPointer);
+/* Mouse-event fallback for right/middle-drag panning. Real mouse
+   input fires pointer events AND compatibility mouse events; some
+   drivers, remote-desktop setups and synthetic test events deliver
+   only the mouse family. Pan maths is absolute from the drag start,
+   so when both families fire for one real drag they agree exactly
+   and nothing double-moves. Left button is deliberately ignored
+   here — pointer events own painting. */
+var mousePanning=false;
+edCanvas.addEventListener("mousedown",function(ev){
+ if(ev.button!==2&&ev.button!==1)return;
+ ev.preventDefault();painting=false;
+ if(!panning)panning={x:ev.clientX,y:ev.clientY,camX:edCamX,camY:edCamY,button:ev.button,
+  mask:ev.button===2?2:4};
+ mousePanning=true;edCanvas.style.cursor="grabbing"});
+window.addEventListener("mousemove",function(ev){
+ if(!mousePanning||!panning||!project)return;
+ var r=edCanvas.getBoundingClientRect();if(!r.width)return;
+ var scale=edCanvas.width/r.width;
+ edCamX=panning.camX-(ev.clientX-panning.x)*scale/edCell;
+ edCamY=panning.camY-(ev.clientY-panning.y)*scale/edCell;
+ clampEdCam();drawEditor()});
+window.addEventListener("mouseup",function(ev){
+ if(!mousePanning)return;mousePanning=false;
+ if(panning&&ev.button===panning.button){panning=null;
+  edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}});
 window.addEventListener("resize",function(){if(mode==="editor")drawEditor();if(mode==="play")fitPlay()});
 document.addEventListener("keydown",function(ev){
  if(mode!=="editor"||isTyping(ev))return;
