@@ -414,7 +414,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <h3>How making a game works</h3>
     <ol>
       <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, and map size, from a 24×18 garden to a 512×512 world (custom sizes up to 1024×1024). You can grow the map later, in any direction, without losing work.</li>
-      <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles. The <b>Scatter</b> brush paints a random mix of tiles you pick — meadow variation in seconds, no one-tile-at-a-time. Then shape how it plays: the <b>Collision</b> tool paints solid, passable and secret-passage tiles, and the <b>Elevation</b> tool raises mountains and plateaus (levels 1–3) that need stairs or a ramp to climb.</li>
+      <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles. The <b>Scatter</b> brush paints a random mix of tiles you pick — meadow variation in seconds, no one-tile-at-a-time. Then shape how it plays: the <b>Collision</b> tool paints solid, passable and secret-passage tiles, and the <b>Elevation</b> tool raises mountains and plateaus (levels 1–3) whose cliff edges block — stairs or a ramp are the only way up or down (unless you allow falling). Paths, walls, water and other edge-y tiles <b>corner themselves</b> as you paint, and <b>R</b> rotates what you paint next (Inspect re-spins anything placed). Houses get a roof with the <b>🏠 Roof</b> tool: paint it over the house on its own layer — in play it fades away the moment the hero steps inside, revealing the furniture and people underneath, and fades back when they leave.</li>
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
@@ -449,6 +449,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="tool" data-tool="select">Inspect</button>
         <button class="tool" data-tool="collision">🧱 Collision</button>
         <button class="tool" data-tool="elevation">⛰ Elevation</button>
+        <button class="tool" data-tool="roof">🏠 Roof</button>
         <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
         <button class="tool" data-tool="pan">✋ Pan — or right-drag / middle-drag anywhere on the map</button>
       </div>
@@ -496,6 +497,19 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <p class="hint">Raise mountains, plateaus and rooftops. Cliff edges between levels are solid — nobody can climb a cliff face or drop off it — except where you paint <b>Stairs</b> or a <b>Ramp</b> tile at the edge, which connects the two neighbouring levels for the hero and people alike. Paint the stairs on the edge tile itself (either level works). Level numbers show here in the editor only.</p>
         <label class="checkline"><input type="checkbox" id="allowFallTool"><span><b>Allow falling / jumping down</b><small>Off: cliffs block drops too, stairs only. On: the hero and people can drop down a level anywhere (never climb up).</small></span></label>
       </div>
+      <div class="toolpanel hidden" id="roofPanel">
+        <h4>Roof paint 🏠</h4>
+        <div class="modegrid" id="roofModes">
+          <button class="tool active" data-roofmode="paint"><span class="legenddot" style="background:#b04a4a"></span>Paint roof</button>
+          <button class="tool" data-roofmode="erase">Erase roof</button>
+        </div>
+        <p class="hint" style="margin-bottom:4px">Roof tile: <b id="roofTileName">Roof</b> — tap any tile in the palette below to paint the roof with it instead (your own tile sprites work too).</p>
+        <div class="modegrid">
+          <button class="tool" id="roofUseBuiltin">Use built-in Roof</button>
+          <button class="tool" id="roofViewBtn">👁 Roof in editor: see-through</button>
+        </div>
+        <p class="hint">Paint a roof <b>over</b> a house — it sits on its own layer above the floor, furniture and people inside; nothing underneath is replaced. Build the inside with <b>Floor</b> or <b>Rug</b> tiles: roof over floor is walkable (that's the inside), roof over grass or walls stays solid, so nobody can climb onto the roof from the yard — and a 🧱 Collision <b>Passable ✓</b> spot opens any roof tile you choose (a porch, say). In play, stepping inside fades the <b>whole connected roof</b> away, revealing everyone and everything under it; stepping out fades it back. The eye button cycles how the roof shows here in the editor — see-through, solid, or hidden — so you can furnish the inside either way. Brush size and paint rotation (R) apply.</p>
+      </div>
       <div class="toolpanel hidden" id="encounterPanel">
         <h4>Encounter zones ⚔</h4>
         <label class="f">Zone being painted</label>
@@ -508,6 +522,9 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       </div>
       <label class="f">Brush size</label>
       <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
+      <label class="f">Paint rotation — for tiles, things &amp; roofs you paint next</label>
+      <div class="row"><button class="btn small" id="rotBtn">↻ Rotate (R): <span id="rotLabel">0°</span></button><button class="btn small" id="rotReset">Reset 0°</button></div>
+      <p class="hint">Press <b>R</b> or tap Rotate to turn the next painting 90° at a time (0° · 90° · 180° · 270°) — stairs facing sideways, a rug spun round, a roof tile re-laid. Rotation is stored per tile, and Inspect can re-spin anything already placed. Paths, walls, water and other edge-y tiles also <b>corner themselves</b> as you paint: neighbours decide corners, edges and end caps automatically, no special corner tiles needed.</p>
       <h4>Tiles</h4>
       <div class="palette" id="tilePalette"></div>
       <h4>Things</h4>
@@ -536,6 +553,16 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div class="panel" style="margin-top:12px" id="inspectorPanel">
         <h3>Inspect</h3>
         <p class="hint" id="inspectorText">Pick the Inspect tool and click any tile, thing, or person to edit its label, what it gives the player, and its collider.</p>
+        <div id="inspRotate" class="hidden">
+          <label class="f">Rotation of this tile / thing</label>
+          <div class="modegrid" id="inspRotBtns" style="grid-template-columns:repeat(4,1fr)">
+            <button class="tool" data-rotdeg="0">0°</button>
+            <button class="tool" data-rotdeg="90">90°</button>
+            <button class="tool" data-rotdeg="180">180°</button>
+            <button class="tool" data-rotdeg="270">270°</button>
+          </div>
+          <p class="hint">Turns the tile here — and any thing or roof on the same tile — in place. Saved with the project; Undo brings the old angle back.</p>
+        </div>
         <div id="inspectorFields" class="hidden">
           <div id="inspNormal">
           <label class="f">Label shown to player</label><input type="text" id="inspLabel">
@@ -847,6 +874,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <div class="row">
       <div><label class="f">Starting map</label><select id="newTemplate">
         <option value="blank" selected>Blank canvas — empty, ready to paint</option>
+        <option value="generated">🎲 Generate a world — seeded islands &amp; biomes</option>
         <option value="village">Village starter</option>
         <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option></select></div>
       <div><label class="f">Map size</label><select id="newSize">
@@ -863,6 +891,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div><label class="f">Width (tiles, 4–1024)</label><input type="number" id="newCustomW" min="4" max="1024" value="384"></div>
       <div><label class="f">Height (tiles, 4–1024)</label><input type="number" id="newCustomH" min="4" max="1024" value="384"></div>
     </div>
+    <div class="row hidden" id="seedRow">
+      <div style="flex:2"><label class="f">World seed — the same seed always grows the same world, so you can share it</label><input type="text" id="newSeed" maxlength="40" placeholder="e.g. ember-4177"></div>
+      <div style="flex:none;align-self:end"><button class="btn" id="btnSeedDice" type="button">🎲 Random seed</button></div>
+    </div>
+    <p class="sizehint hidden" id="seedHint">The generator lays out island landmasses with rivers and a lake, biome regions (meadow, forest, snow mountains with elevation and stairs, desert, farmland), a starter village with enterable roofed houses, a farm and a well near where you start, roads with bridges to a mountain peak, a grove and an oasis, and a few neighbours with simple quests. It is a <b>starting point to edit</b>, not a finished game — repaint it, move things, add your own people and quests.</p>
     <p class="sizehint" id="newSizeHint"></p>
     <div class="row">
       <div><label class="f">Default view</label><select id="newView"><option value="gbc">GBC 160×144</option><option value="gba" selected>GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
@@ -1021,6 +1054,116 @@ function cellDrawsOver(x,y){
  if(tileCollider(tileAt(x,y))==="over")return true;
  var o=objAtCell(x,y);
  return !!(o&&objCollider(o)==="over")}
+/* ---------- roofs & per-tile rotation ----------
+   project.roofs is a sparse map "x,y" -> tile id (built-in number,
+   custom-tile id or tile-sprite id): a separate layer painted OVER
+   a house's floor, furniture and people, never replacing them.
+   A roof tile is solid from outside — except over Floor/Rug tiles
+   (the inside of a building) or next to one (the doorway), where it
+   is walkable so the hero can get in; a Collision "pass" override
+   opens any roof tile. In play, the whole connected patch of roof
+   the hero is under fades out, revealing the interior, and fades
+   back when they leave. project.rotations is another sparse map
+   "x,y" -> 1..3 quarter-turns clockwise, applied to the tile, any
+   thing and any roof on that cell when rendering. Old projects
+   have neither map and play exactly as before. */
+function roofAt(x,y){
+ if(!project||!project.roofs)return null;
+ var v=project.roofs[cellKey(x,y)];
+ return v==null?null:v}
+function rotationAt(x,y){
+ if(!project||!project.rotations)return 0;
+ var v=parseInt(project.rotations[cellKey(x,y)],10);
+ return v>=1&&v<=3?v:0}
+var roofRev=0;
+function roofSet(x,y,t){
+ if(!project.roofs)project.roofs={};
+ var k=cellKey(x,y);
+ if(project.roofs[k]===t)return;
+ project.roofs[k]=t;roofRev++}
+function roofDelete(x,y){
+ if(!project||!project.roofs)return;
+ var k=cellKey(x,y);
+ if(k in project.roofs){delete project.roofs[k];roofRev++}}
+function setCellRotation(x,y,rot){
+ if(!project.rotations)project.rotations={};
+ var k=cellKey(x,y);
+ if(rot>=1&&rot<=3)project.rotations[k]=rot;
+ else delete project.rotations[k]}
+function roofPassable(x,y){
+ var base=tileAt(x,y);
+ if(base===10||base===11)return true; /* Floor / Rug = inside */
+ var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(var i=0;i<4;i++){
+  var nx=x+dirs[i][0],ny=y+dirs[i][1];
+  if(roofAt(nx,ny)!=null&&(tileAt(nx,ny)===10||tileAt(nx,ny)===11))return true}
+ return false}
+/* Connected patches of roof (4-way flood over the roofs map), so a
+   whole house roof fades as one piece. Cached; rebuilt whenever the
+   roofs object is replaced or painted on. */
+var roofCompCache=null,roofCompFor=null,roofCompRev=-1;
+function roofComponents(){
+ if(!project||!project.roofs)return{byKey:{},comps:{}};
+ if(roofCompCache&&roofCompFor===project.roofs&&roofCompRev===roofRev)
+  return roofCompCache;
+ var byKey={},comps={},keys=Object.keys(project.roofs),seen={},cid=0;
+ keys.forEach(function(k){
+  if(seen[k])return;
+  cid++;var id="r"+cid,cells=[],stack=[k];seen[k]=1;
+  while(stack.length){
+   var cur=stack.pop();cells.push(cur);byKey[cur]=id;
+   var p=cur.split(","),cx=parseInt(p[0],10),cy=parseInt(p[1],10);
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var nk=(cx+d[0])+","+(cy+d[1]);
+    if(!seen[nk]&&project.roofs[nk]!=null){seen[nk]=1;stack.push(nk)}});
+  }
+  comps[id]=cells;
+ });
+ roofCompCache={byKey:byKey,comps:comps};
+ roofCompFor=project.roofs;roofCompRev=roofRev;
+ return roofCompCache}
+/* Which roof patch is the hero "inside"? Their own cell's roof if
+   they stand under one; otherwise a small flood through interior
+   cells (Floor/Rug tiles and roofed cells — never out across the
+   grass) finds the roof enclosing this room, so a doorway step or
+   an unroofed hearth tile still counts as inside. */
+function roofComponentForHero(){
+ if(!play||!project)return null;
+ var hx=Math.floor(play.x/TILE),hy=Math.floor((play.y-1)/TILE);
+ var comps=roofComponents();
+ var own=comps.byKey[cellKey(hx,hy)];
+ if(own)return own;
+ var startBase=tileAt(hx,hy);
+ if(startBase!==10&&startBase!==11)return null;
+ var seen={},stack=[[hx,hy]];seen[cellKey(hx,hy)]=1;var found=null,count=0;
+ while(stack.length&&count<4000){
+  var c=stack.pop();count++;
+  var ck=cellKey(c[0],c[1]);
+  if(comps.byKey[ck]){found=comps.byKey[ck];break}
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+   var nx=c[0]+d[0],ny=c[1]+d[1],nk=cellKey(nx,ny);
+   if(seen[nk]||nx<0||ny<0||nx>=project.mapW||ny>=project.mapH)return;
+   var bt=tileAt(nx,ny);
+   if(bt===10||bt===11||roofAt(nx,ny)!=null){seen[nk]=1;stack.push([nx,ny])}});
+ }
+ return found}
+/* Same-tile neighbour bitmask for render-time auto-tiling:
+   N=1 E=2 S=4 W=8, diagonals NE=16 SE=32 SW=64 NW=128. */
+function autoMaskFor(x,y,t){
+ var m=0;
+ if(tileAt(x,y-1)===t)m|=1;if(tileAt(x+1,y)===t)m|=2;
+ if(tileAt(x,y+1)===t)m|=4;if(tileAt(x-1,y)===t)m|=8;
+ if(tileAt(x+1,y-1)===t)m|=16;if(tileAt(x+1,y+1)===t)m|=32;
+ if(tileAt(x-1,y+1)===t)m|=64;if(tileAt(x-1,y-1)===t)m|=128;
+ return m}
+function roofMaskFor(x,y,rt){
+ var m=0;
+ function same(nx,ny){return roofAt(nx,ny)===rt}
+ if(same(x,y-1))m|=1;if(same(x+1,y))m|=2;
+ if(same(x,y+1))m|=4;if(same(x-1,y))m|=8;
+ if(same(x+1,y-1))m|=16;if(same(x+1,y+1))m|=32;
+ if(same(x-1,y+1))m|=64;if(same(x-1,y-1))m|=128;
+ return m}
 var NPC_COLORS=["#c25a52","#4a7a9e","#7a5aa0","#549646","#e8a33d","#b04a7a","#2e8a7a","#8a6236"];
 
 /* ---------- project model ---------- */
@@ -1032,7 +1175,7 @@ function makeProject(name,author,template,w,h,view,cart){
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
   objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
-  collision:{},elevation:{},allowFall:false,
+  collision:{},elevation:{},roofs:{},rotations:{},allowFall:false,
   player:defaultPlayer({}),battlers:[],moves:[],typeChart:defaultTypeChart(),encounters:[],
   spawn:{x:Math.floor(w/2),y:Math.floor(h/2)},startHour:9};
  /* A new file starts as a blank canvas: plain ground, nothing
@@ -1055,6 +1198,9 @@ function makeProject(name,author,template,w,h,view,cart){
   var hx=3,hy=3,hw2=Math.min(8,w-14),hh2=6;
   for(var y=hy;y<hy+hh2;y++)for(var x=hx;x<hx+hw2;x++)set(x,y,(x===hx||x===hx+hw2-1||y===hy||y===hy+hh2-1)?12:10);
   set(hx+3,hy+hh2-1,10);rect(hx+2,hy+3,hx+4,hy+4,11);rect(hx+3,hy+hh2,hx+3,cy-1,4);
+  /* the house's roof, on the Roof layer above the interior: walk in
+     through the floor-tile door and the whole roof fades away */
+  for(var ry=hy;ry<hy+hh2;ry++)for(var rx=hx;rx<hx+hw2;rx++)p.roofs[rx+","+ry]=13;
   add("bed",hx+1,hy+1);add("table",hx+hw2-2,hy+2);add("fireplace",hx+hw2-2,hy+1);add("shelf",hx+1,hy+4);add("plant",hx+hw2-2,hy+4);
   add("chest",hx+hw2+1,hy+hh2,{storeName:"Village Chest",storeSize:12,contents:[{item:"Apple",count:2}]});
   add("fridge",hx+hw2-2,hy+3,{storeName:"Kitchen Fridge",storeSize:9,contents:[{item:"Apple",count:2},{item:"Herb",count:1}]});
@@ -1151,6 +1297,218 @@ function sampleProject(){var p=makeProject("Hearthwick Village","Tilehearth","sa
   entries:[{battlerId:sprout?sprout.id:"",weight:10,minLvl:2,maxLvl:4},
    {battlerId:pebb?pebb.id:"",weight:6,minLvl:2,maxLvl:3}]}];
  return p}
+
+/* ---------- 🎲 seeded world generator ----------
+   One seed grows one world, deterministically: island landmasses
+   with rivers and a lake, biome regions (meadow, forest, snowy
+   mountains with elevation + stairs, desert, farmland), biome
+   scatter, a starter village with enterable roofed houses, a farm
+   and a well, roads (bridged over water) to points of interest,
+   and a few neighbours with simple quests. It writes only through
+   the normal project model and finishes with normalizeProject, so
+   a generated world edits, saves, exports and playtests exactly
+   like a hand-built one. It is a starting point, not a game. */
+function seedHash(str){var h=2166136261>>>0;str=String(str||"tilehearth");
+ for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;
+ var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296}}
+function latticeRand(ix,iy,seed){var n=(ix*374761393+iy*668265263+seed*974711)|0;
+ n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296}
+function valueNoise(x,y,cell,seed){
+ var ix=Math.floor(x/cell),iy=Math.floor(y/cell);
+ var fx=x/cell-ix,fy=y/cell-iy;
+ var sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+ var a=latticeRand(ix,iy,seed),b=latticeRand(ix+1,iy,seed),
+     c=latticeRand(ix,iy+1,seed),d=latticeRand(ix+1,iy+1,seed);
+ return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}
+function fbm(x,y,cell,seed){
+ return valueNoise(x,y,cell,seed)*0.55+
+        valueNoise(x,y,cell/2,seed+101)*0.30+
+        valueNoise(x,y,cell/4,seed+202)*0.15}
+function generateWorldProject(name,author,w,h,view,cart,seedStr){
+ var p=makeProject(name,author,"blank",w,h,view,cart);
+ var seed=seedHash(seedStr||"tilehearth"),rng=mulberry32(seed);
+ p.seed=String(seedStr||"tilehearth");
+ p.items=[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},
+  {id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},
+  {id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},
+  {id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}];
+ var W=w,H=h,N=W*H,cx=W/2,cy=H/2;
+ var cell=Math.max(9,Math.round(Math.min(W,H)/7));
+ var hv=new Float32Array(N),land=new Uint8Array(N),elev=new Uint8Array(N);
+ function idx(x,y){return y*W+x}
+ for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+  var dx=(x-cx)/(W/2),dy=(y-cy)/(H/2),dist=Math.sqrt(dx*dx+dy*dy);
+  var v=fbm(x,y,cell,seed)-Math.max(0,dist-0.5)*0.9;
+  var rn=fbm(x,y,cell*0.8,seed+777),lk=fbm(x,y,cell*0.55,seed+555);
+  var isLand=v>0.40;
+  if(isLand&&dist<0.97&&Math.abs(rn-0.5)<0.013)isLand=false; /* river */
+  if(isLand&&lk>0.80)isLand=false; /* lake basin */
+  hv[idx(x,y)]=v;land[idx(x,y)]=isLand?1:0;
+ }
+ /* village site: gentle land nearest the centre */
+ var vx=Math.floor(cx),vy=Math.floor(cy),bestD=1e18;
+ for(var sy=2;sy<H-2;sy++)for(var sx=2;sx<W-2;sx++){
+  if(!land[idx(sx,sy)]||hv[idx(sx,sy)]>0.58)continue;
+  var dd=(sx-cx)*(sx-cx)+(sy-cy)*(sy-cy);
+  if(dd<bestD){bestD=dd;vx=sx;vy=sy}
+ }
+ var vRad=Math.max(5,Math.min(10,Math.floor(Math.min(W,H)/4)));
+ function nearVillage(x,y,r){var ddx=x-vx,ddy=y-vy;return ddx*ddx+ddy*ddy<=(r==null?vRad:r)*(r==null?vRad:r)}
+ /* ground tiles + elevation */
+ for(var y2=0;y2<H;y2++)for(var x2=0;x2<W;x2++){
+  var i2=idx(x2,y2);
+  if(!land[i2]){p.tiles[i2]=8;continue}
+  var v2=hv[i2],moist=fbm(x2,y2,cell*0.9,seed+404),temp=fbm(x2,y2,cell*0.9,seed+303);
+  var shore=(x2>0&&!land[i2-1])||(x2<W-1&&!land[i2+1])||(y2>0&&!land[i2-W])||(y2<H-1&&!land[i2+W]);
+  var t;
+  if(v2>0.64){t=15;elev[i2]=v2>0.86?3:v2>0.77?2:v2>0.70?1:0} /* snowy heights */
+  else if(temp>0.70)t=15; /* cold snowfield */
+  else if(moist<0.30)t=9; /* desert */
+  else if(shore)t=9; /* beach */
+  else if(moist>0.62){var fr=latticeRand(x2,y2,seed+909);t=fr<0.6?0:fr<0.85?3:1} /* forest floor */
+  else{var mr=latticeRand(x2,y2,seed+919);t=mr<0.55?0:mr<0.78?1:mr<0.9?2:3} /* meadow */
+  p.tiles[i2]=t;
+  if(elev[i2])p.elevation[x2+","+y2]=elev[i2];
+ }
+ /* stairs scattered along cliff edges so heights are climbable */
+ for(var y3=1;y3<H-1;y3++)for(var x3=1;x3<W-1;x3++){
+  var L=elev[idx(x3,y3)];if(!L)continue;
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+   var nx=x3+d[0],ny=y3+d[1],ni=idx(nx,ny);
+   if(elev[ni]===L-1&&land[ni]&&p.tiles[ni]!==16&&rng()<0.30)p.tiles[ni]=16});
+ }
+ /* the village: flatten, plaza, two roofed houses, farm, well */
+ var occ={};
+ function setT(x,y,t){if(x>=0&&y>=0&&x<W&&y<H)p.tiles[idx(x,y)]=t}
+ function addO(type,x,y,extra){
+  if(x<1||y<1||x>=W-1||y>=H-1)return;
+  var k=x+","+y;if(occ[k])return;occ[k]=1;
+  var d=objDef(type);
+  var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};
+  if(extra)for(var kk in extra)o[kk]=extra[kk];
+  p.objects.push(o)}
+ for(var fy=vy-vRad;fy<=vy+vRad;fy++)for(var fx=vx-vRad;fx<=vx+vRad;fx++){
+  if(fx<1||fy<1||fx>=W-1||fy>=H-1)continue;
+  var fd=Math.max(Math.abs(fx-vx),Math.abs(fy-vy));
+  if(fd>vRad)continue;
+  delete p.elevation[fx+","+fy];elev[idx(fx,fy)]=0;
+  setT(fx,fy,fd<=1?5:(fx===vx||fy===vy)?4:(latticeRand(fx,fy,seed+929)<0.7?0:1));
+ }
+ function house(hx,hy,hw,hh,withChest){
+  for(var yy=hy;yy<hy+hh;yy++)for(var xx=hx;xx<hx+hw;xx++)
+   setT(xx,yy,(xx===hx||xx===hx+hw-1||yy===hy||yy===hy+hh-1)?12:10);
+  setT(hx+Math.floor(hw/2),hy+hh-1,10); /* door */
+  for(var ry=hy;ry<hy+hh;ry++)for(var rx=hx;rx<hx+hw;rx++)p.roofs[rx+","+ry]=13;
+  addO("bed",hx+1,hy+1);addO("table",hx+hw-2,hy+2);addO("fireplace",hx+hw-2,hy+1);
+  addO("shelf",hx+1,hy+hh-2);addO("plant",hx+hw-2,hy+hh-2);
+  if(withChest)addO("chest",hx+1,hy+2,{storeName:"Village Chest",storeSize:12,
+   contents:[{item:"Apple",count:2},{item:"Herb",count:1}]});
+ }
+ var hw1=Math.min(8,vRad),hh1=Math.min(6,vRad);
+ house(Math.max(1,vx-hw1-1),Math.max(1,vy-hh1-1),hw1,hh1,true);
+ house(Math.min(W-7,vx+2),Math.max(1,vy-hh1-2),6,5,false);
+ /* fenced farm east of the plaza */
+ var fx0=Math.min(W-11,vx+2),fy0=Math.min(H-9,vy+2);
+ for(var yy2=fy0+1;yy2<=fy0+6;yy2++)for(var xx2=fx0+1;xx2<=fx0+8;xx2++){
+  setT(xx2,yy2,6);if((xx2+yy2)%3===0)setT(xx2,yy2,7)}
+ for(var fi=fx0;fi<=fx0+9;fi++){addO("fence",fi,fy0);addO("fence",fi,fy0+7)}
+ for(var fj=fy0+1;fj<=fy0+6;fj++){
+  if(fj!==fy0+3&&fj!==fy0+2&&fj!==fy0+4)addO("fence",fx0,fj);addO("fence",fx0+9,fj)}
+ addO("gatepost",fx0,fy0+2);addO("gatepost",fx0,fy0+4);
+ [[2,2],[5,2],[7,3],[3,5],[6,5],[4,4]].forEach(function(s){addO("wheat",fx0+s[0],fy0+s[1])});
+ addO("crate",fx0-1,fy0+7,{storeName:"Farm Crate",storeSize:6,contents:[{item:"Wheat",count:3}]});
+ addO("well",vx+2,vy-1);addO("lamp",vx-2,vy-2);addO("lamp",vx+2,vy+2);
+ addO("sign",vx-2,vy+2,{text:(name||"A generated world")+" — seed “"+p.seed+"”. A starting point: make it yours."});
+ addO("appletree",vx-4,vy+3);addO("tree",vx+5,vy-4);
+ p.spawn={x:vx,y:vy+2};
+ /* points of interest */
+ var peak={x:vx,y:vy},peakV=-1;
+ for(var pi=0;pi<N;pi++)if(land[pi]&&hv[pi]>peakV){peakV=hv[pi];peak={x:pi%W,y:Math.floor(pi/W)}}
+ var grove=null,groveD=-1,oasis=null,oasisD=-1;
+ for(var y4=2;y4<H-2;y4++)for(var x4=2;x4<W-2;x4++){
+  var i4=idx(x4,y4);if(!land[i4]||nearVillage(x4,y4,vRad+4))continue;
+  var dd4=(x4-vx)*(x4-vx)+(y4-vy)*(y4-vy);
+  if(p.tiles[i4]!==8&&fbm(x4,y4,cell*0.9,seed+404)>0.66&&dd4>groveD){groveD=dd4;grove={x:x4,y:y4}}
+  if(p.tiles[i4]===9&&elev[i4]===0&&dd4>oasisD){oasisD=dd4;oasis={x:x4,y:y4}}
+ }
+ function roadTo(tx,ty){
+  var steps=Math.max(Math.abs(tx-vx),Math.abs(ty-vy))*2;
+  for(var s2=0;s2<=steps;s2++){
+   var rx2=Math.round(vx+(tx-vx)*s2/steps),ry2=Math.round(vy+(ty-vy)*s2/steps);
+   if(rx2<1||ry2<1||rx2>=W-1||ry2>=H-1)continue;
+   if(nearVillage(rx2,ry2,2))continue;
+   var ri=idx(rx2,ry2),rt2=p.tiles[ri];
+   if(p.roofs[rx2+","+ry2]!=null||rt2===12||rt2===10||rt2===11)continue; /* never through houses */
+   if(!land[ri]){setT(rx2,ry2,14);continue} /* bridge over water */
+   if(elev[ri]>0){ /* roads flatten foothills, stop at the high core */
+    if(Math.abs(rx2-tx)+Math.abs(ry2-ty)<=4){setT(rx2,ry2,16);continue}
+    delete p.elevation[rx2+","+ry2];elev[ri]=0}
+   setT(rx2,ry2,4);
+  }
+ }
+ roadTo(peak.x,peak.y);
+ addO("gem",peak.x,peak.y);addO("sign",peak.x,Math.min(H-2,peak.y+1),
+  {text:"The summit. The whole world seed “"+p.seed+"” lies below you."});
+ if(grove){roadTo(grove.x,grove.y);
+  addO("herb",grove.x+1,grove.y);addO("herb",grove.x-1,grove.y+1);addO("herb",grove.x,grove.y-1);
+  addO("sign",grove.x,grove.y+2,{text:"The old grove — herbs grow thick here."})}
+ if(oasis){roadTo(oasis.x,oasis.y);
+  setT(oasis.x,oasis.y,8);setT(oasis.x+1,oasis.y,8);
+  addO("herb",oasis.x-1,oasis.y);addO("sign",oasis.x,oasis.y+2,{text:"A desert oasis. Rest a while."})}
+ /* biome scatter (density eases off on huge worlds; hard cap too) */
+ var densityScale=Math.min(1,60000/N),objCap=9000;
+ for(var y5=1;y5<H-1;y5++)for(var x5=1;x5<W-1;x5++){
+  if(p.objects.length>=objCap)break;
+  var i5=idx(x5,y5);
+  if(!land[i5]||nearVillage(x5,y5,vRad+1))continue;
+  var t5=p.tiles[i5];
+  if(t5===4||t5===14||t5===16||occ[x5+","+y5])continue;
+  var roll=rng();
+  if(elev[i5]>0||(t5===15&&hv[i5]>0.6)){if(roll<0.05*densityScale+0.01)addO("rock",x5,y5)}
+  else if(t5===9){if(roll<0.02*densityScale)addO("rock",x5,y5);else if(roll<0.025*densityScale)addO("herb",x5,y5)}
+  else if(t5===15){if(roll<0.03*densityScale)addO("tree",x5,y5)}
+  else if(fbm(x5,y5,cell*0.9,seed+404)>0.62){ /* forest */
+   if(roll<0.16*densityScale)addO("tree",x5,y5);
+   else if(roll<0.17*densityScale)addO("appletree",x5,y5);
+   else if(roll<0.19*densityScale)addO("herb",x5,y5)}
+  else{ /* meadow */
+   if(roll<0.012*densityScale)addO("tree",x5,y5);
+   else if(roll<0.020*densityScale)addO("herb",x5,y5);
+   else if(roll<0.028*densityScale)addO("flowers",x5,y5);
+   else if(roll<0.031*densityScale)addO("rock",x5,y5)}
+ }
+ /* neighbours with simple quests */
+ function npc(nm,role,x,y,color,dialogue,quest){
+  p.npcs.push({id:uid("n"),name:nm,role:role,x:x,y:y,color:color,wander:true,
+   move:{mode:"wander",area:null,path:[],pathMode:"loop",pathPause:1},
+   dialogue:dialogue,questOrder:true,generated:{enabled:false,delay:"nextMorning"},
+   quests:[quest]})}
+ npc("Marta","Baker",fx0-2,fy0+2,"#c25a52",
+  "Oh, hello! You must be the new neighbour. I'm Marta — I bake for half the village.",
+  {enabled:true,title:"Marta's Wheat",item:"Wheat",count:3,reward:30,unlock:"immediate",
+   offer:"My knees aren't what they were. Could you gather 3 sheaves of wheat from the farm, just through the gate?",
+   progress:"The golden wheat is inside the farm fence. Walk up to a sheaf and press A.",
+   done:"Three beautiful sheaves! Here — coins, and my grandmother's bread recipe."});
+ npc("Wren","Herbalist",vx-3,vy-3,"#7a5aa0",
+  "Shh — the herbs listen better than people do.",
+  {enabled:true,title:"Wren's Remedy",item:"Herb",count:3,reward:35,unlock:"immediate",
+   offer:"I need 3 fresh herbs from the meadows and the old grove. Will you gather them?",
+   progress:"Herbs grow in the clearings — look for the pale leaves.",
+   done:"Perfect specimens. The remedy will sing tonight. Thank you."});
+ npc("Old Bram","Farmer",vx+3,vy+3,"#549646",
+  "Morning! Fine soil this year, if the crows leave it be.",
+  {enabled:true,title:"Orchard Help",item:"Apple",count:2,reward:25,unlock:"immediate",
+   offer:"The apple tree by the village is heavy this year. Shake me down 2 apples?",
+   progress:"The apple tree stands west of the plaza. It bears again each morning.",
+   done:"Good hands! Here's your pay, and take a slice of pie for the road."});
+ return normalizeProject(p);
+}
+function randomSeedWord(){
+ var words=["ember","willow","harbor","maple","cobble","lantern","meadow","bramble",
+  "cinder","juniper","otter","pebble","sorrel","tansy","umbra","vesper"];
+ return words[Math.floor(Math.random()*words.length)]+"-"+Math.floor(1000+Math.random()*9000)}
 
 /* ---------- quests: chains, order rule, generated follow-ups ----------
    A person carries quests[] (preset, in list order), questOrder
@@ -1434,6 +1792,8 @@ function normalizeProject(p){
   return v==="solid"||v==="pass"||v==="secret"?v:null});
  p.elevation=sanitizeCellMap(p.elevation,function(v){
   var n=parseInt(v,10);return n>=1&&n<=3?n:null});
+ p.rotations=sanitizeCellMap(p.rotations,function(v){
+  var n=parseInt(v,10);return n>=1&&n<=3?n:null});
  p.customTiles=(Array.isArray(p.customTiles)?p.customTiles:[]).filter(function(ct){
   return ct&&typeof ct.id==="string"&&typeof ct.data==="string"&&
    /^data:image\/(png|jpeg|gif|webp);base64,/.test(ct.data);
@@ -1465,6 +1825,19 @@ function normalizeProject(p){
   var t=tiles[i];
   p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,17,0));
  }
+ /* roof layer: sparse "x,y" -> built-in tile number, custom-tile id
+    or tile-sprite id, validated exactly like the ground tiles */
+ var roofSrc=(p.roofs&&typeof p.roofs==="object"&&!Array.isArray(p.roofs))?p.roofs:{};
+ p.roofs={};
+ Object.keys(roofSrc).slice(0,1100000).forEach(function(k){
+  var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
+  var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
+  if(cx>=p.mapW||cy>=p.mapH)return;
+  var v=roofSrc[k];
+  if(typeof v==="string"&&(customIds[v]||assetIds[v]))p.roofs[cx+","+cy]=v;
+  else if(typeof v==="number"||/^\d+$/.test(String(v))){
+   var nv=clampInt(v,0,17,-1);if(nv>=0)p.roofs[cx+","+cy]=nv}
+ });
  p.objects=(Array.isArray(p.objects)?p.objects:[]).filter(function(o){
   return o&&(OBJECTS.some(function(d){return d.type===o.type})||
    (o.type==="custom"&&assetIds[o.assetId]));
@@ -1662,6 +2035,8 @@ var CHECKS=[
  ["gathered","Gather an item in playtest"],
  ["storage","Open your bag (I) and a chest, crate or fridge in playtest — move an item between them"],
  ["collider","Paint a secret/passable Collision spot or raise Elevation with stairs, then walk it in playtest"],
+ ["roof","Paint a 🏠 Roof over a house (Floor inside), then walk in during playtest and watch the whole roof fade away"],
+ ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
  ["completed","Complete a quest in playtest"],
  ["combat","Optional: turn Combat on for the ★ Player, make a battler, and try a Test battle"],
@@ -1697,6 +2072,7 @@ function setMode(m){mode=m;
 var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,selPlayer=false,inspected=null,undoStack=[],actionSeq=0;
 var selBattlerId=null,selMoveId=null,selZoneId=null,chartAttacker="Leaf",encMode="paint";
 var collisionMode="pass",elevLevel=1;
+var selRoofTile=13,roofMode="paint",roofView="translucent",paintRotation=0;
 var scatterTiles=[0,1,2,3],scatterDensity=1,scatterFill=false;
 function tileDisplayName(t){
  var d=tileDef(t);if(d)return d.name;
@@ -1770,7 +2146,7 @@ function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+",
    paint stroke never clones the whole sprite library. This is the
    safety net that lets Delete buttons act immediately, with no
    confirmation dialogs. (Pixel edits have their own Undo stroke.) */
-var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation"];
+var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","rotations"];
 var UNDO_ASSETS=["assets","folders","activeFolderId"];
 function updateUndoButtons(){
  var top=undoStack[undoStack.length-1];
@@ -1829,11 +2205,15 @@ function doUndo(){
   selObject="tree";
  inspected=entry.inspectedId?
   (project.objects.filter(function(o){return o.id===entry.inspectedId})[0]||null):null;
- if(!inspected)$("inspectorFields").classList.add("hidden");
+ if(!inspected){$("inspectorFields").classList.add("hidden");
+  var irU=$("inspRotate");if(irU)irU.classList.add("hidden")}
  if(entry.data.assets){assetCache={};
   if(typeof spriteUndoStack!=="undefined"){spriteUndoStack=[];spriteRedoStack=[]}}
  if(!project.collision)project.collision={};
  if(!project.elevation)project.elevation={};
+ if(!project.roofs)project.roofs={};
+ if(!project.rotations)project.rotations={};
+ roofRev++;
  invalidateObjIndex();minimapDirty=true;
  if(mode==="sprites")renderSpriteStudio();
  else if(mode==="editor"){refreshEditor();
@@ -1844,7 +2224,10 @@ function doUndo(){
 }
 
 var animT=0;
-function drawTileShape(g,t,x,y,s){
+function drawTileShape(g,t,x,y,s,rot,mask){
+ if(rot){ /* per-cell rotation: spin the whole tile around its centre */
+  g.save();g.translate(x+s/2,y+s/2);g.rotate(rot*Math.PI/2);
+  drawTileShape(g,t,-s/2,-s/2,s,0,mask);g.restore();return}
  if(typeof t==="string"){var as=assetById(t);
   if(as){drawAssetImage(g,as,assetFrameIndex(as,animT),x,y,s,s,false);return}
   var ct=null;project.customTiles.forEach(function(c){if(c.id===t)ct=c});
@@ -1859,7 +2242,7 @@ function drawTileShape(g,t,x,y,s){
   case 4:R(0,0,16,16,"#d9b878");[[2,4],[8,2],[12,7],[4,11]].forEach(function(p,i){R(p[0],p[1],2,1,i%2?"#c4a35e":"#e8cc92")});break;
   case 5:R(0,0,16,16,"#b8b2a4");R(0,7,16,1,"#9d9688");R(7,0,1,8,"#9d9688");R(3,8,1,8,"#9d9688");R(11,8,1,8,"#9d9688");break;
   case 6:R(0,0,16,16,"#7a5230");R(0,3,16,2,"#66421f");R(0,10,16,2,"#66421f");break;
-  case 7:drawTileShape(g,6,x,y,s);[[3,5],[10,4],[6,11]].forEach(function(p){R(p[0],p[1],1,3,"#4e7d38");R(p[0]-1,p[1],3,1,"#7cb95c")});break;
+  case 7:drawTileShape(g,6,x,y,s,0,mask);[[3,5],[10,4],[6,11]].forEach(function(p){R(p[0],p[1],1,3,"#4e7d38");R(p[0]-1,p[1],3,1,"#7cb95c")});break;
   case 8:R(0,0,16,16,"#4a90c2");R(2,4,5,1,"#7ab8dd");R(9,10,5,1,"#7ab8dd");break;
   case 9:R(0,0,16,16,"#ecd9a0");R(3,5,2,1,"#dcc584");R(10,11,2,1,"#dcc584");break;
   case 10:R(0,0,16,16,"#c89b62");R(0,5,16,1,"#a87c46");R(0,11,16,1,"#a87c46");break;
@@ -1878,8 +2261,53 @@ function drawTileShape(g,t,x,y,s){
    R(2,12,12,1,"#8a6236");R(2,8,12,1,"#8a6236");R(2,4,12,1,"#8a6236");break;
   default:grass("#79b657","#679c48","#8cc46a");
  }
+ /* Auto-tiling (render-time only, nothing extra is saved): for
+    edge-y tiles, neighbours decide the trim — an exposed side gets
+    an edge strip, two exposed sides meeting get a corner cap, a
+    missing diagonal between two present sides gets an inner-corner
+    notch, and a lone tile gets a full cap. mask bits: N1 E2 S4 W8,
+    diagonals NE16 SE32 SW64 NW128; mask==null (palettes, previews)
+    keeps the plain tile. */
+ var AUTO_EDGE={4:"#b8934f",5:"#8d8778",6:"#5d3a1e",8:"#ecd9a0",9:"#d3ba7c",10:"#8a6236",12:"#8a6a45",13:"#8f3a3a",15:"#cfdde8"};
+ if(mask!=null&&AUTO_EDGE[t]){
+  var ec=AUTO_EDGE[t],hasN=!!(mask&1),hasE=!!(mask&2),hasS=!!(mask&4),hasW=!!(mask&8);
+  if(t===8){ /* water: sandy shore + a foam line on exposed sides */
+   if(!hasN){R(0,0,16,3,"#ecd9a0");R(0,3,16,1,"#dff2ff")}
+   if(!hasS){R(0,13,16,3,"#ecd9a0");R(0,12,16,1,"#dff2ff")}
+   if(!hasW){R(0,0,3,16,"#ecd9a0");R(3,0,1,16,"#dff2ff")}
+   if(!hasE){R(13,0,3,16,"#ecd9a0");R(12,0,1,16,"#dff2ff")}
+  }else{
+   if(!hasN)R(0,0,16,2,ec);
+   if(!hasS)R(0,14,16,2,ec);
+   if(!hasW)R(0,0,2,16,ec);
+   if(!hasE)R(14,0,2,16,ec);
+   /* outer corner caps where two exposed sides meet */
+   if(!hasN&&!hasW)R(0,0,4,4,ec);
+   if(!hasN&&!hasE)R(12,0,4,4,ec);
+   if(!hasS&&!hasW)R(0,12,4,4,ec);
+   if(!hasS&&!hasE)R(12,12,4,4,ec);
+   /* inner corners: both sides present, diagonal missing */
+   if(hasN&&hasW&&!(mask&128))R(0,0,4,4,ec);
+   if(hasN&&hasE&&!(mask&16))R(12,0,4,4,ec);
+   if(hasS&&hasW&&!(mask&64))R(0,12,4,4,ec);
+   if(hasS&&hasE&&!(mask&32))R(12,12,4,4,ec);
+   /* lone-tile cap: a bright centre stud so singles read as caps */
+   if(!hasN&&!hasE&&!hasS&&!hasW)R(7,7,2,2,"rgba(255,255,255,0.35)");
+  }
+ }
 }
-function drawObjectShape(g,o,x,y,s,t){
+/* Fence connections: which neighbours continue this fence run?
+   Another fence — or a gatepost, which a run caps onto cleanly.
+   Render-time only: existing fences upgrade on their own. */
+function fenceConn(o){
+ if(!o||o.x==null||typeof objAtCell!=="function")return null;
+ function joins(nx,ny){var q=objAtCell(nx,ny);
+  return !!(q&&(q.type==="fence"||q.type==="gatepost"))}
+ return{n:joins(o.x,o.y-1),e:joins(o.x+1,o.y),s:joins(o.x,o.y+1),w:joins(o.x-1,o.y)}}
+function drawObjectShape(g,o,x,y,s,t,rot){
+ if(rot){ /* per-cell rotation, around the tile centre, like tiles */
+  g.save();g.translate(x+s/2,y+s/2);g.rotate(rot*Math.PI/2);
+  drawObjectShape(g,o,-s/2,-s/2,s,t,0);g.restore();return}
  if(o.type==="custom"){var a=assetById(o.assetId);
   if(a){var scale=s/16,dw=a.w*scale,dh=a.h*scale;
    drawAssetImage(g,a,assetFrameIndex(a,t||animT),x+(s-dw)/2,y+s-dh,dw,dh,false);return}}
@@ -1888,7 +2316,27 @@ function drawObjectShape(g,o,x,y,s,t){
   case "tree":case "appletree":R(6,10,4,6,"#6b4525");R(2,-4,12,12,"#3f7a34");R(4,-7,8,4,"#3f7a34");R(3,-5,5,4,"#549646");R(9,-1,4,3,"#549646");
    if(o.type==="appletree"){R(4,-2,2,2,"#e84545");R(10,-4,2,2,"#e84545");R(8,1,2,2,"#e84545")}break;
   case "rock":R(2,8,12,6,"#8d8d94");R(4,5,8,4,"#a5a5ad");R(5,6,3,2,"#c2c2ca");break;
-  case "fence":R(0,6,16,2,"#a87c46");R(0,11,16,2,"#a87c46");R(2,3,3,12,"#8a6236");R(11,3,3,12,"#8a6236");break;
+  case "fence":{
+   /* Auto-connecting fence: neighbours pick the piece — horizontal
+      or vertical run, L corner, T-junction, cross, or end cap.
+      A run ending at a gatepost needs no cap: the post is there. */
+   var fc=fenceConn(o);
+   if(!fc){R(0,6,16,2,"#a87c46");R(0,11,16,2,"#a87c46");R(2,3,3,12,"#8a6236");R(11,3,3,12,"#8a6236");break}
+   var rail="#a87c46",postC="#8a6236",capC="#c49a5e";
+   var anyH=fc.w||fc.e,anyV=fc.n||fc.s,any=anyH||anyV;
+   var nConn=(fc.n?1:0)+(fc.e?1:0)+(fc.s?1:0)+(fc.w?1:0);
+   if(!any||anyH){ /* horizontal rails, each connected side to centre */
+    if(fc.w||!any){R(0,6,9,2,rail);R(0,11,9,2,rail)}
+    if(fc.e||!any){R(7,6,9,2,rail);R(7,11,9,2,rail)}}
+   if(anyV){ /* vertical twin rails, each connected side to centre */
+    if(fc.n){R(4,0,2,9,rail);R(10,0,2,9,rail)}
+    if(fc.s){R(4,7,2,9,rail);R(10,7,2,9,rail)}}
+   function post(px,py,pw,ph){R(px,py,pw,ph,postC);R(px,py,pw,2,capC)}
+   if(!any){post(2,3,3,12);post(11,3,3,12)}
+   else if(anyH&&anyV)post(6,3,4,12); /* corner or junction: centre post */
+   else if(anyH){post(1,3,3,12);if(!fc.e)post(12,3,3,12)} /* run post + east end cap */
+   else{post(6,1,4,3);if(!fc.s)post(6,12,4,3)} /* vertical: north post + south end cap */
+   break}
   case "gatepost":R(5,1,6,15,"#8a6236");R(4,-1,8,4,"#a87c46");break;
   case "wheat":for(var i=0;i<4;i++){R(2+i*4,6,1,9,"#c9a227");R(1+i*4,1,3,6,"#f0c94e")}break;
   case "herb":R(7,8,2,7,"#4e7d38");R(3,5,5,4,"#7cc46a");R(9,4,5,4,"#a8dc9a");R(6,2,4,4,"#cfe8c0");break;
@@ -1984,6 +2432,11 @@ function drawMinimap(){
    g.fillStyle=o.type==="tree"||o.type==="appletree"?"rgba(24,64,28,0.85)":"rgba(253,246,223,0.9)";
    g.fillRect(Math.floor(o.x/project.mapW*mw),Math.floor(o.y/project.mapH*mh),2,2);
   });
+  g.fillStyle="rgba(176,74,74,0.9)";
+  Object.keys(project.roofs||{}).forEach(function(k){
+   var rp=k.split(",");
+   g.fillRect(Math.floor(parseInt(rp[0],10)/project.mapW*mw),Math.floor(parseInt(rp[1],10)/project.mapH*mh),2,2);
+  });
   minimapDirty=false;
  }
  miniCtx.drawImage(miniBase,0,0);
@@ -2025,13 +2478,14 @@ function drawEditor(){
  var tx0=Math.max(0,Math.floor(camX)),ty0=Math.max(0,Math.floor(camY));
  var tx1=Math.min(project.mapW-1,Math.ceil(camX+edCanvas.width/cell));
  var ty1=Math.min(project.mapH-1,Math.ceil(camY+edCanvas.height/cell));
- for(var y=ty0;y<=ty1;y++)for(var x=tx0;x<=tx1;x++)
-  drawTileShape(edCtx,tileAt(x,y),(x-camX)*cell,(y-camY)*cell,cell+0.5);
+ for(var y=ty0;y<=ty1;y++)for(var x=tx0;x<=tx1;x++){
+  var gt=tileAt(x,y);
+  drawTileShape(edCtx,gt,(x-camX)*cell,(y-camY)*cell,cell+0.5,rotationAt(x,y),autoMaskFor(x,y,gt))}
  /* things, top row first so tall sprites overlap correctly */
  for(var oy=ty0;oy<=Math.min(project.mapH-1,ty1+1);oy++)
   for(var ox=Math.max(0,tx0-1);ox<=Math.min(project.mapW-1,tx1+1);ox++){
    var o=objAtCell(ox,oy);
-   if(o)drawObjectShape(edCtx,o,(ox-camX)*cell,(oy-camY)*cell,cell,0);
+   if(o)drawObjectShape(edCtx,o,(ox-camX)*cell,(oy-camY)*cell,cell,0,rotationAt(ox,oy));
   }
  function inView(x,y){return x>=tx0-1&&x<=tx1+1&&y>=ty0-1&&y<=ty1+1}
  /* spawn */
@@ -2061,6 +2515,39 @@ function drawEditor(){
    edCtx.fillStyle="#ffd97a";edCtx.font="bold 13px Trebuchet MS";edCtx.textAlign="center";
    edCtx.fillText("!",cx+cell*0.4,cy-cell*0.3)}
  });
+ /* roof layer, over the interior: see-through by default here so
+    the rooms underneath stay visible and editable; the 👁 button in
+    the Roof panel cycles see-through / solid / hidden. With the
+    Roof tool active, painted cells get an amber outline too. */
+ if(roofView!=="hidden"||tool==="roof"){
+  var roofAlpha=roofView==="solid"?1:roofView==="hidden"?0.22:0.55;
+  edCtx.save();edCtx.globalAlpha=roofAlpha;
+  for(var ry2=ty0;ry2<=ty1;ry2++)for(var rx2=tx0;rx2<=tx1;rx2++){
+   var rt=roofAt(rx2,ry2);if(rt==null)continue;
+   drawTileShape(edCtx,rt,(rx2-camX)*cell,(ry2-camY)*cell,cell+0.5,
+    rotationAt(rx2,ry2),roofMaskFor(rx2,ry2,rt));
+  }
+  edCtx.restore();
+  if(tool==="roof"){
+   edCtx.strokeStyle="rgba(255,217,122,0.85)";edCtx.lineWidth=1.5;edCtx.setLineDash([5,3]);
+   for(var ry3=ty0;ry3<=ty1;ry3++)for(var rx3=tx0;rx3<=tx1;rx3++){
+    if(roofAt(rx3,ry3)==null)continue;
+    edCtx.strokeRect((rx3-camX)*cell+1,(ry3-camY)*cell+1,cell-2,cell-2)}
+   edCtx.setLineDash([]);
+  }
+ }
+ /* rotation badges: a small ↻n tag on every turned tile */
+ if(cell>=13){
+  for(var ry4=ty0;ry4<=ty1;ry4++)for(var rx4=tx0;rx4<=tx1;rx4++){
+   var rot4=rotationAt(rx4,ry4);if(!rot4)continue;
+   var bx=(rx4-camX)*cell,by=(ry4-camY)*cell;
+   edCtx.fillStyle="rgba(43,26,5,0.85)";
+   edCtx.beginPath();edCtx.arc(bx+cell*0.8,by+cell*0.8,Math.max(6,cell*0.19),0,Math.PI*2);edCtx.fill();
+   edCtx.fillStyle="#ffd97a";edCtx.textAlign="center";
+   edCtx.font="bold "+Math.max(9,cell*0.28)+"px Trebuchet MS";
+   edCtx.fillText("↻"+rot4,bx+cell*0.8,by+cell*0.8+Math.max(3,cell*0.1));
+  }
+ }
  /* grid (only when tiles are big enough for it to help) */
  if(cell>=6){
   edCtx.strokeStyle="rgba(10,19,13,0.18)";edCtx.lineWidth=1;edCtx.beginPath();
@@ -2239,6 +2726,32 @@ document.querySelectorAll("#encModes .tool").forEach(function(b){
   toast(encMode==="erase"?"Erasing zone tiles":"Painting zone tiles — drag over the map")}});
 var encSelEl=$("encZoneSelect");
 if(encSelEl)encSelEl.addEventListener("change",function(){selZoneId=this.value;drawEditor()});
+/* ---------- roof tool + paint rotation wiring ---------- */
+function syncRoofPanel(){
+ var nm=$("roofTileName");if(nm)nm.textContent=tileDisplayName(selRoofTile);
+ var vb=$("roofViewBtn");
+ if(vb)vb.textContent="👁 Roof in editor: "+
+  (roofView==="translucent"?"see-through":roofView==="solid"?"solid":"hidden");
+}
+document.querySelectorAll("#roofModes .tool").forEach(function(b){
+ b.onclick=function(){roofMode=b.getAttribute("data-roofmode");
+  document.querySelectorAll("#roofModes .tool").forEach(function(q){q.classList.toggle("active",q===b)});
+  toast(roofMode==="erase"?"Erasing roof tiles — the rooms underneath stay untouched":
+   "Painting roof with "+tileDisplayName(selRoofTile)+" — drag over the house")}});
+$("roofUseBuiltin").onclick=function(){selRoofTile=13;syncRoofPanel();buildPalettes();
+ toast("Roof tile: the built-in Roof — or tap any tile in the palette to use it instead")};
+$("roofViewBtn").onclick=function(){
+ roofView=roofView==="translucent"?"solid":roofView==="solid"?"hidden":"translucent";
+ syncRoofPanel();drawEditor();
+ toast(roofView==="hidden"?"Roof hidden in the editor — the interior is fully visible (it still fades in play)":
+  roofView==="solid"?"Roof shown solid in the editor, as players first see it":
+  "Roof shown see-through in the editor, so you can furnish underneath it")};
+function syncRotLabel(){var el=$("rotLabel");if(el)el.textContent=(paintRotation*90)+"°"}
+function rotatePaint(){
+ paintRotation=(paintRotation+1)%4;syncRotLabel();
+ toast("Paint rotation: "+(paintRotation*90)+"° — tiles, things and roofs you paint next come out turned")}
+$("rotBtn").onclick=rotatePaint;
+$("rotReset").onclick=function(){paintRotation=0;syncRotLabel();toast("Paint rotation back to 0°")};
 function assetsByFolder(kind){
  var groups=[];
  (project.folders||[]).forEach(function(f){
@@ -2253,31 +2766,39 @@ function paletteFolderLabel(parent,name){
  var d=document.createElement("div");d.className="palettefolder";
  d.textContent="📁 "+name;parent.appendChild(d);
 }
+function paletteTileActive(id){
+ return tool==="scatter"?scatterTiles.indexOf(id)>=0:
+  tool==="roof"?selRoofTile===id:selTile===id}
+function paletteTilePick(id){
+ if(tool==="scatter"){toggleScatterTile(id);return}
+ if(tool==="roof"){selRoofTile=id;syncRoofPanel();buildPalettes();
+  toast("Roof tile: "+tileDisplayName(id)+" — paint it over a house with the 🏠 Roof tool");return}
+ selTile=id;setTool("paint");buildPalettes()}
 function buildPalettes(){
  var tp=$("tilePalette");tp.innerHTML="";
  TILES.forEach(function(t){
-  var b=document.createElement("button");b.className="swatch"+((tool==="scatter"?scatterTiles.indexOf(t.id)>=0:selTile===t.id)?" active":"");b.title=t.name+(t.solid?" (solid)":t.connector?" (climb between elevation levels)":"")+(tool==="scatter"?" — tap to add/remove from scatter set":"");
+  var b=document.createElement("button");b.className="swatch"+(paletteTileActive(t.id)?" active":"");b.title=t.name+(t.solid?" (solid)":t.connector?" (climb between elevation levels)":"")+(tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":"");
   var c=document.createElement("canvas");c.width=32;c.height=32;drawTileShape(c.getContext("2d"),t.id,0,0,32);
   b.appendChild(c);b.appendChild(document.createTextNode(t.name));
-  b.onclick=function(){if(tool==="scatter"){toggleScatterTile(t.id);return}selTile=t.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+  b.onclick=function(){paletteTilePick(t.id)};tp.appendChild(b);
  });
  project.customTiles.forEach(function(ct){
-  var b=document.createElement("button");b.className="swatch"+((tool==="scatter"?scatterTiles.indexOf(ct.id)>=0:selTile===ct.id)?" active":"");b.title=ct.name+(tool==="scatter"?" — tap to add/remove from scatter set":"");
+  var b=document.createElement("button");b.className="swatch"+(paletteTileActive(ct.id)?" active":"");b.title=ct.name+(tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":"");
   var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");var im=customImg(ct);
   if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,32,32);else{g.fillStyle="#888";g.fillRect(0,0,32,32)}
   b.appendChild(c);b.appendChild(document.createTextNode(ct.name));
-  b.onclick=function(){if(tool==="scatter"){toggleScatterTile(ct.id);return}selTile=ct.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+  b.onclick=function(){paletteTilePick(ct.id)};tp.appendChild(b);
  });
  var tileGroups=assetsByFolder("tile");
  tileGroups.forEach(function(g){
   if(tileGroups.length>1)paletteFolderLabel(tp,g.folder.name);
   g.assets.forEach(function(a){
-   var b=document.createElement("button");b.className="swatch"+((tool==="scatter"?scatterTiles.indexOf(a.id)>=0:selTile===a.id)?" active":"");
-   b.title=a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")";
+   var b=document.createElement("button");b.className="swatch"+(paletteTileActive(a.id)?" active":"");
+   b.title=a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")"+(tool==="roof"?" — tap to paint the roof with this tile":"");
    var c=document.createElement("canvas");c.width=32;c.height=32;
    drawAssetImage(c.getContext("2d"),a,0,0,0,32,32,false);
    b.appendChild(c);b.appendChild(document.createTextNode("✦ "+a.name));
-   b.onclick=function(){if(tool==="scatter"){toggleScatterTile(a.id);return}selTile=a.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+   b.onclick=function(){paletteTilePick(a.id)};tp.appendChild(b);
   });
  });
  var op=$("objPalette");op.innerHTML="";
@@ -2308,7 +2829,9 @@ function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(
  edCanvas.style.cursor=t==="pan"?"grab":"crosshair";
  $("collisionPanel").classList.toggle("hidden",t!=="collision");
  $("elevationPanel").classList.toggle("hidden",t!=="elevation");
+ $("roofPanel").classList.toggle("hidden",t!=="roof");
  $("scatterPanel").classList.toggle("hidden",t!=="scatter");
+ if(t==="roof")syncRoofPanel();
  var ep=$("encounterPanel");if(ep)ep.classList.toggle("hidden",t!=="encounter");
  if(t==="encounter")renderEncZoneSelect();
  if(t==="scatter")renderScatterPanel();
@@ -2393,7 +2916,18 @@ function applyTool(cell,first){
    if(d.storage){no.storeName=d.name;no.storeSize=d.slots||12;no.contents=[]}
    project.objects.push(no);
   }
+  setCellRotation(x,y,paintRotation);if(paintRotation)markTest("rotate");
   markTest("placed");minimapDirty=true;drawEditor();autosave();updateBudget();return;
+ }
+ if(tool==="roof"){
+  var halfR=Math.floor(brush/2);
+  for(var ry5=y-halfR;ry5<=y+halfR;ry5++)for(var rx5=x-halfR;rx5<=x+halfR;rx5++){
+   if(rx5<0||ry5<0||rx5>=project.mapW||ry5>=project.mapH)continue;
+   if(roofMode==="erase")roofDelete(rx5,ry5);
+   else{roofSet(rx5,ry5,selRoofTile);setCellRotation(rx5,ry5,paintRotation)}
+  }
+  if(roofMode!=="erase"){markTest("roof");if(paintRotation)markTest("rotate")}
+  minimapDirty=true;drawEditor();return;
  }
  if(tool==="encounter"){
   var zone=(project.encounters||[]).filter(function(z){return z.id===selZoneId})[0];
@@ -2425,9 +2959,10 @@ function applyTool(cell,first){
  }
  if(tool==="erase"){
   var o=objAtCell(x,y);
-  if(o){project.objects=project.objects.filter(function(q){return q!==o})}
+  if(o){project.objects=project.objects.filter(function(q){return q!==o});setCellRotation(x,y,0)}
+  else if(roofAt(x,y)!=null)roofDelete(x,y);
   else if(collisionAt(x,y))delete project.collision[cellKey(x,y)];
-  else project.tiles[y*project.mapW+x]=0;
+  else{project.tiles[y*project.mapW+x]=0;setCellRotation(x,y,0)}
   minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
  if(tool==="scatter"){
@@ -2438,7 +2973,7 @@ function applyTool(cell,first){
    if(Math.random()>scatterDensity)continue;
    var pick=scatterPick(sx,sy);
    if(pick!=null&&project.tiles[sy*project.mapW+sx]!==pick){
-    project.tiles[sy*project.mapW+sx]=pick;paintedCount++}
+    project.tiles[sy*project.mapW+sx]=pick;setCellRotation(sx,sy,paintRotation);paintedCount++}
   }
   if(paintedCount>=10)markTest("painted");
   minimapDirty=true;drawEditor();return;
@@ -2453,7 +2988,7 @@ function applyTool(cell,first){
     var fx3=idx3%W2,fy3=(idx3-fx3)/W2;
     if(Math.random()<=scatterDensity){
      var pick2=scatterPick(fx3,fy3);
-     if(pick2!=null)project.tiles[idx3]=pick2;
+     if(pick2!=null){project.tiles[idx3]=pick2;setCellRotation(fx3,fy3,paintRotation)}
     }
     paintedCount++;
     if(fx3+1<W2)stack2.push(idx3+1);if(fx3>0)stack2.push(idx3-1);
@@ -2467,7 +3002,7 @@ function applyTool(cell,first){
   while(stack.length){var idx=stack.pop();if(seen[idx])continue;seen[idx]=1;
    if(project.tiles[idx]!==target)continue;
    project.tiles[idx]=selTile;paintedCount++;
-   var fx=idx%W,fy=(idx-fx)/W;
+   var fx=idx%W,fy=(idx-fx)/W;setCellRotation(fx,fy,paintRotation);
    if(fx+1<W)stack.push(idx+1);if(fx>0)stack.push(idx-1);
    if(fy+1<H)stack.push(idx+W);if(fy>0)stack.push(idx-W)}
   if(paintedCount>=10)markTest("painted");
@@ -2478,7 +3013,9 @@ function applyTool(cell,first){
  for(var yy=y-half;yy<=y+half;yy++)for(var xx=x-half;xx<=x+half;xx++){
   if(xx<0||yy<0||xx>=project.mapW||yy>=project.mapH)continue;
   if(project.tiles[yy*project.mapW+xx]!==selTile){project.tiles[yy*project.mapW+xx]=selTile;paintedCount++}
+  setCellRotation(xx,yy,paintRotation);
  }
+ if(paintRotation)markTest("rotate");
  if(typeof selTile==="string"&&assetById(selTile))markTest("sprite");
  if(paintedCount>=10)markTest("painted");
  minimapDirty=true;drawEditor();
@@ -2537,6 +3074,7 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
  var undoLabel={paint:"painting",fill:"the fill",object:"placing a thing",
   erase:"erasing",spawn:"moving the hero start",
   collision:"painting collision",elevation:"painting elevation",
+  roof:"painting a roof",
   encounter:"painting an encounter zone",
   scatter:"scatter painting"}[tool];
  if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
@@ -2569,14 +3107,17 @@ edCanvas.addEventListener("pointermove",function(ev){
  var npc=project.npcs.filter(function(n){return n.x===c.x&&n.y===c.y})[0];
  var td=tileDef(tileAt(c.x,c.y));
  var ovInfo=collisionAt(c.x,c.y),lvlInfo=levelAt(c.x,c.y);
- var extraInfo=(lvlInfo?" · level "+lvlInfo:"")+
+ var roofInfo=roofAt(c.x,c.y),rotInfo=rotationAt(c.x,c.y);
+ var extraInfo=(roofInfo!=null?" · 🏠 roof: "+tileDisplayName(roofInfo):"")+
+  (rotInfo?" · ↻ rotated "+(rotInfo*90)+"°":"")+
+  (lvlInfo?" · level "+lvlInfo:"")+
   (isConnectorCell(c.x,c.y)?" · climbs between levels":"")+
   (ovInfo?" · collision: "+(ovInfo==="secret"?"secret ★":ovInfo==="pass"?"passable ✓":"solid ✕"):"");
  $("cellInfo").innerHTML=npcMapMode?
   (npcMapMode.kind==="area"?"Drag a rectangle — they must stay inside it":"Click tiles in order to lay the path")+" · tile <b>"+c.x+", "+c.y+"</b>":
   c.outside?"Outside the world — grow it in Project → World size":
   "Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))))+esc(extraInfo);
- if(painting&&(tool==="paint"||tool==="erase"||tool==="collision"||tool==="elevation"||tool==="scatter")){paintMoved=true;applyTool(c,false)}
+ if(painting&&(tool==="paint"||tool==="erase"||tool==="collision"||tool==="elevation"||tool==="scatter"||tool==="roof")){paintMoved=true;applyTool(c,false)}
 });
 function endPaint(){if(painting){painting=false;autosave();updateBudget()}}
 function endPointer(ev){
@@ -2625,6 +3166,7 @@ document.addEventListener("keydown",function(ev){
  if(mode!=="editor"||isTyping(ev))return;
  if(ev.code==="Escape"&&npcMapMode){npcMapMode=null;areaDrag=null;renderNpcs();drawEditor();toast("Movement editing finished")}
  else if(ev.code==="Enter"&&npcMapMode&&npcMapMode.kind==="path"){npcMapMode=null;renderNpcs();drawEditor();autosave();toast("Path set — Playtest to watch them walk it")}
+ else if(ev.code==="KeyR"&&!ev.ctrlKey&&!ev.metaKey){rotatePaint()}
  else if(ev.code==="Space"){spaceDown=true;edCanvas.style.cursor="grab";ev.preventDefault()}
  else if(ev.code==="Equal"||ev.code==="NumpadAdd")zoomEditor(1.35);
  else if(ev.code==="Minus"||ev.code==="NumpadSubtract")zoomEditor(1/1.35);
@@ -2646,12 +3188,16 @@ function showInspector(x,y){
      (ov==="secret"?"Secret ★ (walk through, drawn over hero)":
       ov==="pass"?"Passable ✓":"Solid ✕")+"</b>":"")+
    (lvl?" · elevation level <b>"+lvl+"</b>":"")+
+   (roofAt(x,y)!=null?" · 🏠 roof overhead: <b>"+esc(tileDisplayName(roofAt(x,y)))+"</b> (remove it with the 🏠 Roof tool's Erase, or the Erase tool)":"")+
    (isConnectorCell(x,y)?" · stairs/ramp: connects neighbouring levels":"")+
    ". Use the 🧱 Collision tool to override this spot, ⛰ Elevation to raise it, or Inspect a placed thing to set its own collider.";
-  $("inspectorFields").classList.add("hidden");return}
+  $("inspectorFields").classList.add("hidden");
+  $("inspRotate").classList.remove("hidden");syncInspRotate(x,y);return}
  $("inspectorText").innerHTML="<b>"+esc(objDisplayName(o))+"</b> at "+x+", "+y+
-  (isStorage(o)?" · storage, "+(o.storeSize||12)+" slots":"");
+  (isStorage(o)?" · storage, "+(o.storeSize||12)+" slots":"")+
+  (roofAt(x,y)!=null?" · 🏠 under a roof ("+esc(tileDisplayName(roofAt(x,y)))+")":"");
  $("inspectorFields").classList.remove("hidden");
+ $("inspRotate").classList.remove("hidden");syncInspRotate(x,y);
  $("inspCollider").value=COLLIDERS.indexOf(o.collider)>=0?o.collider:"";
  var defCol=o.type==="custom"
   ?colliderLabel(assetCollider(assetById(o.assetId)))+" (from its sprite)"
@@ -2698,6 +3244,21 @@ $("inspContentAdd").onclick=function(){
  else inspected.contents.push({item:item,count:count});
  renderInspectorContents(inspected);autosave();
  toast(storeName(inspected)+" will start with "+item+" ×"+(found?found.count:count))};
+function syncInspRotate(x,y){
+ var cur=rotationAt(x,y)*90;
+ document.querySelectorAll("#inspRotBtns .tool").forEach(function(b){
+  b.classList.toggle("active",parseInt(b.getAttribute("data-rotdeg"),10)===cur)});
+}
+document.querySelectorAll("#inspRotBtns .tool").forEach(function(b){
+ b.onclick=function(){
+  if(!inspected)return;
+  var deg=parseInt(b.getAttribute("data-rotdeg"),10)||0;
+  if(rotationAt(inspected.x,inspected.y)*90===deg)return;
+  pushUndo("rotating the tile at "+inspected.x+", "+inspected.y);
+  setCellRotation(inspected.x,inspected.y,deg/90);
+  if(deg)markTest("rotate");
+  syncInspRotate(inspected.x,inspected.y);drawEditor();autosave();
+  toast("Rotated to "+deg+"° — the tile, and anything on it, turned in place")}});
 $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
  var colSel=$("inspCollider").value;
  if(COLLIDERS.indexOf(colSel)>=0)inspected.collider=colSel;
@@ -2719,6 +3280,7 @@ $("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;
  pushUndo("deleting "+name);
  project.objects=project.objects.filter(function(o){return o!==inspected});inspected=null;
  $("inspectorFields").classList.add("hidden");
+ var irDel=$("inspRotate");if(irDel)irDel.classList.add("hidden");
  $("inspectorText").textContent="Deleted "+name+". Pick the Inspect tool and click any tile, thing, or person to edit it.";
  minimapDirty=true;drawEditor();autosave();updateBudget();
  toast("Deleted "+name+" — Undo brings it back")};
@@ -3652,7 +4214,8 @@ function updateBudget(){
  var mapKB=tilesTotal/1024; /* ~1 byte of tile data per tile */
  var textChars=JSON.stringify(project.npcs).length+project.objects.reduce(function(a,o){return a+(o.text||"").length},0);
  var spriteKB=(project.assets||[]).reduce(function(a,s){return a+s.w*s.h*s.frames.length*(s.paletteMode==="pc"?3:0.5)/1024},0);
- var overrideCount=Object.keys(project.collision||{}).length+Object.keys(project.elevation||{}).length;
+ var overrideCount=Object.keys(project.collision||{}).length+Object.keys(project.elevation||{}).length+
+  Object.keys(project.roofs||{}).length+Object.keys(project.rotations||{}).length;
  var estKB=Math.round(18+mapKB+project.objects.length*0.05+project.npcs.length*0.4+textChars*0.001+project.customTiles.length*0.25+spriteKB+overrideCount*0.01);
  var limit=project.cartridge==="gbc"?512:project.cartridge==="gba"?8192:0;
  var pct=limit?Math.min(100,Math.round(estKB/limit*100)):0;
@@ -3693,6 +4256,9 @@ function resizeMap(newW,newH,offX,offY){
   return out}
  project.collision=shiftCellMap(project.collision);
  project.elevation=shiftCellMap(project.elevation);
+ project.roofs=shiftCellMap(project.roofs);
+ project.rotations=shiftCellMap(project.rotations);
+ roofRev++;
  (project.encounters||[]).forEach(function(z){z.cells=shiftCellMap(z.cells)});
  project.tiles=nt;project.mapW=newW;project.mapH=newH;
  project.objects=project.objects.filter(function(o){
@@ -3738,7 +4304,7 @@ $("growAll").onclick=function(){growWorld("all")};
 $("btnResizeMap").onclick=function(){
  resizeMap($("resizeW").value,$("resizeH").value,0,0)};
 $("btnClearObjects").onclick=function(){pushUndo("removing all things");project.objects=[];inspected=null;$("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed — Undo brings them back")};
-$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision & elevation cleared too) — Undo brings it back")};
+$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};project.roofs={};project.rotations={};roofRev++;minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision, elevation, roofs & rotations cleared too) — Undo brings it back")};
 $("btnUndo").onclick=doUndo;
 $("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
@@ -3885,6 +4451,9 @@ function wizardSize(){
 function updateNewSizeHint(){
  var custom=$("newSize").value==="custom";
  $("customSizeRow").classList.toggle("hidden",!custom);
+ var gen=$("newTemplate").value==="generated";
+ $("seedRow").classList.toggle("hidden",!gen);
+ $("seedHint").classList.toggle("hidden",!gen);
  var wh=wizardSize(),w=wh[0],h=wh[1],tiles=w*h,cart=$("newCart").value;
  var msg;
  if(w<4||h<4)msg="<b>Too small</b> — each side needs at least 4 tiles.";
@@ -3900,6 +4469,7 @@ function updateNewSizeHint(){
   if(cart==="gbc"&&mapKB>256)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 512 KB GBC budget"+(mapKB>512?" — over budget before sprites or dialogue. Pick a smaller size or PC/web mode.":".");
   if(cart==="gba"&&mapKB>4096)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 8,192 KB GBA budget.";
   if($("newTemplate").value==="blank")msg+=" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
+  if(gen)msg+=" Grown from seed <b>“"+esc(($("newSeed").value||"").trim()||"tilehearth")+"”</b> — the same seed at the same size always grows the same world.";
  }
  $("newSizeHint").innerHTML=msg;
 }
@@ -3907,14 +4477,23 @@ function updateNewSizeHint(){
  $(id).addEventListener("change",updateNewSizeHint)});
 ["newCustomW","newCustomH"].forEach(function(id){
  $(id).addEventListener("input",updateNewSizeHint)});
-function openNew(){$("newModal").classList.add("open");updateNewSizeHint();$("newName").focus();$("newName").select()}
+$("btnSeedDice").onclick=function(){$("newSeed").value=randomSeedWord();updateNewSizeHint();
+ toast("Seed: "+$("newSeed").value+" — the same seed always grows the same world")};
+$("newSeed").addEventListener("input",updateNewSizeHint);
+function openNew(){if(!$("newSeed").value)$("newSeed").value=randomSeedWord();
+ $("newModal").classList.add("open");updateNewSizeHint();$("newName").focus();$("newName").select()}
 function closeNew(){$("newModal").classList.remove("open")}
 $("btnCreate").onclick=function(){
  var wh=wizardSize();
  if(wh[0]<4||wh[1]<4||wh[0]>MAX_MAP||wh[1]>MAX_MAP||wh[0]*wh[1]>MAX_TILES){
   updateNewSizeHint();toast("Pick a size between 4×4 and 1024×1024 ("+fmtNum(MAX_TILES)+" tiles max)");return}
- project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
-  $("newTemplate").value,wh[0],wh[1],$("newView").value,$("newCart").value);
+ if($("newTemplate").value==="generated"){
+  project=generateWorldProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
+   wh[0],wh[1],$("newView").value,$("newCart").value,($("newSeed").value||"").trim()||"tilehearth");
+ }else{
+  project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
+   $("newTemplate").value,wh[0],wh[1],$("newView").value,$("newCart").value);
+ }
  var cmb=$("newCombat")?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   if(!project.player.starterIds.length&&project.battlers.length)
@@ -3923,7 +4502,9 @@ $("btnCreate").onclick=function(){
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
  closeNew();autosave();markTest("created");setMode("editor");
  toast("Welcome to "+project.name+" ("+project.mapW+"×"+project.mapH+") — "+
-  ($("newTemplate").value==="blank"?"a blank canvas, ready to paint":"paint, place, add people")+", then Playtest");
+  ($("newTemplate").value==="blank"?"a blank canvas, ready to paint":
+   $("newTemplate").value==="generated"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
+   "paint, place, add people")+", then Playtest");
 };
 $("btnCancelNew").onclick=closeNew;
 $("newModal").addEventListener("click",function(ev){if(ev.target===this)closeNew()});
@@ -4056,6 +4637,7 @@ function startPlay(){
  play.party=buildPartyInstances();
  play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
  play._lastTile=project.spawn.x+","+project.spawn.y;
+ play.roofAlpha={};play.roofInside=null; /* per-patch roof fade, 1 = fully on */
  if(window.__pendingTestBattle){
   var ptb=window.__pendingTestBattle;window.__pendingTestBattle=null;
   setTimeout(function(){if(play)startTestBattle(ptb)},400);
@@ -4464,6 +5046,9 @@ function solidAt(tx,ty,actor){
  var ov=collisionAt(tx,ty);
  if(ov==="solid")return true;
  if(ov==="pass"||ov==="secret")return false;
+ /* a roof overhead is solid from outside; over Floor/Rug (inside)
+    or beside it (the doorway) it lets you through — see roofPassable */
+ if(roofAt(tx,ty)!=null&&!roofPassable(tx,ty))return true;
  if(isSolidTile(tileAt(tx,ty)))return true;
  var o=objAtCell(tx,ty);
  if(o&&objIsSolid(o)&&!play.taken[o.id])return true;
@@ -4643,6 +5228,18 @@ function updatePlay(dt,t){
   checkEncounterStep();
  }
  if(!play.dlg&&!play.sleeping)checkTrainerSight(dt);
+ /* roof fade: the connected patch the hero is inside eases away to
+    reveal the interior (people included); every other patch eases
+    back on. Runs even mid-conversation so stepping in mid-chat
+    still lifts the roof. */
+ play.roofInside=roofComponentForHero();
+ var rcomps=roofComponents();
+ Object.keys(rcomps.comps).forEach(function(id){
+  var target=id===play.roofInside?0:1;
+  var cur=play.roofAlpha[id]==null?1:play.roofAlpha[id];
+  var step=dt*3.4;
+  play.roofAlpha[id]=cur<target?Math.min(target,cur+step):Math.max(target,cur-step);
+ });
  /* people: stay put, wander their area, or walk their path —
     everyone pauses while a conversation is open */
  play.npcs.forEach(function(npc){
@@ -4714,7 +5311,8 @@ function elevOffset(lvl){return (lvl||0)*ELEV_PX}
 function drawPlayTile(tx,ty,camX,camY,t){
  var lvl=levelAt(tx,ty),dy=-elevOffset(lvl);
  var px=tx*TILE-camX,py=ty*TILE-camY+dy;
- drawTileShape(ctx,tileAt(tx,ty),px,py,TILE);
+ var ptile=tileAt(tx,ty);
+ drawTileShape(ctx,ptile,px,py,TILE,rotationAt(tx,ty),autoMaskFor(tx,ty,ptile));
  if(tileAt(tx,ty)===8&&Math.floor(t*1.6)%2){
   ctx.fillStyle="#7ab8dd";ctx.fillRect(px+8,py+6,5,1)}
  if(lvl>0){
@@ -4776,7 +5374,7 @@ function drawPlay(t){
  list.sort(function(a,b){return a.y-b.y});
  list.forEach(function(d){
   if(d.obj)drawObjectShape(ctx,d.obj,d.obj.x*TILE-camX,
-   d.obj.y*TILE-camY-elevOffset(levelAt(d.obj.x,d.obj.y)),TILE,t);
+   d.obj.y*TILE-camY-elevOffset(levelAt(d.obj.x,d.obj.y)),TILE,t,rotationAt(d.obj.x,d.obj.y));
   else if(d.npc){
    var npcDy=elevOffset(d.npc.level);
    drawPerson(d.npc.x-camX,d.npc.y-camY-npcDy,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,d.npc.ref.spriteId);
@@ -4801,7 +5399,23 @@ function drawPlay(t){
  overList.sort(function(a,b){return a.y-b.y});
  overList.forEach(function(d){
   drawObjectShape(ctx,d.obj,d.obj.x*TILE-camX,
-   d.obj.y*TILE-camY-elevOffset(levelAt(d.obj.x,d.obj.y)),TILE,t)});
+   d.obj.y*TILE-camY-elevOffset(levelAt(d.obj.x,d.obj.y)),TILE,t,rotationAt(d.obj.x,d.obj.y))});
+ /* roof layer, above everything in the house: each connected patch
+    draws at its own fade alpha — the hero's patch is (nearly) gone,
+    so the furniture and people inside show through */
+ if(project.roofs&&Object.keys(project.roofs).length){
+  var rcomps2=roofComponents();
+  for(var ry6=ty0;ry6<=ty1;ry6++)for(var rx6=tx0;rx6<=tx1;rx6++){
+   var rt6=roofAt(rx6,ry6);if(rt6==null)continue;
+   var cid6=rcomps2.byKey[cellKey(rx6,ry6)];
+   var alpha6=play.roofAlpha[cid6]==null?1:play.roofAlpha[cid6];
+   if(alpha6<=0.01)continue;
+   ctx.save();ctx.globalAlpha=alpha6;
+   drawTileShape(ctx,rt6,rx6*TILE-camX,ry6*TILE-camY-elevOffset(levelAt(rx6,ry6)),TILE,
+    rotationAt(rx6,ry6),roofMaskFor(rx6,ry6,rt6));
+   ctx.restore();
+  }
+ }
  play.particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life*1.8);
   ctx.fillStyle=p.col;ctx.fillRect(p.x-camX-1,p.y-camY-elevOffset(heroLvl)-1,2,2)});
  ctx.globalAlpha=1;
