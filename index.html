@@ -176,23 +176,25 @@
   .book.soon .status{background:rgba(255,255,255,.82);color:#555a54}
 
   /* spiral-bound notebook — the blog, standing face-out on the bottom shelf */
-  .handheld{flex:none;width:300px;max-width:62vw;text-decoration:none;align-self:flex-end;margin:0 6px 10px 18px;transform:rotate(-3deg);transition:transform .16s ease}
-  .handheld:hover{transform:rotate(-3deg) translateY(-5px)}
+  .handheld{flex:none;width:372px;max-width:62vw;text-decoration:none;align-self:flex-end;margin:0 6px 14px 18px;transform:rotate(-2deg);transition:transform .16s ease}
+  .handheld:hover{transform:rotate(-2deg) translateY(-4px)}
   .handheld:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-  .hh-body{background:linear-gradient(160deg,#7b6fd0,#5a4fb0);border-radius:26px 26px 30px 30px/34px 34px 44px 44px;padding:16px 52px 14px;position:relative;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.25),0 10px 18px rgba(28,36,32,.28)}
+  .hh-body{background:linear-gradient(160deg,#7b6fd0,#5a4fb0);border-radius:38px 38px 42px 42px/52px 52px 64px 64px;padding:15px 66px 11px;position:relative;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.25),0 10px 18px rgba(28,36,32,.28)}
   .hh-screen{background:#0b2e3a;border:7px solid #23272e;border-radius:8px 8px 14px 14px;overflow:hidden}
-  .hh-screen img{width:100%;display:block}
-  .hh-dpad{position:absolute;left:13px;top:50%;transform:translateY(-58%);width:30px;height:30px}
+  .hh-screen img{width:100%;height:122px;object-fit:cover;object-position:center 42%;display:block}
+  .hh-dpad{position:absolute;left:17px;top:50%;transform:translateY(-62%);width:34px;height:34px}
   .hh-dpad::before,.hh-dpad::after{content:"";position:absolute;background:#3c3f4a;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
-  .hh-dpad::before{left:10px;top:0;width:10px;height:30px}
-  .hh-dpad::after{left:0;top:10px;width:30px;height:10px}
-  .hh-btns{position:absolute;right:9px;top:42%;display:flex;gap:5px;transform:rotate(-14deg)}
-  .hh-btns i{width:19px;height:19px;border-radius:50%;background:#9c3d5e;color:#f3d9e2;font:700 10px "Public Sans",sans-serif;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 3px rgba(0,0,0,.3)}
+  .hh-dpad::before{left:11px;top:0;width:12px;height:34px}
+  .hh-dpad::after{left:0;top:11px;width:34px;height:12px}
+  .hh-btns{position:absolute;right:13px;top:40%;display:flex;gap:5px;transform:rotate(-14deg)}
+  .hh-btns i{width:22px;height:22px;border-radius:50%;background:#9c3d5e;color:#f3d9e2;font:700 10px "Public Sans",sans-serif;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 3px rgba(0,0,0,.3)}
   .hh-power{position:absolute;right:14px;top:9px;width:7px;height:7px;border-radius:50%;background:#7ee787;box-shadow:0 0 6px #7ee787}
   .hh-label{text-align:center;color:#e8e4ff;font-family:"IBM Plex Mono",monospace;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;margin-top:7px}
-  .hh-caption{text-align:center;font-size:.78rem;color:var(--ink-soft);margin-top:7px}
+  .hh-speaker{position:absolute;right:20px;bottom:16px;width:26px;height:18px;background:repeating-linear-gradient(115deg,rgba(0,0,0,.35) 0 3px,transparent 3px 7px);border-radius:3px}
+  .hh-start{position:absolute;left:22px;bottom:17px;width:34px;height:7px;border-radius:99px;background:rgba(255,255,255,.35);box-shadow:0 10px 0 rgba(255,255,255,.22)}
+  .hh-caption{text-align:center;font-size:.74rem;color:var(--ink-soft);margin-top:5px}
   .hh-caption b{color:var(--ink)}
-  @media(max-width:640px){.handheld{width:210px;margin-left:8px}.hh-body{padding:11px 38px 10px}.hh-dpad{left:8px;width:22px;height:22px}.hh-dpad::before{left:7px;width:8px;height:22px}.hh-dpad::after{top:7px;width:22px;height:8px}.hh-btns i{width:15px;height:15px;font-size:8px}}
+  @media(max-width:640px){.handheld{width:250px;margin-left:8px}.hh-body{padding:10px 44px 8px}.hh-screen img{height:82px}.hh-dpad{left:8px;width:22px;height:22px}.hh-dpad::before{left:7px;width:8px;height:22px}.hh-dpad::after{top:7px;width:22px;height:8px}.hh-btns i{width:15px;height:15px;font-size:8px}}
   .book.notebook{width:178px;height:97%}
   .nb{height:100%;display:flex;background:#fffdf3;border:1px solid var(--line-dark);border-radius:3px 9px 9px 3px;overflow:hidden;box-shadow:2px 3px 8px rgba(28,36,32,.16), inset 0 -12px 16px -14px rgba(28,36,32,.35);text-align:left}
   .nb-rings{width:21px;flex:none;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:5px 0;background:linear-gradient(90deg,#e6e1cd,#f5f2e3);border-right:1px dashed #c9c2a6}
@@ -360,7 +362,7 @@
               <div class="hh-body"><span class="hh-power" aria-hidden="true"></span><span class="hh-dpad" aria-hidden="true"></span>
                 <div class="hh-screen"><img src="/tilehearth/logo-lockup.png" alt="Tilehearth — build little worlds" /></div>
                 <span class="hh-btns" aria-hidden="true"><i>B</i><i>A</i></span>
-                <div class="hh-label">Tilehearth · DW · 004</div>
+                <div class="hh-label">Tilehearth · DW · 004</div><span class="hh-speaker" aria-hidden="true"></span><span class="hh-start" aria-hidden="true"></span>
               </div>
               <div class="hh-caption"><b>Tilehearth</b> — build little worlds · free download</div>
             </a>
