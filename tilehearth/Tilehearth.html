@@ -117,16 +117,51 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .playbar .title{font-size:19px;font-weight:800;color:var(--amber2);margin-right:auto}
 #frame{position:relative;margin:0 auto;border:4px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 0 0 2px #3a5a40;background:#79b657;line-height:0;width:fit-content;max-width:100%}
 #game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;max-width:100%}
-.hud{position:absolute;z-index:5;line-height:1.3;pointer-events:none;background:rgba(16,29,22,.88);border:2px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px}
-#tracker{top:8px;left:8px;max-width:62%}#tracker b{color:var(--amber2)}
+.hud{position:absolute;z-index:5;line-height:1.3;pointer-events:none;background:rgba(16,29,22,.88);border:2px solid var(--line);border-radius:20px;padding:4px 11px;font-size:12.5px;font-weight:700;color:var(--ink)}
+#coins{top:8px;left:8px}
+#coins .coin{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--amber2);border:2px solid var(--brown);vertical-align:-1px;margin-right:5px}
+#tracker{top:42px;left:8px;max-width:60%;pointer-events:auto;cursor:pointer;text-align:left;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tracker b{color:var(--amber2)}
 #clock{top:8px;right:8px;text-align:right;white-space:nowrap}
-#prompt{left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;font-weight:700;display:none}
+#clock b{color:#ffd97a}
+#prompt{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;font-weight:700;display:none;border-radius:8px}
+#hotbar{position:absolute;z-index:6;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;width:min(94%,452px)}
+.slot{position:relative;background:rgba(16,29,22,.88);border:2px solid rgba(243,229,195,.45);border-radius:8px;color:var(--ink);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;cursor:pointer;font-family:inherit}
+.slot.sel{border-color:var(--amber2);background:rgba(74,58,20,.94);box-shadow:0 0 0 2px var(--brown)}
+.slot:focus-visible{outline:3px solid var(--amber2);outline-offset:1px}
+.slot canvas{width:26px;height:26px;image-rendering:pixelated}
+.slot .ini{font-weight:900;font-size:16px;width:26px;height:26px;line-height:26px;border-radius:6px;color:#10231a;text-align:center}
+.slot .cnt{position:absolute;right:4px;bottom:1px;font-size:12.5px;font-weight:900;text-shadow:1px 1px 0 #000}
+.slot .nm{font-size:8.5px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-weight:700}
+.slot .num{position:absolute;left:4px;top:1px;font-size:9px;color:var(--mut);font-weight:800}
+#hotbar .slot{flex:1;aspect-ratio:1;max-height:50px;min-height:0}
+#panel{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96%,540px);max-height:calc(100% - 14px);overflow-y:auto;background:rgba(20,36,26,.97);border:3px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.55);padding:12px 14px;display:none;line-height:1.4;color:var(--ink)}
+#panel.open{display:block}
+.panelhead{display:flex;align-items:center;gap:8px}
+.panelhead .ptitle{flex:1;font-size:17px;font-weight:800;color:var(--amber2)}
+.panelhead .pcoins{font-weight:800;font-size:13px}
+.slotgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0}
+.sectlabel{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-top:10px;display:flex;align-items:center;gap:8px}
+.sectlabel .btn{margin-left:auto}
+.detailstrip{background:#0f1f15;border:2px solid #35503d;border-radius:9px;padding:8px 11px;margin-top:10px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.detailstrip .dtext{flex:1;min-width:180px}
+.detailstrip small{display:block;color:var(--mut)}
+.ptabs{display:flex;gap:5px;margin:10px 0 4px}
+.ptabs .btn{flex:1}
+.qrow{display:block;width:100%;text-align:left;background:#1f3527;border:2px solid #35503d;border-radius:10px;padding:9px 11px;margin:7px 0;color:var(--ink);font-family:inherit;font-size:13.5px;line-height:1.4}
+button.qrow{cursor:pointer}
+.qrow.pinned{border-color:var(--amber2);background:#3d3418}
+.qrow .qtitle{font-weight:800;color:var(--amber2)}
+.qrow .qsub{color:var(--mut);font-size:12.5px}
+.qrow .qpin{float:right;font-size:15px}
+.qbar{height:8px;background:#0f1f15;border:1px solid #35503d;border-radius:5px;overflow:hidden;margin-top:6px}
+.qbar i{display:block;height:100%;background:var(--amber)}
 #prompt .key{background:var(--amber);color:#2b1a05;border-radius:4px;padding:0 6px;margin-right:5px}
 #place{position:absolute;z-index:6;top:21%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;width:max-content;max-width:92%;line-height:1.25}
 #place.show{opacity:1}
 #place .name{font-size:clamp(19px,4.5vw,30px);font-weight:800;letter-spacing:1.5px;color:#fff7dd;text-shadow:2px 2px 0 rgba(10,19,13,.85)}
 #place .sub{font-size:12px;color:#ffe9b0;text-shadow:1px 1px 0 #000;letter-spacing:2px;text-transform:uppercase}
-#dialogue{position:absolute;z-index:8;left:50%;bottom:10px;transform:translateX(-50%);width:min(94%,560px);display:none;line-height:1.45;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(10,19,13,.55);padding:12px 16px 10px;cursor:pointer}
+#dialogue{position:absolute;z-index:8;left:50%;bottom:64px;transform:translateX(-50%);width:min(94%,560px);display:none;line-height:1.45;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(10,19,13,.55);padding:12px 16px 10px;cursor:pointer}
 #dialogue .who{position:absolute;top:-13px;left:14px;background:var(--amber);color:#2b1a05;border:2px solid var(--brown);border-radius:7px;padding:1px 10px;font-weight:800;font-size:13px}
 #dialogue .text{min-height:44px;font-size:16px;margin-top:4px}
 #dialogue .more{text-align:right;font-size:12px;color:#8a6a35;font-weight:700}
@@ -181,6 +216,13 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .checkline{display:flex;gap:9px;align-items:flex-start;background:#0f1f15;border:2px solid #35503d;border-radius:9px;padding:10px;margin:10px 0;cursor:pointer;line-height:1.4;font-size:13.5px}
 .checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--amber)}
 .checkline small{display:block;color:var(--mut);margin-top:2px}
+.movegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
+.movegrid.two{grid-template-columns:1fr 1fr}
+.moveopt{background:#24392a;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:7px 4px;font-size:12.5px;font-weight:700;min-height:38px;line-height:1.2}
+.moveopt.active{background:var(--amber);color:#2b1a05;border-color:var(--brown)}
+.moveopt small{display:block;font-weight:600;font-size:10.5px;opacity:.75}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btnrow .btn{flex:1 1 auto}
 #choices button.sel{background:var(--amber2)}
 #fade{position:absolute;inset:0;z-index:9;background:#060b08;opacity:0;pointer-events:none;transition:opacity .55s;border-radius:6px}
 .keysline{text-align:center;color:var(--mut);font-size:12.5px;margin-top:10px}
@@ -203,6 +245,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
  .diagbtn{width:42px;height:42px;font-size:15px;background:rgba(36,57,42,.8)}
  #btnUpLeft{left:3px;top:3px}#btnUpRight{left:99px;top:3px}#btnDownLeft{left:3px;top:99px}#btnDownRight{left:99px;top:99px}
  #btnA{position:fixed;z-index:30;right:22px;bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;border-radius:50%;background:rgba(232,163,61,.95);color:#2b1a05;font-size:24px;border-color:var(--brown)}
+ #btnBag{position:fixed;z-index:30;right:106px;bottom:calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:54px;height:54px;border-radius:50%;font-size:22px}
+ #btnQuests{position:fixed;z-index:30;right:106px;bottom:calc(134px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:54px;height:54px;border-radius:50%;font-size:22px}
  .hud{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#place,#fade,.toast{transition:none}.hero .logo{animation:none}}
@@ -282,9 +326,9 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, and map size, from a 24×18 garden to a 512×512 world (custom sizes up to 1024×1024). You can grow the map later, in any direction, without losing work.</li>
       <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles.</li>
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets (each sheet gets its own folder automatically). Export folders as packs to reuse in other games.</li>
-      <li><b>Place things</b> — trees, fences, wheat, chests, signs, beds, your own sprite-things, and where the hero starts.</li>
-      <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever.</li>
-      <li><b>Playtest instantly</b> — one button drops you into your world in 8-direction movement.</li>
+      <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
+      <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
+      <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
     </ol>
   </div>
@@ -344,10 +388,23 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <h3>Inspect</h3>
         <p class="hint" id="inspectorText">Pick the Inspect tool and click any tile, thing, or person to edit its label and what it gives the player.</p>
         <div id="inspectorFields" class="hidden">
+          <div id="inspNormal">
           <label class="f">Label shown to player</label><input type="text" id="inspLabel">
           <div class="row"><div><label class="f">Gives item</label><input type="text" id="inspYield" placeholder="e.g. Wheat"></div>
           <div><label class="f">Amount / coins</label><input type="number" id="inspAmount" min="0" max="999"></div></div>
           <label class="f">Sign / flavour text</label><textarea id="inspText"></textarea>
+          </div>
+          <div id="inspStorage" class="hidden">
+          <label class="f">Storage name</label><input type="text" id="inspStoreName" placeholder="e.g. Marta's Pantry Chest">
+          <div class="row"><div><label class="f">Slots</label><input type="number" id="inspStoreSize" min="1" max="36"></div>
+          <div><label class="f">Coins inside (first open)</label><input type="number" id="inspStoreCoins" min="0" max="9999"></div></div>
+          <label class="f">Starting contents</label>
+          <div id="inspContents"></div>
+          <div class="row" style="align-items:end"><div style="flex:2"><label class="f">Item</label><select id="inspContentItem"></select></div>
+          <div><label class="f">How many</label><input type="number" id="inspContentCount" min="1" max="99" value="1"></div>
+          <button class="btn small" id="inspContentAdd">Add</button></div>
+          <p class="hint">In playtest, players store anything here — each placed chest, crate and fridge keeps its own contents. Starting contents are what they find the first time they open it.</p>
+          </div>
           <div class="row" style="margin-top:10px"><button class="btn small primary" id="inspApply">Apply</button><button class="btn small danger" id="inspDelete">Delete thing</button></div>
         </div>
       </div>
@@ -368,7 +425,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       </div>
 
       <div id="tab-items" class="hidden">
-        <p class="hint">Items are what quests ask for and things give. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
+        <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
         <div id="itemList"></div>
         <label class="f">New item name</label><input type="text" id="newItemName" placeholder="e.g. Moonpetal">
         <label class="f">Description</label><input type="text" id="newItemDesc" placeholder="Glows faintly at dusk.">
@@ -385,6 +442,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <div><label class="f">Cartridge mode</label><select id="setCart"><option value="none">Off (PC/web)</option><option value="gbc">Game Boy Color</option><option value="gba">Game Boy Advance</option></select></div>
         </div>
         <label class="f">Starting hour (0–23)</label><input type="number" id="setHour" min="0" max="23">
+        <label class="f">Player bag slots (4–36)</label><input type="number" id="setBagSize" min="4" max="36">
+        <p class="hint">The first 9 slots are the hotbar along the bottom of the screen. Items stack up to 99 per slot.</p>
         <label class="f">Hero sprite (from Sprite Studio)</label><select id="heroSpriteSelect"></select>
         <label class="f">Default sprite palette</label><select id="setPaletteMode">
           <option value="pc">PC — full colour, any size</option>
@@ -550,6 +609,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <button class="btn small viewbtn" data-view="gbc">GBC</button>
       <button class="btn small viewbtn" data-view="gba">GBA</button>
       <button class="btn small viewbtn" data-view="pc">PC</button>
+      <button class="btn small" id="btnOpenBag">🎒 Bag (I)</button>
+      <button class="btn small" id="btnOpenQuests">📜 Quests (Q)</button>
       <button class="btn small" id="btnTime">+1h</button>
       <button class="btn small" id="btnSound">Sound: on</button>
       <button class="btn small" id="btnRestartPlay">Restart</button>
@@ -557,8 +618,14 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     </div>
     <div id="frame">
       <canvas id="game" width="240" height="160" aria-label="Playtest of your Tilehearth game. Walk in 8 directions with arrow keys or WASD, talk with Z."></canvas>
-      <div class="hud" id="tracker"></div>
+      <div class="hud" id="coins"><span class="coin"></span><span id="coinsN">0</span></div>
+      <button class="hud" id="tracker" title="Quest tracker — tap to shrink or expand"></button>
       <div class="hud" id="clock"></div>
+      <div id="hotbar" aria-label="Hotbar. Number keys or tap to select; X uses the selected item."></div>
+      <div id="panel" role="dialog" aria-label="Bag, storage and quest journal">
+        <div class="panelhead"><div class="ptitle" id="panelTitle">Bag</div><span class="pcoins" id="panelCoins"></span><button class="btn small" id="panelClose">✕ Close</button></div>
+        <div id="panelBody"></div>
+      </div>
       <div id="place"><svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg><div class="name"></div><div class="sub"></div></div>
       <div class="hud" id="prompt"></div>
       <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more">▼ A / Z</div></div>
@@ -574,10 +641,12 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="touchbtn" id="btnDown" aria-label="Walk down">▼</button>
           <button class="touchbtn diagbtn" id="btnDownRight" aria-label="Walk down-right">↘</button>
         </div>
+        <button class="touchbtn" id="btnBag" aria-label="Open your bag">🎒</button>
+        <button class="touchbtn" id="btnQuests" aria-label="Open the quest journal">📜</button>
         <button class="touchbtn" id="btnA" aria-label="Talk or interact">A</button>
       </div>
     </div>
-    <p class="keysline"><b>Arrows/WASD</b> walk (hold two for diagonals) · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1/2/3</b> GBC/GBA/PC · <b>T</b> +1 hour · gamepad works too</p>
+    <p class="keysline"><b>Arrows/WASD</b> walk · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use selected item · <b>I</b> bag · <b>Q</b> quest journal · <b>T</b> +1 hour · gamepad works too</p>
   </div>
 </section>
 </main>
@@ -671,7 +740,9 @@ var OBJECTS=[
  {type:"herb",name:"Herb",solid:true,label:"Pick the herb",yieldItem:"Herb",amount:1},
  {type:"gem",name:"Gem",solid:true,label:"Take the gem",yieldItem:"Gem",amount:1},
  {type:"collect",name:"Collectible",solid:true,label:"Pick it up",yieldItem:"Keepsake",amount:1},
- {type:"chest",name:"Chest",solid:true,label:"Open the chest",amount:15},
+ {type:"chest",name:"Chest",solid:true,label:"Open the chest",amount:15,storage:true,slots:12},
+ {type:"crate",name:"Storage Crate",solid:true,label:"Open the crate",amount:0,storage:true,slots:6},
+ {type:"fridge",name:"Fridge",solid:true,label:"Open the fridge",amount:0,storage:true,slots:9},
  {type:"sign",name:"Sign",solid:true,label:"Read the sign",text:"A hand-painted sign."},
  {type:"well",name:"Well",solid:true,label:"Look in the well",text:"Cold, clear water."},
  {type:"lamp",name:"Lamp",solid:true},{type:"flowers",name:"Flower bed",solid:false},
@@ -691,7 +762,7 @@ function makeProject(name,author,template,w,h,view,cart){
  var wh=clampMapSize(w,h);w=wh[0];h=wh[1];
  var p={version:1,name:name||"My Little World",author:author||"",place:name||"My Little World",
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
-  objects:[],npcs:[],items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves."},{id:uid("i"),name:"Apple",desc:"Shiny and sweet."},{id:uid("i"),name:"Herb",desc:"Smells of rain."},{id:uid("i"),name:"Gem",desc:"It hums faintly."}],
+  objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
   spawn:{x:Math.floor(w/2),y:Math.floor(h/2)},startHour:9};
  /* A new file starts as a blank canvas: plain ground, nothing
@@ -715,7 +786,9 @@ function makeProject(name,author,template,w,h,view,cart){
   for(var y=hy;y<hy+hh2;y++)for(var x=hx;x<hx+hw2;x++)set(x,y,(x===hx||x===hx+hw2-1||y===hy||y===hy+hh2-1)?12:10);
   set(hx+3,hy+hh2-1,10);rect(hx+2,hy+3,hx+4,hy+4,11);rect(hx+3,hy+hh2,hx+3,cy-1,4);
   add("bed",hx+1,hy+1);add("table",hx+hw2-2,hy+2);add("fireplace",hx+hw2-2,hy+1);add("shelf",hx+1,hy+4);add("plant",hx+hw2-2,hy+4);
-  add("chest",hx+hw2+1,hy+hh2);add("well",cx+2,cy-1);add("sign",cx-2,cy+3,{text:(p.name||"Our village")+" — pop. small, hearts big."});
+  add("chest",hx+hw2+1,hy+hh2,{storeName:"Village Chest",storeSize:12,contents:[{item:"Apple",count:2}]});
+  add("fridge",hx+hw2-2,hy+3,{storeName:"Kitchen Fridge",storeSize:9,contents:[{item:"Apple",count:2},{item:"Herb",count:1}]});
+  add("well",cx+2,cy-1);add("sign",cx-2,cy+3,{text:(p.name||"Our village")+" — pop. small, hearts big."});
   add("lamp",cx-3,cy-2);add("lamp",cx+3,cy+2);add("flowers",cx-4,cy-1);add("flowers",cx+4,cy+1);
   add("appletree",cx-6,cy+4);add("tree",cx+6,cy-5);add("tree",3,cy+4);add("tree",w-4,4);
   /* farm east */
@@ -726,8 +799,10 @@ function makeProject(name,author,template,w,h,view,cart){
   add("gatepost",fx,fy+2);add("gatepost",fx,fy+4);
   [[2,2],[5,2],[7,3],[3,5],[6,5],[4,4]].forEach(function(s){add("wheat",fx+s[0],fy+s[1])});
   add("sign",fx-2,fy+3,{text:"The farm — mind the gate, mind the crows."});
+  add("crate",fx-1,fy+7,{storeName:"Farm Crate",storeSize:6,contents:[{item:"Wheat",count:3}]});
   p.spawn={x:cx,y:cy+4};
   p.npcs.push({id:uid("n"),name:"Marta",role:"Baker",x:fx-2,y:fy+2,color:"#c25a52",wander:true,
+   move:{mode:"wander",area:{x0:fx-4,y0:fy,x1:fx-1,y1:fy+5},path:[],pathMode:"loop",pathPause:1},
    dialogue:"Oh, hello! You must be the new neighbour. I'm Marta — I bake for half the village.",
    questOrder:true,generated:{enabled:true,delay:"nextMorning"},
    quests:[
@@ -807,6 +882,41 @@ function normalizeNpc(n){
   delay:["immediate","hours3","hours6","nextMorning"].indexOf(n.generated.delay)>=0?n.generated.delay:"nextMorning"};
  delete n.quest;return n;
 }
+/* Movement: every person either stays put, wanders (around home, or
+   fenced inside a dragged rectangle they must never leave), or walks
+   a path of clicked waypoints — looping round or back-and-forth,
+   with a pause at each point. Older projects only had wander yes/no;
+   that migrates to wander-around-home / stay-put, unchanged. */
+function sanitizeMove(m,wander,mapW,mapH){
+ m=(m&&typeof m==="object")?m:{};
+ var mode=["stay","wander","path"].indexOf(m.mode)>=0?m.mode:(wander?"wander":"stay");
+ var area=null;
+ if(m.area&&typeof m.area==="object"){
+  var ax0=clampInt(m.area.x0,0,mapW-1,0),ax1=clampInt(m.area.x1,0,mapW-1,0);
+  var ay0=clampInt(m.area.y0,0,mapH-1,0),ay1=clampInt(m.area.y1,0,mapH-1,0);
+  area={x0:Math.min(ax0,ax1),y0:Math.min(ay0,ay1),x1:Math.max(ax0,ax1),y1:Math.max(ay0,ay1)};
+ }
+ var path=(Array.isArray(m.path)?m.path:[]).slice(0,200)
+  .filter(function(pt){return pt&&typeof pt==="object"})
+  .map(function(pt){return{x:clampInt(pt.x,0,mapW-1,0),y:clampInt(pt.y,0,mapH-1,0)}});
+ var pause=parseFloat(m.pathPause);if(isNaN(pause))pause=1;
+ var pauses=[0,1,2,4,8],best=1;
+ pauses.forEach(function(v){if(Math.abs(v-pause)<Math.abs(best-pause))best=v});
+ return{mode:mode,area:area,path:path,
+  pathMode:m.pathMode==="pingpong"?"pingpong":"loop",pathPause:best};
+}
+function npcMove(n){
+ if(!n.move||typeof n.move!=="object"||!Array.isArray(n.move.path))
+  n.move=sanitizeMove(n.move,!!n.wander,project?project.mapW:1024,project?project.mapH:1024);
+ return n.move;
+}
+function moveSummary(n){var mv=npcMove(n);
+ if(mv.mode==="stay")return"stays put";
+ if(mv.mode==="path")return mv.path.length?
+  "walks a path · "+mv.path.length+" point"+(mv.path.length===1?"":"s"):"walk a path (no points yet)";
+ return mv.area?"wanders an area "+(mv.area.x1-mv.area.x0+1)+"×"+(mv.area.y1-mv.area.y0+1)
+  :"wanders near home";
+}
 /* Imported project files are untrusted input: coerce every field to
    its expected type here so nothing from a crafted .tilehearth.json
    can reach innerHTML as markup or load an external image. */
@@ -836,6 +946,7 @@ function normalizeProject(p){
  p.cartridge=["none","gbc","gba"].indexOf(p.cartridge)>=0?p.cartridge:"none";
  var wh2=clampMapSize(p.mapW,p.mapH);p.mapW=wh2[0];p.mapH=wh2[1];
  p.startHour=clampInt(p.startHour,0,23,9);
+ p.bagSize=clampInt(p.bagSize,4,36,12);
  p.customTiles=(Array.isArray(p.customTiles)?p.customTiles:[]).filter(function(ct){
   return ct&&typeof ct.id==="string"&&typeof ct.data==="string"&&
    /^data:image\/(png|jpeg|gif|webp);base64,/.test(ct.data);
@@ -870,14 +981,27 @@ function normalizeProject(p){
  p.objects=(Array.isArray(p.objects)?p.objects:[]).filter(function(o){
   return o&&(OBJECTS.some(function(d){return d.type===o.type})||
    (o.type==="custom"&&assetIds[o.assetId]));
- }).map(function(o){return{id:String(o.id||uid("o")),type:o.type,
-  assetId:o.type==="custom"?String(o.assetId):"",
-  x:clampInt(o.x,0,p.mapW-1,0),y:clampInt(o.y,0,p.mapH-1,0),
-  label:String(o.label||""),yieldItem:String(o.yieldItem||""),
-  amount:clampInt(o.amount,0,9999,0),text:String(o.text||"")}});
+ }).map(function(o){
+  var out={id:String(o.id||uid("o")),type:o.type,
+   assetId:o.type==="custom"?String(o.assetId):"",
+   x:clampInt(o.x,0,p.mapW-1,0),y:clampInt(o.y,0,p.mapH-1,0),
+   label:String(o.label||""),yieldItem:String(o.yieldItem||""),
+   amount:clampInt(o.amount,0,9999,0),text:String(o.text||"")};
+  var d=objDef(o.type);
+  if(d.storage&&o.type!=="custom"){
+   out.storeName=String(o.storeName||d.name).slice(0,48);
+   out.storeSize=clampInt(o.storeSize,1,36,d.slots||12);
+   out.contents=(Array.isArray(o.contents)?o.contents:[]).slice(0,36)
+    .filter(function(c){return c&&c.item})
+    .map(function(c){return{item:String(c.item).slice(0,48),
+     count:clampInt(c.count,1,99,1)}});
+  }
+  return out;
+ });
  p.items=(Array.isArray(p.items)?p.items:[]).filter(function(it){return it&&it.name})
   .map(function(it){return{id:String(it.id||uid("i")),name:String(it.name),desc:String(it.desc||""),
-   spriteId:assetIds[it.spriteId]?String(it.spriteId):""}});
+   spriteId:assetIds[it.spriteId]?String(it.spriteId):"",
+   useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200)}});
  p.spawn=p.spawn&&typeof p.spawn==="object"?p.spawn:{};
  p.spawn={x:clampInt(p.spawn.x,0,p.mapW-1,1),y:clampInt(p.spawn.y,0,p.mapH-1,1)};
  p.npcs=(Array.isArray(p.npcs)?p.npcs:[]).filter(function(n){return n&&typeof n==="object"})
@@ -887,7 +1011,8 @@ function normalizeProject(p){
    n.x=clampInt(n.x,0,p.mapW-1,1);n.y=clampInt(n.y,0,p.mapH-1,1);
    n.color=/^#[0-9a-f]{6}$/i.test(n.color||"")?n.color:"#c25a52";
    n.spriteId=assetIds[n.spriteId]?String(n.spriteId):"";
-   n.wander=!!n.wander;
+   n.move=sanitizeMove(n.move,!!n.wander,p.mapW,p.mapH);
+   n.wander=n.move.mode!=="stay";
    return normalizeNpc(n);
   });
  return p;
@@ -993,6 +1118,8 @@ var CHECKS=[
  ["playtest","Press Playtest and walk your world"],
  ["talked","Talk to a person in playtest"],
  ["gathered","Gather an item in playtest"],
+ ["storage","Open your bag (I) and a chest, crate or fridge in playtest — move an item between them"],
+ ["journal","Open the quest journal (Q) and pin a quest to track it"],
  ["completed","Complete a quest in playtest"],
  ["saved","Save the project file"],
  ["exported","Export the standalone game file"]
@@ -1023,6 +1150,11 @@ function setMode(m){mode=m;
 
 /* ---------- editor state ---------- */
 var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,inspected=null,undoStack=[];
+/* When set, map clicks/drags edit the selected person's movement
+   (drag a wander area, or click path waypoints) instead of painting. */
+var npcMapMode=null,areaDrag=null,npcPlaceHandler=null;
+function cancelNpcPlace(){if(npcPlaceHandler){edCanvas.removeEventListener("pointerdown",npcPlaceHandler,true);npcPlaceHandler=null}}
+function cancelNpcMapMode(){npcMapMode=null;areaDrag=null;cancelNpcPlace()}
 var edCanvas=$("editorCanvas"),edCtx=edCanvas.getContext("2d");edCtx.imageSmoothingEnabled=false;
 var customImages={};
 function customImg(ct){if(!customImages[ct.id]){var im=new Image();
@@ -1030,7 +1162,10 @@ function customImg(ct){if(!customImages[ct.id]){var im=new Image();
  customImages[ct.id]=im}return customImages[ct.id]}
 function tileAt(x,y){if(x<0||y<0||x>=project.mapW||y>=project.mapH)return 0;return project.tiles[y*project.mapW+x]}
 function isSolidTile(t){if(typeof t==="string"){var a=assetById(t);return a?!!a.solid:false}var d=tileDef(t);return d?d.solid:false}
-function objDisplayName(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?a.name:"Sprite thing"}return objDef(o.type).name}
+function objDisplayName(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?a.name:"Sprite thing"}
+ var d=objDef(o.type);return d.storage?(o.storeName||d.name):d.name}
+function isStorage(o){return o.type!=="custom"&&!!objDef(o.type).storage}
+function storeName(o){return o.storeName||objDef(o.type).name}
 function objIsSolid(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?!!a.solid:true}return !!objDef(o.type).solid}
 /* Spatial index so looking up a thing is O(1) even in a 512x512
    world with thousands of trees — editor, collisions and playtest
@@ -1102,6 +1237,8 @@ function drawObjectShape(g,o,x,y,s,t){
   case "gem":R(6,3,4,3,"#7ad0e8");R(4,6,8,3,"#4a90c2");R(6,9,4,4,"#2e6a9e");R(7,4,1,1,"#fff");break;
   case "collect":R(5,5,6,6,"#ffd97a");R(7,3,2,10,"#e8a33d");R(3,7,10,2,"#e8a33d");break;
   case "chest":R(2,5,12,10,"#a87c46");R(2,5,12,3,"#c49a5e");R(2,9,12,1,"#6b4525");R(7,8,2,4,"#f0c94e");break;
+  case "crate":R(2,4,12,12,"#b8895a");R(2,4,12,2,"#cfa06e");R(2,14,12,2,"#8a6236");R(2,4,2,12,"#8a6236");R(12,4,2,12,"#8a6236");R(4,7,8,2,"#a87c46");R(7,6,2,8,"#a87c46");break;
+  case "fridge":R(3,-2,10,18,"#d8d8de");R(3,-2,10,2,"#eef4f8");R(3,4,10,1,"#a5a5ad");R(11,0,1,3,"#6e6e7a");R(11,6,1,5,"#6e6e7a");R(5,1,2,2,"#e85a7a");R(8,8,2,2,"#7cc46a");break;
   case "sign":R(7,7,2,9,"#6b4525");R(1,0,14,9,"#a87c46");R(2,1,12,7,"#c49a5e");R(4,3,8,1,"#6b4525");R(5,5,6,1,"#6b4525");break;
   case "well":R(2,8,12,7,"#9d9688");R(4,10,8,3,"#2e4a5e");R(3,1,2,8,"#6b4525");R(11,1,2,8,"#6b4525");R(1,-3,14,4,"#b04a4a");break;
   case "lamp":R(7,5,2,11,"#3a3a42");R(4,-2,8,8,"#3a3a42");R(5,-1,6,6,(t&&isNight())?"#ffd97a":"#cfe4ee");break;
@@ -1270,12 +1407,86 @@ function drawEditor(){
   for(var gy=ty0;gy<=ty1+1;gy++){var py=Math.round((gy-camY)*cell)+.5;edCtx.moveTo(0,py);edCtx.lineTo(edCanvas.width,py)}
   edCtx.stroke();
  }
+ drawMoveOverlay(cell,camX,camY);
  if(inspected&&inView(inspected.x,inspected.y)){
   edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=3;
   edCtx.strokeRect((inspected.x-camX)*cell+1,(inspected.y-camY)*cell+1,cell-2,cell-2)}
  $("zoomLabel").textContent=Math.round(cell/22*100)+"%";
  $("mapInfo").innerHTML="Map <b>"+project.mapW+"×"+project.mapH+"</b> · "+fmtNum(project.mapW*project.mapH)+" tiles · "+project.objects.length+" things · "+project.npcs.length+" people";
  drawMinimap();
+}
+/* The selected person's movement, drawn on the map: dashed wander
+   area (or the stroll-around-home range), or their numbered path. */
+function drawMoveOverlay(cell,camX,camY){
+ var n=selNpc();if(!n)return;
+ var mv=npcMove(n);
+ function SX(tx){return(tx-camX)*cell}
+ function SY(ty){return(ty-camY)*cell}
+ function tag(text,x,y){
+  if(cell<8)return;
+  edCtx.font="bold 11px Trebuchet MS";edCtx.textAlign="left";
+  var w=edCtx.measureText(text).width+10;
+  if(y<18)y=18;
+  edCtx.fillStyle="rgba(10,19,13,0.85)";edCtx.beginPath();
+  if(edCtx.roundRect)edCtx.roundRect(x,y-16,w,16,4);else edCtx.rect(x,y-16,w,16);
+  edCtx.fill();edCtx.fillStyle="#ffd97a";edCtx.fillText(text,x+5,y-4.5);
+ }
+ function areaRect(r,label){
+  var x=SX(r.x0),y=SY(r.y0),w=(r.x1-r.x0)*cell,h=(r.y1-r.y0)*cell;
+  edCtx.fillStyle="rgba(255,217,122,0.16)";edCtx.fillRect(x,y,w,h);
+  edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=2;edCtx.setLineDash([6,4]);
+  edCtx.strokeRect(x+1,y+1,w-2,h-2);edCtx.setLineDash([]);
+  tag(label,x+2,y);
+ }
+ if(areaDrag&&npcMapMode&&npcMapMode.npcId===n.id){
+  var dx0=Math.min(areaDrag.x0,areaDrag.x1),dx1=Math.max(areaDrag.x0,areaDrag.x1);
+  var dy0=Math.min(areaDrag.y0,areaDrag.y1),dy1=Math.max(areaDrag.y0,areaDrag.y1);
+  areaRect({x0:dx0,y0:dy0,x1:dx1+1,y1:dy1+1},
+   n.name+" stays inside · "+(dx1-dx0+1)+"×"+(dy1-dy0+1)+" tiles");
+  return;
+ }
+ if(mv.mode==="wander"){
+  if(mv.area)areaRect({x0:mv.area.x0,y0:mv.area.y0,x1:mv.area.x1+1,y1:mv.area.y1+1},
+   n.name+"'s area — stays inside");
+  else areaRect({x0:n.x-1,y0:n.y-0.15,x1:n.x+2,y1:n.y+1.85},
+   n.name+" strolls around home");
+  return;
+ }
+ if(mv.mode!=="path"||!mv.path.length)return;
+ var pts=mv.path.map(function(p){return{x:SX(p.x+0.5),y:SY(p.y+0.5)}});
+ var home={x:SX(n.x+0.5),y:SY(n.y+0.5)};
+ edCtx.lineCap="round";edCtx.lineJoin="round";
+ /* home -> first point: where they set off from */
+ edCtx.strokeStyle="rgba(253,246,223,0.55)";edCtx.lineWidth=2;edCtx.setLineDash([3,5]);
+ edCtx.beginPath();edCtx.moveTo(home.x,home.y);edCtx.lineTo(pts[0].x,pts[0].y);edCtx.stroke();
+ /* loop closing leg */
+ if(mv.pathMode==="loop"&&pts.length>1){
+  edCtx.strokeStyle="rgba(255,217,122,0.65)";edCtx.setLineDash([6,5]);
+  edCtx.beginPath();edCtx.moveTo(pts[pts.length-1].x,pts[pts.length-1].y);
+  edCtx.lineTo(pts[0].x,pts[0].y);edCtx.stroke();
+ }
+ edCtx.setLineDash([]);
+ /* the path itself */
+ if(pts.length>1){
+  edCtx.strokeStyle="rgba(10,19,13,0.75)";edCtx.lineWidth=Math.max(4,cell*0.22);
+  edCtx.beginPath();edCtx.moveTo(pts[0].x,pts[0].y);
+  pts.slice(1).forEach(function(p){edCtx.lineTo(p.x,p.y)});edCtx.stroke();
+  edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=Math.max(2,cell*0.13);
+  edCtx.beginPath();edCtx.moveTo(pts[0].x,pts[0].y);
+  pts.slice(1).forEach(function(p){edCtx.lineTo(p.x,p.y)});edCtx.stroke();
+ }
+ /* numbered waypoints */
+ var rad=Math.max(7,cell*0.34);
+ pts.forEach(function(p,i){
+  edCtx.beginPath();edCtx.arc(p.x,p.y,rad,0,Math.PI*2);
+  edCtx.fillStyle="#ffd97a";edCtx.fill();
+  edCtx.lineWidth=2;edCtx.strokeStyle="#2b1a05";edCtx.stroke();
+  edCtx.fillStyle="#2b1a05";edCtx.textAlign="center";
+  edCtx.font="bold "+Math.max(9,rad*1.05)+"px Trebuchet MS";
+  edCtx.fillText(String(i+1),p.x,p.y+rad*0.38);
+ });
+ tag(n.name+"'s path · "+(mv.pathMode==="loop"?"loops round":"back & forth"),
+  pts[0].x-rad,SY(mv.path[0].y)-rad*0.4);
 }
 function assetsByFolder(kind){
  var groups=[];
@@ -1378,7 +1589,9 @@ function applyTool(cell,first){
    markTest("sprite");
   }else{
    var d=objDef(selObject);
-   project.objects.push({id:uid("o"),type:selObject,assetId:"",x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""});
+   var no={id:uid("o"),type:selObject,assetId:"",x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};
+   if(d.storage){no.storeName=d.name;no.storeSize=d.slots||12;no.contents=[]}
+   project.objects.push(no);
   }
   markTest("placed");minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
@@ -1429,10 +1642,23 @@ edCanvas.addEventListener("wheel",function(ev){
 edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
  try{edCanvas.setPointerCapture(ev.pointerId)}catch(e){}
  edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
- if(Object.keys(edPointers).length===2){painting=false;panning=null;pinchDist=pointerDist();return}
+ if(Object.keys(edPointers).length===2){painting=false;panning=null;areaDrag=null;pinchDist=pointerDist();return}
  if(tool==="pan"||ev.button===1||ev.button===2||spaceDown){
   panning={x:ev.clientX,y:ev.clientY,camX:edCamX,camY:edCamY};
   edCanvas.style.cursor="grabbing";return}
+ if(npcMapMode&&ev.button===0){
+  var mn=project.npcs.filter(function(q){return q.id===npcMapMode.npcId})[0];
+  if(!mn)npcMapMode=null;
+  else if(npcMapMode.kind==="area"){
+   var c0=cellFromEvent(ev);areaDrag={x0:c0.x,y0:c0.y,x1:c0.x,y1:c0.y};drawEditor();return}
+  else{
+   var c1=cellFromEvent(ev),mv1=npcMove(mn),last=mv1.path[mv1.path.length-1];
+   if(last&&last.x===c1.x&&last.y===c1.y)toast("That point is already on the path");
+   else if(mv1.path.length>=200)toast("That's 200 points — plenty for one path!");
+   else{mv1.path.push({x:c1.x,y:c1.y});collectNpcForm(mn);renderNpcs();drawEditor();autosave();
+    toast("Point "+mv1.path.length+" added — keep clicking, then ✓ Done")}
+   return}
+ }
  pushUndo();painting=true;paintMoved=false;applyTool(cellFromEvent(ev),true)});
 edCanvas.addEventListener("pointermove",function(ev){
  if(edPointers[ev.pointerId])edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
@@ -1446,16 +1672,29 @@ edCanvas.addEventListener("pointermove",function(ev){
   edCamY=panning.camY-(ev.clientY-panning.y)*scale/edCell;
   clampEdCam();drawEditor();return}
  if(!project)return;
- var c=cellFromEvent(ev);var o=objAtCell(c.x,c.y);
+ var c=cellFromEvent(ev);
+ if(areaDrag){areaDrag.x1=c.x;areaDrag.y1=c.y;drawEditor()}
+ var o=objAtCell(c.x,c.y);
  var npc=project.npcs.filter(function(n){return n.x===c.x&&n.y===c.y})[0];
  var td=tileDef(tileAt(c.x,c.y));
- $("cellInfo").innerHTML=c.outside?"Outside the world — grow it in Project → World size":
+ $("cellInfo").innerHTML=npcMapMode?
+  (npcMapMode.kind==="area"?"Drag a rectangle — they must stay inside it":"Click tiles in order to lay the path")+" · tile <b>"+c.x+", "+c.y+"</b>":
+  c.outside?"Outside the world — grow it in Project → World size":
   "Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))));
  if(painting&&(tool==="paint"||tool==="erase")){paintMoved=true;applyTool(c,false)}
 });
 function endPaint(){if(painting){painting=false;autosave();updateBudget()}}
 function endPointer(ev){
  delete edPointers[ev.pointerId];
+ if(areaDrag&&ev.type==="pointerup"&&npcMapMode){
+  var mn2=project.npcs.filter(function(q){return q.id===npcMapMode.npcId})[0];
+  var r={x0:Math.min(areaDrag.x0,areaDrag.x1),y0:Math.min(areaDrag.y0,areaDrag.y1),
+   x1:Math.max(areaDrag.x0,areaDrag.x1),y1:Math.max(areaDrag.y0,areaDrag.y1)};
+  areaDrag=null;npcMapMode=null;
+  if(mn2){collectNpcForm(mn2);var mv2=npcMove(mn2);mv2.mode="wander";mv2.area=r;mn2.wander=true;
+   toast(mn2.name+" will stay inside that "+(r.x1-r.x0+1)+"×"+(r.y1-r.y0+1)+" area — Playtest to watch")}
+  renderNpcs();drawEditor();autosave();
+ }else if(areaDrag){areaDrag=null;drawEditor()}
  if(Object.keys(edPointers).length<2)pinchDist=0;
  if(panning){panning=null;edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}
  endPaint();
@@ -1464,7 +1703,9 @@ edCanvas.addEventListener("pointerup",endPointer);edCanvas.addEventListener("poi
 window.addEventListener("resize",function(){if(mode==="editor")drawEditor();if(mode==="play")fitPlay()});
 document.addEventListener("keydown",function(ev){
  if(mode!=="editor"||isTyping(ev))return;
- if(ev.code==="Space"){spaceDown=true;edCanvas.style.cursor="grab";ev.preventDefault()}
+ if(ev.code==="Escape"&&npcMapMode){npcMapMode=null;areaDrag=null;renderNpcs();drawEditor();toast("Movement editing finished")}
+ else if(ev.code==="Enter"&&npcMapMode&&npcMapMode.kind==="path"){npcMapMode=null;renderNpcs();drawEditor();autosave();toast("Path set — Playtest to watch them walk it")}
+ else if(ev.code==="Space"){spaceDown=true;edCanvas.style.cursor="grab";ev.preventDefault()}
  else if(ev.code==="Equal"||ev.code==="NumpadAdd")zoomEditor(1.35);
  else if(ev.code==="Minus"||ev.code==="NumpadSubtract")zoomEditor(1/1.35);
  else if(ev.code==="Digit0"){fitEditorView();drawEditor()}
@@ -1477,14 +1718,57 @@ function showInspector(x,y){
  var o=objAtCell(x,y);
  if(!o){$("inspectorText").textContent="Tile "+x+", "+y+" — paint it, or place a thing on it. Inspect a placed thing to edit what it says and gives.";
   $("inspectorFields").classList.add("hidden");return}
- $("inspectorText").innerHTML="<b>"+esc(objDisplayName(o))+"</b> at "+x+", "+y;
+ $("inspectorText").innerHTML="<b>"+esc(objDisplayName(o))+"</b> at "+x+", "+y+
+  (isStorage(o)?" · storage, "+(o.storeSize||12)+" slots":"");
  $("inspectorFields").classList.remove("hidden");
  $("inspLabel").value=o.label||"";$("inspYield").value=o.yieldItem||"";
  $("inspAmount").value=o.amount||0;$("inspText").value=o.text||"";
+ $("inspNormal").classList.toggle("hidden",isStorage(o));
+ $("inspStorage").classList.toggle("hidden",!isStorage(o));
+ if(isStorage(o)){
+  $("inspStoreName").value=o.storeName||objDef(o.type).name;
+  $("inspStoreSize").value=o.storeSize||12;
+  $("inspStoreCoins").value=o.amount||0;
+  $("inspContentItem").innerHTML=questItemOptions("");
+  renderInspectorContents(o);
+ }
 }
+function renderInspectorContents(o){
+ var el=$("inspContents");
+ if(!o.contents||!o.contents.length){
+  el.innerHTML='<p class="hint" style="margin:2px 0">Empty — players find only the coins, then store their own things.</p>';return}
+ el.innerHTML="";
+ o.contents.forEach(function(c,i){
+  var row=document.createElement("div");row.className="row";
+  row.style.cssText="align-items:center;margin:4px 0";
+  row.innerHTML="<span style='flex:2'><b>"+esc(c.item)+"</b> ×"+c.count+"</span>";
+  var del=document.createElement("button");del.className="btn small danger";del.textContent="✕";
+  del.setAttribute("aria-label","Remove "+c.item+" from starting contents");
+  del.onclick=function(){o.contents.splice(i,1);renderInspectorContents(o);autosave()};
+  row.appendChild(del);el.appendChild(row);
+ });
+}
+$("inspContentAdd").onclick=function(){
+ if(!inspected||inspected.tileOnly||!isStorage(inspected))return;
+ var item=$("inspContentItem").value;
+ var count=Math.max(1,Math.min(99,parseInt($("inspContentCount").value,10)||1));
+ inspected.contents=inspected.contents||[];
+ var found=null;
+ inspected.contents.forEach(function(c){if(c.item===item)found=c});
+ if(found)found.count=Math.min(99,found.count+count);
+ else inspected.contents.push({item:item,count:count});
+ renderInspectorContents(inspected);autosave();
+ toast(storeName(inspected)+" will start with "+item+" ×"+(found?found.count:count))};
 $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
- inspected.label=$("inspLabel").value;inspected.yieldItem=$("inspYield").value.trim();
- inspected.amount=Math.max(0,parseInt($("inspAmount").value,10)||0);inspected.text=$("inspText").value;
+ if(isStorage(inspected)){
+  inspected.storeName=$("inspStoreName").value.trim()||objDef(inspected.type).name;
+  inspected.storeSize=Math.max(1,Math.min(36,parseInt($("inspStoreSize").value,10)||12));
+  inspected.amount=Math.max(0,parseInt($("inspStoreCoins").value,10)||0);
+  showInspector(inspected.x,inspected.y);
+ }else{
+  inspected.label=$("inspLabel").value;inspected.yieldItem=$("inspYield").value.trim();
+  inspected.amount=Math.max(0,parseInt($("inspAmount").value,10)||0);inspected.text=$("inspText").value;
+ }
  autosave();toast("Updated "+objDisplayName(inspected))};
 $("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;pushUndo();
  project.objects=project.objects.filter(function(o){return o!==inspected});inspected=null;
@@ -1500,8 +1784,8 @@ function renderNpcs(){
   var qc=n.quests.filter(function(q){return q.enabled}).length;
   var qsum=qc?qc+" quest"+(qc>1?"s":"")+(qc>1?(n.questOrder?" in order":" any order"):""):"no quests";
   if(n.generated&&n.generated.enabled)qsum+=" · +generated";
-  b.innerHTML='<span class="dot" style="background:'+esc(n.color)+'"></span><span><b>'+esc(n.name)+'</b><small>'+esc(n.role||"Villager")+" · tile "+n.x+", "+n.y+" · "+esc(qsum)+"</small></span>";
-  b.onclick=function(){selNpcId=n.id;renderNpcs();drawEditor()};list.appendChild(b);
+  b.innerHTML='<span class="dot" style="background:'+esc(n.color)+'"></span><span><b>'+esc(n.name)+'</b><small>'+esc(n.role||"Villager")+" · tile "+n.x+", "+n.y+" · "+esc(moveSummary(n))+" · "+esc(qsum)+"</small></span>";
+  b.onclick=function(){cancelNpcMapMode();selNpcId=n.id;renderNpcs();drawEditor()};list.appendChild(b);
  });
  var ed=$("npcEditor"),n=selNpc();
  if(!n){ed.innerHTML="";return}
@@ -1511,8 +1795,8 @@ function renderNpcs(){
   '<div><label class="f">Colour</label><select id="npcColor">'+NPC_COLORS.map(function(c){return '<option value="'+c+'"'+(n.color===c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div></div>"+
   '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
   '<label class="f">Greeting dialogue</label><textarea id="npcDialogue">'+esc(n.dialogue||"")+"</textarea>"+
-  '<div class="row" style="margin-top:8px"><button class="btn small" id="npcPlace">📍 Move: click map</button>'+
-  '<button class="btn small" id="npcWander">Wanders: '+(n.wander?"yes":"no")+"</button></div>"+
+  '<div class="btnrow"><button class="btn small" id="npcPlace">📍 Move: click map</button></div>'+
+  movementHtml(n)+
   '<h4>Quests</h4>'+
   '<p class="hint">Give '+esc(n.name)+' as many quests as you like, in a list. Like Marta: first “Marta\'s Wheat”, then — once that\'s resolved — another pops up later, and so on.</p>'+
   '<label class="checkline"><input type="checkbox" id="qOrder"'+(n.questOrder?" checked":"")+'><span><b>Keep quests in order</b><small>Checked: each quest unlocks only after the one above it is resolved (plus its “pops up” delay), so they can never be done out of order. Unchecked: every quest is offered at once and the player picks any order.</small></span></label>'+
@@ -1536,12 +1820,47 @@ function renderNpcs(){
  function refreshGenPreview(){$("genPreview").textContent=genPreviewText($("npcName").value.trim()||n.name,$("npcRole").value)}
  $("npcRole").addEventListener("input",refreshGenPreview);
  $("npcName").addEventListener("input",refreshGenPreview);
- $("npcPlace").onclick=function(){collectNpcForm(n);toast("Click a tile on the map to move "+n.name);
-  var once=function(ev){edCanvas.removeEventListener("pointerdown",once,true);
+ $("npcPlace").onclick=function(){collectNpcForm(n);npcMapMode=null;areaDrag=null;cancelNpcPlace();
+  toast("Click a tile on the map to move "+n.name);
+  npcPlaceHandler=function(ev){cancelNpcPlace();
    var c=cellFromEvent(ev);n.x=c.x;n.y=c.y;ev.preventDefault();ev.stopPropagation();
    renderNpcs();drawEditor();autosave();toast(n.name+" moved to "+c.x+", "+c.y)};
-  edCanvas.addEventListener("pointerdown",once,true)};
- $("npcWander").onclick=function(){collectNpcForm(n);n.wander=!n.wander;renderNpcs();autosave()};
+  edCanvas.addEventListener("pointerdown",npcPlaceHandler,true)};
+ document.querySelectorAll("#npcEditor .moveopt[data-move]").forEach(function(b){
+  b.onclick=function(){collectNpcForm(n);var mv=npcMove(n);
+   mv.mode=b.getAttribute("data-move");n.wander=mv.mode!=="stay";
+   npcMapMode=null;areaDrag=null;renderNpcs();drawEditor();autosave();
+   toast(mv.mode==="stay"?n.name+" will stay put":
+    mv.mode==="wander"?n.name+" will wander "+(mv.area?"inside their dashed area":"around home — or drag an area to fence them in"):
+    n.name+" will walk "+(mv.path.length?"their "+mv.path.length+"-point path":"a path — click waypoints on the map"))}});
+ var areaBtn=$("npcAreaBtn");
+ if(areaBtn)areaBtn.onclick=function(){collectNpcForm(n);
+  if(npcMapMode&&npcMapMode.kind==="area"){npcMapMode=null;areaDrag=null;renderNpcs();drawEditor();return}
+  cancelNpcPlace();npcMapMode={kind:"area",npcId:n.id};renderNpcs();drawEditor();
+  toast("Drag a rectangle on the map — "+n.name+" must stay inside it")};
+ var areaClear=$("npcAreaClear");
+ if(areaClear)areaClear.onclick=function(){collectNpcForm(n);npcMove(n).area=null;
+  npcMapMode=null;renderNpcs();drawEditor();autosave();
+  toast(n.name+" will stroll around home again")};
+ var pathBtn=$("npcPathBtn");
+ if(pathBtn)pathBtn.onclick=function(){collectNpcForm(n);
+  if(npcMapMode&&npcMapMode.kind==="path"){npcMapMode=null;renderNpcs();drawEditor();autosave();
+   toast(npcMove(n).path.length?n.name+"'s path is set — Playtest to watch them walk it"
+    :"No points added — "+n.name+" will stand at home");return}
+  cancelNpcPlace();npcMapMode={kind:"path",npcId:n.id};renderNpcs();drawEditor();
+  toast("Click tiles on the map in order — each click adds a waypoint")};
+ var pathUndo=$("npcPathUndo");
+ if(pathUndo)pathUndo.onclick=function(){collectNpcForm(n);npcMove(n).path.pop();
+  renderNpcs();drawEditor();autosave()};
+ var pathClear=$("npcPathClear");
+ if(pathClear)pathClear.onclick=function(){collectNpcForm(n);npcMove(n).path=[];
+  npcMapMode=null;renderNpcs();drawEditor();autosave();toast("Path cleared")};
+ document.querySelectorAll("#npcEditor .moveopt[data-pathmode]").forEach(function(b){
+  b.onclick=function(){collectNpcForm(n);
+   npcMove(n).pathMode=b.getAttribute("data-pathmode");
+   renderNpcs();drawEditor();autosave()}});
+ var pauseSel=$("npcPathPause");
+ if(pauseSel)pauseSel.onchange=function(){collectNpcForm(n);autosave()};
  $("btnAddQuest").onclick=function(){collectNpcForm(n);
   n.quests.push(defaultQuest({title:"Quest "+(n.quests.length+1)+" for "+n.name,unlock:"nextMorning"}));
   renderNpcs();autosave();
@@ -1566,7 +1885,58 @@ function renderNpcs(){
   renderNpcs();drawEditor();autosave();updateBudget();
   var qc=n.quests.filter(function(q){return q.enabled}).length;
   toast("Saved "+n.name+" — "+qc+" quest"+(qc===1?"":"s")+(n.questOrder&&qc>1?" in order":"")+(n.generated.enabled?", then generated "+(n.role||"villager")+" quests forever":""))};
- $("npcDelete").onclick=function(){project.npcs=project.npcs.filter(function(q){return q!==n});selNpcId=null;renderNpcs();drawEditor();autosave()};
+ $("npcDelete").onclick=function(){cancelNpcMapMode();project.npcs=project.npcs.filter(function(q){return q!==n});selNpcId=null;renderNpcs();drawEditor();autosave()};
+}
+function movementHtml(n){
+ var mv=npcMove(n),armed=npcMapMode&&npcMapMode.npcId===n.id;
+ var h='<label class="f">Movement</label><div class="movegrid">'+
+  [["stay","Stay put","stands at home"],
+   ["wander","Wander an area","strolls, fenced in"],
+   ["path","Walk a path","follows your points"]]
+  .map(function(o){return '<button class="moveopt'+(mv.mode===o[0]?" active":"")+
+   '" data-move="'+o[0]+'">'+o[1]+"<small>"+o[2]+"</small></button>"}).join("")+"</div>";
+ if(mv.mode==="stay"){
+  h+='<p class="hint">'+esc(n.name)+' stands at their home tile and turns to face the hero when talked to. Use 📍 Move to put them somewhere else.</p>';
+ }else if(mv.mode==="wander"){
+  var homeOut=mv.area&&(n.x<mv.area.x0||n.x>mv.area.x1||n.y<mv.area.y0||n.y>mv.area.y1);
+  h+='<div class="questcard" style="margin-top:0">'+
+   (mv.area?
+    '<p class="hint" style="margin-top:0">Fenced into the dashed area on the map — tiles '+
+     mv.area.x0+", "+mv.area.y0+" → "+mv.area.x1+", "+mv.area.y1+" ("+
+     (mv.area.x1-mv.area.x0+1)+"×"+(mv.area.y1-mv.area.y0+1)+
+     "). "+esc(n.name)+" will never leave it.</p>"+
+     (homeOut?'<p class="hint">⚠ Their home tile is outside the area — they will head inside when the game starts. 📍 Move them in, or drag a bigger area.</p>':"")
+    :'<p class="hint" style="margin-top:0">Strolling around their home tile. Drag a rectangle on the map to fence '+
+     esc(n.name)+' into one area instead — a garden, a shop floor, a whole field.</p>')+
+   '<div class="btnrow"><button class="btn small'+(armed&&npcMapMode.kind==="area"?" active":"")+
+   '" id="npcAreaBtn">'+(armed&&npcMapMode.kind==="area"?"✕ Cancel — or drag on the map":"▦ Drag their area on the map")+"</button>"+
+   (mv.area?'<button class="btn small" id="npcAreaClear">Around home instead</button>':"")+
+   "</div></div>";
+ }else{
+  h+='<div class="questcard" style="margin-top:0">'+
+   (mv.path.length?
+    '<p class="hint" style="margin-top:0">'+mv.path.length+" waypoint"+(mv.path.length===1?"":"s")+
+     " — "+esc(n.name)+" walks them in order"+
+     (mv.path.length===1?". Add at least one more for a proper patrol.":
+      mv.pathMode==="loop"?", then loops back to point 1.":
+      ", then turns around and walks back.")+
+     " They pause for the hero and for conversations.</p>"
+    :'<p class="hint" style="margin-top:0">No points yet — '+esc(n.name)+
+     ' will just stand at home. Click waypoints on the map in the order they should walk them: home → 1 → 2 → 3…</p>')+
+   '<div class="btnrow"><button class="btn small'+(armed&&npcMapMode.kind==="path"?" active":"")+
+   '" id="npcPathBtn">'+(armed&&npcMapMode.kind==="path"?"✓ Done adding points":"🛤 Click waypoints on the map")+"</button>"+
+   (mv.path.length?'<button class="btn small" id="npcPathUndo">↩ Remove last point</button>'+
+    '<button class="btn small danger" id="npcPathClear">Clear path</button>':"")+"</div>"+
+   '<label class="f">At the end of the path</label><div class="movegrid two">'+
+   '<button class="moveopt'+(mv.pathMode==="loop"?" active":"")+'" data-pathmode="loop">↻ Loop round<small>last point → first</small></button>'+
+   '<button class="moveopt'+(mv.pathMode==="pingpong"?" active":"")+'" data-pathmode="pingpong">↔ Back &amp; forth<small>turn around, retrace</small></button></div>'+
+   '<label class="f">Pause at each point</label><select id="npcPathPause">'+
+   [[0,"No pause — keep walking"],[1,"1 second"],[2,"2 seconds"],[4,"4 seconds"],[8,"8 seconds"]]
+    .map(function(o){return '<option value="'+o[0]+'"'+(mv.pathPause===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+
+   "</select>"+
+   '<p class="hint">Keep points on open ground and through doorways. If a point gets blocked, they slide around what they can and skip it rather than getting stuck forever.</p></div>';
+ }
+ return h;
 }
 function questItemOptions(selected){
  var itemNames={};project.items.forEach(function(i){itemNames[i.name]=1});
@@ -1613,6 +1983,8 @@ function collectNpcForm(n){
  n.color=$("npcColor").value;n.dialogue=$("npcDialogue").value;
  n.spriteId=$("npcSprite")?$("npcSprite").value:"";
  if(n.spriteId)markTest("sprite");
+ var pp=$("npcPathPause");if(pp)npcMove(n).pathPause=parseFloat(pp.value)||0;
+ n.wander=npcMove(n).mode!=="stay";
  n.questOrder=$("qOrder").checked;
  n.generated={enabled:$("qGenEnabled").checked,delay:$("qGenDelay").value};
  var cards=document.querySelectorAll("#npcEditor .questcard[data-qid]"),quests=[];
@@ -1634,10 +2006,12 @@ function collectNpcForm(n){
 $("btnAddNpc").onclick=function(){
  var n={id:uid("n"),name:"New neighbour",role:"Villager",x:project.spawn.x+2,y:project.spawn.y,
   color:NPC_COLORS[project.npcs.length%NPC_COLORS.length],wander:true,
+  move:{mode:"wander",area:null,path:[],pathMode:"loop",pathPause:1},
   dialogue:"Hello! Lovely day in our little world, isn't it?",
   questOrder:true,generated:{enabled:false,delay:"nextMorning"},
   quests:[defaultQuest({enabled:false,title:"A small favour",item:"Wheat",count:3,reward:25,unlock:"immediate",
    offer:"Could you gather a few things for me?",progress:"Still gathering? Thank you kindly.",done:"You did it! Here is your reward."})]};
+ cancelNpcMapMode();
  project.npcs.push(n);selNpcId=n.id;markTest("person");renderNpcs();drawEditor();autosave();toast("Person added — name them, write their lines, place them on the map")};
 
 /* ---------- items ---------- */
@@ -1660,6 +2034,20 @@ function renderItems(){
   sel.innerHTML=spriteOptions("item",it.spriteId,"No icon");
   sel.onchange=function(){it.spriteId=sel.value;if(sel.value)markTest("sprite");renderItems();autosave()};
   d.appendChild(sel);
+  var useRow=document.createElement("div");useRow.className="row";useRow.style.flex="1 1 100%";
+  var useCoins=document.createElement("input");useCoins.type="number";useCoins.min="0";useCoins.max="9999";
+  useCoins.value=it.useCoins||0;useCoins.title="Coins gained when used (0 = not usable for coins)";
+  useCoins.setAttribute("aria-label","Coins gained when "+it.name+" is used");
+  var useText=document.createElement("input");useText.type="text";useText.value=it.useText||"";
+  useText.placeholder="When used, show this message…";useText.style.flex="2";
+  useText.setAttribute("aria-label","Message shown when "+it.name+" is used");
+  useCoins.onchange=function(){it.useCoins=Math.max(0,Math.min(9999,parseInt(useCoins.value,10)||0));autosave();
+   toast(it.useCoins?it.name+" now gives "+it.useCoins+" coins when used":it.name+" gives no coins when used")};
+  useText.onchange=function(){it.useText=useText.value.trim();autosave()};
+  var useLab=document.createElement("span");useLab.className="hint";useLab.style.alignSelf="center";
+  useLab.textContent="When used: +coins";
+  useRow.appendChild(useLab);useRow.appendChild(useCoins);useRow.appendChild(useText);
+  d.appendChild(useRow);
   el.appendChild(d);
  });
  var ns=$("newItemSprite");
@@ -1667,7 +2055,7 @@ function renderItems(){
 }
 $("btnAddItem").onclick=function(){var name=$("newItemName").value.trim();if(!name){toast("Give the item a name first");return}
  var sprId=$("newItemSprite")?$("newItemSprite").value:"";
- project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId});
+ project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId,useCoins:0,useText:""});
  if(sprId)markTest("sprite");
  $("newItemName").value="";$("newItemDesc").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" — set a thing to give it via Inspect")};
 
@@ -1679,6 +2067,7 @@ function syncSettings(){
  $("setPlace").value=project.place||project.name;$("setView").value=project.view;
  $("setCart").value=project.cartridge;$("setHour").value=project.startHour;
  $("setPaletteMode").value=project.paletteMode||"pc";
+ if(document.activeElement!==$("setBagSize"))$("setBagSize").value=project.bagSize||12;
  var tilesTotal=project.mapW*project.mapH;
  $("mapSizeInfo").innerHTML="Now <b>"+project.mapW+"×"+project.mapH+"</b> · "+fmtNum(tilesTotal)+" tiles"+
   (tilesTotal>=262144?" — a truly massive world. Save project files regularly; browser autosave may not hold it.":"");
@@ -1688,6 +2077,10 @@ function syncSettings(){
  hs.innerHTML=spriteOptions("character",project.heroSpriteId,"Built-in hero");
  hs.value=project.heroSpriteId||"";
 }
+$("setBagSize").addEventListener("change",function(){
+ project.bagSize=Math.max(4,Math.min(36,parseInt(this.value,10)||12));
+ this.value=project.bagSize;autosave();
+ toast("Player bag: "+project.bagSize+" slots (first "+Math.min(9,project.bagSize)+" are the hotbar)")});
 $("heroSpriteSelect").addEventListener("change",function(){
  project.heroSpriteId=this.value;if(this.value)markTest("sprite");autosave();
  toast(this.value?"Hero sprite set — Playtest to see yourself":"Built-in hero restored")});
@@ -1745,7 +2138,18 @@ function resizeMap(newW,newH,offX,offY){
  var cropped=before-project.objects.length;
  project.npcs.forEach(function(n){
   n.x=Math.max(0,Math.min(newW-1,n.x+offX));
-  n.y=Math.max(0,Math.min(newH-1,n.y+offY))});
+  n.y=Math.max(0,Math.min(newH-1,n.y+offY));
+  var mv=npcMove(n);
+  if(mv.area){
+   mv.area.x0=Math.max(0,Math.min(newW-1,mv.area.x0+offX));
+   mv.area.x1=Math.max(0,Math.min(newW-1,mv.area.x1+offX));
+   mv.area.y0=Math.max(0,Math.min(newH-1,mv.area.y0+offY));
+   mv.area.y1=Math.max(0,Math.min(newH-1,mv.area.y1+offY));
+  }
+  mv.path.forEach(function(pt){
+   pt.x=Math.max(0,Math.min(newW-1,pt.x+offX));
+   pt.y=Math.max(0,Math.min(newH-1,pt.y+offY))});
+ });
  project.spawn={x:Math.max(0,Math.min(newW-1,project.spawn.x+offX)),
   y:Math.max(0,Math.min(newH-1,project.spawn.y+offY))};
  inspected=null;invalidateObjIndex();minimapDirty=true;
@@ -1833,6 +2237,7 @@ function exportGame(){
  normalizeProject(project);
  var clone=document.documentElement.cloneNode(true);
  var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
+ var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
  var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
  var foot=clone.querySelector("#siteFoot");if(foot)foot.classList.add("hidden");
  var script=clone.querySelector("#appScript");
@@ -1847,6 +2252,7 @@ function exportGame(){
 function downloadStudio(){
  var clone=document.documentElement.cloneNode(true);
  var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
+ var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
  var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
  var modal=clone.querySelector("#newModal");if(modal)modal.classList.remove("open");
  var header=clone.querySelector("header");if(header)header.removeAttribute("style");
@@ -1962,21 +2368,95 @@ function sfx(n){if(n==="talk")blip(660,.07);else if(n==="advance")blip(880,.05);
 function dirFromVector(mx,my){if(!mx&&!my)return null;var v=my<0?"up":my>0?"down":"",h=mx<0?"left":mx>0?"right":"";return v&&h?v+"-"+h:(v||h)}
 function dirVector(d){return[d.indexOf("left")>=0?-1:d.indexOf("right")>=0?1:0,d.indexOf("up")===0?-1:d.indexOf("down")===0?1:0]}
 
+/* ---------- inventory: bag, hotbar, storage ----------
+   One slotted inventory everywhere, Minecraft/Stardew style: the
+   bag (first 9 slots are the hotbar), and every placed chest, crate
+   and fridge keeps its own slots for the session, stocked from the
+   designer's starting contents. Stacks merge up to 99. */
+var STACK_MAX=99;
+function emptySlots(n){var a=[];for(var i=0;i<n;i++)a.push(null);return a}
+function slotsCount(slots,item){var t=0;
+ slots.forEach(function(sl){if(sl&&sl.item===item)t+=sl.count});return t}
+function slotsAdd(slots,item,count){
+ var left=count,i,sl,take;
+ for(i=0;i<slots.length&&left>0;i++){sl=slots[i];
+  if(sl&&sl.item===item&&sl.count<STACK_MAX){
+   take=Math.min(STACK_MAX-sl.count,left);sl.count+=take;left-=take}}
+ for(i=0;i<slots.length&&left>0;i++){
+  if(!slots[i]){take=Math.min(STACK_MAX,left);
+   slots[i]={item:item,count:take};left-=take}}
+ return count-left;
+}
+function slotsRemove(slots,item,count){
+ var left=count;
+ for(var i=0;i<slots.length&&left>0;i++){var sl=slots[i];
+  if(sl&&sl.item===item){var take=Math.min(sl.count,left);
+   sl.count-=take;left-=take;if(sl.count<=0)slots[i]=null}}
+ return count-left;
+}
+function quickMoveStack(from,idx,to){
+ var sl=from[idx];if(!sl)return 0;
+ var added=slotsAdd(to,sl.item,sl.count);
+ sl.count-=added;if(sl.count<=0)from[idx]=null;
+ return added;
+}
+function moveAllStacks(from,to){
+ var moved=0;
+ for(var i=0;i<from.length;i++)if(from[i])moved+=quickMoveStack(from,i,to);
+ return moved;
+}
+function itemDef(name){
+ var found=null;
+ (project.items||[]).forEach(function(it){if(it.name===name)found=it});
+ return found;
+}
+function itemUsable(name){var d=itemDef(name);return !!(d&&(d.useCoins||d.useText))}
+function invCount(item){return play?slotsCount(play.bag,item):0}
+function applyUse(name){
+ var d=itemDef(name);
+ if(!d||(!d.useCoins&&!d.useText))return false;
+ if(d.useCoins)play.coins+=d.useCoins;
+ toast((d.useText||("Used "+name))+(d.useCoins?"  +"+d.useCoins+" coins":""));
+ sfx(d.useCoins?"coin":"advance");updateTracker();
+ return true;
+}
+function useHotbar(){
+ if(!play||play.dlg||play.ui||play.sleeping)return;
+ var sl=play.bag[play.hotSel];
+ if(!sl)return;
+ if(applyUse(sl.item)){
+  sl.count--;if(sl.count<=0)play.bag[play.hotSel]=null;
+  updateTracker();
+ }else{
+  var d=itemDef(sl.item);
+  toast(sl.item+(d&&d.desc?" — "+d.desc:""));
+ }
+}
+
 function startPlay(){
  stopPlay();
  normalizeProject(project);
  play={x:(project.spawn.x+0.5)*TILE,y:(project.spawn.y+0.85)*TILE,dir:"down",moving:false,walkT:0,
-  camX:0,camY:0,hour:project.startHour||9,day:1,coins:0,inventory:{},quests:{},gen:{},
+  camX:0,camY:0,hour:project.startHour||9,day:1,coins:0,quests:{},gen:{},
+  bag:emptySlots(project.bagSize||12),storage:{},ui:null,held:null,hotSel:0,
+  pinned:null,trackerCollapsed:false,doneLog:[],journalTab:"active",
   waitingSeen:{},announced:{},lastMinute:-1,
   taken:{},opened:{},appleDay:{},particles:[],dlg:null,sleeping:false,view:project.view||"gba",
-  npcs:project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null}})};
+  npcs:project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}})};
+ project.objects.forEach(function(o){
+  if(!isStorage(o))return;
+  var slots=emptySlots(o.storeSize||12);
+  (o.contents||[]).forEach(function(c){slotsAdd(slots,c.item,c.count)});
+  play.storage[o.id]=slots;
+ });
  setMode("play");markTest("playtest");
  $("playTitle").textContent="▶ "+project.name;
  setPlayView(play.view);updateTracker();updateClock();showPlace(project.place||project.name,project.author?"by "+project.author:"a Tilehearth game");
  lastTs=0;rafId=requestAnimationFrame(playFrame);
 }
 function stopPlay(){if(rafId)cancelAnimationFrame(rafId);rafId=null;play=null;keys={};touchKeys={};touchCount={};
- $("dialogue").style.display="none";$("prompt").style.display="none"}
+ $("dialogue").style.display="none";$("prompt").style.display="none";
+ $("panel").classList.remove("open")}
 $("btnRestartPlay").onclick=function(){startPlay();toast("Playtest restarted from the hero start")};
 function setPlayView(v){if(!VIEWS[v]||!play)return;play.view=v;canvas.width=VIEWS[v][0];canvas.height=VIEWS[v][1];
  ctx.imageSmoothingEnabled=false;
@@ -2001,7 +2481,8 @@ var lastClock="";
 function updateClock(){if(!play)return;var h=Math.floor(play.hour),m=Math.floor((play.hour-h)*60);
  var hh=((h+11)%12)+1,txt=play.day+"|"+hh+":"+m+"|"+phaseName(play.hour);
  if(txt===lastClock)return;lastClock=txt;
- $("clock").innerHTML="<b style='color:#ffd97a'>"+(isNight()?"☾":"☀")+" "+phaseName(play.hour)+"</b><br>Day "+play.day+" · "+hh+":"+(m<10?"0":"")+m+(h<12?" AM":" PM")}
+ $("clock").innerHTML="<b>"+(isNight()?"☾":"☀")+"</b> Day "+play.day+" · "+hh+":"+(m<10?"0":"")+m+(h<12?" AM":" PM");
+ $("clock").title=phaseName(play.hour)}
 /* quest availability: done / active / available / waiting (previous
    resolved, delay not yet up) / locked (previous not resolved yet) */
 function absHour(){return (play.day-1)*24+play.hour}
@@ -2057,7 +2538,8 @@ function questEntries(n){
 function allQuestEntries(){var out=[];
  project.npcs.forEach(function(n){questEntries(n).forEach(function(e){out.push(e)})});
  return out}
-function entryCompletable(e){return e.status==="active"&&(play.inventory[e.q.item]||0)>=e.q.count}
+function entryCompletable(e){return e.status==="active"&&invCount(e.q.item)>=e.q.count}
+function questKey(e){return e.n.id+":"+e.q.id}
 function checkQuestPopups(){
  if(!play)return;var popped=[];
  allQuestEntries().forEach(function(e){
@@ -2076,23 +2558,89 @@ function onNewDay(){
   if(o.type==="wheat"||o.type==="herb")delete play.taken[o.id]});
  updateTracker();checkQuestPopups();
 }
+/* Minimal HUD, Minecraft/Stardew style: coins pill, one-line quest
+   tracker (tap to shrink to its icon), clock pill, hotbar. The full
+   picture lives in the bag (I) and quest journal (Q). */
+function trackerLine(){
+ var entries=allQuestEntries(),i,e;
+ function lineFor(e){
+  if(entryCompletable(e))return{icon:"★",text:"<b>"+esc(e.q.title)+"</b> — ready! See "+esc(e.n.name)};
+  if(e.status==="active"){
+   var more=entries.filter(function(x){return x.status==="active"&&x!==e}).length;
+   return{icon:"★",text:"<b>"+esc(e.q.title)+"</b> · "+esc(e.q.item)+" "+
+    Math.min(invCount(e.q.item),e.q.count)+"/"+e.q.count+(more?" · +"+more+" more":"")};
+  }
+  if(e.status==="available")return{icon:"!",text:"<b>"+esc(e.n.name)+"</b> has a quest — "+esc(e.q.title)};
+  if(e.status==="waiting")return{icon:"◷",text:"<b>"+esc(e.q.title)+"</b> · "+fmtAbsHour(e.until)};
+  return null;
+ }
+ if(play.pinned){
+  for(i=0;i<entries.length;i++){e=entries[i];
+   if(questKey(e)===play.pinned&&e.status!=="done"&&e.status!=="locked"){
+    var pl=lineFor(e);if(pl)return pl}}
+ }
+ var order=["active","available","waiting"];
+ /* completable first, then the rest in status order */
+ for(i=0;i<entries.length;i++)if(entryCompletable(entries[i]))return lineFor(entries[i]);
+ for(var s=0;s<order.length;s++)
+  for(i=0;i<entries.length;i++)
+   if(entries[i].status===order[s])return lineFor(entries[i]);
+ return null;
+}
 function updateTracker(){if(!play)return;
- var entries=allQuestEntries(),line=null,i,e;
- for(i=0;i<entries.length&&!line;i++){e=entries[i];
-  if(entryCompletable(e))line="<b>"+esc(e.q.title)+":</b> Bring the "+esc(e.q.item)+" back to "+esc(e.n.name)}
- for(i=0;i<entries.length&&!line;i++){e=entries[i];
-  if(e.status==="active"){var have=play.inventory[e.q.item]||0;
-   line="<b>"+esc(e.q.title)+":</b> Gather "+esc(e.q.item)+" — "+have+" / "+e.q.count}}
- for(i=0;i<entries.length&&!line;i++){e=entries[i];
-  if(e.status==="available")line="<b>Quest:</b> Talk to "+esc(e.n.name)+(e.n.role?" the "+esc(e.n.role):"")+" — "+esc(e.q.title)}
- for(i=0;i<entries.length&&!line;i++){e=entries[i];
-  if(e.status==="waiting")line="<b>"+esc(e.q.title)+"</b> pops up "+fmtAbsHour(e.until)+" — see "+esc(e.n.name)+" then"}
- for(i=entries.length-1;i>=0&&!line;i--){e=entries[i];
-  if(e.status==="done")line="<b>Quest complete:</b> "+esc(e.q.title)}
- if(!line)line="Explore "+esc(project.place||project.name);
- var inv=Object.keys(play.inventory).filter(function(k){return play.inventory[k]>0})
-  .map(function(k){return esc(k)+" "+play.inventory[k]}).join(" · ");
- $("tracker").innerHTML=line+"<br>Coins "+play.coins+(inv?" · "+inv:"")}
+ $("coinsN").textContent=play.coins;
+ var line=trackerLine(),tr=$("tracker");
+ if(!line){tr.style.display="none"}
+ else{
+  tr.style.display="block";
+  tr.innerHTML=play.trackerCollapsed?line.icon:line.icon+" "+line.text;
+  tr.title=play.trackerCollapsed?"Quest tracker — tap to expand":"Quest tracker — tap to shrink · Q for the journal";
+ }
+ renderHotbar();
+}
+$("tracker").onclick=function(){
+ if(!play)return;play.trackerCollapsed=!play.trackerCollapsed;updateTracker()};
+function itemColor(name){
+ var cols=["#f6e27a","#a8dc9a","#7ad0e8","#f2a7c3","#e8a33d","#bfe3ff","#cfe8c0","#ffd97a"];
+ var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+ return cols[h%cols.length];
+}
+function slotButton(stack,opts){
+ opts=opts||{};
+ var b=document.createElement("button");b.type="button";
+ b.className="slot"+(opts.sel?" sel":"");
+ if(opts.num!=null){var num=document.createElement("span");
+  num.className="num";num.textContent=opts.num;b.appendChild(num)}
+ if(stack){
+  var def=itemDef(stack.item),spr=def&&def.spriteId?assetById(def.spriteId):null;
+  if(spr){var c=document.createElement("canvas");c.width=32;c.height=32;
+   drawAssetImage(c.getContext("2d"),spr,0,0,0,32,32,false);b.appendChild(c)}
+  else{var ini=document.createElement("span");ini.className="ini";
+   ini.textContent=stack.item.charAt(0).toUpperCase();
+   ini.style.background=itemColor(stack.item);b.appendChild(ini)}
+  var nm=document.createElement("span");nm.className="nm";
+  nm.textContent=stack.item;b.appendChild(nm);
+  if(stack.count>1){var ct=document.createElement("span");
+   ct.className="cnt";ct.textContent=stack.count;b.appendChild(ct)}
+  b.title=stack.item+" ×"+stack.count+(def&&def.desc?" — "+def.desc:"")+
+   (itemUsable(stack.item)?" (usable)":"");
+  b.setAttribute("aria-label",b.title);
+ }else b.setAttribute("aria-label","Empty slot");
+ return b;
+}
+function renderHotbar(){
+ var bar=$("hotbar");if(!bar||!play)return;
+ bar.innerHTML="";
+ var n=Math.min(9,play.bag.length);
+ for(var i=0;i<n;i++)(function(i){
+  var b=slotButton(play.bag[i],{num:i+1,sel:i===play.hotSel});
+  b.onclick=function(){
+   if(play.ui||play.dlg)return;
+   if(play.hotSel===i)useHotbar();
+   else{play.hotSel=i;renderHotbar();sfx("advance")}};
+  bar.appendChild(b);
+ })(i);
+}
 var placeTimer=null;
 function showPlace(name,sub){var el=$("place");el.querySelector(".name").textContent=name;
  el.querySelector(".sub").textContent=sub||"";el.classList.add("show");
@@ -2138,8 +2686,11 @@ function acceptEntry(e){
 }
 function completeEntry(e,npc){
  var n=e.n,q=e.q;
- play.inventory[q.item]=(play.inventory[q.item]||0)-q.count;
+ slotsRemove(play.bag,q.item,q.count);
  play.coins+=q.reward||0;
+ play.doneLog.push({title:q.title,giver:n.name,item:q.item,count:q.count,
+  reward:q.reward||0,doneAt:absHour(),generated:!!e.gen});
+ if(play.pinned===questKey(e))play.pinned=null;
  if(e.gen){e.gen.st="done";e.gen.doneAt=absHour()}
  else play.quests[q.id]={st:"done",doneAt:absHour()};
  sfx("quest");sparkle(npc.x,npc.y-14,"#ffd97a");markTest("completed");
@@ -2174,7 +2725,7 @@ function talkNpc(npc){
  var waiting=entries.filter(function(e){return e.status==="waiting"});
  var lines=[];
  if(active.length){
-  var a=active[0],have=play.inventory[a.q.item]||0;
+  var a=active[0],have=invCount(a.q.item);
   var reminder=(a.q.progress||"Still gathering?")+" ("+have+" / "+a.q.count+" "+a.q.item+")";
   if(active.length>1)reminder+=" You're also helping with: "+
    active.slice(1).map(function(e){return e.q.title}).join(", ")+".";
@@ -2216,11 +2767,13 @@ function talkNpc(npc){
 function interactObject(o){
  var d=o.type==="custom"?{}:objDef(o.type);
  if(o.type==="bed"){sleepUntilMorning();return}
- if(o.type==="chest"){
-  if(!play.opened[o.id]){play.opened[o.id]=1;var amt=o.amount||15;play.coins+=amt;
+ if(isStorage(o)){
+  if(!play.opened[o.id]&&o.amount>0){
+   play.opened[o.id]=1;play.coins+=o.amount;
    sparkle(o.x*TILE+8,o.y*TILE+4,"#ffd97a");sfx("coin");updateTracker();
-   say([{who:"",text:"Opened the chest… found "+amt+" coins!"}])}
-  else say([{who:"",text:"The chest is empty, but the welcome still counts."}]);
+   say([{who:"",text:"Opened the "+storeName(o)+"… found "+o.amount+" coins inside!"}],
+    function(){openStorage(o)});
+  }else{play.opened[o.id]=1;openStorage(o)}
   return;
  }
  if(o.type==="custom"&&o.amount&&!o.yieldItem&&!o.text){
@@ -2230,17 +2783,22 @@ function interactObject(o){
   say([{who:"",text:"Found "+o.amount+" coins!"}]);return;
  }
  if(o.yieldItem){
-  if(d.repeat==="daily"){
-   if(play.appleDay[o.id]===play.day){say([{who:"",text:"No more ripe ones today — try again tomorrow."}]);return}
-   play.appleDay[o.id]=play.day;
-  }else{
-   if(play.taken[o.id])return;play.taken[o.id]=1;
+  if(d.repeat==="daily"&&play.appleDay[o.id]===play.day){
+   say([{who:"",text:"No more ripe ones today — try again tomorrow."}]);return}
+  if(d.repeat!=="daily"&&play.taken[o.id])return;
+  var amt2=o.amount||1;
+  var added=slotsAdd(play.bag,o.yieldItem,amt2);
+  if(!added){
+   say([{who:"",text:"Your bag is full! Stash something in a chest, crate or fridge first (I opens your bag)."}]);
+   return;
   }
-  var amt2=o.amount||1;play.inventory[o.yieldItem]=(play.inventory[o.yieldItem]||0)+amt2;
+  if(d.repeat==="daily")play.appleDay[o.id]=play.day;
+  else if(added>=amt2)play.taken[o.id]=1;
   sparkle(o.x*TILE+8,o.y*TILE+6,"#f6d96a");sfx("harvest");updateTracker();markTest("gathered");
-  var msg="Gathered "+o.yieldItem+" ×"+amt2+" (have "+play.inventory[o.yieldItem]+").";
+  var msg="Gathered "+o.yieldItem+" ×"+added+" (have "+invCount(o.yieldItem)+").";
+  if(added<amt2)msg+=" Your bag filled up — the rest stays here for later.";
   var ready=allQuestEntries().filter(function(e){
-   return e.status==="active"&&e.q.item===o.yieldItem&&play.inventory[o.yieldItem]>=e.q.count});
+   return e.status==="active"&&e.q.item===o.yieldItem&&invCount(o.yieldItem)>=e.q.count});
   if(ready.length)msg+=" That's enough — take it back to "+ready[0].n.name+"!";
   say([{who:"",text:msg}]);return;
  }
@@ -2251,26 +2809,27 @@ function sleepUntilMorning(){if(play.sleeping)return;play.sleeping=true;sfx("sle
  setTimeout(function(){if(!play)return;play.day++;play.hour=7;updateClock();onNewDay();
   setTimeout(function(){if(!play)return;$("fade").style.opacity="0";play.sleeping=false;
    showPlace("Day "+play.day,"a new morning");say([{who:"",text:"You sleep soundly and wake at dawn. Day "+play.day+"."}])},650)},650)}
+function targetLabel(o){return isStorage(o)?"Open "+storeName(o):(o.label||"")}
 function currentTarget(){
  var i,npc,dx,dy;
  for(i=0;i<play.npcs.length;i++){npc=play.npcs[i];dx=npc.x-play.x;dy=npc.y-(play.y-4);
   if(dx*dx+dy*dy<26*26)return{kind:"npc",npc:npc,label:"Talk to "+npc.ref.name}}
  var fx=Math.floor(play.x/TILE),fy=Math.floor((play.y-2)/TILE),fv=dirVector(play.dir);
  var o=objAtCell(fx+fv[0],fy+fv[1]);
- if(o&&o.label&&!play.taken[o.id])return{kind:"obj",obj:o,label:o.label};
+ if(o&&targetLabel(o)&&!play.taken[o.id])return{kind:"obj",obj:o,label:targetLabel(o)};
  var best=null,bestD=24*24;
- project.objects.forEach(function(ob){if(!ob.label||play.taken[ob.id])return;
+ project.objects.forEach(function(ob){if(!targetLabel(ob)||play.taken[ob.id])return;
   var ox=ob.x*TILE+8-play.x,oy=ob.y*TILE+10-(play.y-4),dd=ox*ox+oy*oy;
   if(dd<bestD){bestD=dd;best=ob}});
- return best?{kind:"obj",obj:best,label:best.label}:null;
+ return best?{kind:"obj",obj:best,label:targetLabel(best)}:null;
 }
 var lastPrompt="";
 function updatePrompt(){if(!play)return;
- var t=(!play.dlg&&!play.sleeping)?currentTarget():null,label=t?t.label:"";
+ var t=(!play.dlg&&!play.sleeping&&!play.ui)?currentTarget():null,label=t?t.label:"";
  if(label===lastPrompt)return;lastPrompt=label;
  if(label){$("prompt").innerHTML="<span class='key'>A</span>"+esc(label);$("prompt").style.display="block"}
  else $("prompt").style.display="none"}
-function pressAction(){if(!play||play.sleeping)return;
+function pressAction(){if(!play||play.sleeping||play.ui)return;
  if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
  var t=currentTarget();if(!t)return;
  if(t.kind==="npc")talkNpc(t.npc);else interactObject(t.obj);
@@ -2293,20 +2852,120 @@ function collides(x,y,ignoreNpc){
   if(Math.abs(x-n.x)<BODY_HALF_W*2&&Math.abs(y-n.y)<BODY_H)return true}
  return false;
 }
+/* People move three ways: stay put, wander (around home, or fenced
+   inside their area — the clamp below is a hard guarantee), or walk
+   their waypoint path. They slide along walls where they can, wait
+   for the hero instead of shoving past, and skip a path point that
+   stays blocked rather than getting stuck forever. Everyone pauses
+   while a conversation is open (handled in updatePlay). */
+function npcStepToward(npc,tx,ty,dt,speed){
+ var dx=tx-npc.x,dy=ty-npc.y,dist=Math.sqrt(dx*dx+dy*dy);
+ if(dist<2.5)return"arrived";
+ var step=Math.min(dist,speed*dt),nx=npc.x+dx/dist*step,ny=npc.y+dy/dist*step;
+ if(Math.abs(nx-play.x)<BODY_HALF_W*2&&Math.abs(ny-play.y)<BODY_H){npc.pause=0.35;return"wait"}
+ var moved=false;
+ if(!collides(nx,ny,npc)){npc.x=nx;npc.y=ny;moved=true}
+ else if(Math.abs(dx)>0.5&&!collides(nx,npc.y,npc)){npc.x=nx;moved=true}
+ else if(Math.abs(dy)>0.5&&!collides(npc.x,ny,npc)){npc.y=ny;moved=true}
+ if(!moved){npc.pause=0.25;return"blocked"}
+ npc.dir=dirFromVector(Math.abs(dx)>4?Math.sign(dx):0,Math.abs(dy)>4?Math.sign(dy):0)||npc.dir;
+ npc.moving=true;npc.walkT+=dt*0.55;
+ return"moving";
+}
+function advanceWaypoint(npc,mv){
+ var len=mv.path.length;
+ if(len<2){npc.wp=0}
+ else if(mv.pathMode==="pingpong"){
+  npc.wp+=npc.wpDir;
+  if(npc.wp>=len){npc.wp=len-2;npc.wpDir=-1}
+  else if(npc.wp<0){npc.wp=1;npc.wpDir=1}
+ }else npc.wp=(npc.wp+1)%len;
+ npc.wpBest=1e9;npc.wpTimer=0;
+}
+function updateNpcMovement(npc,dt,t){
+ var mv=npcMove(npc.ref);
+ if(mv.mode==="stay")return;
+ if(npc.pause>0){npc.pause-=dt;return}
+ if(mv.mode==="path"){
+  if(!mv.path.length)return;
+  if(npc.wp>=mv.path.length)npc.wp=0;
+  var pt=mv.path[npc.wp],tx=(pt.x+0.5)*TILE,ty=(pt.y+0.85)*TILE;
+  var dx=tx-npc.x,dy=ty-npc.y,dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist<npc.wpBest-1){npc.wpBest=dist;npc.wpTimer=0}else npc.wpTimer+=dt;
+  var r=npcStepToward(npc,tx,ty,dt,30);
+  if(r==="wait")npc.wpTimer=0; /* waiting for the hero is not being stuck */
+  else if(r==="blocked")npc.wpTimer+=0.25;
+  if(r==="arrived"){npc.pause=mv.pathPause;advanceWaypoint(npc,mv)}
+  else if(npc.wpTimer>2.5){advanceWaypoint(npc,mv);npc.pause=0.4}
+  return;
+ }
+ /* wander */
+ if(npc.tx==null){
+  if(mv.area){
+   var a=mv.area,pick=null;
+   for(var i=0;i<8&&!pick;i++){
+    var px=a.x0*TILE+BODY_HALF_W+1+Math.random()*Math.max(1,(a.x1-a.x0+1)*TILE-BODY_HALF_W*2-2);
+    var py=a.y0*TILE+BODY_H+1+Math.random()*Math.max(1,(a.y1-a.y0+1)*TILE-BODY_H-2);
+    if(!collides(px,py,npc))pick={x:px,y:py};
+   }
+   if(!pick){npc.pause=1.2;return}
+   npc.tx=pick.x;npc.ty=pick.y;
+  }else{
+   var hx=(npc.ref.x+0.5)*TILE,hy=(npc.ref.y+0.85)*TILE;
+   npc.tx=hx+(hash(Math.floor(t*10),npc.ref.x)-0.5)*3*TILE;
+   npc.ty=hy+(hash(npc.ref.y,Math.floor(t*10))-0.5)*2*TILE;
+  }
+ }
+ var bounds=null,wasIn=false;
+ if(mv.area){
+  bounds={minX:mv.area.x0*TILE+BODY_HALF_W,maxX:(mv.area.x1+1)*TILE-BODY_HALF_W,
+   minY:mv.area.y0*TILE+BODY_H,maxY:(mv.area.y1+1)*TILE-1};
+  wasIn=npc.x>=bounds.minX&&npc.x<=bounds.maxX&&npc.y>=bounds.minY&&npc.y<=bounds.maxY;
+ }
+ var r2=npcStepToward(npc,npc.tx,npc.ty,dt,24);
+ if(bounds&&wasIn){ /* once inside the fence, never step out of it */
+  npc.x=Math.max(bounds.minX,Math.min(bounds.maxX,npc.x));
+  npc.y=Math.max(bounds.minY,Math.min(bounds.maxY,npc.y));
+ }
+ if(r2==="arrived"){npc.tx=null;npc.pause=1.6+hash(npc.x,npc.y)*2;npc.dir="down"}
+ else if(r2==="blocked"){npc.tx=null;npc.pause=0.8}
+ /* "wait" keeps the target — they resume once the hero steps aside */
+}
 function pollGamepad(){
  var pads=navigator.getGamepads?navigator.getGamepads():[],gp=null;
  for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){gp=pads[i];break}
  if(!gp)return{x:0,y:0,run:false};
- var x=(gp.buttons[14]&&gp.buttons[14].pressed)?-1:(gp.buttons[15]&&gp.buttons[15].pressed)?1:0;
- var y=(gp.buttons[12]&&gp.buttons[12].pressed)?-1:(gp.buttons[13]&&gp.buttons[13].pressed)?1:0;
+ function btn(n){return !!(gp.buttons[n]&&gp.buttons[n].pressed)}
+ function edge(name,n){var v=btn(n),hit=v&&!padPrev[name];padPrev[name]=v;return hit}
+ if(play&&play.ui){
+  if(edge("dup",12))movePanelFocus("ArrowUp");
+  if(edge("ddown",13))movePanelFocus("ArrowDown");
+  if(edge("dleft",14))movePanelFocus("ArrowLeft");
+  if(edge("dright",15))movePanelFocus("ArrowRight");
+  if(edge("a",0)){var ae=document.activeElement;
+   if(ae&&ae.tagName==="BUTTON")ae.click()}
+  if(edge("b",1))closePanel();
+  if(edge("y",3)){var ae2=document.activeElement;
+   if(ae2&&ae2.dataset&&ae2.dataset.kind)
+    slotClick(ae2.dataset.kind,parseInt(ae2.dataset.idx,10),true)}
+  return{x:0,y:0,run:false};
+ }
+ var x=btn(14)?-1:btn(15)?1:0;
+ var y=btn(12)?-1:btn(13)?1:0;
  var ax=gp.axes[0]||0,ay=gp.axes[1]||0;
  if(!x&&!y&&Math.sqrt(ax*ax+ay*ay)>0.4){var s=Math.round(Math.atan2(ay,ax)/(Math.PI/4));
   x=Math.round(Math.cos(s*Math.PI/4));y=Math.round(Math.sin(s*Math.PI/4))}
- var a=!!(gp.buttons[0]&&gp.buttons[0].pressed);
- if(a&&!padPrev.a)pressAction();padPrev.a=a;
- return{x:x,y:y,run:!!(gp.buttons[2]&&gp.buttons[2].pressed)};
+ if(edge("a",0))pressAction();
+ if(edge("lb",4)){play.hotSel=(play.hotSel+Math.min(9,play.bag.length)-1)%Math.min(9,play.bag.length);renderHotbar()}
+ if(edge("rb",5)){play.hotSel=(play.hotSel+1)%Math.min(9,play.bag.length);renderHotbar()}
+ if(edge("y",3))useHotbar();
+ if(edge("start",9))toggleBag();
+ if(edge("back",8))toggleJournal();
+ edge("b",1);edge("dup",12);edge("ddown",13);edge("dleft",14);edge("dright",15);
+ return{x:x,y:y,run:btn(2)};
 }
 function updatePlay(dt,t){
+ if(play.ui){pollGamepad();return}
  if(!play.dlg&&!play.sleeping){play.hour+=dt*24/DAY_SECONDS;
   if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();
   var minute=Math.floor(absHour()*60);
@@ -2325,22 +2984,11 @@ function updatePlay(dt,t){
   if(!collides(play.x,play.y+vy))play.y+=vy;
   play.moving=true;play.walkT+=dt*(speed/74);
  }
- /* npc wander around home */
+ /* people: stay put, wander their area, or walk their path —
+    everyone pauses while a conversation is open */
  play.npcs.forEach(function(npc){
-  npc.moving=false;if(play.dlg||!npc.ref.wander)return;
-  if(npc.pause>0){npc.pause-=dt;return}
-  if(npc.tx==null){
-   var hx=(npc.ref.x+0.5)*TILE,hy=(npc.ref.y+0.85)*TILE;
-   npc.tx=hx+(hash(Math.floor(t*10),npc.ref.x)-0.5)*3*TILE;
-   npc.ty=hy+(hash(npc.ref.y,Math.floor(t*10))-0.5)*2*TILE;
-  }
-  var dx=npc.tx-npc.x,dy=npc.ty-npc.y,dist=Math.sqrt(dx*dx+dy*dy);
-  if(dist<3){npc.tx=null;npc.pause=1.6+hash(npc.x,npc.y)*2;npc.dir="down";return}
-  var step=24*dt,nx=npc.x+dx/dist*step,ny=npc.y+dy/dist*step;
-  if(Math.abs(nx-play.x)<BODY_HALF_W*2&&Math.abs(ny-play.y)<BODY_H){npc.pause=0.6;npc.tx=null;return}
-  if(collides(nx,ny,npc)){npc.tx=null;npc.pause=0.8;return}
-  npc.dir=dirFromVector(Math.abs(dx)>4?Math.sign(dx):0,Math.abs(dy)>4?Math.sign(dy):0)||npc.dir;
-  npc.x=nx;npc.y=ny;npc.moving=true;npc.walkT+=dt*0.55;
+  npc.moving=false;if(play.dlg)return;
+  updateNpcMovement(npc,dt,t);
  });
  var wantX=clampCam(play.x-canvas.width/2,project.mapW*TILE-canvas.width);
  var wantY=clampCam(play.y-canvas.height/2,project.mapH*TILE-canvas.height);
@@ -2456,6 +3104,267 @@ function playFrame(ts){if(!play)return;rafId=requestAnimationFrame(playFrame);
  if(!lastTs)lastTs=ts;var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
  updatePlay(dt,ts/1000);drawPlay(ts/1000)}
 
+/* ---------- panel: bag, storage, quest journal ----------
+   One overlay, three screens, same slotted inventory. Tap a stack
+   to pick it up, tap a slot to place/merge/swap; shift-click (or
+   gamepad Y) quick-moves. The world pauses while it's open. */
+function uiSlots(kind){
+ return kind==="store"?play.storage[play.ui.obj.id]:play.bag;
+}
+function returnHeld(){
+ if(!play.held)return true;
+ var h=play.held;
+ var left=h.count-slotsAdd(uiSlots(h.fromKind),h.item,h.count);
+ if(left>0&&play.ui&&play.ui.kind==="storage"){
+  var other=h.fromKind==="bag"?"store":"bag";
+  left-=slotsAdd(uiSlots(other),h.item,left);
+ }
+ if(left>0){h.count=left;return false}
+ play.held=null;return true;
+}
+function openPanel(kind,obj){
+ if(!play||play.dlg||play.sleeping)return;
+ if(play.ui&&play.held&&!returnHeld()){toast("No room to put that back");return}
+ play.ui={kind:kind,obj:obj||null};
+ $("panel").classList.add("open");
+ sfx("advance");renderPanel();updatePrompt();
+ var first=$("panelBody").querySelector("button.slot,button.qrow,.ptabs .btn");
+ if(first)first.focus();
+}
+function openBag(){openPanel("bag")}
+function openStorage(o){markTest("storage");openPanel("storage",o)}
+function openJournal(){markTest("journal");openPanel("quests")}
+function toggleBag(){
+ if(!play)return;
+ if(play.ui&&play.ui.kind==="bag")closePanel();else openBag();
+}
+function toggleJournal(){
+ if(!play)return;
+ if(play.ui&&play.ui.kind==="quests")closePanel();else openJournal();
+}
+function closePanel(){
+ if(!play||!play.ui)return;
+ if(play.held&&!returnHeld()){toast("No room to put that back — place it in a slot first");return}
+ play.ui=null;$("panel").classList.remove("open");
+ sfx("advance");updateTracker();updatePrompt();
+}
+$("panelClose").onclick=closePanel;
+$("btnOpenBag").onclick=toggleBag;
+$("btnOpenQuests").onclick=toggleJournal;
+function slotClick(kind,idx,shift){
+ var slots=uiSlots(kind),sl=slots[idx];
+ if(shift&&!play.held&&sl){
+  if(play.ui.kind==="storage"){
+   var other=kind==="bag"?"store":"bag";
+   if(quickMoveStack(slots,idx,uiSlots(other))){sfx("advance");markTest("storage")}
+   else toast("No room on the other side");
+  }else if(itemUsable(sl.item)){
+   if(applyUse(sl.item)){sl.count--;if(sl.count<=0)slots[idx]=null}
+  }else{
+   var d=itemDef(sl.item);toast(sl.item+(d&&d.desc?" — "+d.desc:""));
+  }
+  renderPanel({kind:kind,idx:idx});updateTracker();return;
+ }
+ if(!play.held){
+  if(sl){play.held={item:sl.item,count:sl.count,fromKind:kind,fromIdx:idx};
+   slots[idx]=null;sfx("advance")}
+ }else{
+  var h=play.held;
+  if(!sl){slots[idx]={item:h.item,count:h.count};play.held=null;sfx("advance")}
+  else if(sl.item===h.item){
+   var moved=Math.min(STACK_MAX-sl.count,h.count);
+   sl.count+=moved;h.count-=moved;
+   if(h.count<=0)play.held=null;
+   sfx("advance");
+  }else{
+   slots[idx]={item:h.item,count:h.count};
+   play.held={item:sl.item,count:sl.count,fromKind:kind,fromIdx:idx};
+   sfx("advance");
+  }
+ }
+ renderPanel({kind:kind,idx:idx});updateTracker();
+}
+function slotGrid(kind,slots){
+ var grid=document.createElement("div");grid.className="slotgrid";
+ slots.forEach(function(sl,i){
+  var opts={};
+  if(kind==="bag"&&i<9){opts.num=i+1;opts.sel=i===play.hotSel}
+  var b=slotButton(sl,opts);
+  b.dataset.kind=kind;b.dataset.idx=i;
+  b.onclick=function(ev){slotClick(kind,i,ev.shiftKey)};
+  grid.appendChild(b);
+ });
+ return grid;
+}
+function sectLabel(text,btnText,btnFn){
+ var d=document.createElement("div");d.className="sectlabel";
+ var span=document.createElement("span");span.textContent=text;d.appendChild(span);
+ if(btnText){var b=document.createElement("button");
+  b.className="btn small";b.textContent=btnText;b.onclick=btnFn;d.appendChild(b)}
+ return d;
+}
+function detailStrip(){
+ var d=document.createElement("div");d.className="detailstrip";
+ var t=document.createElement("div");t.className="dtext";
+ if(play.held){
+  var def=itemDef(play.held.item);
+  t.innerHTML="<b>Holding "+esc(play.held.item)+" ×"+play.held.count+"</b>"+
+   "<small>"+esc(def&&def.desc?def.desc:"")+
+   " Tap a slot to place it"+(play.ui.kind==="storage"?" · shift-click quick-moves":"")+".</small>";
+  d.appendChild(t);
+  if(itemUsable(play.held.item)){
+   var use=document.createElement("button");
+   use.className="btn small primary";use.textContent="Use one";
+   use.onclick=function(){
+    if(applyUse(play.held.item)){
+     play.held.count--;if(play.held.count<=0)play.held=null;
+     renderPanel();updateTracker();
+    }};
+   d.appendChild(use);
+  }
+ }else{
+  t.innerHTML=play.ui.kind==="storage"
+   ?"Tap a stack to pick it up, tap a slot to place it. <b>Shift-click</b> quick-moves between your bag and this storage."
+   :"Tap a stack to pick it up. <b>Shift-click</b> uses an item. The first 9 slots are your hotbar — <b>1–9</b> select, <b>X</b> uses.";
+  d.appendChild(t);
+ }
+ return d;
+}
+function renderPanel(focus){
+ if(!play||!play.ui)return;
+ var ui=play.ui,body=$("panelBody");body.innerHTML="";
+ $("panelCoins").textContent="● "+play.coins+" coins";
+ if(ui.kind==="quests"){
+  $("panelTitle").textContent="📜 Quest Journal";
+  renderJournal(body);
+ }else if(ui.kind==="storage"){
+  $("panelTitle").textContent="🧰 "+storeName(ui.obj);
+  body.appendChild(sectLabel(storeName(ui.obj)+" · "+uiSlots("store").length+" slots",
+   "Take all",function(){
+    if(play.held&&!returnHeld()){toast("No room to put that back");return}
+    if(moveAllStacks(uiSlots("store"),play.bag)){sfx("coin");markTest("storage")}
+    renderPanel();updateTracker()}));
+  body.appendChild(slotGrid("store",uiSlots("store")));
+  body.appendChild(sectLabel("Your bag","Store all",function(){
+    if(play.held&&!returnHeld()){toast("No room to put that back");return}
+    if(moveAllStacks(play.bag,uiSlots("store"))){sfx("coin");markTest("storage")}
+    renderPanel();updateTracker()}));
+  body.appendChild(slotGrid("bag",play.bag));
+  body.appendChild(detailStrip());
+ }else{
+  $("panelTitle").textContent="🎒 Your Bag";
+  var used=play.bag.filter(function(sl){return !!sl}).length;
+  body.appendChild(sectLabel("Bag · "+used+"/"+play.bag.length+" slots used"));
+  body.appendChild(slotGrid("bag",play.bag));
+  body.appendChild(detailStrip());
+ }
+ if(focus){
+  var el=null;
+  if(focus.kind)el=body.querySelector('button.slot[data-kind="'+focus.kind+'"][data-idx="'+focus.idx+'"]');
+  else if(focus.qkey)el=body.querySelector('button.qrow[data-qkey="'+focus.qkey+'"]');
+  else if(focus.tab)el=body.querySelector('.ptabs .btn[data-tab="'+focus.tab+'"]');
+  if(el)el.focus();
+ }
+}
+function questRow(e,icon,sub,pinnable){
+ var row=document.createElement(pinnable?"button":"div");
+ row.className="qrow"+(play.pinned===questKey(e)?" pinned":"");
+ if(pinnable){row.type="button";row.dataset.qkey=questKey(e)}
+ var have=Math.min(invCount(e.q.item),e.q.count);
+ row.innerHTML=(pinnable?'<span class="qpin" title="Pin to tracker">'+
+   (play.pinned===questKey(e)?"📌":"📍")+"</span>":"")+
+  '<span class="qtitle">'+icon+" "+esc(e.q.title)+"</span>"+
+  (e.gen?' <span class="qsub">✦ generated</span>':"")+
+  '<div class="qsub">'+sub+"</div>"+
+  (e.status==="active"?'<div class="qbar"><i style="width:'+
+   Math.round(have/e.q.count*100)+'%"></i></div>':"");
+ if(pinnable)row.onclick=function(){
+  play.pinned=play.pinned===questKey(e)?null:questKey(e);
+  markTest("journal");sfx("advance");
+  toast(play.pinned?"Pinned to your tracker: "+e.q.title:"Unpinned "+e.q.title);
+  renderPanel({qkey:questKey(e)});updateTracker()};
+ return row;
+}
+function renderJournal(body){
+ var entries=allQuestEntries();
+ var active=entries.filter(function(e){return e.status==="active"});
+ var available=entries.filter(function(e){return e.status==="available"});
+ var waiting=[],locked=[],seenW={},seenL={};
+ entries.forEach(function(e){
+  if(e.status==="waiting"&&!seenW[e.n.id]){seenW[e.n.id]=1;waiting.push(e)}
+  if(e.status==="locked"&&!seenL[e.n.id]){seenL[e.n.id]=1;locked.push(e)}
+ });
+ var upcoming=available.concat(waiting);
+ var done=play.doneLog.slice().reverse();
+ var tabs=document.createElement("div");tabs.className="ptabs";
+ [["active","Active ("+active.length+")"],
+  ["upcoming","Upcoming ("+(upcoming.length+locked.length)+")"],
+  ["completed","Completed ("+done.length+")"]].forEach(function(t){
+  var b=document.createElement("button");
+  b.className="btn small"+(play.journalTab===t[0]?" active":"");
+  b.textContent=t[1];b.dataset.tab=t[0];
+  b.onclick=function(){play.journalTab=t[0];renderPanel({tab:t[0]})};
+  tabs.appendChild(b);
+ });
+ body.appendChild(tabs);
+ function giver(e){return esc(e.n.name)+(e.n.role?" the "+esc(e.n.role):"")}
+ function objective(e){return "Gather "+esc(e.q.item)+" ×"+e.q.count+
+  (e.q.reward?" · reward "+e.q.reward+" coins":"")}
+ function empty(text){
+  var p=document.createElement("p");p.className="hint";p.textContent=text;
+  body.appendChild(p);
+ }
+ if(play.journalTab==="active"){
+  if(!active.length)empty("No active quests. Talk to people with a ! over their head — they'll have a favour to ask.");
+  active.forEach(function(e){
+   var have=Math.min(invCount(e.q.item),e.q.count);
+   body.appendChild(questRow(e,"★",
+    giver(e)+" · "+objective(e)+" · "+have+"/"+e.q.count+
+    (entryCompletable(e)?" · <b>ready to turn in!</b>":""),true));
+  });
+ }else if(play.journalTab==="upcoming"){
+  if(!upcoming.length&&!locked.length)empty("Nothing upcoming. New quests pop up as you help people — check back tomorrow.");
+  available.forEach(function(e){
+   body.appendChild(questRow(e,"!",
+    "Talk to "+giver(e)+" to accept · "+objective(e),true));
+  });
+  waiting.forEach(function(e){
+   body.appendChild(questRow(e,"◷",
+    giver(e)+" · pops up "+fmtAbsHour(e.until)+" · "+objective(e),true));
+  });
+  locked.forEach(function(e){
+   var row=document.createElement("div");row.className="qrow";
+   row.innerHTML='<span class="qtitle">🔒 ???</span>'+
+    '<div class="qsub">Finish '+esc(e.n.name)+"'s earlier quest first — this one stays a surprise.</div>";
+   body.appendChild(row);
+  });
+ }else{
+  if(!done.length)empty("No completed quests yet — your finished favours will be remembered here.");
+  done.forEach(function(d){
+   var row=document.createElement("div");row.className="qrow";
+   row.innerHTML='<span class="qtitle">✓ '+esc(d.title)+"</span>"+
+    (d.generated?' <span class="qsub">✦ generated</span>':"")+
+    '<div class="qsub">'+esc(d.giver)+" · "+esc(d.item)+" ×"+d.count+
+    (d.reward?" · +"+d.reward+" coins":"")+" · "+fmtAbsHour(d.doneAt)+"</div>";
+   body.appendChild(row);
+  });
+ }
+ var hint=document.createElement("p");hint.className="hint";
+ hint.textContent="Tap a quest to pin it to the tracker in the corner. Tap again to unpin.";
+ body.appendChild(hint);
+}
+function movePanelFocus(code){
+ var els=Array.prototype.slice.call(
+  $("panel").querySelectorAll("#panelBody button, #panelClose"));
+ if(!els.length)return;
+ var i=els.indexOf(document.activeElement);
+ var isSlot=i>=0&&els[i].classList.contains("slot");
+ var delta=code==="ArrowRight"?1:code==="ArrowLeft"?-1:
+  code==="ArrowDown"?(isSlot?6:1):(isSlot?-6:-1);
+ var j=i<0?0:Math.max(0,Math.min(els.length-1,i+delta));
+ els[j].focus();
+}
+
 /* ---------- input ---------- */
 var KEYMAP={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",
  ArrowRight:"right",KeyD:"right",Numpad8:"up",Numpad2:"down",Numpad4:"left",Numpad6:"right",
@@ -2465,16 +3374,39 @@ function isTyping(ev){var t=ev.target;return t&&(t.tagName==="INPUT"||t.tagName=
 document.addEventListener("keydown",function(ev){
  if(isTyping(ev))return;
  if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"&&mode==="editor"){ev.preventDefault();doUndo();return}
- if(mode!=="play")return;
+ if(mode!=="play"||!play)return;
+ if(play.ui){
+  if(ev.code==="Escape"){closePanel();ev.preventDefault()}
+  else if(ev.code==="KeyI"||ev.code==="Tab"){toggleBag();ev.preventDefault()}
+  else if(ev.code==="KeyQ"||ev.code==="KeyJ"){toggleJournal();ev.preventDefault()}
+  else if(ev.code.indexOf("Arrow")===0){movePanelFocus(ev.code);ev.preventDefault()}
+  else if(ev.code==="Enter"&&ev.shiftKey){
+   var ae=document.activeElement;
+   if(ae&&ae.dataset&&ae.dataset.kind)
+    slotClick(ae.dataset.kind,parseInt(ae.dataset.idx,10),true);
+   ev.preventDefault();
+  }
+  else if(ev.code==="KeyZ"||ev.code==="KeyE"){
+   var ae2=document.activeElement;
+   if(ae2&&ae2.tagName==="BUTTON")ae2.click();
+   ev.preventDefault();
+  }
+  else if(KEYMAP[ev.code]||ev.code==="Space")ev.preventDefault();
+  return;
+ }
  if(KEYMAP[ev.code]){var m=KEYMAP[ev.code];(Array.isArray(m)?m:[m]).forEach(function(k){keys[k]=true});
-  if(play&&play.dlg&&(ev.code==="ArrowLeft"||ev.code==="KeyA"))moveChoice(-1);
-  if(play&&play.dlg&&(ev.code==="ArrowRight"||ev.code==="KeyD"))moveChoice(1);
+  if(play.dlg&&(ev.code==="ArrowLeft"||ev.code==="KeyA"))moveChoice(-1);
+  if(play.dlg&&(ev.code==="ArrowRight"||ev.code==="KeyD"))moveChoice(1);
   ev.preventDefault();return}
  if(ev.repeat)return;
  if(ev.code==="KeyZ"||ev.code==="Enter"||ev.code==="Space"||ev.code==="KeyE"){pressAction();ev.preventDefault()}
- else if(ev.code==="Digit1")setPlayView("gbc");
- else if(ev.code==="Digit2")setPlayView("gba");
- else if(ev.code==="Digit3")setPlayView("pc");
+ else if(/^Digit[1-9]$/.test(ev.code)){
+  var slotN=parseInt(ev.code.slice(5),10)-1;
+  if(slotN<Math.min(9,play.bag.length)){play.hotSel=slotN;renderHotbar();sfx("advance")}
+ }
+ else if(ev.code==="KeyX")useHotbar();
+ else if(ev.code==="KeyI"||ev.code==="Tab"){toggleBag();ev.preventDefault()}
+ else if(ev.code==="KeyQ"||ev.code==="KeyJ"){toggleJournal();ev.preventDefault()}
  else if(ev.code==="KeyT")$("btnTime").click();
  else if(ev.code==="Escape"&&!window.TILEHEARTH_AUTOPLAY){stopPlay();setMode("editor")}
 });
@@ -2497,6 +3429,13 @@ bindTouch("btnDownLeft",["down","left"]);bindTouch("btnDownRight",["down","right
  el.addEventListener("pointerdown",function(ev){ev.preventDefault();el.classList.add("on");pressAction()});
  el.addEventListener("pointerup",function(){el.classList.remove("on")});
  el.addEventListener("pointerleave",function(){el.classList.remove("on")})})();
+[["btnBag",toggleBag],["btnQuests",toggleJournal]].forEach(function(pair){
+ var el=$(pair[0]);if(!el)return;
+ el.addEventListener("pointerdown",function(ev){
+  ev.preventDefault();el.classList.add("on");pair[1]()});
+ el.addEventListener("pointerup",function(){el.classList.remove("on")});
+ el.addEventListener("pointerleave",function(){el.classList.remove("on")});
+});
 
 /* ================================================================
    SPRITE STUDIO — draw tiles, things, characters and item icons.
