@@ -65,6 +65,13 @@ main{max-width:1440px;margin:0 auto;padding:18px 16px 40px}
 .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tool{background:#24392a;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:7px 6px;font-size:12.5px;font-weight:700;min-height:38px}
 .tool.active{background:var(--amber);color:#2b1a05;border-color:var(--brown)}
+.toolpanel{background:#0f1f15;border:2px solid #35503d;border-radius:10px;padding:10px;margin-top:10px}
+.toolpanel h4{margin-top:0}
+.modegrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.modegrid .tool{font-size:12px;padding:6px 3px}
+.legenddot{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:4px}
+.scatterchips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.scatterchip{background:var(--amber);color:#2b1a05;border:2px solid var(--brown);border-radius:16px;padding:5px 10px;font-size:12px;font-weight:800;min-height:34px}
 .palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .swatch{border:2px solid var(--line);border-radius:8px;padding:3px;background:#24392a;color:var(--ink);font-size:10px;font-weight:700;line-height:1.15;min-height:52px}
 .swatch canvas{width:32px;height:32px;image-rendering:pixelated;display:block;margin:0 auto 2px;border-radius:3px}
@@ -241,9 +248,22 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .questcard{background:#1f3527;border:2px solid #35503d;border-radius:11px;padding:12px;margin:10px 0}
 .questcard.gen{background:#24392a}
 .questcard .row>*:first-child{flex:1.6}
-.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qhead{display:flex;align-items:stretch;gap:6px}
 .qhead b{color:var(--amber2)}
-.qheadbtns{display:flex;gap:5px}
+.qheadbtns{display:flex;gap:5px;flex:none}
+.qheadbtns .btn{min-width:38px;min-height:44px}
+.qtoggle{flex:1;min-width:0;text-align:left;background:#24392a;color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:8px 10px;min-height:48px;line-height:1.3}
+.qtoggle .qsum{display:block;color:var(--mut);font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.qtoggle .qchev{color:var(--amber2);font-weight:900;margin-right:6px}
+.questcard.closed{padding:8px}
+.npcsect{border:2px solid #35503d;border-radius:11px;margin:10px 0;background:#16261b;overflow:hidden}
+.secthead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#1f3527;color:var(--amber2);border:0;padding:10px 12px;min-height:50px;font-weight:800;font-size:14px}
+.secthead .chev{flex:none;font-weight:900}
+.secthead small{flex:1;min-width:0;color:var(--mut);font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.sectbody{padding:2px 12px 12px}
+.sectbody .questcard{margin-left:0;margin-right:0}
+.npctools{display:flex;gap:6px;margin-top:10px}
+.npctools .btn{flex:1}
 .checkline{display:flex;gap:9px;align-items:flex-start;background:#0f1f15;border:2px solid #35503d;border-radius:9px;padding:10px;margin:10px 0;cursor:pointer;line-height:1.4;font-size:13.5px}
 .checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--amber)}
 .checkline small{display:block;color:var(--mut);margin-top:2px}
@@ -361,9 +381,9 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <h3>How making a game works</h3>
     <ol>
       <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, and map size, from a 24×18 garden to a 512×512 world (custom sizes up to 1024×1024). You can grow the map later, in any direction, without losing work.</li>
-      <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles.</li>
+      <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles. The <b>Scatter</b> brush paints a random mix of tiles you pick — meadow variation in seconds, no one-tile-at-a-time. Then shape how it plays: the <b>Collision</b> tool paints solid, passable and secret-passage tiles, and the <b>Elevation</b> tool raises mountains and plateaus (levels 1–3) that need stairs or a ramp to climb.</li>
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
-      <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
+      <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
@@ -387,12 +407,59 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <h3>Tools</h3>
       <div class="toolgrid" id="toolGrid">
         <button class="tool active" data-tool="paint">Paint</button>
+        <button class="tool" data-tool="scatter">🎲 Scatter</button>
         <button class="tool" data-tool="fill">Fill</button>
         <button class="tool" data-tool="object">Place thing</button>
         <button class="tool" data-tool="erase">Erase</button>
         <button class="tool" data-tool="spawn">Hero start</button>
         <button class="tool" data-tool="select">Inspect</button>
+        <button class="tool" data-tool="collision">🧱 Collision</button>
+        <button class="tool" data-tool="elevation">⛰ Elevation</button>
         <button class="tool" data-tool="pan">✋ Pan the world (or scroll to zoom, middle-drag to move)</button>
+      </div>
+      <div class="toolpanel hidden" id="scatterPanel">
+        <h4>Scatter brush 🎲</h4>
+        <p class="hint" style="margin-top:0">Tap tiles in the palette below to add or remove them from the scatter set, then paint — each cell randomly picks one, avoiding immediate repeats so it doesn't clump. Brush size applies.</p>
+        <div class="scatterchips" id="scatterChips"></div>
+        <div class="modegrid">
+          <button class="tool" data-scatterpreset="meadow">🌿 Meadow mix</button>
+          <button class="tool" data-scatterpreset="rocky">🪨 Stone &amp; path</button>
+          <button class="tool" data-scatterpreset="soil">🌱 Soil &amp; sprouts</button>
+          <button class="tool" data-scatterpreset="shore">🏖 Sand &amp; shore</button>
+        </div>
+        <label class="f">Density</label>
+        <div class="modegrid" id="scatterDensity">
+          <button class="tool active" data-density="1">Full</button>
+          <button class="tool" data-density="0.7">70%</button>
+          <button class="tool" data-density="0.4">40% sprinkle</button>
+          <button class="tool" data-density="0.2">20% sparse</button>
+        </div>
+        <label class="checkline"><input type="checkbox" id="scatterFillToggle"><span><b>Fill tool scatters too</b><small>With this on, Fill floods an area with the scatter mix instead of one tile.</small></span></label>
+      </div>
+      <div class="toolpanel hidden" id="collisionPanel">
+        <h4>Collision paint</h4>
+        <div class="modegrid" id="collisionModes">
+          <button class="tool" data-collision="solid"><span class="legenddot" style="background:#e84545"></span>Solid ✕</button>
+          <button class="tool active" data-collision="pass"><span class="legenddot" style="background:#2e8a7a"></span>Passable ✓</button>
+          <button class="tool" data-collision="secret"><span class="legenddot" style="background:#7a5aa0"></span>Secret ★</button>
+          <button class="tool" data-collision="erase">Erase override</button>
+        </div>
+        <p class="hint">Paint over any tile or thing to override its collider, just in those spots — brush size applies, drag to paint. <b>Passable</b> removes the collider (a gap in a wall). <b>Secret</b> is passable <i>and</i> the tile/thing draws over the hero while they're inside — a hidden passage. <b>Erase override</b> returns a spot to its default. Walls, water and roofs are solid by default; so are trees, fences and chests. The overlay only shows here in the editor, never in play. People respect it too.</p>
+      </div>
+      <div class="toolpanel hidden" id="elevationPanel">
+        <h4>Elevation paint</h4>
+        <div class="modegrid" id="elevationModes">
+          <button class="tool" data-elev="0">0 · Ground</button>
+          <button class="tool active" data-elev="1">1 · Raised</button>
+          <button class="tool" data-elev="2">2 · High</button>
+          <button class="tool" data-elev="3">3 · Peak</button>
+        </div>
+        <div class="modegrid" style="margin-top:6px">
+          <button class="tool" id="elevStairs">🪜 Paint Stairs</button>
+          <button class="tool" id="elevRamp">Paint Ramp</button>
+        </div>
+        <p class="hint">Raise mountains, plateaus and rooftops. Cliff edges between levels are solid — nobody can climb a cliff face or drop off it — except where you paint <b>Stairs</b> or a <b>Ramp</b> tile at the edge, which connects the two neighbouring levels for the hero and people alike. Paint the stairs on the edge tile itself (either level works). Level numbers show here in the editor only.</p>
+        <label class="checkline"><input type="checkbox" id="allowFallTool"><span><b>Allow falling / jumping down</b><small>Off: cliffs block drops too, stairs only. On: the hero and people can drop down a level anywhere (never climb up).</small></span></label>
       </div>
       <label class="f">Brush size</label>
       <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
@@ -423,7 +490,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div class="statusbar"><span id="cellInfo">Hover the map…</span><span id="mapInfo"></span><span id="autosaveInfo">Autosaves as you build</span></div>
       <div class="panel" style="margin-top:12px" id="inspectorPanel">
         <h3>Inspect</h3>
-        <p class="hint" id="inspectorText">Pick the Inspect tool and click any tile, thing, or person to edit its label and what it gives the player.</p>
+        <p class="hint" id="inspectorText">Pick the Inspect tool and click any tile, thing, or person to edit its label, what it gives the player, and its collider.</p>
         <div id="inspectorFields" class="hidden">
           <div id="inspNormal">
           <label class="f">Label shown to player</label><input type="text" id="inspLabel">
@@ -442,6 +509,14 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="btn small" id="inspContentAdd">Add</button></div>
           <p class="hint">In playtest, players store anything here — each placed chest, crate and fridge keeps its own contents. Starting contents are what they find the first time they open it.</p>
           </div>
+          <label class="f">Collider</label>
+          <select id="inspCollider">
+            <option value="">Use default</option>
+            <option value="solid">Solid — bump into it</option>
+            <option value="pass">Walk-through — no collider</option>
+            <option value="over">Draw over player — walk behind it</option>
+          </select>
+          <p class="hint" id="inspColliderHint"></p>
           <div class="row" style="margin-top:10px"><button class="btn small primary" id="inspApply">Apply</button><button class="btn small danger" id="inspDelete" title="Delete this placed thing — Undo brings it back">🗑 Delete thing</button></div>
         </div>
       </div>
@@ -481,6 +556,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <label class="f">Starting hour (0–23)</label><input type="number" id="setHour" min="0" max="23">
         <label class="f">Player bag slots (4–36)</label><input type="number" id="setBagSize" min="4" max="36">
         <p class="hint">The first 9 slots are the hotbar along the bottom of the screen. Items stack up to 99 per slot.</p>
+        <label class="checkline"><input type="checkbox" id="setAllowFall"><span><b>Allow falling / jumping down cliffs</b><small>Elevation levels are climbed by Stairs/Ramp tiles. With this on, the hero and people can also drop down a level anywhere.</small></span></label>
         <label class="f">Hero sprite (from Sprite Studio)</label><select id="heroSpriteSelect"></select>
         <label class="f">Default sprite palette</label><select id="setPaletteMode">
           <option value="pc">PC — full colour, any size</option>
@@ -804,7 +880,8 @@ var TILES=[
  {id:3,name:"Tall grass",solid:false},{id:4,name:"Path",solid:false},{id:5,name:"Stone",solid:false},
  {id:6,name:"Soil",solid:false},{id:7,name:"Sprouts",solid:false},{id:8,name:"Water",solid:true},
  {id:9,name:"Sand",solid:false},{id:10,name:"Floor",solid:false},{id:11,name:"Rug",solid:false},
- {id:12,name:"Wall",solid:true},{id:13,name:"Roof",solid:true},{id:14,name:"Bridge",solid:false},{id:15,name:"Snow",solid:false}
+ {id:12,name:"Wall",solid:true},{id:13,name:"Roof",solid:true},{id:14,name:"Bridge",solid:false},{id:15,name:"Snow",solid:false},
+ {id:16,name:"Stairs",solid:false,connector:true},{id:17,name:"Ramp",solid:false,connector:true}
 ];
 function tileDef(id){for(var i=0;i<TILES.length;i++)if(TILES[i].id===id)return TILES[i];return null}
 var OBJECTS=[
@@ -827,6 +904,54 @@ var OBJECTS=[
  {type:"plant",name:"Plant",solid:true,label:"Water the plant",text:"It perks up immediately."}
 ];
 function objDef(type){for(var i=0;i<OBJECTS.length;i++)if(OBJECTS[i].type===type)return OBJECTS[i];return OBJECTS[0]}
+/* ---------- colliders, secret passages, elevation ----------
+   Every tile and thing has a collider: "solid" (bump into it),
+   "pass" (walk through), or "over" (walk through, drawn over the
+   hero — slip behind a tree canopy or rooftop). Defaults come from
+   the catalogues above (Wall/Water/Roof solid; trees, fences and
+   chests solid; flower beds not) and from each custom sprite's own
+   Collider setting. On top of that, the Collision paint tool stores
+   per-spot overrides in project.collision ("x,y" -> solid/pass/
+   secret; secret = passable + drawn over the hero, a hidden
+   passage), and the Elevation tool stores raised ground in
+   project.elevation ("x,y" -> 1..3, absent = ground level 0).
+   Cliff edges between levels are solid unless a Stairs/Ramp tile
+   connects them (or falling down is allowed). Old projects have
+   neither map, so they stay flat with default colliders. */
+var COLLIDERS=["solid","pass","over"];
+function colliderLabel(c){return c==="solid"?"Solid":c==="over"?"Draw over player":"Walk-through"}
+function assetCollider(a){
+ return a&&COLLIDERS.indexOf(a.collider)>=0?a.collider:(a&&a.solid?"solid":"pass")}
+function setAssetCollider(a,mode){
+ a.collider=COLLIDERS.indexOf(mode)>=0?mode:"pass";
+ a.solid=a.collider==="solid"; /* kept in sync for older saves/packs */
+ return a}
+function tileCollider(t){
+ if(typeof t==="string"){var a=assetById(t);return a?assetCollider(a):"pass"}
+ var d=tileDef(t);return d&&d.solid?"solid":"pass"}
+function objCollider(o){
+ if(o&&COLLIDERS.indexOf(o.collider)>=0)return o.collider;
+ if(o&&o.type==="custom"){var a=assetById(o.assetId);return a?assetCollider(a):"solid"}
+ return o&&objDef(o.type).solid?"solid":"pass"}
+function cellKey(x,y){return x+","+y}
+function collisionAt(x,y){
+ if(!project||!project.collision)return null;
+ var v=project.collision[cellKey(x,y)];
+ return v==="solid"||v==="pass"||v==="secret"?v:null}
+function levelAt(x,y){
+ if(!project||!project.elevation)return 0;
+ var v=parseInt(project.elevation[cellKey(x,y)],10);
+ return isNaN(v)?0:Math.max(0,Math.min(3,v))}
+function isConnectorCell(x,y){
+ var t=tileAt(x,y);
+ if(t===16||t===17)return true;
+ if(typeof t==="string"){var a=assetById(t);return !!(a&&a.connector)}
+ return false}
+function cellDrawsOver(x,y){
+ if(collisionAt(x,y)==="secret")return true;
+ if(tileCollider(tileAt(x,y))==="over")return true;
+ var o=objAtCell(x,y);
+ return !!(o&&objCollider(o)==="over")}
 var NPC_COLORS=["#c25a52","#4a7a9e","#7a5aa0","#549646","#e8a33d","#b04a7a","#2e8a7a","#8a6236"];
 
 /* ---------- project model ---------- */
@@ -838,6 +963,7 @@ function makeProject(name,author,template,w,h,view,cart){
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
   objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
+  collision:{},elevation:{},allowFall:false,
   spawn:{x:Math.floor(w/2),y:Math.floor(h/2)},startHour:9};
  /* A new file starts as a blank canvas: plain ground, nothing
     pre-placed — no border trees, objects, people, quests or items.
@@ -874,6 +1000,14 @@ function makeProject(name,author,template,w,h,view,cart){
   [[2,2],[5,2],[7,3],[3,5],[6,5],[4,4]].forEach(function(s){add("wheat",fx+s[0],fy+s[1])});
   add("sign",fx-2,fy+3,{text:"The farm — mind the gate, mind the crows."});
   add("crate",fx-1,fy+7,{storeName:"Farm Crate",storeSize:6,contents:[{item:"Wheat",count:3}]});
+  /* a raised lookout in the north-east, climbed by stairs — the
+     Elevation tool's demo: cliff edges block, stairs connect */
+  if(w>=30&&h>=20){
+   for(var hy2=2;hy2<=5;hy2++)for(var hx2=w-8;hx2<=w-4;hx2++){
+    set(hx2,hy2,5);p.elevation[hx2+","+hy2]=1}
+   set(w-6,6,16); /* stairs at the cliff foot */
+   add("lamp",w-4,2);add("sign",w-6,3,{text:"The lookout — mind the cliff edge, the stairs are the way down."});
+  }
   p.spawn={x:cx,y:cy+4};
   p.npcs.push({id:uid("n"),name:"Marta",role:"Baker",x:fx-2,y:fy+2,color:"#c25a52",wander:true,
    move:{mode:"wander",area:{x0:fx-4,y0:fy,x1:fx-1,y1:fy+5},path:[],pathMode:"loop",pathPause:1},
@@ -1004,13 +1138,15 @@ function sanitizeAsset(a){
    out.push(typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():"")}
   return out});
  if(!frames.length)frames=[new Array(w*h).fill("")];
+ var collider=COLLIDERS.indexOf(a.collider)>=0?a.collider:(a.solid?"solid":"pass");
  return{id:String(a.id||uid("a")),name:String(a.name||"Sprite").slice(0,48),
   kind:["tile","object","character","item"].indexOf(a.kind)>=0?a.kind:"object",
-  w:w,h:h,frames:frames,animated:!!a.animated,solid:!!a.solid,
+  w:w,h:h,frames:frames,animated:!!a.animated,solid:collider==="solid",collider:collider,
   paletteMode:["pc","gba","gbc"].indexOf(a.paletteMode)>=0?a.paletteMode:"pc",
   folderId:String(a.folderId||""),
   label:String(a.label||""),yieldItem:String(a.yieldItem||""),
-  amount:clampInt(a.amount,0,999,0),text:String(a.text||"")};
+  amount:clampInt(a.amount,0,999,0),text:String(a.text||""),
+  connector:!!a.connector};
 }
 function normalizeProject(p){
  if(!p||typeof p!=="object")return p;
@@ -1021,6 +1157,21 @@ function normalizeProject(p){
  var wh2=clampMapSize(p.mapW,p.mapH);p.mapW=wh2[0];p.mapH=wh2[1];
  p.startHour=clampInt(p.startHour,0,23,9);
  p.bagSize=clampInt(p.bagSize,4,36,12);
+ p.allowFall=!!p.allowFall;
+ /* sparse per-spot maps, validated key by key (untrusted files) */
+ function sanitizeCellMap(src,valid){
+  var out={};
+  if(!src||typeof src!=="object"||Array.isArray(src))return out;
+  Object.keys(src).slice(0,1100000).forEach(function(k){
+   var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
+   var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
+   if(cx>=p.mapW||cy>=p.mapH)return;
+   var v=valid(src[k]);if(v!=null)out[cx+","+cy]=v});
+  return out}
+ p.collision=sanitizeCellMap(p.collision,function(v){
+  return v==="solid"||v==="pass"||v==="secret"?v:null});
+ p.elevation=sanitizeCellMap(p.elevation,function(v){
+  var n=parseInt(v,10);return n>=1&&n<=3?n:null});
  p.customTiles=(Array.isArray(p.customTiles)?p.customTiles:[]).filter(function(ct){
   return ct&&typeof ct.id==="string"&&typeof ct.data==="string"&&
    /^data:image\/(png|jpeg|gif|webp);base64,/.test(ct.data);
@@ -1050,7 +1201,7 @@ function normalizeProject(p){
  p.tiles=[];
  for(var i=0;i<p.mapW*p.mapH;i++){
   var t=tiles[i];
-  p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,15,0));
+  p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,17,0));
  }
  p.objects=(Array.isArray(p.objects)?p.objects:[]).filter(function(o){
   return o&&(OBJECTS.some(function(d){return d.type===o.type})||
@@ -1061,6 +1212,7 @@ function normalizeProject(p){
    x:clampInt(o.x,0,p.mapW-1,0),y:clampInt(o.y,0,p.mapH-1,0),
    label:String(o.label||""),yieldItem:String(o.yieldItem||""),
    amount:clampInt(o.amount,0,9999,0),text:String(o.text||"")};
+  if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
   var d=objDef(o.type);
   if(d.storage&&o.type!=="custom"){
    out.storeName=String(o.storeName||d.name).slice(0,48);
@@ -1221,6 +1373,7 @@ var CHECKS=[
  ["talked","Talk to a person in playtest"],
  ["gathered","Gather an item in playtest"],
  ["storage","Open your bag (I) and a chest, crate or fridge in playtest — move an item between them"],
+ ["collider","Paint a secret/passable Collision spot or raise Elevation with stairs, then walk it in playtest"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
  ["completed","Complete a quest in playtest"],
  ["saved","Save the project file"],
@@ -1253,6 +1406,44 @@ function setMode(m){mode=m;
 
 /* ---------- editor state ---------- */
 var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,inspected=null,undoStack=[],actionSeq=0;
+var collisionMode="pass",elevLevel=1;
+var scatterTiles=[0,1,2,3],scatterDensity=1,scatterFill=false;
+function tileDisplayName(t){
+ var d=tileDef(t);if(d)return d.name;
+ var a=assetById(t);if(a)return a.name;
+ var ct=(project.customTiles||[]).filter(function(c){return c.id===t})[0];
+ return ct?ct.name:"Tile"}
+function renderScatterPanel(){
+ var el=$("scatterChips");if(!el)return;
+ el.innerHTML="";
+ if(!scatterTiles.length){
+  el.innerHTML='<span class="hint">No tiles selected — tap tiles in the palette to add them.</span>';
+  return}
+ scatterTiles.forEach(function(t){
+  var b=document.createElement("button");b.className="scatterchip";
+  b.textContent=tileDisplayName(t)+" ✕";
+  b.title="Remove "+tileDisplayName(t)+" from the scatter set";
+  b.onclick=function(){toggleScatterTile(t)};
+  el.appendChild(b)});
+}
+function toggleScatterTile(t){
+ var i=scatterTiles.indexOf(t);
+ if(i>=0)scatterTiles.splice(i,1);else scatterTiles.push(t);
+ renderScatterPanel();buildPalettes();
+ toast(scatterTiles.length?
+  "Scatter set: "+scatterTiles.map(tileDisplayName).join(", ")+
+  (scatterTiles.length<2?" — add at least one more for variation":" — paint away 🎲"):
+  "Scatter set is empty — tap tiles in the palette to add them");
+}
+function scatterPick(x,y){
+ if(!scatterTiles.length)return null;
+ if(scatterTiles.length===1)return scatterTiles[0];
+ var left=x>0?tileAt(x-1,y):null,top=y>0?tileAt(x,y-1):null;
+ var options=scatterTiles.filter(function(t){return t!==left&&t!==top});
+ if(!options.length)options=scatterTiles.filter(function(t){return t!==left});
+ if(!options.length)options=scatterTiles;
+ return options[Math.floor(Math.random()*options.length)];
+}
 /* When set, map clicks/drags edit the selected person's movement
    (drag a wander area, or click path waypoints) instead of painting. */
 var npcMapMode=null,areaDrag=null,npcPlaceHandler=null;
@@ -1264,12 +1455,12 @@ function customImg(ct){if(!customImages[ct.id]){var im=new Image();
  if(/^data:image\/(png|jpeg|gif|webp);base64,/.test(ct.data||"")){im.src=ct.data;im.onload=function(){drawEditor();buildPalettes()}}
  customImages[ct.id]=im}return customImages[ct.id]}
 function tileAt(x,y){if(x<0||y<0||x>=project.mapW||y>=project.mapH)return 0;return project.tiles[y*project.mapW+x]}
-function isSolidTile(t){if(typeof t==="string"){var a=assetById(t);return a?!!a.solid:false}var d=tileDef(t);return d?d.solid:false}
+function isSolidTile(t){return tileCollider(t)==="solid"}
 function objDisplayName(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?a.name:"Sprite thing"}
  var d=objDef(o.type);return d.storage?(o.storeName||d.name):d.name}
 function isStorage(o){return o.type!=="custom"&&!!objDef(o.type).storage}
 function storeName(o){return o.storeName||objDef(o.type).name}
-function objIsSolid(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?!!a.solid:true}return !!objDef(o.type).solid}
+function objIsSolid(o){return objCollider(o)==="solid"}
 /* Spatial index so looking up a thing is O(1) even in a 512x512
    world with thousands of trees — editor, collisions and playtest
    culling all go through objAtCell. */
@@ -1289,7 +1480,7 @@ function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+",
    paint stroke never clones the whole sprite library. This is the
    safety net that lets Delete buttons act immediately, with no
    confirmation dialogs. (Pixel edits have their own Undo stroke.) */
-var UNDO_MAP=["tiles","objects","spawn","mapW","mapH"];
+var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation"];
 var UNDO_ASSETS=["assets","folders","activeFolderId"];
 function updateUndoButtons(){
  var top=undoStack[undoStack.length-1];
@@ -1351,6 +1542,8 @@ function doUndo(){
  if(!inspected)$("inspectorFields").classList.add("hidden");
  if(entry.data.assets){assetCache={};
   if(typeof spriteUndoStack!=="undefined"){spriteUndoStack=[];spriteRedoStack=[]}}
+ if(!project.collision)project.collision={};
+ if(!project.elevation)project.elevation={};
  invalidateObjIndex();minimapDirty=true;
  if(mode==="sprites")renderSpriteStudio();
  else if(mode==="editor"){refreshEditor();
@@ -1385,6 +1578,14 @@ function drawTileShape(g,t,x,y,s){
   case 13:R(0,0,16,16,"#b04a4a");R(0,0,16,3,"#c25a52");R(0,7,16,1,"#8f3a3a");R(0,13,16,3,"#8f3a3a");R(4,3,1,10,"#8f3a3a");R(11,3,1,10,"#8f3a3a");break;
   case 14:R(0,0,16,16,"#a87c46");R(0,2,16,2,"#8a6236");R(0,12,16,2,"#8a6236");R(3,0,1,16,"#c49a5e");R(11,0,1,16,"#c49a5e");break;
   case 15:R(0,0,16,16,"#eef4f8");R(3,5,3,1,"#d4e2ec");R(10,11,3,1,"#d4e2ec");break;
+  case 16:/* stairs: stone steps climbing north, cheek walls either side */
+   R(0,0,16,16,"#8a6236");R(2,0,12,16,"#b8b2a4");
+   R(2,12,12,4,"#9d9688");R(2,8,12,4,"#a8a294");R(2,4,12,4,"#b8b2a4");R(2,0,12,4,"#c8c2b4");
+   R(2,12,12,1,"#6e685c");R(2,8,12,1,"#6e685c");R(2,4,12,1,"#6e685c");R(2,0,12,1,"#8d8778");break;
+  case 17:/* ramp: a dirt slope with plank edges */
+   R(0,0,16,16,"#7a5230");R(2,0,12,16,"#c49a5e");
+   R(2,13,12,3,"#a87c46");R(2,9,12,3,"#b8895a");R(2,5,12,3,"#c49a5e");R(2,1,12,3,"#d9b878");
+   R(2,12,12,1,"#8a6236");R(2,8,12,1,"#8a6236");R(2,4,12,1,"#8a6236");break;
   default:grass("#79b657","#679c48","#8cc46a");
  }
 }
@@ -1464,7 +1665,7 @@ function zoomEditor(factor,px,py){
 }
 var miniCanvas=$("minimap"),miniCtx=miniCanvas.getContext("2d");
 var miniBase=document.createElement("canvas");
-var TILE_RGB=[[121,182,87],[113,173,81],[132,186,98],[106,168,78],[217,184,120],[184,178,164],[122,82,48],[138,106,58],[74,144,194],[236,217,160],[200,155,98],[176,74,74],[232,220,192],[160,58,58],[168,124,70],[238,244,248]];
+var TILE_RGB=[[121,182,87],[113,173,81],[132,186,98],[106,168,78],[217,184,120],[184,178,164],[122,82,48],[138,106,58],[74,144,194],[236,217,160],[200,155,98],[176,74,74],[232,220,192],[160,58,58],[168,124,70],[238,244,248],[184,178,164],[196,154,94]];
 function drawMinimap(){
  if(!project||!miniCanvas)return;
  var mScale=Math.min(168/project.mapW,112/project.mapH);
@@ -1574,6 +1775,7 @@ function drawEditor(){
   for(var gy=ty0;gy<=ty1+1;gy++){var py=Math.round((gy-camY)*cell)+.5;edCtx.moveTo(0,py);edCtx.lineTo(edCanvas.width,py)}
   edCtx.stroke();
  }
+ drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
  drawMoveOverlay(cell,camX,camY);
  if(inspected&&inView(inspected.x,inspected.y)){
   edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=3;
@@ -1581,6 +1783,61 @@ function drawEditor(){
  $("zoomLabel").textContent=Math.round(cell/22*100)+"%";
  $("mapInfo").innerHTML="Map <b>"+project.mapW+"×"+project.mapH+"</b> · "+fmtNum(project.mapW*project.mapH)+" tiles · "+project.objects.length+" things · "+project.npcs.length+" people";
  drawMinimap();
+}
+/* Editor-only overlay: raised ground gets a warm tint, a cliff
+   edge where it drops to a lower neighbour, and its level number;
+   Collision overrides show as red ✕ (solid), teal ✓ (passable) or
+   purple ★ (secret) — full tint while the Collision tool is active,
+   a small corner marker otherwise. Never drawn in playtest. */
+function drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1){
+ var full=tool==="collision";
+ for(var y=ty0;y<=ty1;y++)for(var x=tx0;x<=tx1;x++){
+  var px=(x-camX)*cell,py=(y-camY)*cell,lvl=levelAt(x,y);
+  if(lvl>0){
+   edCtx.fillStyle="rgba(232,163,61,"+(0.07+lvl*0.06)+")";
+   edCtx.fillRect(px,py,cell,cell);
+   edCtx.strokeStyle="rgba(91,58,18,0.9)";
+   edCtx.lineWidth=Math.max(2,cell*0.14);edCtx.beginPath();
+   if(levelAt(x,y+1)<lvl){edCtx.moveTo(px,py+cell-1);edCtx.lineTo(px+cell,py+cell-1)}
+   if(levelAt(x,y-1)<lvl){edCtx.moveTo(px,py+1);edCtx.lineTo(px+cell,py+1)}
+   if(levelAt(x-1,y)<lvl){edCtx.moveTo(px+1,py);edCtx.lineTo(px+1,py+cell)}
+   if(levelAt(x+1,y)<lvl){edCtx.moveTo(px+cell-1,py);edCtx.lineTo(px+cell-1,py+cell)}
+   edCtx.stroke();
+   if(cell>=11){
+    edCtx.fillStyle="rgba(43,26,5,0.85)";
+    edCtx.beginPath();edCtx.arc(px+cell*0.22,py+cell*0.22,Math.max(6,cell*0.2),0,Math.PI*2);edCtx.fill();
+    edCtx.fillStyle="#ffd97a";edCtx.textAlign="center";
+    edCtx.font="bold "+Math.max(9,cell*0.3)+"px Trebuchet MS";
+    edCtx.fillText(String(lvl),px+cell*0.22,py+cell*0.22+Math.max(3,cell*0.11));
+   }
+  }
+  var ov=collisionAt(x,y);
+  if(ov){
+   var col=ov==="solid"?"232,69,69":ov==="pass"?"46,138,122":"122,90,160";
+   var sym=ov==="solid"?"✕":ov==="pass"?"✓":"★";
+   if(full){
+    edCtx.fillStyle="rgba("+col+",0.38)";edCtx.fillRect(px,py,cell,cell);
+    edCtx.strokeStyle="rgba("+col+",0.95)";edCtx.lineWidth=2;
+    edCtx.strokeRect(px+1,py+1,cell-2,cell-2);
+    if(cell>=10){edCtx.fillStyle="#fff";edCtx.textAlign="center";
+     edCtx.font="bold "+Math.max(10,cell*0.5)+"px Trebuchet MS";
+     edCtx.fillText(sym,px+cell/2,py+cell*0.72)}
+   }else if(cell>=8){
+    edCtx.fillStyle="rgba("+col+",0.95)";
+    edCtx.beginPath();
+    edCtx.moveTo(px+cell,py);edCtx.lineTo(px+cell-Math.max(7,cell*0.42),py);
+    edCtx.lineTo(px+cell,py+Math.max(7,cell*0.42));edCtx.closePath();edCtx.fill();
+    if(cell>=16){edCtx.fillStyle="#fff";edCtx.textAlign="center";
+     edCtx.font="bold "+Math.max(8,cell*0.26)+"px Trebuchet MS";
+     edCtx.fillText(sym,px+cell*0.86,py+cell*0.3)}
+   }
+  }else if(full&&cellDrawsOver(x,y)){
+   /* walk-behind by default (sprite/thing collider), no override */
+   edCtx.strokeStyle="rgba(122,90,160,0.9)";edCtx.lineWidth=2;
+   edCtx.setLineDash([4,3]);edCtx.strokeRect(px+1,py+1,cell-2,cell-2);
+   edCtx.setLineDash([]);
+  }
+ }
 }
 /* The selected person's movement, drawn on the map: dashed wander
    area (or the stroll-around-home range), or their numbered path. */
@@ -1672,33 +1929,33 @@ function paletteFolderLabel(parent,name){
 function buildPalettes(){
  var tp=$("tilePalette");tp.innerHTML="";
  TILES.forEach(function(t){
-  var b=document.createElement("button");b.className="swatch"+(selTile===t.id?" active":"");b.title=t.name+(t.solid?" (solid)":"");
+  var b=document.createElement("button");b.className="swatch"+((tool==="scatter"?scatterTiles.indexOf(t.id)>=0:selTile===t.id)?" active":"");b.title=t.name+(t.solid?" (solid)":t.connector?" (climb between elevation levels)":"")+(tool==="scatter"?" — tap to add/remove from scatter set":"");
   var c=document.createElement("canvas");c.width=32;c.height=32;drawTileShape(c.getContext("2d"),t.id,0,0,32);
   b.appendChild(c);b.appendChild(document.createTextNode(t.name));
-  b.onclick=function(){selTile=t.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+  b.onclick=function(){if(tool==="scatter"){toggleScatterTile(t.id);return}selTile=t.id;setTool("paint");buildPalettes()};tp.appendChild(b);
  });
  project.customTiles.forEach(function(ct){
-  var b=document.createElement("button");b.className="swatch"+(selTile===ct.id?" active":"");b.title=ct.name;
+  var b=document.createElement("button");b.className="swatch"+((tool==="scatter"?scatterTiles.indexOf(ct.id)>=0:selTile===ct.id)?" active":"");b.title=ct.name+(tool==="scatter"?" — tap to add/remove from scatter set":"");
   var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");var im=customImg(ct);
   if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,32,32);else{g.fillStyle="#888";g.fillRect(0,0,32,32)}
   b.appendChild(c);b.appendChild(document.createTextNode(ct.name));
-  b.onclick=function(){selTile=ct.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+  b.onclick=function(){if(tool==="scatter"){toggleScatterTile(ct.id);return}selTile=ct.id;setTool("paint");buildPalettes()};tp.appendChild(b);
  });
  var tileGroups=assetsByFolder("tile");
  tileGroups.forEach(function(g){
   if(tileGroups.length>1)paletteFolderLabel(tp,g.folder.name);
   g.assets.forEach(function(a){
-   var b=document.createElement("button");b.className="swatch"+(selTile===a.id?" active":"");
-   b.title=a.name+" (📁 "+g.folder.name+(a.solid?", solid":"")+")";
+   var b=document.createElement("button");b.className="swatch"+((tool==="scatter"?scatterTiles.indexOf(a.id)>=0:selTile===a.id)?" active":"");
+   b.title=a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")";
    var c=document.createElement("canvas");c.width=32;c.height=32;
    drawAssetImage(c.getContext("2d"),a,0,0,0,32,32,false);
    b.appendChild(c);b.appendChild(document.createTextNode("✦ "+a.name));
-   b.onclick=function(){selTile=a.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+   b.onclick=function(){if(tool==="scatter"){toggleScatterTile(a.id);return}selTile=a.id;setTool("paint");buildPalettes()};tp.appendChild(b);
   });
  });
  var op=$("objPalette");op.innerHTML="";
  OBJECTS.forEach(function(d){
-  var b=document.createElement("button");b.className="swatch"+(selObject===d.type?" active":"");b.title=d.name;
+  var b=document.createElement("button");b.className="swatch"+(selObject===d.type?" active":"");b.title=d.name+(d.solid?" (solid by default)":" (walk-through by default)");
   var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");
   drawTileShape(g,0,0,0,32);drawObjectShape(g,{type:d.type},4,8,24,0);
   b.appendChild(c);b.appendChild(document.createTextNode(d.name));
@@ -1710,7 +1967,7 @@ function buildPalettes(){
   g.assets.forEach(function(a){
    var key="asset:"+a.id;
    var b=document.createElement("button");b.className="swatch"+(selObject===key?" active":"");
-   b.title=a.name+" (📁 "+g.folder.name+(a.solid?", solid":"")+")";
+   b.title=a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")";
    var c=document.createElement("canvas");c.width=32;c.height=32;var cg=c.getContext("2d");
    drawTileShape(cg,0,0,0,32);
    var sc=Math.min(28/a.w,28/a.h);
@@ -1721,8 +1978,55 @@ function buildPalettes(){
  });
 }
 function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tool")===t)});
- edCanvas.style.cursor=t==="pan"?"grab":"crosshair"}
+ edCanvas.style.cursor=t==="pan"?"grab":"crosshair";
+ $("collisionPanel").classList.toggle("hidden",t!=="collision");
+ $("elevationPanel").classList.toggle("hidden",t!=="elevation");
+ $("scatterPanel").classList.toggle("hidden",t!=="scatter");
+ if(t==="scatter")renderScatterPanel();
+ if(project&&mode==="editor"){buildPalettes();drawEditor()}}
 document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){setTool(b.getAttribute("data-tool"))}});
+document.querySelectorAll("[data-scatterpreset]").forEach(function(b){
+ b.onclick=function(){
+  var presets={meadow:[0,1,2,3],rocky:[5,4,9],soil:[6,7,3],shore:[9,0,2]};
+  scatterTiles=(presets[b.getAttribute("data-scatterpreset")]||[0,1]).slice();
+  renderScatterPanel();buildPalettes();
+  toast("Scatter set: "+scatterTiles.map(tileDisplayName).join(", ")+" — paint away 🎲")}});
+document.querySelectorAll("#scatterDensity .tool").forEach(function(b){
+ b.onclick=function(){scatterDensity=parseFloat(b.getAttribute("data-density"))||1;
+  document.querySelectorAll("#scatterDensity .tool").forEach(function(q){
+   q.classList.toggle("active",q===b)});
+  toast(scatterDensity>=1?"Scatter density: full — every cell painted":
+   "Scatter density: "+Math.round(scatterDensity*100)+"% — the rest is left as-is")}});
+$("scatterFillToggle").addEventListener("change",function(){
+ scatterFill=this.checked;
+ toast(scatterFill?"Fill will flood with the scatter mix 🎲":"Fill is back to one tile")});
+document.querySelectorAll("#collisionModes .tool").forEach(function(b){
+ b.onclick=function(){collisionMode=b.getAttribute("data-collision");
+  document.querySelectorAll("#collisionModes .tool").forEach(function(q){
+   q.classList.toggle("active",q===b)});
+  toast(collisionMode==="solid"?"Painting Solid ✕ — nothing can walk there":
+   collisionMode==="pass"?"Painting Passable ✓ — removes the collider there (a gap in a wall)":
+   collisionMode==="secret"?"Painting Secret ★ — walk through, and it draws over the hero (hidden passage)":
+   "Erasing collision overrides — spots return to their default collider")}});
+document.querySelectorAll("#elevationModes .tool").forEach(function(b){
+ b.onclick=function(){elevLevel=parseInt(b.getAttribute("data-elev"),10)||0;
+  document.querySelectorAll("#elevationModes .tool").forEach(function(q){
+   q.classList.toggle("active",q===b)});
+  toast(elevLevel===0?"Painting ground level — flattens raised tiles":
+   "Painting elevation level "+elevLevel+" — cliff edges will block, stairs connect")}});
+$("elevStairs").onclick=function(){selTile=16;setTool("paint");buildPalettes();
+ toast("Painting Stairs — put them on a cliff-edge tile to climb between levels")};
+$("elevRamp").onclick=function(){selTile=17;setTool("paint");buildPalettes();
+ toast("Painting Ramp — put it on a cliff-edge tile to climb between levels")};
+function syncAllowFall(){
+ var on=!!(project&&project.allowFall);
+ $("allowFallTool").checked=on;$("setAllowFall").checked=on}
+function setAllowFall(on){
+ project.allowFall=!!on;syncAllowFall();autosave();
+ toast(on?"Falling down cliffs is allowed now — climbing up still needs stairs"
+  :"Cliffs block drops too — stairs and ramps are the only way between levels")}
+$("allowFallTool").addEventListener("change",function(){setAllowFall(this.checked)});
+$("setAllowFall").addEventListener("change",function(){setAllowFall(this.checked)});
 [1,3,5,9].forEach(function(n){
  $("brush"+n).onclick=function(){brush=n;
   [1,3,5,9].forEach(function(m){$("brush"+m).classList.toggle("active",m===n)})};
@@ -1762,15 +2066,62 @@ function applyTool(cell,first){
   }
   markTest("placed");minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
+ if(tool==="collision"||tool==="elevation"){
+  if(!project.collision)project.collision={};
+  if(!project.elevation)project.elevation={};
+  var half2=Math.floor(brush/2);
+  for(var cy2=y-half2;cy2<=y+half2;cy2++)for(var cx2=x-half2;cx2<=x+half2;cx2++){
+   if(cx2<0||cy2<0||cx2>=project.mapW||cy2>=project.mapH)continue;
+   var key2=cellKey(cx2,cy2);
+   if(tool==="collision"){
+    if(collisionMode==="erase")delete project.collision[key2];
+    else project.collision[key2]=collisionMode;
+   }else{
+    if(elevLevel===0)delete project.elevation[key2];
+    else project.elevation[key2]=elevLevel;
+   }
+  }
+  markTest("collider");drawEditor();return;
+ }
  if(tool==="erase"){
   var o=objAtCell(x,y);
   if(o){project.objects=project.objects.filter(function(q){return q!==o})}
+  else if(collisionAt(x,y))delete project.collision[cellKey(x,y)];
   else project.tiles[y*project.mapW+x]=0;
   minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
+ if(tool==="scatter"){
+  if(!scatterTiles.length){if(first)toast("Pick scatter tiles first — tap tiles in the palette");return}
+  var half3=Math.floor(brush/2);
+  for(var sy=y-half3;sy<=y+half3;sy++)for(var sx=x-half3;sx<=x+half3;sx++){
+   if(sx<0||sy<0||sx>=project.mapW||sy>=project.mapH)continue;
+   if(Math.random()>scatterDensity)continue;
+   var pick=scatterPick(sx,sy);
+   if(pick!=null&&project.tiles[sy*project.mapW+sx]!==pick){
+    project.tiles[sy*project.mapW+sx]=pick;paintedCount++}
+  }
+  if(paintedCount>=10)markTest("painted");
+  minimapDirty=true;drawEditor();return;
+ }
  if(tool==="fill"){
   if(!first)return;
-  var target=tileAt(x,y);if(target===selTile)return;
+  var target=tileAt(x,y);
+  if(scatterFill&&scatterTiles.length){
+   var W2=project.mapW,H2=project.mapH,seen2=new Uint8Array(W2*H2),stack2=[y*W2+x];
+   while(stack2.length){var idx3=stack2.pop();if(seen2[idx3])continue;seen2[idx3]=1;
+    if(project.tiles[idx3]!==target)continue;
+    var fx3=idx3%W2,fy3=(idx3-fx3)/W2;
+    if(Math.random()<=scatterDensity){
+     var pick2=scatterPick(fx3,fy3);
+     if(pick2!=null)project.tiles[idx3]=pick2;
+    }
+    paintedCount++;
+    if(fx3+1<W2)stack2.push(idx3+1);if(fx3>0)stack2.push(idx3-1);
+    if(fy3+1<H2)stack2.push(idx3+W2);if(fy3>0)stack2.push(idx3-W2)}
+   if(paintedCount>=10)markTest("painted");
+   minimapDirty=true;drawEditor();autosave();updateBudget();return;
+  }
+  if(target===selTile)return;
   /* typed-array flood fill: a whole 1024x1024 meadow fills fast */
   var W=project.mapW,H=project.mapH,seen=new Uint8Array(W*H),stack=[y*W+x];
   while(stack.length){var idx=stack.pop();if(seen[idx])continue;seen[idx]=1;
@@ -1830,9 +2181,11 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
  /* one undo snapshot per stroke/action; Inspect clicks and clicks
     that can't change anything don't create empty undo steps */
  var undoLabel={paint:"painting",fill:"the fill",object:"placing a thing",
-  erase:"erasing",spawn:"moving the hero start"}[tool];
+  erase:"erasing",spawn:"moving the hero start",
+  collision:"painting collision",elevation:"painting elevation",
+  scatter:"scatter painting"}[tool];
  if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
-    !(tool==="fill"&&tileAt(cell0.x,cell0.y)===selTile))
+    !(tool==="fill"&&!scatterFill&&tileAt(cell0.x,cell0.y)===selTile))
   pushUndo(undoLabel);
  painting=true;paintMoved=false;applyTool(cell0,true)});
 edCanvas.addEventListener("pointermove",function(ev){
@@ -1852,11 +2205,15 @@ edCanvas.addEventListener("pointermove",function(ev){
  var o=objAtCell(c.x,c.y);
  var npc=project.npcs.filter(function(n){return n.x===c.x&&n.y===c.y})[0];
  var td=tileDef(tileAt(c.x,c.y));
+ var ovInfo=collisionAt(c.x,c.y),lvlInfo=levelAt(c.x,c.y);
+ var extraInfo=(lvlInfo?" · level "+lvlInfo:"")+
+  (isConnectorCell(c.x,c.y)?" · climbs between levels":"")+
+  (ovInfo?" · collision: "+(ovInfo==="secret"?"secret ★":ovInfo==="pass"?"passable ✓":"solid ✕"):"");
  $("cellInfo").innerHTML=npcMapMode?
   (npcMapMode.kind==="area"?"Drag a rectangle — they must stay inside it":"Click tiles in order to lay the path")+" · tile <b>"+c.x+", "+c.y+"</b>":
   c.outside?"Outside the world — grow it in Project → World size":
-  "Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))));
- if(painting&&(tool==="paint"||tool==="erase")){paintMoved=true;applyTool(c,false)}
+  "Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))))+esc(extraInfo);
+ if(painting&&(tool==="paint"||tool==="erase"||tool==="collision"||tool==="elevation"||tool==="scatter")){paintMoved=true;applyTool(c,false)}
 });
 function endPaint(){if(painting){painting=false;autosave();updateBudget()}}
 function endPointer(ev){
@@ -1891,11 +2248,30 @@ document.addEventListener("keyup",function(ev){
 
 function showInspector(x,y){
  var o=objAtCell(x,y);
- if(!o){$("inspectorText").textContent="Tile "+x+", "+y+" — paint it, or place a thing on it. Inspect a placed thing to edit what it says and gives.";
+ if(!o){
+  var t=tileAt(x,y),td=tileDef(t);
+  var tname=td?td.name:(assetById(t)?assetById(t).name:"Custom tile");
+  var ov=collisionAt(x,y),lvl=levelAt(x,y);
+  $("inspectorText").innerHTML="<b>"+esc(tname)+"</b> tile at "+x+", "+y+
+   " · collider by default: <b>"+colliderLabel(tileCollider(t))+"</b>"+
+   (ov?" · Collision paint override here: <b>"+
+     (ov==="secret"?"Secret ★ (walk through, drawn over hero)":
+      ov==="pass"?"Passable ✓":"Solid ✕")+"</b>":"")+
+   (lvl?" · elevation level <b>"+lvl+"</b>":"")+
+   (isConnectorCell(x,y)?" · stairs/ramp: connects neighbouring levels":"")+
+   ". Use the 🧱 Collision tool to override this spot, ⛰ Elevation to raise it, or Inspect a placed thing to set its own collider.";
   $("inspectorFields").classList.add("hidden");return}
  $("inspectorText").innerHTML="<b>"+esc(objDisplayName(o))+"</b> at "+x+", "+y+
   (isStorage(o)?" · storage, "+(o.storeSize||12)+" slots":"");
  $("inspectorFields").classList.remove("hidden");
+ $("inspCollider").value=COLLIDERS.indexOf(o.collider)>=0?o.collider:"";
+ var defCol=o.type==="custom"
+  ?colliderLabel(assetCollider(assetById(o.assetId)))+" (from its sprite)"
+  :colliderLabel(objDef(o.type).solid?"solid":"pass")+" (built-in default)";
+ $("inspColliderHint").textContent="Default for this "+objDisplayName(o)+": "+defCol+
+  ". Override just this placed copy here — Draw over player lets the hero walk behind it."+
+  (collisionAt(x,y)?" Note: Collision paint also overrides this spot ("+collisionAt(x,y)+"), and that wins.":"")+
+  (levelAt(x,y)?" It stands at elevation level "+levelAt(x,y)+".":"");
  $("inspLabel").value=o.label||"";$("inspYield").value=o.yieldItem||"";
  $("inspAmount").value=o.amount||0;$("inspText").value=o.text||"";
  $("inspNormal").classList.toggle("hidden",isStorage(o));
@@ -1935,6 +2311,9 @@ $("inspContentAdd").onclick=function(){
  renderInspectorContents(inspected);autosave();
  toast(storeName(inspected)+" will start with "+item+" ×"+(found?found.count:count))};
 $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
+ var colSel=$("inspCollider").value;
+ if(COLLIDERS.indexOf(colSel)>=0)inspected.collider=colSel;
+ else delete inspected.collider;
  if(isStorage(inspected)){
   inspected.storeName=$("inspStoreName").value.trim()||objDef(inspected.type).name;
   inspected.storeSize=Math.max(1,Math.min(36,parseInt($("inspStoreSize").value,10)||12));
@@ -1944,7 +2323,9 @@ $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
   inspected.label=$("inspLabel").value;inspected.yieldItem=$("inspYield").value.trim();
   inspected.amount=Math.max(0,parseInt($("inspAmount").value,10)||0);inspected.text=$("inspText").value;
  }
- autosave();toast("Updated "+objDisplayName(inspected))};
+ drawEditor();autosave();
+ toast("Updated "+objDisplayName(inspected)+" — collider: "+
+  (inspected.collider?colliderLabel(inspected.collider):"default"))};
 $("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;
  var name=objDisplayName(inspected);
  pushUndo("deleting "+name);
@@ -1956,6 +2337,31 @@ $("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;
 
 /* ---------- people & quests editor ---------- */
 function selNpc(){return project.npcs.filter(function(n){return n.id===selNpcId})[0]||null}
+/* Collapsible person editor: quest cards and sections fold away so
+   a long quest chain is a tidy list of headers, not a scroll marathon.
+   Open/closed state is remembered per person while you edit them
+   (in-memory UI state, not part of the saved project). Quests start
+   collapsed when there's more than one; a lone or newly added quest
+   starts open. Toggling never re-renders, so unsaved typing is safe. */
+var npcUiState={};
+function npcUi(n){
+ if(!npcUiState[n.id])
+  npcUiState[n.id]={sections:{basics:true,dialogue:false,movement:false,quests:true,generated:false},quests:{}};
+ return npcUiState[n.id];
+}
+function questOpen(n,q){
+ var ui=npcUi(n);
+ if(ui.quests[q.id]!=null)return !!ui.quests[q.id];
+ return n.quests.length<=1;
+}
+function npcSection(n,id,title,summary,bodyHtml){
+ var open=!!npcUi(n).sections[id];
+ return '<div class="npcsect" data-sect="'+id+'">'+
+  '<button class="secthead" data-secthead="'+id+'" aria-expanded="'+open+'">'+
+  '<span class="chev">'+(open?"▾":"▸")+"</span><span>"+esc(title)+"</span>"+
+  '<small data-sectsummary="'+id+'">'+esc(summary)+"</small></button>"+
+  '<div class="sectbody'+(open?"":" hidden")+'" data-sectbody="'+id+'">'+bodyHtml+"</div></div>";
+}
 function renderNpcs(){
  var list=$("npcList");list.innerHTML="";
  if(!project.npcs.length)list.innerHTML='<p class="hint">No people yet. Add one — every little world needs a neighbour.</p>';
@@ -1969,25 +2375,34 @@ function renderNpcs(){
  });
  var ed=$("npcEditor"),n=selNpc();
  if(!n){ed.innerHTML="";return}
+ var qOn=n.quests.filter(function(q){return q.enabled}).length;
+ var dlgSum=(n.dialogue||"").trim();
  ed.innerHTML=
-  '<label class="f">Name</label><input type="text" id="npcName" value="'+esc(n.name)+'">'+
-  '<div class="row"><div><label class="f">Role / job</label><input type="text" id="npcRole" value="'+esc(n.role||"")+'" placeholder="Baker, Farmer, Herbalist…"></div>'+
-  '<div><label class="f">Colour</label><select id="npcColor">'+NPC_COLORS.map(function(c){return '<option value="'+c+'"'+(n.color===c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div></div>"+
-  '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
-  '<label class="f">Greeting dialogue</label><textarea id="npcDialogue">'+esc(n.dialogue||"")+"</textarea>"+
-  '<div class="btnrow"><button class="btn small" id="npcPlace">📍 Move: click map</button></div>'+
-  movementHtml(n)+
-  '<h4>Quests</h4>'+
-  '<p class="hint">Give '+esc(n.name)+' as many quests as you like, in a list. Like Marta: first “Marta\'s Wheat”, then — once that\'s resolved — another pops up later, and so on.</p>'+
-  '<label class="checkline"><input type="checkbox" id="qOrder"'+(n.questOrder?" checked":"")+'><span><b>Keep quests in order</b><small>Checked: each quest unlocks only after the one above it is resolved (plus its “pops up” delay), so they can never be done out of order. Unchecked: every quest is offered at once and the player picks any order.</small></span></label>'+
-  '<div id="questCards">'+n.quests.map(function(q,i){return questCardHtml(q,i,n.quests.length)}).join("")+"</div>"+
-  (n.quests.length?"":'<p class="hint">No preset quests yet — add one below, or just turn on generated quests and let their job do the asking.</p>')+
-  '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>'+
-  '<div class="questcard gen">'+
+  '<div class="npctools"><button class="btn small" id="npcCollapseAll">▸ Collapse all</button>'+
+  '<button class="btn small" id="npcExpandAll">▾ Expand all</button></div>'+
+  npcSection(n,"basics","Basics",
+   (n.role||"Villager")+" · tile "+n.x+", "+n.y,
+   '<label class="f">Name</label><input type="text" id="npcName" value="'+esc(n.name)+'">'+
+   '<div class="row"><div><label class="f">Role / job</label><input type="text" id="npcRole" value="'+esc(n.role||"")+'" placeholder="Baker, Farmer, Herbalist…"></div>'+
+   '<div><label class="f">Colour</label><select id="npcColor">'+NPC_COLORS.map(function(c){return '<option value="'+c+'"'+(n.color===c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div></div>"+
+   '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
+   '<div class="btnrow"><button class="btn small" id="npcPlace">📍 Move: click map</button></div>')+
+  npcSection(n,"dialogue","Greeting dialogue",
+   dlgSum?("“"+dlgSum.slice(0,42)+(dlgSum.length>42?"…”":"”")):"nothing yet",
+   '<label class="f">What they say when talked to</label><textarea id="npcDialogue">'+esc(n.dialogue||"")+"</textarea>")+
+  npcSection(n,"movement","Movement",moveSummary(n),movementHtml(n))+
+  npcSection(n,"quests","Quests",
+   n.quests.length?(qOn+" of "+n.quests.length+" on"+(n.questOrder&&n.quests.length>1?" · in order":"")):"none yet",
+   '<p class="hint">Give '+esc(n.name)+' as many quests as you like, in a list. Like Marta: first “Marta\'s Wheat”, then — once that\'s resolved — another pops up later, and so on. Tap a quest header to fold it away.</p>'+
+   '<label class="checkline"><input type="checkbox" id="qOrder"'+(n.questOrder?" checked":"")+'><span><b>Keep quests in order</b><small>Checked: each quest unlocks only after the one above it is resolved (plus its “pops up” delay), so they can never be done out of order. Unchecked: every quest is offered at once and the player picks any order.</small></span></label>'+
+   '<div id="questCards">'+n.quests.map(function(q,i){return questCardHtml(n,q,i,n.quests.length)}).join("")+"</div>"+
+   (n.quests.length?"":'<p class="hint">No preset quests yet — add one below, or just turn on generated quests and let their job do the asking.</p>')+
+   '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>')+
+  npcSection(n,"generated","Generated quests",
+   n.generated.enabled?"on — from their job, forever":"off",
    '<label class="checkline" style="margin-top:0"><input type="checkbox" id="qGenEnabled"'+(n.generated.enabled?" checked":"")+'><span><b>Then keep generating quests from their job</b><small>After the preset quests above are all resolved, '+esc(n.name)+' keeps inventing new gather quests based on their role — continually, for as long as the player keeps helping.</small></span></label>'+
    '<label class="f">Each new generated quest pops up</label><select id="qGenDelay">'+unlockOptions(n.generated.delay)+"</select>"+
-   '<p class="hint" id="genPreview">'+esc(genPreviewText(n.name,n.role))+"</p>"+
-  "</div>"+
+   '<p class="hint" id="genPreview">'+esc(genPreviewText(n.name,n.role))+"</p>")+
   '<div class="row" style="margin-top:12px"><button class="btn small primary" id="npcSave">Save person</button>'+
   '<button class="btn small danger" id="npcDelete" title="Delete this person — Undo brings them back">🗑 Delete person</button></div>';
  function syncUnlockDisabled(){
@@ -1997,7 +2412,67 @@ function renderNpcs(){
  }
  syncUnlockDisabled();
  $("qOrder").onchange=syncUnlockDisabled;
- function refreshGenPreview(){$("genPreview").textContent=genPreviewText($("npcName").value.trim()||n.name,$("npcRole").value)}
+ /* fold/unfold in place — no re-render, unsaved typing survives */
+ function setSectionOpen(id,open){
+  npcUi(n).sections[id]=open;
+  var head=ed.querySelector('[data-secthead="'+id+'"]');
+  var body=ed.querySelector('[data-sectbody="'+id+'"]');
+  if(head){head.setAttribute("aria-expanded",open);
+   head.querySelector(".chev").textContent=open?"▾":"▸"}
+  if(body)body.classList.toggle("hidden",!open);
+ }
+ function setQuestOpen(card,open){
+  npcUi(n).quests[card.getAttribute("data-qid")]=open;
+  card.classList.toggle("closed",!open);
+  var body=card.querySelector(".qbody");
+  if(body)body.classList.toggle("hidden",!open);
+  var tog=card.querySelector(".qtoggle");
+  if(tog){tog.setAttribute("aria-expanded",open);
+   tog.querySelector(".qchev").textContent=open?"▾":"▸"}
+ }
+ ed.querySelectorAll("[data-secthead]").forEach(function(head){
+  head.onclick=function(){
+   var id=head.getAttribute("data-secthead");
+   setSectionOpen(id,!npcUi(n).sections[id])}});
+ ed.querySelectorAll(".questcard[data-qid] .qtoggle").forEach(function(tog){
+  tog.onclick=function(){
+   var card=tog.closest(".questcard");
+   setQuestOpen(card,card.classList.contains("closed"))}});
+ $("npcCollapseAll").onclick=function(){
+  ["basics","dialogue","movement","quests","generated"].forEach(function(id){
+   setSectionOpen(id,false)});
+  ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
+   setQuestOpen(c,false)})};
+ $("npcExpandAll").onclick=function(){
+  ["basics","dialogue","movement","quests","generated"].forEach(function(id){
+   setSectionOpen(id,true)});
+  ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
+   setQuestOpen(c,true)})};
+ /* header summaries stay truthful while typing */
+ function setSummary(id,text){
+  var el=ed.querySelector('[data-sectsummary="'+id+'"]');
+  if(el)el.textContent=text}
+ $("npcDialogue").addEventListener("input",function(){
+  var t=this.value.trim();
+  setSummary("dialogue",t?("“"+t.slice(0,42)+(t.length>42?"…”":"”")):"nothing yet")});
+ $("qGenEnabled").addEventListener("change",function(){
+  setSummary("generated",this.checked?"on — from their job, forever":"off")});
+ ed.querySelectorAll(".questcard[data-qid]").forEach(function(card){
+  function refresh(){
+   var title=card.querySelector(".qTitle").value.trim()||"A favour";
+   var sum=card.querySelector(".qsum");
+   if(sum)sum.textContent=title+" · "+card.querySelector(".qItem").value+
+    " ×"+(card.querySelector(".qCount").value||1)+" · "+
+    (card.querySelector(".qReward").value||0)+" coins · "+
+    (card.querySelector(".qEnabled").checked?"on":"off");
+  }
+  card.querySelectorAll(".qTitle,.qItem,.qCount,.qReward,.qEnabled")
+   .forEach(function(el){
+    el.addEventListener("input",refresh);
+    el.addEventListener("change",refresh)});
+ });
+ function refreshGenPreview(){$("genPreview").textContent=genPreviewText($("npcName").value.trim()||n.name,$("npcRole").value);
+  setSummary("basics",($("npcRole").value.trim()||"Villager")+" · tile "+n.x+", "+n.y)}
  $("npcRole").addEventListener("input",refreshGenPreview);
  $("npcName").addEventListener("input",refreshGenPreview);
  $("npcPlace").onclick=function(){collectNpcForm(n);npcMapMode=null;areaDrag=null;cancelNpcPlace();
@@ -2042,7 +2517,9 @@ function renderNpcs(){
  var pauseSel=$("npcPathPause");
  if(pauseSel)pauseSel.onchange=function(){collectNpcForm(n);autosave()};
  $("btnAddQuest").onclick=function(){collectNpcForm(n);
-  n.quests.push(defaultQuest({title:"Quest "+(n.quests.length+1)+" for "+n.name,unlock:"nextMorning"}));
+  var newQ=defaultQuest({title:"Quest "+(n.quests.length+1)+" for "+n.name,unlock:"nextMorning"});
+  n.quests.push(newQ);
+  npcUi(n).sections.quests=true;npcUi(n).quests[newQ.id]=true;
   renderNpcs();autosave();
   var cards=document.querySelectorAll("#npcEditor .questcard[data-qid]");
   var last=cards[cards.length-1];
@@ -2077,7 +2554,7 @@ function renderNpcs(){
 }
 function movementHtml(n){
  var mv=npcMove(n),armed=npcMapMode&&npcMapMode.npcId===n.id;
- var h='<label class="f">Movement</label><div class="movegrid">'+
+ var h='<div class="movegrid">'+
   [["stay","Stay put","stands at home"],
    ["wander","Wander an area","strolls, fenced in"],
    ["path","Walk a path","follows your points"]]
@@ -2140,12 +2617,18 @@ function unlockOptions(selected){
   ["nextMorning","Next morning"]].map(function(o){
    return '<option value="'+o[0]+'"'+(selected===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("");
 }
-function questCardHtml(q,i,total){
- return '<div class="questcard" data-qid="'+esc(q.id)+'">'+
-  '<div class="qhead"><b>Quest '+(i+1)+'</b><span class="qheadbtns">'+
+function questCardHtml(n,q,i,total){
+ var open=questOpen(n,q);
+ return '<div class="questcard'+(open?"":" closed")+'" data-qid="'+esc(q.id)+'">'+
+  '<div class="qhead"><button class="qtoggle" aria-expanded="'+open+'" title="'+(open?"Fold this quest away":"Open this quest")+'">'+
+   '<span class="qchev">'+(open?"▾":"▸")+'</span><b>Quest '+(i+1)+'</b>'+
+   '<span class="qsum">'+esc(q.title)+" · "+esc(q.item)+" ×"+q.count+" · "+q.reward+
+    " coins · "+(q.enabled?"on":"off")+"</span></button>"+
+  '<span class="qheadbtns">'+
    '<button class="btn small qUp" data-i="'+i+'" title="Move earlier in the chain"'+(i===0?" disabled":"")+'>↑</button>'+
    '<button class="btn small qDown" data-i="'+i+'" title="Move later in the chain"'+(i===total-1?" disabled":"")+'>↓</button>'+
    '<button class="btn small danger qDelete" data-i="'+i+'" title="Delete this quest">✕</button></span></div>'+
+  '<div class="qbody'+(open?"":" hidden")+'">'+
   '<label class="checkline"><input type="checkbox" class="qEnabled"'+(q.enabled?" checked":"")+'><span><b>This quest is on</b></span></label>'+
   '<label class="f">Quest title</label><input type="text" class="qTitle" value="'+esc(q.title)+'">'+
   '<div class="row"><div><label class="f">Gather item</label><select class="qItem">'+questItemOptions(q.item)+"</select></div>"+
@@ -2157,7 +2640,7 @@ function questCardHtml(q,i,total){
   (i===0
    ?'<p class="hint">First in the list — available from the start of the game.</p>'
    :'<label class="f">Pops up (once the quest above is resolved)</label><select class="qUnlock">'+unlockOptions(q.unlock)+"</select>")+
-  "</div>";
+  "</div></div>";
 }
 function genPreviewText(name,role){
  var pool=generatedPool({name:name,role:role});
@@ -2200,7 +2683,10 @@ $("btnAddNpc").onclick=function(){
   quests:[defaultQuest({enabled:false,title:"A small favour",item:"Wheat",count:3,reward:25,unlock:"immediate",
    offer:"Could you gather a few things for me?",progress:"Still gathering? Thank you kindly.",done:"You did it! Here is your reward."})]};
  cancelNpcMapMode();
- project.npcs.push(n);selNpcId=n.id;markTest("person");renderNpcs();drawEditor();autosave();toast("Person added — name them, write their lines, place them on the map")};
+ project.npcs.push(n);selNpcId=n.id;
+ npcUiState[n.id]={sections:{basics:true,dialogue:true,movement:false,quests:true,generated:false},quests:{}};
+ npcUiState[n.id].quests[n.quests[0].id]=true;
+ markTest("person");renderNpcs();drawEditor();autosave();toast("Person added — name them, write their lines, place them on the map")};
 
 /* ---------- items ---------- */
 function renderItems(){
@@ -2261,6 +2747,7 @@ function syncSettings(){
  $("setCart").value=project.cartridge;$("setHour").value=project.startHour;
  $("setPaletteMode").value=project.paletteMode||"pc";
  if(document.activeElement!==$("setBagSize"))$("setBagSize").value=project.bagSize||12;
+ if(typeof syncAllowFall==="function")syncAllowFall();
  var tilesTotal=project.mapW*project.mapH;
  $("mapSizeInfo").innerHTML="Now <b>"+project.mapW+"×"+project.mapH+"</b> · "+fmtNum(tilesTotal)+" tiles"+
   (tilesTotal>=262144?" — a truly massive world. Save project files regularly; browser autosave may not hold it.":"");
@@ -2293,7 +2780,8 @@ function updateBudget(){
  var mapKB=tilesTotal/1024; /* ~1 byte of tile data per tile */
  var textChars=JSON.stringify(project.npcs).length+project.objects.reduce(function(a,o){return a+(o.text||"").length},0);
  var spriteKB=(project.assets||[]).reduce(function(a,s){return a+s.w*s.h*s.frames.length*(s.paletteMode==="pc"?3:0.5)/1024},0);
- var estKB=Math.round(18+mapKB+project.objects.length*0.05+project.npcs.length*0.4+textChars*0.001+project.customTiles.length*0.25+spriteKB);
+ var overrideCount=Object.keys(project.collision||{}).length+Object.keys(project.elevation||{}).length;
+ var estKB=Math.round(18+mapKB+project.objects.length*0.05+project.npcs.length*0.4+textChars*0.001+project.customTiles.length*0.25+spriteKB+overrideCount*0.01);
  var limit=project.cartridge==="gbc"?512:project.cartridge==="gba"?8192:0;
  var pct=limit?Math.min(100,Math.round(estKB/limit*100)):0;
  var bar=$("budgetBar");bar.style.width=(limit?pct:8)+"%";bar.className=limit&&estKB>limit?"over":"";
@@ -2325,6 +2813,14 @@ function resizeMap(newW,newH,offX,offY){
   }
  }
  var before=project.objects.length;
+ function shiftCellMap(src){
+  var out={};
+  Object.keys(src||{}).forEach(function(k){
+   var parts=k.split(","),nx=parseInt(parts[0],10)+offX,ny=parseInt(parts[1],10)+offY;
+   if(nx>=0&&ny>=0&&nx<newW&&ny<newH)out[nx+","+ny]=src[k]});
+  return out}
+ project.collision=shiftCellMap(project.collision);
+ project.elevation=shiftCellMap(project.elevation);
  project.tiles=nt;project.mapW=newW;project.mapH=newH;
  project.objects=project.objects.filter(function(o){
   o.x+=offX;o.y+=offY;return o.x>=0&&o.y>=0&&o.x<newW&&o.y<newH});
@@ -2369,7 +2865,7 @@ $("growAll").onclick=function(){growWorld("all")};
 $("btnResizeMap").onclick=function(){
  resizeMap($("resizeW").value,$("resizeH").value,0,0)};
 $("btnClearObjects").onclick=function(){pushUndo("removing all things");project.objects=[];inspected=null;$("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed — Undo brings them back")};
-$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow — Undo brings it back")};
+$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision & elevation cleared too) — Undo brings it back")};
 $("btnUndo").onclick=doUndo;
 $("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
@@ -2647,13 +3143,13 @@ function useHotbar(){
 function startPlay(){
  stopPlay();
  normalizeProject(project);
- play={x:(project.spawn.x+0.5)*TILE,y:(project.spawn.y+0.85)*TILE,dir:"down",moving:false,walkT:0,
+ play={x:(project.spawn.x+0.5)*TILE,y:(project.spawn.y+0.85)*TILE,level:levelAt(project.spawn.x,project.spawn.y),dir:"down",moving:false,walkT:0,
   camX:0,camY:0,hour:project.startHour||9,day:1,coins:0,quests:{},gen:{},
   bag:emptySlots(project.bagSize||12),storage:{},ui:null,held:null,hotSel:0,
   pinned:null,trackerCollapsed:false,doneLog:[],journalTab:"active",
   waitingSeen:{},announced:{},lastMinute:-1,
   taken:{},opened:{},appleDay:{},particles:[],dlg:null,sleeping:false,view:project.view||"gba",
-  npcs:project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}})};
+  npcs:project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,level:levelAt(n.x,n.y),dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}})};
  project.objects.forEach(function(o){
   if(!isStorage(o))return;
   var slots=emptySlots(o.storeSize||12);
@@ -3046,22 +3542,62 @@ function pressAction(){if(!play||play.sleeping||play.ui)return;
  if(t.kind==="npc")talkNpc(t.npc);else interactObject(t.obj);
  updatePrompt()}
 
-/* collision: 12×12 body box, doors/gates stay passable */
+/* collision: 12×12 body box, doors/gates stay passable.
+   Per-spot Collision paint wins over everything: solid blocks,
+   pass/secret removes the collider (secret passages). Otherwise
+   the tile's and thing's own colliders decide. Elevation: a cell
+   on a different level than the actor is a cliff face — solid —
+   unless the levels are neighbours and a Stairs/Ramp tile is
+   involved (the cell stepped onto, or the one under the actor's
+   feet), or it's a drop down and falling is allowed. The hero and
+   people share this, so NPC paths/areas respect it all too. */
 var BODY_HALF_W=6,BODY_H=12;
-function solidAt(tx,ty){
+function solidAt(tx,ty,actor){
  if(tx<0||ty<0||tx>=project.mapW||ty>=project.mapH)return true;
+ var ov=collisionAt(tx,ty);
+ if(ov==="solid")return true;
+ if(ov==="pass"||ov==="secret")return false;
  if(isSolidTile(tileAt(tx,ty)))return true;
  var o=objAtCell(tx,ty);
  if(o&&objIsSolid(o)&&!play.taken[o.id])return true;
+ if(actor){
+  var lvl=levelAt(tx,ty);
+  if(lvl!==actor.level){
+   var feetTx=Math.floor(actor.x/TILE),feetTy=Math.floor((actor.y-1)/TILE);
+   var viaStairs=Math.abs(lvl-actor.level)===1&&
+    (isConnectorCell(tx,ty)||isConnectorCell(feetTx,feetTy));
+   var viaFall=lvl<actor.level&&project.allowFall;
+   if(!viaStairs&&!viaFall)return true;
+  }
+ }
  return false;
 }
-function collides(x,y,ignoreNpc){
+function collides(x,y,ignoreNpc,actor){
+ actor=actor||ignoreNpc||play;
  var x0=Math.floor((x-BODY_HALF_W)/TILE),x1=Math.floor((x+BODY_HALF_W-0.01)/TILE);
  var y0=Math.floor((y-BODY_H)/TILE),y1=Math.floor((y-0.01)/TILE);
- for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++)if(solidAt(tx,ty))return true;
+ for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++)if(solidAt(tx,ty,actor))return true;
  for(var i=0;i<play.npcs.length;i++){var n=play.npcs[i];if(n===ignoreNpc)continue;
   if(Math.abs(x-n.x)<BODY_HALF_W*2&&Math.abs(y-n.y)<BODY_H)return true}
  return false;
+}
+/* After a step, the actor's level follows the tile under their
+   feet — that's how stairs hand you from one level to the next,
+   and how a fall lands. A real drop (not via stairs) gets a little
+   dust puff and a soft thud for the hero. */
+function updateActorLevel(actor,isHero){
+ var tx=Math.floor(actor.x/TILE),ty=Math.floor((actor.y-1)/TILE);
+ var lvl=levelAt(tx,ty);
+ if(lvl===actor.level)return;
+ var dropped=lvl<actor.level&&!isConnectorCell(tx,ty);
+ actor.level=lvl;
+ if(isHero&&dropped&&play){
+  sfx("advance");
+  for(var i=0;i<7;i++)play.particles.push({
+   x:play.x+(Math.random()-0.5)*12,y:play.y-1,
+   vx:(Math.random()-0.5)*26,vy:-Math.random()*16,
+   life:0.45,col:"#d9c9a6"});
+ }
 }
 /* People move three ways: stay put, wander (around home, or fenced
    inside their area — the clamp below is a hard guarantee), or walk
@@ -3079,6 +3615,7 @@ function npcStepToward(npc,tx,ty,dt,speed){
  else if(Math.abs(dx)>0.5&&!collides(nx,npc.y,npc)){npc.x=nx;moved=true}
  else if(Math.abs(dy)>0.5&&!collides(npc.x,ny,npc)){npc.y=ny;moved=true}
  if(!moved){npc.pause=0.25;return"blocked"}
+ updateActorLevel(npc,false);
  npc.dir=dirFromVector(Math.abs(dx)>4?Math.sign(dx):0,Math.abs(dy)>4?Math.sign(dy):0)||npc.dir;
  npc.moving=true;npc.walkT+=dt*0.55;
  return"moving";
@@ -3193,6 +3730,7 @@ function updatePlay(dt,t){
   var vx=mx/len*speed*dt,vy=my/len*speed*dt;
   if(!collides(play.x+vx,play.y))play.x+=vx;
   if(!collides(play.x,play.y+vy))play.y+=vy;
+  updateActorLevel(play,true);
   play.moving=true;play.walkT+=dt*(speed/74);
  }
  /* people: stay put, wander their area, or walk their path —
@@ -3254,45 +3792,108 @@ function shade(hex,amt){var n=parseInt(hex.slice(1),16);
  var r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));
  return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0")}
 var STARS=[];for(var si=0;si<70;si++)STARS.push([hash(si,7),hash(3,si),hash(si,si)>0.7?2:1]);
+/* Raised ground draws lifted by ELEV_PX per level, with a brown
+   cliff face filling the drop to a lower southern neighbour and a
+   soft shadow at its foot, so height reads at a glance. Things and
+   people stand lifted by their own level. After the sorted entity
+   pass, an over-layer redraws what the hero walks behind: secret
+   ★ spots, Draw-over-player tiles/things, and higher ground south
+   of the hero (standing behind a plateau hides your feet). */
+var ELEV_PX=5;
+function elevOffset(lvl){return (lvl||0)*ELEV_PX}
+function drawPlayTile(tx,ty,camX,camY,t){
+ var lvl=levelAt(tx,ty),dy=-elevOffset(lvl);
+ var px=tx*TILE-camX,py=ty*TILE-camY+dy;
+ drawTileShape(ctx,tileAt(tx,ty),px,py,TILE);
+ if(tileAt(tx,ty)===8&&Math.floor(t*1.6)%2){
+  ctx.fillStyle="#7ab8dd";ctx.fillRect(px+8,py+6,5,1)}
+ if(lvl>0){
+  /* sunlit top edge */
+  ctx.fillStyle="rgba(255,246,200,0.35)";ctx.fillRect(px,py,TILE,1);
+  var southLvl=ty+1<project.mapH?levelAt(tx,ty+1):0;
+  if(southLvl<lvl){
+   var faceY=py+TILE,faceH=(lvl-southLvl)*ELEV_PX;
+   ctx.fillStyle="#8a5a34";ctx.fillRect(px,faceY,TILE,faceH);
+   ctx.fillStyle="#6e4525";
+   for(var fy=faceY+2;fy<faceY+faceH;fy+=ELEV_PX)
+    ctx.fillRect(px,fy,TILE,1);
+   ctx.fillStyle="rgba(70,45,20,0.55)";
+   ctx.fillRect(px+((tx*7)%11),faceY+1,2,Math.max(1,faceH-2));
+   ctx.fillStyle="rgba(20,40,20,0.28)";
+   ctx.fillRect(px,faceY+faceH,TILE,3); /* shadow at the cliff foot */
+  }
+ }
+}
 function drawPlay(t){
  animT=t;
  var vw=canvas.width,vh=canvas.height,camX=Math.round(play.camX),camY=Math.round(play.camY);
  ctx.fillStyle="#79b657";ctx.fillRect(0,0,vw,vh);
  var tx0=Math.max(0,Math.floor(camX/TILE)),ty0=Math.max(0,Math.floor(camY/TILE));
  var tx1=Math.min(project.mapW-1,Math.ceil((camX+vw)/TILE)),ty1=Math.min(project.mapH-1,Math.ceil((camY+vh)/TILE));
- var waterFrame=Math.floor(t*1.6)%2;
- for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){
-  drawTileShape(ctx,tileAt(tx,ty),tx*TILE-camX,ty*TILE-camY,TILE);
-  if(tileAt(tx,ty)===8&&waterFrame){ctx.fillStyle="#7ab8dd";ctx.fillRect(tx*TILE-camX+8,ty*TILE-camY+6,5,1)}
+ for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++)
+  drawPlayTile(tx,ty,camX,camY,t);
+ var heroRow=Math.floor((play.y-1)/TILE),heroLvl=play.level||0;
+ function behindHigherGround(tx,ty){
+  var lvl=levelAt(tx,ty);if(!lvl)return false;
+  var actors=[play].concat(play.npcs);
+  for(var i=0;i<actors.length;i++){
+   var a=actors[i],row=Math.floor((a.y-1)/TILE);
+   if(lvl>(a.level||0)&&ty>=row&&ty<=row+1&&
+      tx>=Math.floor((a.x-10)/TILE)&&tx<=Math.floor((a.x+10)/TILE))
+    return true;
+  }
+  return false;
+ }
+ function objOverdraw(o){
+  if(collisionAt(o.x,o.y)==="secret")return true;
+  if(objCollider(o)==="over")return true;
+  return behindHigherGround(o.x,o.y);
  }
  /* viewport culling: only things in/near the visible window are
     drawn, however massive the world is */
- var list=[];
+ var list=[],overList=[];
  for(var oy2=Math.max(0,ty0-1);oy2<=Math.min(project.mapH-1,ty1+1);oy2++)
   for(var ox2=Math.max(0,tx0-1);ox2<=Math.min(project.mapW-1,tx1+1);ox2++){
    var oo=objAtCell(ox2,oy2);
-   if(oo&&!play.taken[oo.id])list.push({y:(oo.y+1)*TILE,obj:oo});
+   if(!oo||play.taken[oo.id])continue;
+   var entry={y:(oo.y+1)*TILE-elevOffset(levelAt(oo.x,oo.y)),obj:oo};
+   if(objOverdraw(oo))overList.push(entry);else list.push(entry);
   }
  play.npcs.forEach(function(n){
   if(n.x<camX-32||n.x>camX+vw+32||n.y<camY-40||n.y>camY+vh+32)return;
-  list.push({y:n.y,npc:n})});
- list.push({y:play.y,hero:true});
+  list.push({y:n.y-elevOffset(n.level),npc:n})});
+ list.push({y:play.y-elevOffset(heroLvl),hero:true});
  list.sort(function(a,b){return a.y-b.y});
  list.forEach(function(d){
-  if(d.obj)drawObjectShape(ctx,d.obj,d.obj.x*TILE-camX,d.obj.y*TILE-camY,TILE,t);
-  else if(d.npc){drawPerson(d.npc.x-camX,d.npc.y-camY,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,d.npc.ref.spriteId);
+  if(d.obj)drawObjectShape(ctx,d.obj,d.obj.x*TILE-camX,
+   d.obj.y*TILE-camY-elevOffset(levelAt(d.obj.x,d.obj.y)),TILE,t);
+  else if(d.npc){
+   var npcDy=elevOffset(d.npc.level);
+   drawPerson(d.npc.x-camX,d.npc.y-camY-npcDy,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,d.npc.ref.spriteId);
    var n=d.npc.ref,marker="",entries=questEntries(n);
    if(entries.some(function(e){return e.status==="available"}))marker="!";
    else if(entries.some(entryCompletable))marker="?";
    else if(entries.some(function(e){return e.status==="waiting"}))marker="◷";
    else if(entries.length&&entries.every(function(e){return e.status==="done"}))marker="♥";
    if(marker){var bounce=Math.sin(t*4)*1.5;ctx.font="bold 11px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
-    ctx.fillStyle="#2b1a05";ctx.fillText(marker,d.npc.x-camX+1,d.npc.y-camY-19+bounce);
-    ctx.fillStyle=marker==="♥"?"#e85a7a":marker==="◷"?"#bfe3ff":"#ffd97a";ctx.fillText(marker,d.npc.x-camX,d.npc.y-camY-20+bounce)}}
-  else drawPerson(play.x-camX,play.y-camY,play.dir,play.walkT,play.moving,"#2e8a7a",true,project.heroSpriteId);
+    ctx.fillStyle="#2b1a05";ctx.fillText(marker,d.npc.x-camX+1,d.npc.y-camY-npcDy-19+bounce);
+    ctx.fillStyle=marker==="♥"?"#e85a7a":marker==="◷"?"#bfe3ff":"#ffd97a";ctx.fillText(marker,d.npc.x-camX,d.npc.y-camY-npcDy-20+bounce)}}
+  else drawPerson(play.x-camX,play.y-camY-elevOffset(heroLvl),play.dir,play.walkT,play.moving,"#2e8a7a",true,project.heroSpriteId);
  });
+ /* over-layer: secret spots, walk-behind tiles, higher ground to
+    the south — redrawn over the hero and people */
+ for(var oy3=ty0;oy3<=ty1;oy3++)for(var ox3=tx0;ox3<=tx1;ox3++){
+  if(collisionAt(ox3,oy3)==="secret"||
+     tileCollider(tileAt(ox3,oy3))==="over"||
+     behindHigherGround(ox3,oy3))
+   drawPlayTile(ox3,oy3,camX,camY,t);
+ }
+ overList.sort(function(a,b){return a.y-b.y});
+ overList.forEach(function(d){
+  drawObjectShape(ctx,d.obj,d.obj.x*TILE-camX,
+   d.obj.y*TILE-camY-elevOffset(levelAt(d.obj.x,d.obj.y)),TILE,t)});
  play.particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life*1.8);
-  ctx.fillStyle=p.col;ctx.fillRect(p.x-camX-1,p.y-camY-1,2,2)});
+  ctx.fillStyle=p.col;ctx.fillRect(p.x-camX-1,p.y-camY-elevOffset(heroLvl)-1,2,2)});
  ctx.globalAlpha=1;
  var h=play.hour,warm=null;
  if(h>=5&&h<8)warm="rgba(255,150,70,"+((8-h)/3*0.13)+")";
@@ -3304,8 +3905,8 @@ function drawPlay(t){
    STARS.forEach(function(s){ctx.fillRect(s[0]*vw,s[1]*vh*0.7,s[2],s[2])})}
   /* lamp + fireplace glows */
   ctx.globalCompositeOperation="lighter";ctx.globalAlpha=Math.min(1,dark*1.9);
-  list.forEach(function(d){var o=d.obj;if(!o||(o.type!=="lamp"&&o.type!=="fireplace"))return;
-   var gx=o.x*TILE+8-camX,gy=o.y*TILE+4-camY;
+  list.concat(overList).forEach(function(d){var o=d.obj;if(!o||(o.type!=="lamp"&&o.type!=="fireplace"))return;
+   var gx=o.x*TILE+8-camX,gy=o.y*TILE+4-camY-elevOffset(levelAt(o.x,o.y));
    var grad=ctx.createRadialGradient(gx,gy,2,gx,gy,28);
    grad.addColorStop(0,"rgba(255,205,110,0.8)");grad.addColorStop(1,"rgba(255,170,60,0)");
    ctx.fillStyle=grad;ctx.fillRect(gx-28,gy-28,56,56)});
@@ -3678,13 +4279,14 @@ var PALETTE_LABEL={pc:"PC — full colour",gba:"GBA palette",gbc:"GBC palette"};
 function blankFrame(w,h){var a=[];for(var i=0;i<w*h;i++)a.push("");return a}
 function newAsset(name,kind,w,h){
  return{id:uid("a"),name:name,kind:kind,w:w,h:h,frames:[blankFrame(w,h)],
-  animated:false,solid:kind==="object",paletteMode:(project&&project.paletteMode)||"pc",
+  animated:false,solid:kind==="object",collider:kind==="object"?"solid":"pass",
+  paletteMode:(project&&project.paletteMode)||"pc",
   label:"",yieldItem:"",amount:0,text:""};
 }
 function heartAsset(){
  var a=newAsset("Hearth Heart","object",16,16);a.paletteMode="pc";
  a.label="Touch the heart";a.text="A warm little heart from the Core Pack. Edit me, place me, make me yours.";
- a.solid=false;
+ setAssetCollider(a,"pass");
  var fr=a.frames[0];
  for(var y=0;y<16;y++)for(var x=0;x<16;x++){
   var nx=(x-7.5)/6.4,ny=(7.2-y)/6.4;
@@ -3777,7 +4379,8 @@ function corePackFolders(){
   return item(t.name,"tile",16,16,function(){
    var c=document.createElement("canvas");c.width=16;c.height=16;
    drawTileShape(c.getContext("2d"),t.id,0,0,16);
-   var a=assetFromCanvas(c,t.name+" (mine)","tile");a.solid=!!t.solid;return a;
+   var a=assetFromCanvas(c,t.name+" (mine)","tile");setAssetCollider(a,t.solid?"solid":"pass");
+   if(t.connector)a.connector=true;return a;
   },function(g){drawTileShape(g,t.id,2,2,32)})});
  var things=[item("Hearth Heart","object",16,16,function(){return heartAsset()},
    function(g){
@@ -3789,7 +4392,7 @@ function corePackFolders(){
     var c=document.createElement("canvas");c.width=16;c.height=24;
     drawObjectShape(c.getContext("2d"),{type:d.type},0,8,16,0);
     var a=assetFromCanvas(c,d.name+" (mine)","object");
-    a.solid=!!d.solid;a.label=d.label||"";a.yieldItem=d.yieldItem||"";
+    setAssetCollider(a,d.solid?"solid":"pass");a.label=d.label||"";a.yieldItem=d.yieldItem||"";
     a.amount=d.amount||0;a.text=d.text||"";return a;
    },function(g){drawTileShape(g,0,0,0,36);drawObjectShape(g,{type:d.type},4,10,24,0)})}));
  var colorNames=["red","blue","purple","green","amber","pink","teal","brown"];
@@ -4292,8 +4895,15 @@ function renderAssetProps(){
   '<div class="row" style="margin-top:8px"><button class="btn small" id="btnCopyFrame">Copy frame → other</button>'+
   '<button class="btn small" id="btnSwapFrames">Swap frames</button></div>'+
   ((a.kind==="tile"||a.kind==="object")
-   ?'<label class="checkline"><input type="checkbox" id="assetSolid"'+(a.solid?" checked":"")+
-    '><span><b>Solid</b><small>The hero and people bump into it instead of walking through.</small></span></label>':"")+
+   ?'<label class="f">Collider</label><select id="assetCollider">'+
+    [["solid","Solid — hero and people bump into it"],
+     ["pass","Walk-through — no collider"],
+     ["over","Draw over player — walk behind it"]].map(function(o){
+      return '<option value="'+o[0]+'"'+(assetCollider(a)===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+
+    "</select>"+
+    '<p class="hint">'+(a.kind==="tile"
+      ?"Painted tiles use this everywhere they're painted. Draw over player makes a canopy/roof tile the hero slips behind. The 🧱 Collision tool can still override single spots (secret passages!)."
+      :"Placed copies follow this unless you override one with Inspect in the map editor. Draw over player is for tree canopies and rooftops the hero walks behind.")+"</p>":"")+
   (a.kind==="object"
    ?'<label class="f">Interaction label (blank = scenery)</label><input type="text" id="assetLabel" value="'+esc(a.label||"")+'" placeholder="e.g. Pick the moonpetal">'+
     '<div class="row"><div><label class="f">Gives item</label><input type="text" id="assetYield" value="'+esc(a.yieldItem||"")+'" placeholder="e.g. Moonpetal"></div>'+
@@ -4334,8 +4944,9 @@ function pushSpriteUndo(){
 function restoreSpriteSnapshot(json){
  var a=selAsset();if(!a)return;
  var d=JSON.parse(json);
- ["name","kind","w","h","frames","animated","solid","paletteMode","folderId","label","yieldItem","amount","text"]
+ ["name","kind","w","h","frames","animated","solid","collider","paletteMode","folderId","label","yieldItem","amount","text"]
   .forEach(function(k){a[k]=d[k]});
+ setAssetCollider(a,COLLIDERS.indexOf(a.collider)>=0?a.collider:(a.solid?"solid":"pass"));
  if(spriteFrame>=a.frames.length)spriteFrame=0;
  touchAsset(a);autosave();renderSpriteStudio();
 }
@@ -4412,9 +5023,12 @@ function wireAssetProps(a){
   if(a.frames.length<2){toast("Only one frame so far");return}
   pushSpriteUndo();var t=a.frames[0];a.frames[0]=a.frames[1];a.frames[1]=t;
   autosave();renderSpriteStudio()};
- var solid=$("assetSolid");
- if(solid)solid.onchange=function(){a.solid=this.checked;autosave();
-  toast(a.name+(a.solid?" is solid now":" can be walked through now"))};
+ var colSel=$("assetCollider");
+ if(colSel)colSel.onchange=function(){pushSpriteUndo();
+  setAssetCollider(a,this.value);autosave();renderAssetList();
+  toast(a.name+" collider: "+colliderLabel(a.collider)+
+   (a.collider==="over"?" — the hero can walk behind it":
+    a.collider==="solid"?" — hero and people bump into it":" — walk straight through"))};
  if(a.kind==="object"){
   $("assetLabel").addEventListener("change",function(){a.label=this.value;autosave()});
   $("assetYield").addEventListener("change",function(){a.yieldItem=this.value.trim();autosave()});
@@ -4867,7 +5481,7 @@ $("fileSpriteImage").addEventListener("change",function(ev){
    kind==="tile"||kind==="item"?Math.round((h-dh)/2):h-dh,dw,dh);
   var name=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")||"Imported sprite";
   var a=assetFromCanvas(c,name,kind);
-  if(kind==="object")a.solid=true;
+  if(kind==="object")setAssetCollider(a,"solid");
   pushUndo("importing sprite "+name,UNDO_ASSETS);
   var folder=addAsset(a);
   autosave();renderSpriteStudio();
@@ -4890,7 +5504,7 @@ $("fileSpriteSheet").addEventListener("change",function(ev){
    c.getContext("2d").drawImage(img,x*cell,y*cell,cell,cell,0,0,cell,cell);
    var a=assetFromCanvas(c,base+" "+(sliced.length+1),kind);
    if(!frameHasPixels(a,0))continue;
-   if(kind==="object")a.solid=true;
+   if(kind==="object")setAssetCollider(a,"solid");
    sliced.push(a);
   }
   if(!sliced.length){toast("Every cell was transparent — nothing imported");return}
@@ -5435,7 +6049,7 @@ function doSmartImport(){
    kind==="tile"||kind==="item"?Math.round((dh-drawH)/2):dh-drawH,
    drawW,drawH);
   var a=assetFromCanvas(dest,base+" "+(i+1),kind,true);
-  if(kind==="object")a.solid=true;
+  if(kind==="object")setAssetCollider(a,"solid");
   if(!trimAsset(a))return;
   a.folderId=folder.id;
   project.assets.push(a);
