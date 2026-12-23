@@ -36,6 +36,7 @@ footer.sitefoot a{color:var(--amber2);font-weight:700}
 .btn.primary{background:var(--amber);color:#2b1a05;border-color:var(--brown)}
 .btn.active{background:var(--amber);color:#2b1a05;border-color:var(--brown)}
 .btn.danger{background:#5a2a26}.btn.small{padding:4px 9px;min-height:32px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:default}.btn:disabled:hover{background:#24392a}.btn.primary:disabled:hover{background:var(--amber)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber2);outline-offset:1px}
 main{max-width:1440px;margin:0 auto;padding:18px 16px 40px}
 .hidden{display:none!important}
@@ -102,6 +103,14 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .check li.done::before{content:"✓";color:#7cc46a;font-weight:900}
 .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:11px;padding:11px 18px;font-weight:800;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
+/* autosave failure banner: fixed and unmissable, because a silent
+   quota failure would otherwise lose work on reload */
+#autosaveBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:75;width:min(700px,calc(100vw - 20px));display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--cream);color:#33240f;border:3px solid var(--red);border-radius:13px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.55);line-height:1.4}
+#autosaveBanner .warntext{flex:1 1 300px;font-size:14px}
+#autosaveBanner .warntext b{color:#8f2f28}
+#autosaveBanner .btn{flex:none}
+body.autosave-warn{padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.autosave-warn .toast{bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 /* modal */
 .modal{position:fixed;inset:0;z-index:80;background:rgba(6,11,8,.78);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.open{display:flex}
@@ -182,6 +191,7 @@ button.qrow{cursor:pointer}
 .folderhead .badge{flex:none;font-size:10.5px;font-weight:800;color:#2b1a05;background:var(--amber);border-radius:20px;padding:2px 8px}
 .iconbtn{flex:none;background:#24392a;color:var(--ink);border:2px solid var(--line);border-radius:7px;min-width:32px;min-height:32px;padding:2px 6px;font-size:13px;font-weight:800}
 .iconbtn:hover{background:#2e4a35}
+.iconbtn.danger{background:#5a2a26}.iconbtn.danger:hover{background:#74362f}
 .folderbody{margin:7px 0 2px 13px;border-left:2px solid #2a4232;padding-left:8px}
 .folderbody .folder{margin-bottom:6px}
 .assetitem.core{border-style:dashed;padding:4px 8px}
@@ -221,6 +231,10 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .smartcontrols .btn{margin-top:0}
 #smartCount{font-weight:800;color:var(--brown);align-self:center}
 .smartactions{position:sticky;bottom:-22px;background:var(--cream);padding:8px 0 22px;margin-top:4px}
+.smartsize{margin:0 0 8px;padding:9px 12px;border:2px solid #c9a86a;border-radius:9px;background:#fff8e6;color:#5b3a12;font-size:13.5px;line-height:1.45}
+.smartsize.warn{border-color:var(--amber);background:#fdf0d2}
+.smartsize.danger{border-color:var(--red);background:#fbe3df;color:#6e211b}
+.smartsize b{white-space:nowrap}
 .itemicon{width:30px;height:30px;image-rendering:pixelated;flex:none;border-radius:5px;background:#0f1f15}
 @media(max-width:1080px){.spritegrid{grid-template-columns:220px minmax(0,1fr)}.spriteprops{grid-column:1/-1}}
 @media(max-width:760px){.spritegrid{grid-template-columns:1fr}.spriteedit{order:-1}}
@@ -314,6 +328,12 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <button class="btn" id="navExport">⬇ Export game</button>
 </header>
 
+<div id="autosaveBanner" class="hidden" role="alert">
+  <div class="warntext"><b>⚠ Browser autosave couldn't save.</b> <span id="autosaveBannerText">Your latest work is only in this tab — a reload would lose it. Save a project file to keep it safe.</span></div>
+  <button class="btn primary" id="btnAutosaveSave">Save project</button>
+  <button class="btn small" id="btnAutosaveDismiss" aria-label="Dismiss autosave warning">✕</button>
+</div>
+
 <main>
 <!-- ============ HOME ============ -->
 <section id="homeView">
@@ -355,7 +375,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 <section id="editorView" class="hidden">
   <div class="edbar">
     <div class="projname"><span id="projTitle">Untitled</span><small id="projSub"></small></div>
-    <button class="btn small" id="btnUndo">↩ Undo</button>
+    <button class="btn small" id="btnUndo" title="Nothing to undo yet" disabled>↩ Undo</button>
     <button class="btn small" id="btnNew2">New</button>
     <button class="btn small" id="btnOpen2">Open…</button>
     <button class="btn small" id="btnSave2">Save project</button>
@@ -422,7 +442,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="btn small" id="inspContentAdd">Add</button></div>
           <p class="hint">In playtest, players store anything here — each placed chest, crate and fridge keeps its own contents. Starting contents are what they find the first time they open it.</p>
           </div>
-          <div class="row" style="margin-top:10px"><button class="btn small primary" id="inspApply">Apply</button><button class="btn small danger" id="inspDelete">Delete thing</button></div>
+          <div class="row" style="margin-top:10px"><button class="btn small primary" id="inspApply">Apply</button><button class="btn small danger" id="inspDelete" title="Delete this placed thing — Undo brings it back">🗑 Delete thing</button></div>
         </div>
       </div>
     </div>
@@ -508,6 +528,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 <section id="spriteView" class="hidden">
   <div class="spritebar">
     <div class="title">🎨 Sprite Studio<small>📦 Core Pack built in for general use · 📁 your creations file into your own folder automatically.</small></div>
+    <button class="btn small" id="btnUndoSprites" title="Nothing to undo yet" disabled>↩ Undo</button>
+    <button class="btn small danger" id="btnDeleteSpriteTop" title="Delete the selected sprite — Undo brings it back">🗑 Delete sprite</button>
     <button class="btn small" id="btnSpritesToEditor">← Map editor</button>
     <button class="btn small primary" id="btnSpritesPlay">▶ Playtest</button>
   </div>
@@ -582,8 +604,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <div class="row" style="margin-top:8px;align-items:center">
           <button class="btn small active" id="sbrush1">Brush 1</button>
           <button class="btn small" id="sbrush2">Brush 2×2</button>
-          <button class="btn small" id="btnSpriteUndo">↩ Undo</button>
-          <button class="btn small" id="btnSpriteRedo">↪ Redo</button>
+          <button class="btn small" id="btnSpriteUndo" title="Undo the last pixel edit on this sprite (Ctrl+Z)">↩ Undo stroke</button>
+          <button class="btn small" id="btnSpriteRedo" title="Redo the pixel edit (Ctrl+Y)">↪ Redo</button>
         </div>
         <div class="row" style="margin-top:8px">
           <label class="checkline" style="margin:0"><input type="checkbox" id="mirrorX"><span><b>Mirror left/right</b><small>Draw both sides at once — great for faces &amp; trees.</small></span></label>
@@ -736,9 +758,12 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <p class="hint" style="color:#6b4d22">A typical sprite comes in about that tall; bigger sprites (bosses!) stay bigger, up to 128px, and smaller ones stay smaller. Tiles and item icons fit inside a square of that size. Sprites arrive in full colour with transparent backgrounds — rename, repaint or resize any of them afterwards, just like a hand-drawn sprite.</p>
     <div class="smartgrid" id="smartGrid"></div>
     <p class="hint" id="smartNote" style="color:#6b4d22"></p>
-    <div class="row smartactions">
-      <button class="btn primary" id="btnSmartImport">Import sprites</button>
-      <button class="btn" id="btnSmartCancel">Cancel</button>
+    <div class="smartactions">
+      <p class="smartsize hidden" id="smartSizeInfo" role="status"></p>
+      <div class="row">
+        <button class="btn primary" id="btnSmartImport">Import sprites</button>
+        <button class="btn" id="btnSmartCancel">Cancel</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1150,12 +1175,40 @@ function makeGeneratedQuest(n,index){
 
 /* ---------- persistence + test checklist ---------- */
 var PROJ_KEY="tilehearth-studio-project-v1",TEST_KEY="tilehearth-studio-test-v1";
-var memProj=null;
-function autosave(){var el=$("autosaveInfo");
- try{localStorage.setItem(PROJ_KEY,JSON.stringify(project));
+var memProj=null,autosaveFailed=false,autosaveAcked=false;
+function fmtBytes(n){
+ if(n<1024)return Math.round(n)+" B";
+ if(n<1024*1024)return Math.round(n/1024)+" KB";
+ return (n/(1024*1024)).toFixed(1)+" MB";
+}
+function projectJsonBytes(){
+ try{return JSON.stringify(project).length}catch(e){return 0}
+}
+function showAutosaveBanner(bytes){
+ var banner=$("autosaveBanner");if(!banner)return;
+ $("autosaveBannerText").textContent=
+  "This project is about "+fmtBytes(bytes)+" and browsers only give autosave a few MB, "+
+  "so your latest work is only in this tab — a reload would bring back the last good autosave and lose the rest. "+
+  "Save a project file to keep it safe (Undo or deleting sprites can also shrink it back under the limit).";
+ banner.classList.remove("hidden");
+ document.body.classList.add("autosave-warn");
+}
+function hideAutosaveBanner(){
+ var banner=$("autosaveBanner");if(banner)banner.classList.add("hidden");
+ document.body.classList.remove("autosave-warn");
+}
+function autosave(){var el=$("autosaveInfo"),text=null;
+ try{text=JSON.stringify(project);
+  localStorage.setItem(PROJ_KEY,text);
+  autosaveFailed=false;autosaveAcked=false;hideAutosaveBanner();
   if(el)el.textContent="Autosaved "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
- }catch(e){memProj=project;
-  if(el)el.textContent="World too big for browser autosave — use Save project to keep it safe"}}
+ }catch(e){memProj=project;autosaveFailed=true;autosaveAcked=false;
+  showAutosaveBanner(text?text.length:projectJsonBytes());
+  if(el)el.textContent="⚠ Autosave failed — Save project to keep your work safe"}}
+$("btnAutosaveSave").onclick=function(){saveProjectFile()};
+$("btnAutosaveDismiss").onclick=function(){
+ autosaveAcked=true;hideAutosaveBanner();
+ toast("Autosave warning dismissed — it returns if the next change still can't autosave")};
 function loadAutosave(){try{var r=localStorage.getItem(PROJ_KEY);if(r)return JSON.parse(r)}catch(e){}return memProj}
 var CHECKS=[
  ["created","Create a new game from scratch (or open the sample)"],
@@ -1191,6 +1244,7 @@ function setMode(m){mode=m;
  $("navSprites").classList.toggle("active",m==="sprites");
  $("navPlay").classList.toggle("active",m==="play");
  $("siteFoot").classList.toggle("hidden",m!=="home");
+ updateUndoButtons();
  if(m==="editor"){refreshEditor();setTimeout(drawEditor,30)}
  if(m==="sprites"){renderSpriteStudio()}
  if(m==="play"){fitPlay()}
@@ -1198,7 +1252,7 @@ function setMode(m){mode=m;
 }
 
 /* ---------- editor state ---------- */
-var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,inspected=null,undoStack=[];
+var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,inspected=null,undoStack=[],actionSeq=0;
 /* When set, map clicks/drags edit the selected person's movement
    (drag a wander area, or click path waypoints) instead of painting. */
 var npcMapMode=null,areaDrag=null,npcPlaceHandler=null;
@@ -1228,19 +1282,83 @@ function ensureObjIndex(){
  return objIndex;
 }
 function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+","+y)||null}
-function pushUndo(){
- undoStack.push({tiles:project.tiles.slice(),
-  objects:JSON.parse(JSON.stringify(project.objects)),
-  spawn:{x:project.spawn.x,y:project.spawn.y},mapW:project.mapW,mapH:project.mapH});
- /* A 1024x1024 snapshot is ~1M tiles: keep fewer of them. */
- var cap=project.tiles.length>100000?6:project.tiles.length>20000?12:40;
- while(undoStack.length>cap)undoStack.shift();
+/* Project-level undo: one labelled snapshot per risky action —
+   painting/filling, placing or deleting a thing, deleting a person,
+   sprite or folder, importing sprites, resizing the world. Each
+   snapshot only carries the fields that action can touch, so a
+   paint stroke never clones the whole sprite library. This is the
+   safety net that lets Delete buttons act immediately, with no
+   confirmation dialogs. (Pixel edits have their own Undo stroke.) */
+var UNDO_MAP=["tiles","objects","spawn","mapW","mapH"];
+var UNDO_ASSETS=["assets","folders","activeFolderId"];
+function updateUndoButtons(){
+ var top=undoStack[undoStack.length-1];
+ ["btnUndo","btnUndoSprites"].forEach(function(id){
+  var b=$(id);if(!b)return;
+  b.disabled=!top;
+  b.title=top?"Undo "+top.label+" (Ctrl+Z)":"Nothing to undo yet";
+ });
 }
-function doUndo(){var d=undoStack.pop();if(!d){toast("Nothing to undo");return}
- project.tiles=d.tiles;project.objects=d.objects;project.spawn=d.spawn;
- if(d.mapW){project.mapW=d.mapW;project.mapH=d.mapH}
- inspected=null;invalidateObjIndex();minimapDirty=true;
- refreshEditor();autosave();toast("Undone")}
+function pushUndo(label,fields){
+ fields=fields||UNDO_MAP;
+ var entry={label:label||"the last change",seq:++actionSeq,bytes:0,data:{},
+  selNpcId:selNpcId,selAssetId:(typeof selAssetId!=="undefined"?selAssetId:null),
+  selTile:selTile,selObject:selObject,
+  inspectedId:(inspected&&!inspected.tileOnly)?inspected.id:null};
+ fields.forEach(function(f){
+  if(f==="tiles"){entry.data.tiles=project.tiles.slice();
+   entry.bytes+=project.tiles.length*6}
+  else{var text=JSON.stringify(project[f]==null?null:project[f]);
+   entry.data[f]=JSON.parse(text);
+   entry.bytes+=text.length*3}
+ });
+ undoStack.push(entry);
+ /* A 1024x1024 snapshot is ~1M tiles and a sprite library can be
+    megabytes: cap the stack by count and by estimated size. */
+ var total=0;
+ undoStack.forEach(function(e){total+=e.bytes});
+ while(undoStack.length>1&&(undoStack.length>40||total>40*1024*1024))
+  total-=undoStack.shift().bytes;
+ updateUndoButtons();
+ return entry;
+}
+function discardUndo(entry){
+ var i=undoStack.indexOf(entry);
+ if(i>=0)undoStack.splice(i,1);
+ updateUndoButtons();
+}
+function doUndo(){
+ var entry=undoStack.pop();
+ if(!entry){toast("Nothing to undo");updateUndoButtons();return}
+ Object.keys(entry.data).forEach(function(f){project[f]=entry.data[f]});
+ selNpcId=entry.selNpcId;
+ if(!project.npcs.some(function(n){return n.id===selNpcId}))
+  selNpcId=project.npcs.length?project.npcs[0].id:null;
+ if(typeof selAssetId!=="undefined"){
+  selAssetId=entry.selAssetId;
+  if(!assetById(selAssetId))
+   selAssetId=project.assets.length?project.assets[0].id:null;
+ }
+ selTile=entry.selTile;selObject=entry.selObject;
+ if(typeof selTile==="string"&&!assetById(selTile)&&
+    !(project.customTiles||[]).some(function(c){return c.id===selTile}))
+  selTile=4;
+ if(typeof selObject==="string"&&selObject.indexOf("asset:")===0&&
+    !assetById(selObject.slice(6)))
+  selObject="tree";
+ inspected=entry.inspectedId?
+  (project.objects.filter(function(o){return o.id===entry.inspectedId})[0]||null):null;
+ if(!inspected)$("inspectorFields").classList.add("hidden");
+ if(entry.data.assets){assetCache={};
+  if(typeof spriteUndoStack!=="undefined"){spriteUndoStack=[];spriteRedoStack=[]}}
+ invalidateObjIndex();minimapDirty=true;
+ if(mode==="sprites")renderSpriteStudio();
+ else if(mode==="editor"){refreshEditor();
+  if(inspected)showInspector(inspected.x,inspected.y)}
+ updateUndoButtons();
+ autosave();
+ toast("Undone — "+entry.label);
+}
 
 var animT=0;
 function drawTileShape(g,t,x,y,s){
@@ -1708,7 +1826,15 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
     toast("Point "+mv1.path.length+" added — keep clicking, then ✓ Done")}
    return}
  }
- pushUndo();painting=true;paintMoved=false;applyTool(cellFromEvent(ev),true)});
+ var cell0=cellFromEvent(ev);
+ /* one undo snapshot per stroke/action; Inspect clicks and clicks
+    that can't change anything don't create empty undo steps */
+ var undoLabel={paint:"painting",fill:"the fill",object:"placing a thing",
+  erase:"erasing",spawn:"moving the hero start"}[tool];
+ if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
+    !(tool==="fill"&&tileAt(cell0.x,cell0.y)===selTile))
+  pushUndo(undoLabel);
+ painting=true;paintMoved=false;applyTool(cell0,true)});
 edCanvas.addEventListener("pointermove",function(ev){
  if(edPointers[ev.pointerId])edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
  if(Object.keys(edPointers).length===2&&pinchDist>0){
@@ -1819,9 +1945,14 @@ $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
   inspected.amount=Math.max(0,parseInt($("inspAmount").value,10)||0);inspected.text=$("inspText").value;
  }
  autosave();toast("Updated "+objDisplayName(inspected))};
-$("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;pushUndo();
+$("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;
+ var name=objDisplayName(inspected);
+ pushUndo("deleting "+name);
  project.objects=project.objects.filter(function(o){return o!==inspected});inspected=null;
- $("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget()};
+ $("inspectorFields").classList.add("hidden");
+ $("inspectorText").textContent="Deleted "+name+". Pick the Inspect tool and click any tile, thing, or person to edit it.";
+ minimapDirty=true;drawEditor();autosave();updateBudget();
+ toast("Deleted "+name+" — Undo brings it back")};
 
 /* ---------- people & quests editor ---------- */
 function selNpc(){return project.npcs.filter(function(n){return n.id===selNpcId})[0]||null}
@@ -1858,7 +1989,7 @@ function renderNpcs(){
    '<p class="hint" id="genPreview">'+esc(genPreviewText(n.name,n.role))+"</p>"+
   "</div>"+
   '<div class="row" style="margin-top:12px"><button class="btn small primary" id="npcSave">Save person</button>'+
-  '<button class="btn small danger" id="npcDelete">Delete</button></div>';
+  '<button class="btn small danger" id="npcDelete" title="Delete this person — Undo brings them back">🗑 Delete person</button></div>';
  function syncUnlockDisabled(){
   var off=!$("qOrder").checked;
   var sels=document.querySelectorAll("#npcEditor .qUnlock");
@@ -1926,7 +2057,10 @@ function renderNpcs(){
  for(var ui=0;ui<ups.length;ui++)wireMove(ups[ui],-1);
  for(var di=0;di<downs.length;di++)wireMove(downs[di],1);
  for(var xi=0;xi<dels.length;xi++)(function(btn){btn.onclick=function(){collectNpcForm(n);
-  n.quests.splice(parseInt(btn.getAttribute("data-i"),10),1);renderNpcs();autosave()}})(dels[xi]);
+  var qi=parseInt(btn.getAttribute("data-i"),10);
+  pushUndo("deleting quest “"+(n.quests[qi]?n.quests[qi].title:"")+"”",["npcs"]);
+  n.quests.splice(qi,1);renderNpcs();autosave();
+  toast("Quest deleted — Undo brings it back")}})(dels[xi]);
  $("npcSave").onclick=function(){
   collectNpcForm(n);
   markTest("person");
@@ -1934,7 +2068,12 @@ function renderNpcs(){
   renderNpcs();drawEditor();autosave();updateBudget();
   var qc=n.quests.filter(function(q){return q.enabled}).length;
   toast("Saved "+n.name+" — "+qc+" quest"+(qc===1?"":"s")+(n.questOrder&&qc>1?" in order":"")+(n.generated.enabled?", then generated "+(n.role||"villager")+" quests forever":""))};
- $("npcDelete").onclick=function(){cancelNpcMapMode();project.npcs=project.npcs.filter(function(q){return q!==n});selNpcId=null;renderNpcs();drawEditor();autosave()};
+ $("npcDelete").onclick=function(){collectNpcForm(n);cancelNpcMapMode();
+  pushUndo("deleting "+n.name,["npcs"]);
+  project.npcs=project.npcs.filter(function(q){return q!==n});
+  selNpcId=project.npcs.length?project.npcs[0].id:null;
+  renderNpcs();drawEditor();autosave();
+  toast("Deleted "+n.name+" — Undo brings them back")};
 }
 function movementHtml(n){
  var mv=npcMove(n),armed=npcMapMode&&npcMapMode.npcId===n.id;
@@ -2076,8 +2215,13 @@ function renderItems(){
   var span=document.createElement("span");span.style.flex="1";
   span.innerHTML="<b>"+esc(it.name)+"</b><small>"+esc(it.desc||"")+"</small>";
   d.appendChild(span);
-  var del=document.createElement("button");del.className="btn small danger";del.textContent="✕";
-  del.onclick=function(){project.items=project.items.filter(function(q){return q!==it});renderItems();renderNpcs();autosave()};
+  var del=document.createElement("button");del.className="btn small danger";del.textContent="🗑 Delete";
+  del.title="Delete item "+it.name+" — Undo brings it back";
+  del.setAttribute("aria-label","Delete item "+it.name);
+  del.onclick=function(){pushUndo("deleting item "+it.name,["items"]);
+   project.items=project.items.filter(function(q){return q!==it});
+   renderItems();renderNpcs();autosave();
+   toast("Deleted "+it.name+" — Undo brings it back")};
   d.appendChild(del);
   var sel=document.createElement("select");sel.style.flex="1 1 100%";sel.setAttribute("aria-label","Icon for "+it.name);
   sel.innerHTML=spriteOptions("item",it.spriteId,"No icon");
@@ -2170,7 +2314,7 @@ function resizeMap(newW,newH,offX,offY){
  if(newW>MAX_MAP||newH>MAX_MAP||newW*newH>MAX_TILES){
   toast("That's past the limit — worlds max out at 1024×1024 ("+fmtNum(MAX_TILES)+" tiles)");return false}
  if(newW===project.mapW&&newH===project.mapH&&!offX&&!offY){toast("Already "+newW+"×"+newH);return false}
- pushUndo();
+ pushUndo("resizing the world",UNDO_MAP.concat(["npcs"]));
  var oldW=project.mapW,oldH=project.mapH,oldTiles=project.tiles;
  var nt=blankTiles(newW,newH);
  for(var y=0;y<oldH;y++){
@@ -2224,9 +2368,10 @@ $("growEast").onclick=function(){growWorld("east")};
 $("growAll").onclick=function(){growWorld("all")};
 $("btnResizeMap").onclick=function(){
  resizeMap($("resizeW").value,$("resizeH").value,0,0)};
-$("btnClearObjects").onclick=function(){pushUndo();project.objects=[];minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed (Undo brings them back)")};
-$("btnResetMap").onclick=function(){pushUndo();project.tiles=blankTiles(project.mapW,project.mapH);minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (Undo brings it back)")};
+$("btnClearObjects").onclick=function(){pushUndo("removing all things");project.objects=[];inspected=null;$("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed — Undo brings them back")};
+$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow — Undo brings it back")};
 $("btnUndo").onclick=doUndo;
+$("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
  document.querySelectorAll(".tabs .btn").forEach(function(q){q.classList.toggle("active",q===b)});
  ["people","items","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
@@ -2246,8 +2391,8 @@ $("fileTilesheet").addEventListener("change",function(ev){
   var cols=Math.floor(img.naturalWidth/16),rows=Math.floor(img.naturalHeight/16);
   if(cols<1||rows<1){toast("That image is smaller than one 16×16 tile");return}
   var total=Math.min(cols*rows,64),added=[];
-  pushUndo();
   var sheetName=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim()||"Tile sheet";
+  pushUndo("importing tile sheet "+sheetName,UNDO_ASSETS.concat(["tiles"]));
   var folder=createFolder(sheetName,true);
   for(var i=0;i<total;i++){
    var c=document.createElement("canvas");c.width=16;c.height=16;
@@ -2280,7 +2425,18 @@ function download(name,content,type){
 function safeName(s){return (s||"tilehearth").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")||"tilehearth"}
 function saveProjectFile(){
  download(safeName(project.name)+".tilehearth.json",JSON.stringify(project,null,2),"application/json");
- markTest("saved");toast("Project saved — open it anytime with “Open project”");
+ markTest("saved");
+ if(autosaveFailed){autosaveAcked=true;hideAutosaveBanner();
+  toast("Project saved to a file — browser autosave is still full, so save again after big changes")}
+ else toast("Project saved — open it anytime with “Open project”");
+}
+function cleanCloneBanner(clone){
+ var banner=clone.querySelector("#autosaveBanner");
+ if(banner)banner.classList.add("hidden");
+ var body=clone.querySelector("body");
+ if(body)body.classList.remove("autosave-warn");
+ var sizeInfo=clone.querySelector("#smartSizeInfo");
+ if(sizeInfo){sizeInfo.classList.add("hidden");sizeInfo.textContent=""}
 }
 function exportGame(){
  normalizeProject(project);
@@ -2290,6 +2446,7 @@ function exportGame(){
  var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
  var smodal2=clone.querySelector("#smartModal");
  if(smodal2){smodal2.classList.remove("open");var sg2=smodal2.querySelector("#smartGrid");if(sg2)sg2.innerHTML=""}
+ cleanCloneBanner(clone);
  var foot=clone.querySelector("#siteFoot");if(foot)foot.classList.add("hidden");
  var script=clone.querySelector("#appScript");
  var inject=document.createElement("script");inject.id="tilehearthExportData";
@@ -2308,6 +2465,7 @@ function downloadStudio(){
  var modal=clone.querySelector("#newModal");if(modal)modal.classList.remove("open");
  var smodal=clone.querySelector("#smartModal");
  if(smodal){smodal.classList.remove("open");var sg=smodal.querySelector("#smartGrid");if(sg)sg.innerHTML=""}
+ cleanCloneBanner(clone);
  var header=clone.querySelector("header");if(header)header.removeAttribute("style");
  var back=clone.querySelector("#btnBackEditor");if(back)back.removeAttribute("style");
  ["homeView","editorView","spriteView","playView"].forEach(function(id){
@@ -2384,7 +2542,7 @@ $("newModal").addEventListener("click",function(ev){if(ev.target===this)closeNew
 /* ---------- header / home wiring ---------- */
 $("btnNew").onclick=openNew;$("btnNew2").onclick=openNew;
 $("btnContinue").onclick=function(){setMode("editor")};
-$("btnSample").onclick=function(){project=sampleProject();selNpcId=project.npcs[0].id;selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];autosave();markTest("created");startPlay()};
+$("btnSample").onclick=function(){project=sampleProject();selNpcId=project.npcs[0].id;selAssetId=null;undoStack=[];inspected=null;spriteUndoStack=[];spriteRedoStack=[];updateUndoButtons();autosave();markTest("created");startPlay()};
 $("btnOpen").onclick=function(){$("fileProject").click()};
 $("btnOpen2").onclick=function(){$("fileProject").click()};
 $("navHome").onclick=function(){stopPlay();setMode("home")};
@@ -3426,7 +3584,9 @@ var KEYMAP={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left"
 function isTyping(ev){var t=ev.target;return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")}
 document.addEventListener("keydown",function(ev){
  if(isTyping(ev))return;
- if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"&&mode==="editor"){ev.preventDefault();doUndo();return}
+ if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"&&mode==="editor"&&
+    !$("newModal").classList.contains("open")){
+  ev.preventDefault();if(!ev.shiftKey)doUndo();return}
  if(mode!=="play"||!play)return;
  if(play.ui){
   if(ev.code==="Escape"){closePanel();ev.preventDefault()}
@@ -3785,9 +3945,34 @@ function renderSpriteStudio(){
  if(!project.assets)project.assets=[];
  if(project.assets.length&&!(project.folders||[]).length)normalizeProject(project);
  if(!selAsset()&&project.assets.length)selAssetId=project.assets[0].id;
+ var delTop=$("btnDeleteSpriteTop");
+ if(delTop){var sa=selAsset();delTop.disabled=!sa;
+  delTop.title=sa?"Delete sprite "+sa.name+" — Undo brings it back"
+   :"Pick a sprite first, then delete it here"}
+ updateUndoButtons();
  renderAssetList();renderAssetProps();
  renderPalette();drawPixelCanvas();drawSpritePreview();
 }
+function deleteAsset(a){
+ if(!a)return;
+ pushUndo("deleting sprite "+a.name,
+  ["tiles","objects","npcs","items","assets","folders","activeFolderId","heroSpriteId"]);
+ project.assets=project.assets.filter(function(x){return x!==a});
+ for(var i=0;i<project.tiles.length;i++)if(project.tiles[i]===a.id)project.tiles[i]=0;
+ project.objects=project.objects.filter(function(o){return o.assetId!==a.id});
+ project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId=""});
+ project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId=""});
+ if(project.heroSpriteId===a.id)project.heroSpriteId="";
+ if(selTile===a.id)selTile=4;
+ if(selObject==="asset:"+a.id)selObject="tree";
+ selAssetId=project.assets.length?project.assets[0].id:null;spriteFrame=0;
+ spriteUndoStack=[];spriteRedoStack=[];
+ if(selAsset())project.activeFolderId=selAsset().folderId;
+ invalidateObjIndex();minimapDirty=true;
+ autosave();renderSpriteStudio();
+ toast("Deleted "+a.name+" — places using it were cleaned up. Undo brings it all back");
+}
+$("btnDeleteSpriteTop").onclick=function(){deleteAsset(selAsset())};
 function kindLabel(k){return{tile:"Tile",object:"Thing",character:"Character",item:"Item icon"}[k]||k}
 function assetRow(a){
  var b=document.createElement("button");
@@ -3820,14 +4005,15 @@ function coreRow(it){
  b.onclick=function(){copyCoreItem(it)};
  return b;
 }
-function iconButton(label,title,fn){
+function iconButton(label,title,fn,extraClass){
  var b=document.createElement("button");
- b.className="iconbtn";b.textContent=label;b.title=title;
+ b.className="iconbtn"+(extraClass?" "+extraClass:"");b.textContent=label;b.title=title;
  b.setAttribute("aria-label",title);
  b.onclick=function(ev){ev.stopPropagation();fn()};
  return b;
 }
 function deleteFolder(f){
+ pushUndo("deleting folder "+f.name,UNDO_ASSETS);
  var dest=(project.folders||[]).filter(function(x){return x.id!==f.id})[0]||null;
  project.folders=(project.folders||[]).filter(function(x){return x.id!==f.id});
  var moved=(project.assets||[]).filter(function(a){return a.folderId===f.id});
@@ -3836,9 +4022,9 @@ function deleteFolder(f){
  if(project.activeFolderId===f.id)project.activeFolderId=dest?dest.id:"";
  if(renamingFolderId===f.id)renamingFolderId=null;
  autosave();renderSpriteStudio();
- toast(moved.length
+ toast((moved.length
   ?"Folder deleted — its "+moved.length+" sprite"+(moved.length===1?"":"s")+" moved to 📁 "+dest.name
-  :"Folder deleted");
+  :"Folder deleted")+" — Undo brings it back");
 }
 function renderAssetList(){
  var el=$("assetList");if(!el)return;
@@ -3908,8 +4094,8 @@ function renderAssetList(){
   head.appendChild(iconButton("✎","Rename folder",function(){
    renamingFolderId=f.id;renderAssetList()}));
   if(!((project.folders||[]).length===1&&f.name==="My Assets"))
-   head.appendChild(iconButton("🗑","Delete folder (sprites move to another folder)",
-    function(){deleteFolder(f)}));
+   head.appendChild(iconButton("🗑","Delete folder "+f.name+" (sprites move to another folder; Undo brings it back)",
+    function(){deleteFolder(f)},"danger"));
   wrap.appendChild(head);
   if(expanded){
    var body=document.createElement("div");body.className="folderbody";
@@ -4015,6 +4201,7 @@ $("filePack").addEventListener("change",function(ev){
    else if(data&&Array.isArray(data.assets)&&data.assets.length)
     groups.push({name:packName,assets:data.assets});
    if(!groups.length)throw new Error("no assets");
+   var undoEntry=pushUndo("importing pack "+packName,UNDO_ASSETS);
    var first=null,count=0,folderNames=[];
    groups.forEach(function(g){
     if(count>=200)return;
@@ -4028,13 +4215,17 @@ $("filePack").addEventListener("change",function(ev){
      project.assets.push(a);
      if(!first)first=a;
      count++})});
-   if(!count)throw new Error("no assets");
+   if(!count){project.assets=undoEntry.data.assets;
+    project.folders=undoEntry.data.folders;
+    project.activeFolderId=undoEntry.data.activeFolderId;
+    discardUndo(undoEntry);throw new Error("no assets")}
    selAssetId=first.id;spriteFrame=0;
    spriteUndoStack=[];spriteRedoStack=[];
    autosave();renderSpriteStudio();
    toast("📦 Imported "+count+" sprite"+(count===1?"":"s")+" into "+
     (folderNames.length===1?"📁 "+folderNames[0]
-     :folderNames.length+" folders ("+folderNames.join(", ")+")"));
+     :folderNames.length+" folders ("+folderNames.join(", ")+")")+
+    " — Undo removes the import");
   }catch(e){toast("That file is not a Tilehearth asset pack")}
  };
  reader.readAsText(file);
@@ -4118,7 +4309,7 @@ function renderAssetProps(){
   "</div>"+
   '<div class="row" style="margin-top:10px"><button class="btn small" id="btnDuplicateAsset">Duplicate sprite</button>'+
   '<button class="btn small danger" id="btnClearFrame">Clear frame</button></div>'+
-  '<button class="btn small danger" id="btnDeleteAsset" style="margin-top:8px;width:100%">Delete sprite</button>';
+  '<button class="btn small danger" id="btnDeleteAsset" style="margin-top:8px;width:100%" title="Delete this sprite — Undo brings it back">🗑 Delete sprite</button>';
  wireAssetProps(a);
 }
 function afterAssetEdit(rerenderProps){
@@ -4134,7 +4325,9 @@ function afterAssetEdit(rerenderProps){
 }
 function pushSpriteUndo(){
  var a=selAsset();if(!a)return;
- spriteUndoStack.push(JSON.stringify(a));
+ /* seq shares the project-undo counter, so Ctrl+Z in Sprite Studio
+    undoes whichever happened last: a pixel stroke or a delete/import */
+ spriteUndoStack.push({json:JSON.stringify(a),seq:++actionSeq});
  if(spriteUndoStack.length>60)spriteUndoStack.shift();
  spriteRedoStack=[];
 }
@@ -4148,12 +4341,12 @@ function restoreSpriteSnapshot(json){
 }
 $("btnSpriteUndo").onclick=function(){
  var a=selAsset();if(!a||!spriteUndoStack.length){toast("Nothing to undo");return}
- spriteRedoStack.push(JSON.stringify(a));
- restoreSpriteSnapshot(spriteUndoStack.pop())};
+ spriteRedoStack.push({json:JSON.stringify(a),seq:++actionSeq});
+ restoreSpriteSnapshot(spriteUndoStack.pop().json)};
 $("btnSpriteRedo").onclick=function(){
  var a=selAsset();if(!a||!spriteRedoStack.length){toast("Nothing to redo");return}
- spriteUndoStack.push(JSON.stringify(a));
- restoreSpriteSnapshot(spriteRedoStack.pop())};
+ spriteUndoStack.push({json:JSON.stringify(a),seq:++actionSeq});
+ restoreSpriteSnapshot(spriteRedoStack.pop().json)};
 function resizeAsset(a,nw,nh){
  a.frames=a.frames.map(function(fr){
   var out=blankFrame(nw,nh);
@@ -4295,17 +4488,7 @@ function wireAssetProps(a){
   var folder=addAsset(copy,folderById(a.folderId));
   autosave();renderSpriteStudio();
   toast("Duplicated as "+copy.name+" in 📁 "+folder.name)};
- $("btnDeleteAsset").onclick=function(){
-  project.assets=project.assets.filter(function(x){return x!==a});
-  for(var i=0;i<project.tiles.length;i++)if(project.tiles[i]===a.id)project.tiles[i]=0;
-  project.objects=project.objects.filter(function(o){return o.assetId!==a.id});
-  project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId=""});
-  project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId=""});
-  if(project.heroSpriteId===a.id)project.heroSpriteId="";
-  selAssetId=project.assets.length?project.assets[0].id:null;spriteFrame=0;
-  if(selAsset())project.activeFolderId=selAsset().folderId;
-  autosave();renderSpriteStudio();
-  toast("Deleted "+a.name+" — places using it were cleaned up")};
+ $("btnDeleteAsset").onclick=function(){deleteAsset(a)};
 }
 document.querySelectorAll("[data-newasset]").forEach(function(b){
  b.onclick=function(){
@@ -4544,8 +4727,17 @@ function endPixelStroke(){
 pixCanvas.addEventListener("pointerup",endPixelStroke);
 pixCanvas.addEventListener("pointercancel",endPixelStroke);
 document.addEventListener("keydown",function(ev){
- if(mode!=="sprites"||isTyping(ev))return;
- if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"){ev.preventDefault();$("btnSpriteUndo").click();return}
+ if(mode!=="sprites"||isTyping(ev)||
+    $("smartModal").classList.contains("open"))return;
+ if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"){
+  ev.preventDefault();
+  if(ev.shiftKey){$("btnSpriteRedo").click();return}
+  var pTop=undoStack[undoStack.length-1],
+      sTop=spriteUndoStack[spriteUndoStack.length-1];
+  if(sTop&&(!pTop||sTop.seq>pTop.seq))$("btnSpriteUndo").click();
+  else if(pTop)doUndo();
+  else toast("Nothing to undo");
+  return}
  if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyY"){ev.preventDefault();$("btnSpriteRedo").click();return}
  var map={KeyB:"pencil",KeyE:"erase",KeyF:"fill",KeyI:"pick",KeyL:"line",KeyR:"rect",KeyO:"ellipse"};
  if(map[ev.code])setSpriteTool(map[ev.code]);
@@ -4676,9 +4868,10 @@ $("fileSpriteImage").addEventListener("change",function(ev){
   var name=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")||"Imported sprite";
   var a=assetFromCanvas(c,name,kind);
   if(kind==="object")a.solid=true;
+  pushUndo("importing sprite "+name,UNDO_ASSETS);
   var folder=addAsset(a);
   autosave();renderSpriteStudio();
-  toast("Imported ✦ "+a.name+" into 📁 "+folder.name+" at "+w+"×"+h+" ("+PALETTE_LABEL[a.paletteMode]+" mode)");
+  toast("Imported ✦ "+a.name+" into 📁 "+folder.name+" at "+w+"×"+h+" ("+PALETTE_LABEL[a.paletteMode]+" mode) — Undo removes it");
  });
  ev.target.value="";
 });
@@ -4701,12 +4894,13 @@ $("fileSpriteSheet").addEventListener("change",function(ev){
    sliced.push(a);
   }
   if(!sliced.length){toast("Every cell was transparent — nothing imported");return}
+  pushUndo("importing "+sliced.length+" sprites from "+base,UNDO_ASSETS);
   var folder=createFolder(base,true);
   sliced.forEach(function(a){a.folderId=folder.id;project.assets.push(a)});
   selAssetId=sliced[0].id;spriteFrame=0;
   spriteUndoStack=[];spriteRedoStack=[];
   autosave();renderSpriteStudio();
-  toast("Sliced "+sliced.length+" sprites into new folder 📁 "+folder.name);
+  toast("Sliced "+sliced.length+" sprites into new folder 📁 "+folder.name+" — Undo removes the import");
  });
  ev.target.value="";
 });
@@ -5027,25 +5221,70 @@ function smartCropCanvas(box){
 function closeSmart(){
  $("smartModal").classList.remove("open");
  $("smartGrid").innerHTML="";
+ var sizeInfo=$("smartSizeInfo");
+ sizeInfo.classList.add("hidden");sizeInfo.textContent="";
  smartState=null;
+}
+/* Projected project size after this import, checked before anything
+   is added: current project JSON plus an estimate per ticked sprite
+   at the chosen kind/size (each pixel is stored as a colour string,
+   so area is what costs). Browser autosave only holds a few MB, so
+   a big sheet at 48px can outgrow it — say so here, up front. */
+function smartProjectedBytes(selBoxes){
+ if(smartState.currentBytes==null)
+  smartState.currentBytes=projectJsonBytes();
+ var kind=$("smartKind").value;
+ var size=parseInt($("smartSize").value,10)||24;
+ var scale=size/Math.max(1,smartState.medianH||size);
+ var total=smartState.currentBytes;
+ selBoxes.forEach(function(box){
+  var dw,dh;
+  if(kind==="tile"||kind==="item"){dw=dh=size}
+  else{
+   dw=Math.max(4,Math.min(128,Math.round(box.w*scale)));
+   dh=Math.max(4,Math.min(128,Math.round(box.h*scale)));
+  }
+  total+=dw*dh*7.5+220;
+ });
+ return total;
 }
 function updateSmartCount(){
  if(!smartState)return;
  var total=smartState.boxes.length;
- var sel=smartState.boxes.filter(function(b){return b.sel}).length;
+ var selBoxes=smartState.boxes.filter(function(b){return b.sel});
+ var sel=selBoxes.length;
  $("smartCount").textContent=total?sel+" of "+total+" selected":"";
  var btn=$("btnSmartImport");
  btn.textContent="Import "+sel+" sprite"+(sel===1?"":"s")+
   " into 📁 "+smartState.base;
  btn.disabled=!sel||sel>240;
+ var sizeInfo=$("smartSizeInfo");
+ if(!total){sizeInfo.classList.add("hidden");sizeInfo.textContent=""}
+ else{
+  var projected=smartProjectedBytes(selBoxes);
+  var now=smartState.currentBytes;
+  sizeInfo.classList.remove("hidden","warn","danger");
+  if(projected>=4.5*1024*1024){
+   sizeInfo.classList.add("danger");
+   sizeInfo.innerHTML="⚠ <b>Project after import: about "+fmtBytes(projected)+"</b> (now "+
+    fmtBytes(now)+") — likely too big for browser autosave, which usually holds only a few MB. "+
+    "Untick some sprites or pick a smaller typical size, or import anyway and <b>Save project</b> "+
+    "straight after: autosave will warn you loudly if it can't save, and Undo removes the import.";
+  }else if(projected>=3.5*1024*1024){
+   sizeInfo.classList.add("warn");
+   sizeInfo.innerHTML="⚠ <b>Project after import: about "+fmtBytes(projected)+"</b> (now "+
+    fmtBytes(now)+") — getting close to what browser autosave holds (a few MB). "+
+    "Importing is fine, but <b>Save project</b> right after to be safe.";
+  }else{
+   sizeInfo.innerHTML="<b>Project after import: about "+fmtBytes(projected)+"</b> (now "+
+    fmtBytes(now)+"). Browser autosave usually holds a few MB, so this should autosave fine.";
+  }
+ }
  var note="";
  if(sel>240)
   note="That's over the 240-sprite limit for one import — untick some, "+
    "or use Select none and tick just the ones you want. You can run "+
    "Smart import on the same sheet again for the rest.";
- else if(parseInt($("smartSize").value,10)>=48&&sel>100)
-  note="Big sprites × lots of them makes a large project file — "+
-   "browser autosave may fill up, so use Save project to keep it safe.";
  else if(smartState.truncated)
   note="Showing the first 320 sprites found; "+smartState.truncated+
    " more were left out to keep the project manageable.";
@@ -5095,6 +5334,8 @@ function openSmartImport(file){
  $("smartGrid").innerHTML="";
  $("smartCount").textContent="";
  $("smartNote").textContent="";
+ $("smartSizeInfo").classList.add("hidden");
+ $("smartSizeInfo").textContent="";
  $("btnSmartImport").disabled=true;
  $("smartModal").classList.add("open");
  var img=new Image(),url=URL.createObjectURL(file);
@@ -5169,6 +5410,8 @@ function doSmartImport(){
  var size=parseInt($("smartSize").value,10);
  var base=smartState.base;
  var scale=size/Math.max(1,smartState.medianH);
+ var selCount=smartState.boxes.filter(function(b){return b.sel}).length;
+ var undoEntry=pushUndo("importing "+selCount+" sprites from "+base,UNDO_ASSETS);
  var folder=createFolder(base,true);
  var imported=[];
  smartState.boxes.forEach(function(box,i){
@@ -5201,6 +5444,8 @@ function doSmartImport(){
  if(!imported.length){
   project.folders=project.folders.filter(function(f){
    return f.id!==folder.id});
+  project.activeFolderId=undoEntry.data.activeFolderId;
+  discardUndo(undoEntry);
   closeSmart();
   toast("Nothing came through — every selected sprite was empty");
   return;
@@ -5215,8 +5460,7 @@ function doSmartImport(){
  toast("✨ Imported "+imported.length+" "+
   kindLabel(kind).toLowerCase()+" sprite"+
   (imported.length===1?"":"s")+" into 📁 "+folder.name+
-  " — tap any in the library to rename or repaint it, then use it "+
-  "in the editor");
+  " — tap any in the library to rename or repaint it. Undo removes the import");
 }
 $("smartDrop").onclick=function(){$("fileSmartSheet").click()};
 $("smartDrop").addEventListener("keydown",function(ev){
