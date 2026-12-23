@@ -204,6 +204,23 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .spritebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .spritebar .title{font-size:20px;font-weight:800;color:var(--amber2);margin-right:auto}
 .spritebar .title small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.smartdrop{border:2px dashed #4a6a52;border-radius:10px;padding:12px;text-align:center;color:var(--ink);background:#0f1f15;cursor:pointer;line-height:1.45;font-size:13.5px;margin-bottom:10px}
+.smartdrop b{color:var(--amber2);font-size:14.5px}
+.smartdrop:hover,.smartdrop.over{border-color:var(--amber2);background:#24392a}
+.smartdrop:focus-visible{outline:3px solid var(--amber2);outline-offset:2px}
+.modal .sheet.wide{max-width:900px}
+.smartgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;max-height:44dvh;overflow-y:auto;background:#16261b;border:2px solid #35503d;border-radius:10px;padding:8px;margin-top:10px}
+.smartcell{position:relative;display:block;background:repeating-conic-gradient(#334238 0 25%,#24352a 0 50%) 0 0/14px 14px;border:2px solid #35503d;border-radius:8px;padding:14px 4px 4px;cursor:pointer;color:#e8dcc0}
+.smartcell canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
+.smartcell .num{position:absolute;top:3px;left:6px;font-size:11px;font-weight:800;color:#ffd97a;text-shadow:1px 1px 0 #000}
+.smartcell input{position:absolute;top:4px;right:4px;width:19px;height:19px;margin:0;accent-color:#549646;cursor:pointer}
+.smartcell small{display:block;text-align:center;font-size:10.5px;color:#b9c4ae;margin-top:2px}
+.smartcell.off{opacity:.32;filter:grayscale(.85)}
+.smartcontrols{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.smartcontrols>div{flex:1 1 140px}
+.smartcontrols .btn{margin-top:0}
+#smartCount{font-weight:800;color:var(--brown);align-self:center}
+.smartactions{position:sticky;bottom:-22px;background:var(--cream);padding:8px 0 22px;margin-top:4px}
 .itemicon{width:30px;height:30px;image-rendering:pixelated;flex:none;border-radius:5px;background:#0f1f15}
 @media(max-width:1080px){.spritegrid{grid-template-columns:220px minmax(0,1fr)}.spriteprops{grid-column:1/-1}}
 @media(max-width:760px){.spritegrid{grid-template-columns:1fr}.spriteedit{order:-1}}
@@ -325,7 +342,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <ol>
       <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, and map size, from a 24×18 garden to a 512×512 world (custom sizes up to 1024×1024). You can grow the map later, in any direction, without losing work.</li>
       <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles.</li>
-      <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets (each sheet gets its own folder automatically). Export folders as packs to reuse in other games.</li>
+      <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
@@ -523,7 +540,12 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="tool" data-newasset="item">+ Item icon 16×16</button>
       </div>
       <h4>Import images</h4>
-      <p class="hint">One image files into your active folder. A sliced sheet gets a brand-new folder named after the file — no setup either way.</p>
+      <p class="hint">Got a sprite sheet — even a messy presentation sheet with section labels, banners and a dark background, like the character sheets AI generators make? You don't need to cut it up first: <b>Smart sheet import</b> finds each sprite on it, removes the background, and files them into a new folder named after the file, ready to use and edit.</p>
+      <div class="smartdrop" id="smartDrop" role="button" tabindex="0" aria-label="Smart sheet import: drop a sprite sheet image here, or tap to pick one">
+        <b>✨ Smart sheet import</b><br>Drop a sprite sheet here, or tap to pick one
+      </div>
+      <input type="file" id="fileSmartSheet" accept="image/*" class="hidden">
+      <p class="hint">One image files into your active folder. <b>Slice sheet</b> is for clean, even grids — every cell becomes a sprite in a new folder.</p>
       <div class="row">
         <div><label class="f">As kind</label><select id="importKind">
           <option value="tile">Tile</option><option value="object" selected>Thing</option>
@@ -690,6 +712,33 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <div class="row">
       <button class="btn primary" id="btnCreate">Create &amp; open editor</button>
       <button class="btn" id="btnCancelNew">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- smart sheet import modal -->
+<div class="modal" id="smartModal" role="dialog" aria-modal="true" aria-labelledby="smartTitle">
+  <div class="sheet wide">
+    <h2 id="smartTitle">✨ Smart sheet import</h2>
+    <p id="smartSummary">Looking for sprites…</p>
+    <div class="smartcontrols">
+      <div><label class="f">Import as</label><select id="smartKind">
+        <option value="character" selected>Characters</option><option value="object">Things</option>
+        <option value="tile">Tiles</option><option value="item">Item icons</option></select></div>
+      <div><label class="f">Typical sprite size</label><select id="smartSize">
+        <option value="16">16px — classic</option><option value="20">20px</option>
+        <option value="24" selected>24px — detailed</option><option value="32">32px — big &amp; detailed</option>
+        <option value="48">48px (PC)</option><option value="64">64px (PC)</option></select></div>
+      <button class="btn small" id="btnSmartAll">Select all</button>
+      <button class="btn small" id="btnSmartNone">Select none</button>
+      <span id="smartCount"></span>
+    </div>
+    <p class="hint" style="color:#6b4d22">A typical sprite comes in about that tall; bigger sprites (bosses!) stay bigger, up to 128px, and smaller ones stay smaller. Tiles and item icons fit inside a square of that size. Sprites arrive in full colour with transparent backgrounds — rename, repaint or resize any of them afterwards, just like a hand-drawn sprite.</p>
+    <div class="smartgrid" id="smartGrid"></div>
+    <p class="hint" id="smartNote" style="color:#6b4d22"></p>
+    <div class="row smartactions">
+      <button class="btn primary" id="btnSmartImport">Import sprites</button>
+      <button class="btn" id="btnSmartCancel">Cancel</button>
     </div>
   </div>
 </div>
@@ -2239,6 +2288,8 @@ function exportGame(){
  var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
  var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
  var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
+ var smodal2=clone.querySelector("#smartModal");
+ if(smodal2){smodal2.classList.remove("open");var sg2=smodal2.querySelector("#smartGrid");if(sg2)sg2.innerHTML=""}
  var foot=clone.querySelector("#siteFoot");if(foot)foot.classList.add("hidden");
  var script=clone.querySelector("#appScript");
  var inject=document.createElement("script");inject.id="tilehearthExportData";
@@ -2255,6 +2306,8 @@ function downloadStudio(){
  var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
  var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
  var modal=clone.querySelector("#newModal");if(modal)modal.classList.remove("open");
+ var smodal=clone.querySelector("#smartModal");
+ if(smodal){smodal.classList.remove("open");var sg=smodal.querySelector("#smartGrid");if(sg)sg.innerHTML=""}
  var header=clone.querySelector("header");if(header)header.removeAttribute("style");
  var back=clone.querySelector("#btnBackEditor");if(back)back.removeAttribute("style");
  ["homeView","editorView","spriteView","playView"].forEach(function(id){
@@ -4549,8 +4602,9 @@ function drawSpritePreview(){
 setInterval(function(){if(mode==="sprites")drawSpritePreview()},280);
 
 /* ---------- rasterising built-ins & imports into editable sprites ---------- */
-function assetFromCanvas(canvas,name,kind){
+function assetFromCanvas(canvas,name,kind,forcePc){
  var a=newAsset(name,kind,canvas.width,canvas.height);
+ if(forcePc)a.paletteMode="pc";
  var data=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
  var fr=a.frames[0];
  for(var i=0;i<canvas.width*canvas.height;i++){
@@ -4656,6 +4710,568 @@ $("fileSpriteSheet").addEventListener("change",function(ev){
  });
  ev.target.value="";
 });
+
+/* ---------- smart sheet import ----------
+   For messy presentation sheets — section labels, banners, dark or
+   gradient backgrounds, sprites of many sizes not on a grid (the
+   kind AI generators produce). The background is found by flooding
+   in from the edges: background gradients change slowly pixel to
+   pixel, sprite outlines are sharp steps, so the flood stops at
+   every sprite. What's left is grouped into connected regions;
+   banners, framed panels and specks are recognised and skipped,
+   merged pairs are split at their narrow waist, and each sprite is
+   lifted out with the background (and JPEG halo) made transparent.
+   Clean even grids still belong to Slice sheet above. */
+// === smart core start ===
+function smartMedian(arr){
+ if(!arr.length)return 0;
+ var s=arr.slice().sort(function(a,b){return a-b});
+ return s[Math.floor(s.length/2)];
+}
+function smartBackground(data,W,H,T){
+ var wall=new Uint8Array(W*H),x,y,p,dr,dg,db;
+ for(y=0;y<H;y++){
+  p=y*W*4;
+  for(x=0;x<W-1;x++,p+=4){
+   dr=data[p]-data[p+4];if(dr<0)dr=-dr;
+   if(dr>T){wall[y*W+x]=1;wall[y*W+x+1]=1;continue}
+   dg=data[p+1]-data[p+5];if(dg<0)dg=-dg;
+   if(dg>T){wall[y*W+x]=1;wall[y*W+x+1]=1;continue}
+   db=data[p+2]-data[p+6];if(db<0)db=-db;
+   if(db>T){wall[y*W+x]=1;wall[y*W+x+1]=1}
+  }
+ }
+ for(y=0;y<H-1;y++){
+  p=y*W*4;
+  for(x=0;x<W;x++,p+=4){
+   var q=p+W*4;
+   dr=data[p]-data[q];if(dr<0)dr=-dr;
+   if(dr>T){wall[y*W+x]=1;wall[(y+1)*W+x]=1;continue}
+   dg=data[p+1]-data[q+1];if(dg<0)dg=-dg;
+   if(dg>T){wall[y*W+x]=1;wall[(y+1)*W+x]=1;continue}
+   db=data[p+2]-data[q+2];if(db<0)db=-db;
+   if(db>T){wall[y*W+x]=1;wall[(y+1)*W+x]=1}
+  }
+ }
+ /* flood the background in from the border through non-wall pixels
+    (scanline fill). Border pixels seed their neighbours too, so a
+    decorative frame around the sheet doesn't seal the background in. */
+ var bg=new Uint8Array(W*H);
+ var stackX=new Int32Array(W*H),stackY=new Int32Array(W*H),sp=0;
+ function seed(sx,sy){
+  if(sx<0||sy<0||sx>=W||sy>=H)return;
+  var i=sy*W+sx;
+  if(!wall[i]&&!bg[i]){stackX[sp]=sx;stackY[sp]=sy;sp++}
+ }
+ for(x=0;x<W;x++){seed(x,0);seed(x,H-1);seed(x,1);seed(x,H-2)}
+ for(y=0;y<H;y++){seed(0,y);seed(W-1,y);seed(1,y);seed(W-2,y)}
+ while(sp>0){
+  sp--;x=stackX[sp];y=stackY[sp];
+  var row=y*W;
+  if(wall[row+x]||bg[row+x])continue;
+  var x0=x;
+  while(x0>0&&!wall[row+x0-1]&&!bg[row+x0-1])x0--;
+  var above=false,below=false;
+  for(var cx=x0;cx<W&&!wall[row+cx]&&!bg[row+cx];cx++){
+   bg[row+cx]=1;
+   if(y>0){
+    var up=!wall[row-W+cx]&&!bg[row-W+cx];
+    if(up&&!above){stackX[sp]=cx;stackY[sp]=y-1;sp++}
+    above=up;
+   }
+   if(y+1<H){
+    var down=!wall[row+W+cx]&&!bg[row+W+cx];
+    if(down&&!below){stackX[sp]=cx;stackY[sp]=y+1;sp++}
+    below=down;
+   }
+  }
+ }
+ return bg;
+}
+function smartComponents(fg,W,H){
+ var seen=new Uint8Array(W*H),boxes=[],stack=new Int32Array(W*H);
+ for(var start=0;start<W*H;start++){
+  if(!fg[start]||seen[start])continue;
+  var sp=0;stack[sp++]=start;seen[start]=1;
+  var minx=W,maxx=0,miny=H,maxy=0,area=0;
+  while(sp>0){
+   var p=stack[--sp],x=p%W,y=(p/W)|0;area++;
+   if(x<minx)minx=x;if(x>maxx)maxx=x;
+   if(y<miny)miny=y;if(y>maxy)maxy=y;
+   for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){
+    if(!dx&&!dy)continue;
+    var nx=x+dx,ny=y+dy;
+    if(nx<0||ny<0||nx>=W||ny>=H)continue;
+    var q=ny*W+nx;
+    if(fg[q]&&!seen[q]){seen[q]=1;stack[sp++]=q}
+   }
+  }
+  boxes.push({x:minx,y:miny,w:maxx-minx+1,h:maxy-miny+1,area:area});
+ }
+ return boxes;
+}
+function smartAttempt(data,W,H,T,alphaMode){
+ var bg,fg=new Uint8Array(W*H),i;
+ if(alphaMode){
+  bg=new Uint8Array(W*H);
+  for(i=0;i<W*H;i++){bg[i]=data[i*4+3]<=80?1:0;fg[i]=bg[i]?0:1}
+ }else{
+  bg=smartBackground(data,W,H,T);
+  for(i=0;i<W*H;i++)fg[i]=bg[i]?0:1;
+ }
+ var k=Math.max(0.35,Math.min(1.4,W/1200));
+ var minArea=Math.max(36,140*k*k),minDim=Math.max(7,11*k);
+ var kept=[],huge=[],skipped={tiny:0,banner:0,panel:0,fragment:0};
+ smartComponents(fg,W,H).forEach(function(c){
+  c.fill=c.area/(c.w*c.h);
+  if(c.area<minArea||c.w<minDim||c.h<minDim){skipped.tiny++;return}
+  if(c.w>0.52*W||c.h>0.52*H){huge.push(c);return}
+  if(c.fill>0.95&&c.w>42*k&&c.h>42*k){skipped.panel++;return}
+  if((c.w>3.4*c.h||c.h>3.4*c.w)&&c.fill>0.72){skipped.banner++;return}
+  kept.push(c);
+ });
+ return{bg:bg,fg:fg,kept:kept,huge:huge,skipped:skipped,k:k};
+}
+function smartFinish(att,W,H){
+ var boxes=att.kept.slice(),skipped=att.skipped,k=att.k,fg=att.fg;
+ if(!boxes.length&&att.huge.length===1&&att.huge[0].fill<0.95)
+  boxes=[att.huge[0]];
+ /* drop fragments that sit mostly inside a bigger sprite, and fold
+    small detached pieces (a glow, a weapon tip) into their sprite */
+ boxes.sort(function(a,b){return b.area-a.area});
+ var final=[];
+ boxes.forEach(function(c){
+  var inside=final.some(function(b){
+   var ix=Math.max(0,Math.min(c.x+c.w,b.x+b.w)-Math.max(c.x,b.x));
+   var iy=Math.max(0,Math.min(c.y+c.h,b.y+b.h)-Math.max(c.y,b.y));
+   return ix*iy>0.55*c.w*c.h;
+  });
+  if(inside)skipped.fragment++;else final.push(c);
+ });
+ boxes=final;final=[];
+ boxes.forEach(function(c){
+  var host=null;
+  final.forEach(function(b){
+   if(host||b.area<4*c.area)return;
+   var gapX=Math.max(b.x-(c.x+c.w),c.x-(b.x+b.w));
+   var gapY=Math.max(b.y-(c.y+c.h),c.y-(b.y+b.h));
+   var ovX=Math.max(0,Math.min(c.x+c.w,b.x+b.w)-Math.max(c.x,b.x));
+   var ovY=Math.max(0,Math.min(c.y+c.h,b.y+b.h)-Math.max(c.y,b.y));
+   if(gapX<=6*k&&gapY<=6*k&&
+      (ovY>0.4*Math.min(c.h,b.h)||ovX>0.4*Math.min(c.w,b.w)))host=b;
+  });
+  if(host){
+   var x0=Math.min(host.x,c.x),y0=Math.min(host.y,c.y);
+   host.w=Math.max(host.x+host.w,c.x+c.w)-x0;
+   host.h=Math.max(host.y+host.h,c.y+c.h)-y0;
+   host.x=x0;host.y=y0;host.area+=c.area;skipped.fragment++;
+  }else final.push(c);
+ });
+ boxes=final;
+ var medW=smartMedian(boxes.map(function(c){return c.w}));
+ var medH=smartMedian(boxes.map(function(c){return c.h}));
+ /* bare label text that survived: very wide and much shorter than
+    a typical sprite (or the tall-thin equivalent, a divider line) */
+ if(boxes.length>=4){
+  boxes=boxes.filter(function(c){
+   var label=(c.w>3.2*c.h&&c.h<0.45*medH)||
+             (c.h>3.2*c.w&&c.w<0.45*medW);
+   if(label)skipped.banner++;
+   return !label;
+  });
+ }
+ /* split pairs that touch and merged into one region, at the
+    narrow waist between them */
+ function tight(x,y,w,h){
+  var minx=x+w,maxx=x-1,miny=y+h,maxy=y-1,area=0;
+  for(var yy=y;yy<y+h;yy++)for(var xx=x;xx<x+w;xx++)
+   if(fg[yy*W+xx]){area++;
+    if(xx<minx)minx=xx;if(xx>maxx)maxx=xx;
+    if(yy<miny)miny=yy;if(yy>maxy)maxy=yy}
+  if(!area)return null;
+  return{x:minx,y:miny,w:maxx-minx+1,h:maxy-miny+1,area:area};
+ }
+ function split(c,depth){
+  if(depth>2||!medH)return[c];
+  var i,best,bestN,a,b;
+  if(c.h>1.75*medH&&c.w<1.7*medW){
+   best=-1;bestN=1e9;
+   for(i=Math.floor(c.h*0.32);i<Math.floor(c.h*0.68);i++){
+    var n=0;
+    for(var xx=c.x;xx<c.x+c.w;xx++)if(fg[(c.y+i)*W+xx])n++;
+    if(n<bestN){bestN=n;best=i}
+   }
+   if(best>0&&bestN<=Math.max(2,0.12*c.w)){
+    a=tight(c.x,c.y,c.w,best);
+    b=tight(c.x,c.y+best+1,c.w,c.h-best-1);
+    if(a&&b&&a.h>10&&b.h>10)
+     return split(a,depth+1).concat(split(b,depth+1));
+   }
+  }
+  if(c.w>1.75*medW&&c.h<1.7*medH){
+   best=-1;bestN=1e9;
+   for(i=Math.floor(c.w*0.32);i<Math.floor(c.w*0.68);i++){
+    var m=0;
+    for(var yy=c.y;yy<c.y+c.h;yy++)if(fg[yy*W+c.x+i])m++;
+    if(m<bestN){bestN=m;best=i}
+   }
+   if(best>0&&bestN<=Math.max(2,0.12*c.h)){
+    a=tight(c.x,c.y,best,c.h);
+    b=tight(c.x+best+1,c.y,c.w-best-1,c.h);
+    if(a&&b&&a.w>10&&b.w>10)
+     return split(a,depth+1).concat(split(b,depth+1));
+   }
+  }
+  return[c];
+ }
+ var splitBoxes=[];
+ boxes.forEach(function(c){splitBoxes=splitBoxes.concat(split(c,0))});
+ boxes=splitBoxes;
+ medW=smartMedian(boxes.map(function(c){return c.w}));
+ medH=smartMedian(boxes.map(function(c){return c.h}));
+ /* reading order: cluster into rows, left to right within a row */
+ boxes.sort(function(a,b){return a.y-b.y||a.x-b.x});
+ var rows=[];
+ boxes.forEach(function(c){
+  var row=rows[rows.length-1];
+  if(row&&c.y-row.y<Math.max(10,medH*0.55))row.items.push(c);
+  else rows.push({y:c.y,items:[c]});
+ });
+ boxes=[];
+ rows.forEach(function(row){
+  row.items.sort(function(a,b){return a.x-b.x});
+  boxes=boxes.concat(row.items);
+ });
+ var truncated=Math.max(0,boxes.length-320);
+ boxes=boxes.slice(0,320);
+ boxes.forEach(function(c){c.sel=true});
+ return{boxes:boxes,medianW:medW,medianH:medH,
+  skipped:skipped,truncated:truncated};
+}
+function smartAnalyzeData(data,W,H){
+ var clear=0,i;
+ for(i=0;i<W*H;i++)if(data[i*4+3]<200)clear++;
+ var alphaMode=clear>W*H*0.02;
+ var att=smartAttempt(data,W,H,24,alphaMode);
+ if(!alphaMode&&att.kept.length<3){
+  [14,38].forEach(function(T){
+   var alt=smartAttempt(data,W,H,T,false);
+   if(alt.kept.length>att.kept.length)att=alt;
+  });
+ }
+ var done=smartFinish(att,W,H);
+ return{data:data,W:W,H:H,bg:att.bg,alphaMode:alphaMode,
+  boxes:done.boxes,medianW:done.medianW,medianH:done.medianH,
+  skipped:done.skipped,truncated:done.truncated};
+}
+/* Alpha for one sprite's crop: background pixels (including pockets
+   enclosed between limbs) and near-background JPEG halo become
+   transparent; the local background colour is sampled around the
+   sprite so gradients are handled. */
+function smartAlphaFor(state,box){
+ var W=state.W,H=state.H,data=state.data;
+ var alpha=new Uint8Array(box.w*box.h),x,y,p;
+ if(state.alphaMode){
+  for(y=0;y<box.h;y++)for(x=0;x<box.w;x++)
+   alpha[y*box.w+x]=data[((box.y+y)*W+box.x+x)*4+3];
+  return{alpha:alpha,bgcol:null};
+ }
+ var pad=5,rs=[],gs=[],bs=[];
+ var x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad);
+ var x1=Math.min(W,box.x+box.w+pad),y1=Math.min(H,box.y+box.h+pad);
+ for(y=y0;y<y1;y+=2)for(x=x0;x<x1;x+=2)
+  if(state.bg[y*W+x]){p=(y*W+x)*4;
+   rs.push(data[p]);gs.push(data[p+1]);bs.push(data[p+2])}
+ var bgcol=rs.length>=20?
+  [smartMedian(rs),smartMedian(gs),smartMedian(bs)]:null;
+ for(y=0;y<box.h;y++)for(x=0;x<box.w;x++){
+  var i=(box.y+y)*W+box.x+x;
+  if(state.bg[i]){alpha[y*box.w+x]=0;continue}
+  if(!bgcol){alpha[y*box.w+x]=255;continue}
+  p=i*4;
+  var dr=data[p]-bgcol[0],dg=data[p+1]-bgcol[1],db=data[p+2]-bgcol[2];
+  var dist=Math.sqrt(dr*dr+dg*dg+db*db);
+  var a=(dist-16)/26;
+  alpha[y*box.w+x]=Math.round(255*Math.max(0,Math.min(1,a)));
+ }
+ return{alpha:alpha,bgcol:bgcol};
+}
+// === smart core end ===
+var smartState=null;
+function smartCropCanvas(box){
+ var got=smartAlphaFor(smartState,box);
+ var c=document.createElement("canvas");
+ c.width=box.w;c.height=box.h;
+ var ctx=c.getContext("2d");
+ var img=ctx.createImageData(box.w,box.h);
+ var data=smartState.data,W=smartState.W;
+ for(var y=0;y<box.h;y++)for(var x=0;x<box.w;x++){
+  var sp=((box.y+y)*W+box.x+x)*4,dp=(y*box.w+x)*4;
+  var a=got.alpha[y*box.w+x];
+  img.data[dp+3]=a;
+  for(var ch=0;ch<3;ch++){
+   var v=data[sp+ch];
+   /* un-mix the background colour out of soft edge pixels so no
+      dark (or light) halo survives the cut-out */
+   if(got.bgcol&&a>0&&a<255){
+    var f=a/255;
+    v=Math.round((v-(1-f)*got.bgcol[ch])/f);
+    v=Math.max(0,Math.min(255,v));
+   }
+   img.data[dp+ch]=v;
+  }
+ }
+ ctx.putImageData(img,0,0);
+ return c;
+}
+function closeSmart(){
+ $("smartModal").classList.remove("open");
+ $("smartGrid").innerHTML="";
+ smartState=null;
+}
+function updateSmartCount(){
+ if(!smartState)return;
+ var total=smartState.boxes.length;
+ var sel=smartState.boxes.filter(function(b){return b.sel}).length;
+ $("smartCount").textContent=total?sel+" of "+total+" selected":"";
+ var btn=$("btnSmartImport");
+ btn.textContent="Import "+sel+" sprite"+(sel===1?"":"s")+
+  " into 📁 "+smartState.base;
+ btn.disabled=!sel||sel>240;
+ var note="";
+ if(sel>240)
+  note="That's over the 240-sprite limit for one import — untick some, "+
+   "or use Select none and tick just the ones you want. You can run "+
+   "Smart import on the same sheet again for the rest.";
+ else if(parseInt($("smartSize").value,10)>=48&&sel>100)
+  note="Big sprites × lots of them makes a large project file — "+
+   "browser autosave may fill up, so use Save project to keep it safe.";
+ else if(smartState.truncated)
+  note="Showing the first 320 sprites found; "+smartState.truncated+
+   " more were left out to keep the project manageable.";
+ $("smartNote").textContent=note;
+}
+function renderSmartGrid(){
+ var grid=$("smartGrid");grid.innerHTML="";
+ smartState.boxes.forEach(function(box,i){
+  var label=document.createElement("label");
+  label.className="smartcell"+(box.sel?"":" off");
+  var num=document.createElement("span");
+  num.className="num";num.textContent=i+1;
+  var tick=document.createElement("input");
+  tick.type="checkbox";tick.checked=box.sel;
+  tick.setAttribute("aria-label","Include sprite "+(i+1));
+  tick.addEventListener("change",function(){
+   box.sel=tick.checked;
+   label.classList.toggle("off",!tick.checked);
+   updateSmartCount();
+  });
+  var thumb=document.createElement("canvas");
+  thumb.width=76;thumb.height=68;
+  var g=thumb.getContext("2d");
+  var f=Math.min(72/box.w,64/box.h);
+  g.imageSmoothingEnabled=f<1;
+  g.drawImage(smartCropCanvas(box),
+   Math.round((76-box.w*f)/2),Math.round((68-box.h*f)/2),
+   Math.max(1,Math.round(box.w*f)),Math.max(1,Math.round(box.h*f)));
+  var size=document.createElement("small");
+  size.textContent=box.w+"×"+box.h;
+  label.appendChild(num);label.appendChild(tick);
+  label.appendChild(thumb);label.appendChild(size);
+  grid.appendChild(label);
+ });
+ updateSmartCount();
+}
+function openSmartImport(file){
+ if(!file)return;
+ if(file.type&&file.type.indexOf("image/")!==0){
+  toast("That file isn't an image — pick a PNG or JPG sprite sheet");
+  return;
+ }
+ var base=file.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim()||
+  "Sprite sheet";
+ smartState={base:base,boxes:[],truncated:0};
+ $("smartSummary").textContent="Looking for sprites on “"+base+"”…";
+ $("smartGrid").innerHTML="";
+ $("smartCount").textContent="";
+ $("smartNote").textContent="";
+ $("btnSmartImport").disabled=true;
+ $("smartModal").classList.add("open");
+ var img=new Image(),url=URL.createObjectURL(file);
+ img.onload=function(){
+  URL.revokeObjectURL(url);
+  setTimeout(function(){
+   if(!smartState)return;
+   try{
+    var sc=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+    var W=Math.max(1,Math.round(img.naturalWidth*sc));
+    var H=Math.max(1,Math.round(img.naturalHeight*sc));
+    var c=document.createElement("canvas");c.width=W;c.height=H;
+    var g=c.getContext("2d");
+    g.drawImage(img,0,0,W,H);
+    var found=smartAnalyzeData(
+     g.getImageData(0,0,W,H).data,W,H);
+    found.base=base;
+    smartState=found;
+   }catch(e){
+    $("smartSummary").textContent=
+     "Tilehearth couldn't read that sheet. Try a PNG or JPG export of it.";
+    return;
+   }
+   var n=smartState.boxes.length;
+   var skippedLabels=smartState.skipped.banner+smartState.skipped.panel;
+   if(n>=3){
+    $("smartSummary").textContent="Found "+n+" sprites on “"+base+"”"+
+     (skippedLabels?" — skipped "+skippedLabels+
+      " labels, banners and framed panels":"")+
+     ". Everything ticked imports into a new folder 📁 "+base+
+     ", backgrounds removed. Untick anything you don't want.";
+   }else if(n>0){
+    $("smartSummary").textContent="Only found "+n+" sprite"+
+     (n===1?"":"s")+" on “"+base+"”. If it's a clean, even grid, "+
+     "Cancel and use Slice sheet instead; for a single character, "+
+     "Import image may suit better. You can still import what's below.";
+   }else{
+    $("smartSummary").textContent="Couldn't find separate sprites on “"+
+     base+"” — the art may be one connected scene, or tiles touching "+
+     "in an even grid. Try Slice sheet for grids, or Import image "+
+     "for a single sprite.";
+   }
+   renderSmartGrid();
+  },30);
+ };
+ img.onerror=function(){
+  URL.revokeObjectURL(url);closeSmart();
+  toast("Could not read that image");
+ };
+ img.src=url;
+}
+function trimAsset(a){
+ var fr=a.frames[0],minx=a.w,maxx=-1,miny=a.h,maxy=-1;
+ for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++)
+  if(fr[y*a.w+x]){
+   if(x<minx)minx=x;if(x>maxx)maxx=x;
+   if(y<miny)miny=y;if(y>maxy)maxy=y;
+  }
+ if(maxx<0)return false;
+ var nw=maxx-minx+1,nh=maxy-miny+1;
+ var pw=Math.max(4,nw),ph=Math.max(4,nh);
+ var ox=Math.floor((pw-nw)/2),oy=ph-nh;
+ var out=blankFrame(pw,ph);
+ for(var yy=0;yy<nh;yy++)for(var xx=0;xx<nw;xx++)
+  out[(yy+oy)*pw+xx+ox]=fr[(yy+miny)*a.w+xx+minx];
+ a.w=pw;a.h=ph;a.frames=[out];a.animated=false;
+ return true;
+}
+function doSmartImport(){
+ if(!smartState||!smartState.boxes.length)return;
+ var kind=$("smartKind").value;
+ var size=parseInt($("smartSize").value,10);
+ var base=smartState.base;
+ var scale=size/Math.max(1,smartState.medianH);
+ var folder=createFolder(base,true);
+ var imported=[];
+ smartState.boxes.forEach(function(box,i){
+  if(!box.sel)return;
+  var crop=smartCropCanvas(box);
+  var dw,dh;
+  if(kind==="tile"||kind==="item"){dw=dh=size}
+  else{
+   dw=Math.max(4,Math.min(128,Math.round(box.w*scale)));
+   dh=Math.max(4,Math.min(128,Math.round(box.h*scale)));
+  }
+  var dest=document.createElement("canvas");
+  dest.width=dw;dest.height=dh;
+  var g=dest.getContext("2d");
+  var f=Math.min(dw/box.w,dh/box.h);
+  var drawW=Math.max(1,Math.round(box.w*f));
+  var drawH=Math.max(1,Math.round(box.h*f));
+  g.imageSmoothingEnabled=f<1;
+  if(f<1)g.imageSmoothingQuality="high";
+  g.drawImage(crop,Math.round((dw-drawW)/2),
+   kind==="tile"||kind==="item"?Math.round((dh-drawH)/2):dh-drawH,
+   drawW,drawH);
+  var a=assetFromCanvas(dest,base+" "+(i+1),kind,true);
+  if(kind==="object")a.solid=true;
+  if(!trimAsset(a))return;
+  a.folderId=folder.id;
+  project.assets.push(a);
+  imported.push(a);
+ });
+ if(!imported.length){
+  project.folders=project.folders.filter(function(f){
+   return f.id!==folder.id});
+  closeSmart();
+  toast("Nothing came through — every selected sprite was empty");
+  return;
+ }
+ selAssetId=imported[0].id;spriteFrame=0;
+ spriteUndoStack=[];spriteRedoStack=[];
+ $("importKind").value=kind;
+ var sizeSel=$("importSize");
+ for(var i=0;i<sizeSel.options.length;i++)
+  if(parseInt(sizeSel.options[i].value,10)===size)sizeSel.value=size;
+ autosave();renderSpriteStudio();closeSmart();markTest("sprite");
+ toast("✨ Imported "+imported.length+" "+
+  kindLabel(kind).toLowerCase()+" sprite"+
+  (imported.length===1?"":"s")+" into 📁 "+folder.name+
+  " — tap any in the library to rename or repaint it, then use it "+
+  "in the editor");
+}
+$("smartDrop").onclick=function(){$("fileSmartSheet").click()};
+$("smartDrop").addEventListener("keydown",function(ev){
+ if(ev.key==="Enter"||ev.key===" "){
+  ev.preventDefault();$("fileSmartSheet").click();
+ }
+});
+["dragenter","dragover"].forEach(function(name){
+ $("smartDrop").addEventListener(name,function(ev){
+  ev.preventDefault();$("smartDrop").classList.add("over");
+ });
+});
+$("smartDrop").addEventListener("dragleave",function(){
+ $("smartDrop").classList.remove("over");
+});
+$("smartDrop").addEventListener("drop",function(ev){
+ ev.preventDefault();$("smartDrop").classList.remove("over");
+ if(ev.dataTransfer.files.length)openSmartImport(ev.dataTransfer.files[0]);
+});
+/* dropping a sheet anywhere in Sprite Studio works too; dropping a
+   file anywhere else must never navigate away from unsaved work */
+document.addEventListener("dragover",function(ev){ev.preventDefault()});
+document.addEventListener("drop",function(ev){
+ ev.preventDefault();
+ if(mode==="sprites"&&ev.dataTransfer.files.length&&
+    !$("smartModal").classList.contains("open"))
+  openSmartImport(ev.dataTransfer.files[0]);
+});
+$("fileSmartSheet").addEventListener("change",function(ev){
+ if(ev.target.files[0])openSmartImport(ev.target.files[0]);
+ ev.target.value="";
+});
+$("btnSmartCancel").onclick=closeSmart;
+$("smartModal").addEventListener("click",function(ev){
+ if(ev.target===$("smartModal"))closeSmart();
+});
+document.addEventListener("keydown",function(ev){
+ if(ev.key==="Escape"&&$("smartModal").classList.contains("open"))
+  closeSmart();
+});
+function smartSelectAll(on){
+ if(!smartState)return;
+ smartState.boxes.forEach(function(b){b.sel=on});
+ Array.prototype.forEach.call(
+  $("smartGrid").querySelectorAll(".smartcell"),function(cell){
+   cell.classList.toggle("off",!on);
+   cell.querySelector("input").checked=on;
+  });
+ updateSmartCount();
+}
+$("btnSmartAll").onclick=function(){smartSelectAll(true)};
+$("btnSmartNone").onclick=function(){smartSelectAll(false)};
+$("smartKind").addEventListener("change",updateSmartCount);
+$("smartSize").addEventListener("change",updateSmartCount);
+$("btnSmartImport").onclick=doSmartImport;
 
 /* ---------- boot ---------- */
 (function boot(){
