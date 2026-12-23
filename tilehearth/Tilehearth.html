@@ -245,6 +245,39 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .itemicon{width:30px;height:30px;image-rendering:pixelated;flex:none;border-radius:5px;background:#0f1f15}
 @media(max-width:1080px){.spritegrid{grid-template-columns:220px minmax(0,1fr)}.spriteprops{grid-column:1/-1}}
 @media(max-width:760px){.spritegrid{grid-template-columns:1fr}.spriteedit{order:-1}}
+/* player entry + combat */
+.listitem.playeritem{border-color:var(--amber);background:#3d3418}
+.listitem.playeritem .pstar{font-size:19px;color:var(--amber2);flex:none}
+.zonechip{display:inline-block;background:#2c2140;border:2px solid #7a5aa0;border-radius:14px;padding:3px 10px;font-size:12px;font-weight:800;margin:2px 3px 2px 0}
+.typechart{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:8px 0}
+.typecell{background:#0f1f15;border:2px solid #35503d;border-radius:8px;padding:6px 8px;font-size:12px}
+.typecell b{color:var(--amber2)}
+.typecell select{padding:4px 6px;font-size:12.5px;margin-top:3px}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.statgrid label.f{margin-top:4px}
+#battle{position:absolute;inset:0;z-index:12;display:none;border-radius:6px;overflow:hidden;background:linear-gradient(#8fc7e8 0 52%,#79b657 52% 100%);color:#20301c;line-height:1.35}
+#battle.open{display:flex;flex-direction:column}
+#battle .bfield{flex:1;position:relative;min-height:0}
+.bmon{position:absolute;width:44%;max-width:190px;text-align:center}
+.bmon canvas{width:min(110px,24vw);height:auto;image-rendering:pixelated;filter:drop-shadow(3px 4px 0 rgba(20,40,20,.3))}
+.bmon .bplat{height:12px;border-radius:50%;background:rgba(30,60,30,.35);margin:-8px auto 0;width:78%}
+#bEnemy{top:4%;right:5%}
+#bMine{bottom:2%;left:5%}
+.binfo{position:absolute;background:rgba(253,246,223,.96);border:3px solid var(--brown);border-radius:10px;padding:6px 10px;min-width:150px;max-width:62%;font-size:12.5px;box-shadow:0 3px 0 rgba(10,19,13,.4)}
+.binfo .bname{font-weight:900;font-size:14px}
+.binfo .bhp{height:9px;background:#d8c9a6;border:2px solid var(--brown);border-radius:6px;overflow:hidden;margin-top:3px}
+.binfo .bhp i{display:block;height:100%;background:#549646;transition:width .5s}
+.binfo .bhp i.low{background:#c25a52}
+.binfo .bstatus{font-weight:800;color:#7a3a8f}
+#bEnemyInfo{top:5%;left:4%}
+#bMineInfo{bottom:6%;right:4%}
+#battle .blog{background:rgba(253,246,223,.97);border-top:3px solid var(--brown);padding:9px 12px;min-height:52px;font-size:14.5px;font-weight:700}
+#battle .bmenu{display:flex;gap:6px;flex-wrap:wrap;background:#20301c;padding:8px}
+#battle .bmenu .btn{flex:1 1 30%;min-height:44px}
+#battle .bmenu .btn small{display:block;font-weight:600;opacity:.8;font-size:11px}
+.bshake{animation:bshake .4s}
+@keyframes bshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.bshake{animation:none}.binfo .bhp i{transition:none}}
 .questcard{background:#1f3527;border:2px solid #35503d;border-radius:11px;padding:12px;margin:10px 0}
 .questcard.gen{background:#24392a}
 .questcard .row>*:first-child{flex:1.6}
@@ -372,7 +405,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <div class="cards">
     <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view, cartridge mode and world size — you start on a blank canvas, ready to paint tile by tile. Starter templates are there only if you choose one.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
     <div class="card"><h3>Continue editing</h3><p id="continueText">Your work autosaves in this browser as you build.</p><button class="btn" id="btnContinue">Open the editor</button></div>
-    <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
+    <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house, and a labelled <b>combat demo</b>: the sample's ★ Player has Creature Collector on, with a starter battler and wild Sproutles in the south-west meadow. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
     <div class="card"><h3>🎨 Sprite Studio</h3><p>Start from the built-in <b>Tilehearth Core Pack</b> — tiles, things, characters and item icons, foldered by kind for general use — or draw your own pixel by pixel. Your creations file into your own folder automatically, ready in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
     <div class="card"><h3>Open a project file</h3><p>Load a <b>.tilehearth.json</b> project you saved earlier and keep building where you left off.</p><button class="btn" id="btnOpen">Open project…</button>
     <input type="file" id="fileProject" accept=".json,application/json" class="hidden"></div>
@@ -385,6 +418,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
+      <li><b>The ★ Player &amp; combat (optional)</b> — the pinned ★ Player entry at the top of People holds everything about the hero: sprite, start tile, starting coins and bag, and the <b>Combat</b> dial. Leave it <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and you get a Battlers tab: battlers with types, stats and learnsets, a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
     </ol>
@@ -415,6 +449,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="tool" data-tool="select">Inspect</button>
         <button class="tool" data-tool="collision">🧱 Collision</button>
         <button class="tool" data-tool="elevation">⛰ Elevation</button>
+        <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
         <button class="tool" data-tool="pan">✋ Pan the world (or scroll to zoom, middle-drag to move)</button>
       </div>
       <div class="toolpanel hidden" id="scatterPanel">
@@ -460,6 +495,16 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         </div>
         <p class="hint">Raise mountains, plateaus and rooftops. Cliff edges between levels are solid — nobody can climb a cliff face or drop off it — except where you paint <b>Stairs</b> or a <b>Ramp</b> tile at the edge, which connects the two neighbouring levels for the hero and people alike. Paint the stairs on the edge tile itself (either level works). Level numbers show here in the editor only.</p>
         <label class="checkline"><input type="checkbox" id="allowFallTool"><span><b>Allow falling / jumping down</b><small>Off: cliffs block drops too, stairs only. On: the hero and people can drop down a level anywhere (never climb up).</small></span></label>
+      </div>
+      <div class="toolpanel hidden" id="encounterPanel">
+        <h4>Encounter zones ⚔</h4>
+        <label class="f">Zone being painted</label>
+        <select id="encZoneSelect"></select>
+        <div class="modegrid" id="encModes" style="margin-top:6px">
+          <button class="tool active" data-encmode="paint"><span class="legenddot" style="background:#7a5aa0"></span>Paint zone</button>
+          <button class="tool" data-encmode="erase">Erase tiles</button>
+        </div>
+        <p class="hint">Paint the tiles where wild battlers can appear for the selected zone — tall grass, caves, anywhere. Brush size applies. Each zone's battlers, levels and odds are set in the ⚔ Combat tab. Zones only work while combat is on.</p>
       </div>
       <label class="f">Brush size</label>
       <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
@@ -525,6 +570,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <div class="panel sidepanel">
       <div class="tabs">
         <button class="btn active" data-tab="people">People</button>
+        <button class="btn hidden" data-tab="combat" id="tabBtnCombat">⚔ Combat</button>
         <button class="btn" data-tab="items">Items</button>
         <button class="btn" data-tab="project">Project</button>
         <button class="btn" data-tab="test">Test ✓</button>
@@ -534,6 +580,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <div id="npcList"></div>
         <button class="btn small primary" id="btnAddNpc">+ Add a person</button>
         <div id="npcEditor"></div>
+      </div>
+
+      <div id="tab-combat" class="hidden">
+        <p class="hint">Combat is <b>on</b> for this game (mode set on the ★ Player entry in People). Build battlers and moves, paint encounter zones on the map with the ⚔ Encounters tool, and give a person a trainer team in their editor. Switch combat Off on the Player entry any time — everything here is kept, just hidden and inactive.</p>
+        <div id="combatRoot"></div>
       </div>
 
       <div id="tab-items" class="hidden">
@@ -746,6 +797,16 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <div class="panelhead"><div class="ptitle" id="panelTitle">Bag</div><span class="pcoins" id="panelCoins"></span><button class="btn small" id="panelClose">✕ Close</button></div>
         <div id="panelBody"></div>
       </div>
+      <div id="battle" role="dialog" aria-label="Battle">
+        <div class="bfield">
+          <div class="binfo" id="bEnemyInfo"></div>
+          <div class="bmon" id="bEnemy"><canvas width="96" height="96"></canvas><div class="bplat"></div></div>
+          <div class="bmon" id="bMine"><canvas width="96" height="96"></canvas><div class="bplat"></div></div>
+          <div class="binfo" id="bMineInfo"></div>
+        </div>
+        <div class="blog" id="bLog" aria-live="polite"></div>
+        <div class="bmenu" id="bMenu"></div>
+      </div>
       <div id="place"><svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg><div class="name"></div><div class="sub"></div></div>
       <div class="hud" id="prompt"></div>
       <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more">▼ A / Z</div></div>
@@ -807,6 +868,14 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div><label class="f">Default view</label><select id="newView"><option value="gbc">GBC 160×144</option><option value="gba" selected>GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
       <div><label class="f">Cartridge mode</label><select id="newCart"><option value="none" selected>Off (PC/web)</option><option value="gbc">Game Boy Color budget</option><option value="gba">Game Boy Advance budget</option></select></div>
     </div>
+    <label class="f">Combat</label>
+    <select id="newCombat">
+      <option value="off" selected>Off — peaceful game, no battles at all</option>
+      <option value="collector">Creature Collector — catch &amp; battle wild battlers</option>
+      <option value="solo">Solo Hero — the hero fights personally</option>
+      <option value="party">Party RPG — hero + companions fight together</option>
+    </select>
+    <p class="sizehint">Combat is a per-game choice on the ★ Player entry (People tab) — you can switch it on or off later without losing any battlers, moves or zones you built.</p>
     <div class="row">
       <button class="btn primary" id="btnCreate">Create &amp; open editor</button>
       <button class="btn" id="btnCancelNew">Cancel</button>
@@ -964,6 +1033,7 @@ function makeProject(name,author,template,w,h,view,cart){
   objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
   collision:{},elevation:{},allowFall:false,
+  player:defaultPlayer({}),battlers:[],moves:[],typeChart:defaultTypeChart(),encounters:[],
   spawn:{x:Math.floor(w/2),y:Math.floor(h/2)},startHour:9};
  /* A new file starts as a blank canvas: plain ground, nothing
     pre-placed — no border trees, objects, people, quests or items.
@@ -1064,7 +1134,23 @@ function makeProject(name,author,template,w,h,view,cart){
  }
  return normalizeProject(p);
 }
-function sampleProject(){var p=makeProject("Hearthwick Village","Tilehearth","sample",32,24,"gba","none");p.place="Hearthwick Village";return p}
+function sampleProject(){var p=makeProject("Hearthwick Village","Tilehearth","sample",32,24,"gba","none");p.place="Hearthwick Village";
+ /* Combat demo, clearly labelled: the sample's Player runs Creature
+    Collector with a Sproutle starter, Friend Balls, and one wild
+    zone in the south-west meadow — so combat can be tested at once.
+    David's own new games still start peaceful (combat Off). */
+ p.player.combat="collector";ensureCombatSeeds(p);
+ var sprout=(p.battlers||[]).filter(function(b){return b.name==="Sproutle"})[0];
+ var pebb=(p.battlers||[]).filter(function(b){return b.name==="Pebblit"})[0];
+ if(sprout)p.player.starterIds=[sprout.id];
+ if(!p.items.some(function(i){return i.name==="Tonic"}))
+  p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle.",spriteId:"",useCoins:0,useText:"",heal:30});
+ p.player.startItems=[{item:"Tonic",count:2},{item:"Friend Ball",count:5}];
+ var cells={};for(var zy=19;zy<=22;zy++)for(var zx=2;zx<=8;zx++)cells[zx+","+zy]=1;
+ p.encounters=[{id:uid("z"),name:"South-west meadow (combat demo)",chance:0.18,cells:cells,
+  entries:[{battlerId:sprout?sprout.id:"",weight:10,minLvl:2,maxLvl:4},
+   {battlerId:pebb?pebb.id:"",weight:6,minLvl:2,maxLvl:3}]}];
+ return p}
 
 /* ---------- quests: chains, order rule, generated follow-ups ----------
    A person carries quests[] (preset, in list order), questOrder
@@ -1148,6 +1234,182 @@ function sanitizeAsset(a){
   amount:clampInt(a.amount,0,999,0),text:String(a.text||""),
   connector:!!a.connector};
 }
+
+/* ---------- combat (selectable per game, on the ★ Player) ----------
+   Combat lives on project.player.combat: "off" (peaceful — no
+   battles, no combat editors, no encounters, nothing in playtest),
+   "collector", "solo" or "party". Turning it off never deletes
+   battlers/moves/zones/trainers; they just go inactive. One engine
+   underneath: a battler is a sprite + 1-2 types + stats + up to 4
+   moves learned by level. */
+var COMBAT_MODES=["off","collector","solo","party"];
+var COMBAT_LABEL={off:"Off — peaceful, no battles",collector:"Creature Collector",solo:"Solo Hero",party:"Party RPG"};
+var BATTLER_TYPES=["Normal","Leaf","Flame","Aqua","Spark","Stone","Frost","Shade"];
+var ARCHETYPES={
+ balanced:{label:"Balanced",hp:50,atk:50,def:50,spd:50},
+ tank:{label:"Tank — big HP & defence, slow",hp:78,atk:46,def:72,spd:28},
+ speedy:{label:"Speedy — fast, lighter hits",hp:44,atk:52,def:40,spd:80},
+ glass:{label:"Glass cannon — huge attack, fragile",hp:38,atk:82,def:34,spd:58}};
+function combatMode(){return project&&project.player&&COMBAT_MODES.indexOf(project.player.combat)>=0?project.player.combat:"off"}
+function combatOn(){return combatMode()!=="off"}
+function defaultTypeChart(){
+ var chart={};
+ BATTLER_TYPES.forEach(function(a){chart[a]={};BATTLER_TYPES.forEach(function(d){chart[a][d]=1})});
+ function set(a,d,v){chart[a][d]=v}
+ set("Leaf","Flame",0.5);set("Leaf","Aqua",2);set("Leaf","Stone",2);set("Leaf","Leaf",0.5);
+ set("Flame","Leaf",2);set("Flame","Frost",2);set("Flame","Aqua",0.5);set("Flame","Stone",0.5);set("Flame","Flame",0.5);
+ set("Aqua","Flame",2);set("Aqua","Stone",2);set("Aqua","Leaf",0.5);set("Aqua","Aqua",0.5);
+ set("Spark","Aqua",2);set("Spark","Leaf",0.5);set("Spark","Spark",0.5);set("Spark","Stone",0);
+ set("Stone","Flame",2);set("Stone","Frost",2);set("Stone","Spark",2);set("Stone","Leaf",0.5);
+ set("Frost","Leaf",2);set("Frost","Stone",2);set("Frost","Frost",0.5);set("Frost","Flame",0.5);set("Frost","Aqua",0.5);
+ set("Shade","Normal",2);set("Shade","Shade",0.5);set("Normal","Stone",0.5);set("Normal","Shade",0);
+ return chart;
+}
+function typeEffectiveness(moveType,defTypes,chart){
+ var mult=1,row=(chart||{})[moveType]||{};
+ (defTypes||[]).forEach(function(d){if(row[d]!=null)mult*=row[d]});
+ return mult;
+}
+function defaultMove(part){part=part||{};return{
+ id:String(part.id||uid("m")),name:String(part.name||"New move").slice(0,32),
+ type:BATTLER_TYPES.indexOf(part.type)>=0?part.type:"Normal",
+ power:clampInt(part.power,0,250,40),accuracy:clampInt(part.accuracy,10,100,100),
+ uses:clampInt(part.uses,1,99,20),
+ effectKind:["damage","damageStatus","heal","stat"].indexOf(part.effectKind)>=0?part.effectKind:"damage",
+ status:["poison","sleep","paralyze"].indexOf(part.status)>=0?part.status:"",
+ statusChance:clampInt(part.statusChance,0,100,30),
+ stat:["atk","def","spd"].indexOf(part.stat)>=0?part.stat:"atk",
+ statStages:clampInt(part.statStages,-2,2,1)}}
+function statsForArchetype(key){var a=ARCHETYPES[key]||ARCHETYPES.balanced;
+ return{hp:a.hp,atk:a.atk,def:a.def,spd:a.spd}}
+function defaultBattler(part){part=part||{};
+ var arch=ARCHETYPES[part.archetype]?part.archetype:"balanced";
+ var base=statsForArchetype(arch),st=(part.stats&&typeof part.stats==="object")?part.stats:{};
+ var types=(Array.isArray(part.types)?part.types:["Normal"]).filter(function(t){return BATTLER_TYPES.indexOf(t)>=0});
+ if(!types.length)types=["Normal"];
+ return{id:String(part.id||uid("b")),name:String(part.name||"New battler").slice(0,32),
+  spriteId:String(part.spriteId||""),
+  color:/^#[0-9a-f]{6}$/i.test(part.color||"")?part.color:"#7a5aa0",
+  types:types.slice(0,2),archetype:arch,
+  stats:{hp:clampInt(st.hp,5,250,base.hp),atk:clampInt(st.atk,5,250,base.atk),
+   def:clampInt(st.def,5,250,base.def),spd:clampInt(st.spd,5,250,base.spd)},
+  level:clampInt(part.level,1,100,5),
+  learnset:(Array.isArray(part.learnset)?part.learnset:[]).slice(0,24)
+   .filter(function(l){return l&&typeof l==="object"})
+   .map(function(l){return{level:clampInt(l.level,1,100,1),moveId:String(l.moveId||"")}}),
+  dropItem:String(part.dropItem||"").slice(0,48),dropChance:clampInt(part.dropChance,0,100,25),
+  catchable:part.catchable!==false,isBoss:!!part.isBoss}}
+function defaultPlayer(part){
+ part=(part&&typeof part==="object")?part:{};
+ return{name:String(part.name||"Hero").slice(0,32)||"Hero",
+  combat:COMBAT_MODES.indexOf(part.combat)>=0?part.combat:"off",
+  startCoins:clampInt(part.startCoins,0,99999,0),
+  startItems:(Array.isArray(part.startItems)?part.startItems:[]).slice(0,24)
+   .filter(function(c){return c&&c.item})
+   .map(function(c){return{item:String(c.item).slice(0,48),count:clampInt(c.count,1,99,1)}}),
+  starterIds:(Array.isArray(part.starterIds)?part.starterIds:[]).slice(0,6).map(function(x){return String(x)}),
+  partySize:clampInt(part.partySize,1,6,6),
+  xpShare:part.xpShare==="all"?"all":"participants",
+  catchItem:String(part.catchItem||"").slice(0,48),
+  losePenalty:["home","homeCoins","none"].indexOf(part.losePenalty)>=0?part.losePenalty:"home",
+  heroArchetype:ARCHETYPES[part.heroArchetype]?part.heroArchetype:"balanced",
+  heroLevel:clampInt(part.heroLevel,1,100,5),
+  heroStats:(function(){var b=statsForArchetype(part.heroArchetype),st=(part.heroStats&&typeof part.heroStats==="object")?part.heroStats:{};
+   return{hp:clampInt(st.hp,5,250,b.hp),atk:clampInt(st.atk,5,250,b.atk),def:clampInt(st.def,5,250,b.def),spd:clampInt(st.spd,5,250,b.spd)}})(),
+  heroMoveIds:(Array.isArray(part.heroMoveIds)?part.heroMoveIds:[]).slice(0,4).map(function(x){return String(x)})};
+}
+function sanitizeTrainer(tr,battlerIds){
+ if(!tr||typeof tr!=="object")return{enabled:false,team:[],pre:"",post:"",reward:0,sight:0};
+ return{enabled:!!tr.enabled,
+  team:(Array.isArray(tr.team)?tr.team:[]).slice(0,6)
+   .filter(function(t){return t&&battlerIds[String(t.battlerId||"")]})
+   .map(function(t){return{battlerId:String(t.battlerId),level:clampInt(t.level,1,100,5)}}),
+  pre:String(tr.pre||"").slice(0,400),post:String(tr.post||"").slice(0,400),
+  reward:clampInt(tr.reward,0,99999,50),sight:clampInt(tr.sight,0,8,0)};
+}
+function sanitizeZone(z){
+ if(!z||typeof z!=="object")return null;
+ var cells={};
+ if(z.cells&&typeof z.cells==="object"){
+  Object.keys(z.cells).slice(0,200000).forEach(function(k){
+   if(/^\d+,\d+$/.test(k))cells[k]=1});
+ }
+ return{id:String(z.id||uid("z")),name:String(z.name||"Wild zone").slice(0,48),
+  chance:Math.max(0.01,Math.min(1,parseFloat(z.chance)||0.15)),
+  cells:cells,
+  entries:(Array.isArray(z.entries)?z.entries:[]).slice(0,12)
+   .filter(function(e){return e&&typeof e==="object"})
+   .map(function(e){return{battlerId:String(e.battlerId||""),
+    weight:clampInt(e.weight,1,100,10),
+    minLvl:clampInt(e.minLvl,1,100,2),maxLvl:clampInt(e.maxLvl,1,100,5)}})};
+}
+/* First time combat is switched on, seed a friendly starter kit —
+   only into empty lists, so a designer's own work is never touched. */
+function ensureCombatSeeds(p){
+ p=p||project;if(!p)return;
+ if(!Array.isArray(p.moves))p.moves=[];
+ if(!Array.isArray(p.battlers))p.battlers=[];
+ if(!p.moves.length){
+  p.moves.push(
+   defaultMove({name:"Tackle",type:"Normal",power:40,accuracy:100,uses:30,effectKind:"damage"}),
+   defaultMove({name:"Vine Lash",type:"Leaf",power:55,accuracy:95,uses:20,effectKind:"damage"}),
+   defaultMove({name:"Ember Nip",type:"Flame",power:55,accuracy:95,uses:20,effectKind:"damageStatus",status:"poison",statusChance:15}),
+   defaultMove({name:"Splash Jet",type:"Aqua",power:55,accuracy:95,uses:20,effectKind:"damage"}),
+   defaultMove({name:"Pebble Toss",type:"Stone",power:50,accuracy:100,uses:25,effectKind:"damage"}),
+   defaultMove({name:"Soothe",type:"Normal",power:0,accuracy:100,uses:10,effectKind:"heal"}),
+   defaultMove({name:"Harden",type:"Stone",power:0,accuracy:100,uses:15,effectKind:"stat",stat:"def",statStages:1}),
+   defaultMove({name:"Sleepy Spores",type:"Leaf",power:0,accuracy:75,uses:10,effectKind:"damageStatus",status:"sleep",statusChance:100}));
+ }
+ if(!p.battlers.length){
+  var mv={};p.moves.forEach(function(m){mv[m.name]=m.id});
+  function ls(){var out=[];for(var i=0;i<arguments.length;i+=2)out.push({level:arguments[i],moveId:mv[arguments[i+1]]||""});return out}
+  p.battlers.push(
+   defaultBattler({name:"Sproutle",types:["Leaf"],archetype:"balanced",color:"#549646",level:5,dropItem:"Herb",dropChance:30,learnset:ls(1,"Tackle",1,"Vine Lash",6,"Sleepy Spores",8,"Soothe")}),
+   defaultBattler({name:"Embercub",types:["Flame"],archetype:"glass",color:"#e8763a",level:5,dropItem:"Gem",dropChance:15,learnset:ls(1,"Tackle",1,"Ember Nip",7,"Vine Lash")}),
+   defaultBattler({name:"Pebblit",types:["Stone"],archetype:"tank",color:"#8d8d94",level:4,dropItem:"Gem",dropChance:20,learnset:ls(1,"Tackle",1,"Pebble Toss",5,"Harden")}),
+   defaultBattler({name:"Driplet",types:["Aqua"],archetype:"speedy",color:"#4a90c2",level:4,dropItem:"Apple",dropChance:25,learnset:ls(1,"Tackle",1,"Splash Jet",6,"Soothe")}));
+ }
+ if(!p.typeChart||typeof p.typeChart!=="object")p.typeChart=defaultTypeChart();
+ if(!Array.isArray(p.encounters))p.encounters=[];
+ if(combatMode.call(null)==="collector"||(p.player&&p.player.combat==="collector")){
+  var names={};(p.items||[]).forEach(function(i){names[i.name]=1});
+  if(p.player&&!p.player.catchItem){
+   if(!names["Friend Ball"])p.items.push({id:uid("i"),name:"Friend Ball",desc:"Throw it at a wild battler to befriend it.",spriteId:"",useCoins:0,useText:"",heal:0});
+   p.player.catchItem="Friend Ball";
+  }
+  if(p.player&&!p.player.startItems.some(function(c){return c.item===p.player.catchItem}))
+   p.player.startItems.push({item:p.player.catchItem,count:5});
+ }
+}
+function battlerById(id){if(!project)return null;
+ var list=project.battlers||[];for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+function moveById(id){if(!project)return null;
+ var list=project.moves||[];for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null}
+function battlerOptions(selected,emptyLabel){
+ var html='<option value="">'+esc(emptyLabel||"— none —")+"</option>";
+ (project.battlers||[]).forEach(function(b){
+  html+='<option value="'+esc(b.id)+'"'+(b.id===selected?" selected":"")+">"+esc(b.name)+" ("+esc(b.types.join("/"))+", Lv "+b.level+")</option>"});
+ return html;
+}
+function moveOptions(selected,emptyLabel){
+ var html='<option value="">'+esc(emptyLabel||"— none —")+"</option>";
+ (project.moves||[]).forEach(function(m){
+  html+='<option value="'+esc(m.id)+'"'+(m.id===selected?" selected":"")+">"+esc(m.name)+" ("+esc(m.type)+(m.power?", "+m.power+" pow":"")+")</option>"});
+ return html;
+}
+function typeOptions(selected){
+ return BATTLER_TYPES.map(function(t){return '<option'+(t===selected?" selected":"")+">"+t+"</option>"}).join("");
+}
+function itemNameOptions(selected,allowBlank){
+ var names={};(project.items||[]).forEach(function(i){names[i.name]=1});
+ if(selected)names[selected]=1;
+ var html=allowBlank?'<option value="">— none —</option>':"";
+ Object.keys(names).forEach(function(nm){
+  html+='<option'+(nm===selected?" selected":"")+">"+esc(nm)+"</option>"});
+ if(!Object.keys(names).length&&!allowBlank)html='<option value="">(add items in the Items tab)</option>';
+ return html;
+}
+
 function normalizeProject(p){
  if(!p||typeof p!=="object")return p;
  p.name=String(p.name||"Untitled");p.author=String(p.author||"");
@@ -1227,7 +1489,7 @@ function normalizeProject(p){
  p.items=(Array.isArray(p.items)?p.items:[]).filter(function(it){return it&&it.name})
   .map(function(it){return{id:String(it.id||uid("i")),name:String(it.name),desc:String(it.desc||""),
    spriteId:assetIds[it.spriteId]?String(it.spriteId):"",
-   useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200)}});
+   useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),heal:clampInt(it.heal,0,999,0)}});
  p.spawn=p.spawn&&typeof p.spawn==="object"?p.spawn:{};
  p.spawn={x:clampInt(p.spawn.x,0,p.mapW-1,1),y:clampInt(p.spawn.y,0,p.mapH-1,1)};
  p.npcs=(Array.isArray(p.npcs)?p.npcs:[]).filter(function(n){return n&&typeof n==="object"})
@@ -1241,6 +1503,32 @@ function normalizeProject(p){
    n.wander=n.move.mode!=="stay";
    return normalizeNpc(n);
   });
+ /* combat data (all optional: peaceful projects carry empty lists) */
+ p.moves=(Array.isArray(p.moves)?p.moves:[]).filter(function(m){return m&&typeof m==="object"}).slice(0,200).map(defaultMove);
+ var moveIds={};p.moves.forEach(function(m){moveIds[m.id]=1});
+ p.battlers=(Array.isArray(p.battlers)?p.battlers:[]).filter(function(b){return b&&typeof b==="object"}).slice(0,200).map(defaultBattler);
+ var battlerIds={};p.battlers.forEach(function(b){battlerIds[b.id]=b});
+ p.battlers.forEach(function(b){
+  if(!assetIds[b.spriteId])b.spriteId="";
+  b.learnset=b.learnset.filter(function(l){return moveIds[l.moveId]})});
+ var chart=(p.typeChart&&typeof p.typeChart==="object")?p.typeChart:{};
+ var defChart=defaultTypeChart();
+ BATTLER_TYPES.forEach(function(a){
+  var row=(chart[a]&&typeof chart[a]==="object")?chart[a]:{};
+  var out={};
+  BATTLER_TYPES.forEach(function(d){
+   var v=parseFloat(row[d]);out[d]=[0,0.5,1,2].indexOf(v)>=0?v:defChart[a][d]});
+  chart[a]=out});
+ p.typeChart=chart;
+ p.encounters=(Array.isArray(p.encounters)?p.encounters:[]).map(sanitizeZone)
+  .filter(function(z){return !!z}).slice(0,40);
+ p.encounters.forEach(function(z){
+  z.entries=z.entries.filter(function(e){return battlerIds[e.battlerId]})});
+ p.player=defaultPlayer(p.player);
+ if(!assetIds[p.heroSpriteId])p.heroSpriteId=p.heroSpriteId; /* hero sprite stays the Player's sprite */
+ p.player.starterIds=p.player.starterIds.filter(function(id){return battlerIds[id]});
+ p.player.heroMoveIds=p.player.heroMoveIds.filter(function(id){return moveIds[id]});
+ p.npcs.forEach(function(n){n.trainer=sanitizeTrainer(n.trainer,battlerIds)});
  return p;
 }
 function roleCategory(role){var r=(role||"").toLowerCase();
@@ -1376,6 +1664,7 @@ var CHECKS=[
  ["collider","Paint a secret/passable Collision spot or raise Elevation with stairs, then walk it in playtest"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
  ["completed","Complete a quest in playtest"],
+ ["combat","Optional: turn Combat on for the ★ Player, make a battler, and try a Test battle"],
  ["saved","Save the project file"],
  ["exported","Export the standalone game file"]
 ];
@@ -1405,7 +1694,8 @@ function setMode(m){mode=m;
 }
 
 /* ---------- editor state ---------- */
-var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,inspected=null,undoStack=[],actionSeq=0;
+var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,selPlayer=false,inspected=null,undoStack=[],actionSeq=0;
+var selBattlerId=null,selMoveId=null,selZoneId=null,chartAttacker="Leaf",encMode="paint";
 var collisionMode="pass",elevLevel=1;
 var scatterTiles=[0,1,2,3],scatterDensity=1,scatterFill=false;
 function tileDisplayName(t){
@@ -1777,6 +2067,7 @@ function drawEditor(){
  }
  drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
  drawMoveOverlay(cell,camX,camY);
+ drawEncounterOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
  if(inspected&&inView(inspected.x,inspected.y)){
   edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=3;
   edCtx.strokeRect((inspected.x-camX)*cell+1,(inspected.y-camY)*cell+1,cell-2,cell-2)}
@@ -1912,6 +2203,39 @@ function drawMoveOverlay(cell,camX,camY){
  tag(n.name+"'s path · "+(mv.pathMode==="loop"?"loops round":"back & forth"),
   pts[0].x-rad,SY(mv.path[0].y)-rad*0.4);
 }
+/* Encounter zones on the editor map: violet wash, stronger for the
+   zone being painted. Editor only — in play they're invisible. */
+function drawEncounterOverlay(cell,camX,camY,tx0,ty0,tx1,ty1){
+ if(!project||!combatOn()||!(project.encounters||[]).length)return;
+ var active=tool==="encounter";
+ project.encounters.forEach(function(z){
+  var sel=z.id===selZoneId;
+  Object.keys(z.cells).forEach(function(k){
+   var parts=k.split(","),x=parseInt(parts[0],10),y=parseInt(parts[1],10);
+   if(x<tx0||x>tx1||y<ty0||y>ty1)return;
+   var px=(x-camX)*cell,py=(y-camY)*cell;
+   edCtx.fillStyle="rgba(122,90,160,"+(active?(sel?0.42:0.22):0.13)+")";
+   edCtx.fillRect(px,py,cell,cell);
+   if(active&&sel){edCtx.strokeStyle="rgba(230,210,255,0.8)";edCtx.lineWidth=1;
+    edCtx.strokeRect(px+0.5,py+0.5,cell-1,cell-1)}
+  });
+ });
+}
+function renderEncZoneSelect(){
+ var sel=$("encZoneSelect");if(!sel||!project)return;
+ var zones=project.encounters||[];
+ if(zones.length&&!zones.some(function(z){return z.id===selZoneId}))selZoneId=zones[0].id;
+ sel.innerHTML=zones.length?zones.map(function(z){
+  return '<option value="'+esc(z.id)+'"'+(z.id===selZoneId?" selected":"")+">"+esc(z.name)+" ("+Object.keys(z.cells).length+" tiles)</option>"}).join("")
+  :'<option value="">No zones yet — add one in the ⚔ Combat tab</option>';
+ sel.value=selZoneId||"";
+}
+document.querySelectorAll("#encModes .tool").forEach(function(b){
+ b.onclick=function(){encMode=b.getAttribute("data-encmode");
+  document.querySelectorAll("#encModes .tool").forEach(function(q){q.classList.toggle("active",q===b)});
+  toast(encMode==="erase"?"Erasing zone tiles":"Painting zone tiles — drag over the map")}});
+var encSelEl=$("encZoneSelect");
+if(encSelEl)encSelEl.addEventListener("change",function(){selZoneId=this.value;drawEditor()});
 function assetsByFolder(kind){
  var groups=[];
  (project.folders||[]).forEach(function(f){
@@ -1982,6 +2306,8 @@ function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(
  $("collisionPanel").classList.toggle("hidden",t!=="collision");
  $("elevationPanel").classList.toggle("hidden",t!=="elevation");
  $("scatterPanel").classList.toggle("hidden",t!=="scatter");
+ var ep=$("encounterPanel");if(ep)ep.classList.toggle("hidden",t!=="encounter");
+ if(t==="encounter")renderEncZoneSelect();
  if(t==="scatter")renderScatterPanel();
  if(project&&mode==="editor"){buildPalettes();drawEditor()}}
 document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){setTool(b.getAttribute("data-tool"))}});
@@ -2065,6 +2391,17 @@ function applyTool(cell,first){
    project.objects.push(no);
   }
   markTest("placed");minimapDirty=true;drawEditor();autosave();updateBudget();return;
+ }
+ if(tool==="encounter"){
+  var zone=(project.encounters||[]).filter(function(z){return z.id===selZoneId})[0];
+  if(!zone){if(first)toast("Make an encounter zone in the ⚔ Combat tab first");return}
+  var halfE=Math.floor(brush/2);
+  for(var ey=y-halfE;ey<=y+halfE;ey++)for(var ex=x-halfE;ex<=x+halfE;ex++){
+   if(ex<0||ey<0||ex>=project.mapW||ey>=project.mapH)continue;
+   if(encMode==="erase")delete zone.cells[cellKey(ex,ey)];
+   else zone.cells[cellKey(ex,ey)]=1;
+  }
+  drawEditor();return;
  }
  if(tool==="collision"||tool==="elevation"){
   if(!project.collision)project.collision={};
@@ -2183,10 +2520,11 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
  var undoLabel={paint:"painting",fill:"the fill",object:"placing a thing",
   erase:"erasing",spawn:"moving the hero start",
   collision:"painting collision",elevation:"painting elevation",
+  encounter:"painting an encounter zone",
   scatter:"scatter painting"}[tool];
  if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
     !(tool==="fill"&&!scatterFill&&tileAt(cell0.x,cell0.y)===selTile))
-  pushUndo(undoLabel);
+  pushUndo(undoLabel,tool==="encounter"?["encounters"]:undefined);
  painting=true;paintMoved=false;applyTool(cell0,true)});
 edCanvas.addEventListener("pointermove",function(ev){
  if(edPointers[ev.pointerId])edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
@@ -2362,18 +2700,481 @@ function npcSection(n,id,title,summary,bodyHtml){
   '<small data-sectsummary="'+id+'">'+esc(summary)+"</small></button>"+
   '<div class="sectbody'+(open?"":" hidden")+'" data-sectbody="'+id+'">'+bodyHtml+"</div></div>";
 }
+
+/* ---------- the ★ Player entry (pinned at the top of People) ----------
+   The Player is edited in this same panel but is not an NPC: never
+   placed, wandered or pathed. project.spawn is their start tile and
+   project.heroSpriteId their sprite (the Project tab's hero picker
+   edits the same value). Every player system — start coins/bag,
+   party, combat mode — reads from project.player. */
+var PLAYER_UI={id:"__player"};
+function playerUiInit(){
+ if(!npcUiState[PLAYER_UI.id])
+  npcUiState[PLAYER_UI.id]={sections:{pbasics:true,pstart:true,pcombat:true,pparty:true},quests:{}};
+ return npcUiState[PLAYER_UI.id];
+}
+function combatSummary(){
+ var m=combatMode();
+ if(m==="off")return "Combat off · peaceful";
+ if(m==="collector")return "⚔ Collector · party of "+(project.player.starterIds.length)+" starter(s)";
+ if(m==="solo")return "⚔ Solo Hero · Lv "+project.player.heroLevel;
+ return "⚔ Party RPG · "+(project.player.starterIds.length+1)+" in party";
+}
+function renderPlayerEditor(ed){
+ var pl=project.player;playerUiInit();
+ var on=combatOn();
+ var startRows=pl.startItems.map(function(c,i){
+  return '<div class="row" style="margin-bottom:5px"><select class="plStartItem" data-i="'+i+'">'+itemNameOptions(c.item)+'</select>'+
+   '<input type="number" class="plStartCount" data-i="'+i+'" min="1" max="99" value="'+c.count+'" aria-label="How many">'+
+   '<button class="btn small danger plStartDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("");
+ var starterRows="";
+ var nStart=on?Math.max(pl.partySize,pl.starterIds.length):0;
+ for(var si=0;si<nStart;si++){
+  starterRows+='<label class="f">Party slot '+(si+1)+(combatMode()==="party"&&si===0?" (the hero leads — this slot is a companion)":"")+'</label>'+
+   '<select class="plStarter" data-i="'+si+'">'+battlerOptions(pl.starterIds[si]||"","— empty slot —")+"</select>";
+ }
+ var heroStatsHtml="";
+ if(on&&combatMode()!=="collector"){
+  heroStatsHtml='<label class="f">Hero archetype (fills the stats — tweak freely)</label>'+
+   '<select id="plHeroArch">'+Object.keys(ARCHETYPES).map(function(k){
+    return '<option value="'+k+'"'+(pl.heroArchetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
+   '<label class="f">Hero level</label><input type="number" id="plHeroLevel" min="1" max="100" value="'+pl.heroLevel+'">'+
+   '<div class="statgrid">'+["hp","atk","def","spd"].map(function(k){
+    return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="plHeroStat" data-stat="'+k+'" min="5" max="250" value="'+pl.heroStats[k]+'"></div>'}).join("")+"</div>"+
+   '<label class="f">Hero moves (up to 4)</label>'+
+   [0,1,2,3].map(function(i){
+    return '<select class="plHeroMove" data-i="'+i+'" style="margin-bottom:5px">'+moveOptions(pl.heroMoveIds[i]||"","— no move —")+"</select>"}).join("");
+ }
+ ed.innerHTML=
+  '<div class="npctools"><button class="btn small" id="plCollapseAll">▸ Collapse all</button>'+
+  '<button class="btn small" id="plExpandAll">▾ Expand all</button></div>'+
+  npcSection(PLAYER_UI,"pbasics","★ Player — basics",
+   pl.name+" · starts at tile "+project.spawn.x+", "+project.spawn.y,
+   '<label class="f">Player name</label><input type="text" id="plName" value="'+esc(pl.name)+'">'+
+   '<label class="f">Sprite (from Sprite Studio)</label><select id="plSprite">'+spriteOptions("character",project.heroSpriteId,"Built-in hero")+"</select>"+
+   '<p class="hint">Start tile: <b>'+project.spawn.x+", "+project.spawn.y+'</b> — move it with the map\'s <b>Hero start</b> tool. The Player never gets placed, wander areas or paths; those are for people who live in the world.</p>')+
+  npcSection(PLAYER_UI,"pstart","Start of game",
+   pl.startCoins+" coins · "+pl.startItems.length+" starting item(s) · bag "+(project.bagSize||12),
+   '<label class="f">Starting coins</label><input type="number" id="plCoins" min="0" max="99999" value="'+pl.startCoins+'">'+
+   '<label class="f">Starting bag items</label><div id="plStartRows">'+startRows+"</div>"+
+   '<div class="row" style="align-items:end"><div style="flex:2"><label class="f">Item</label><select id="plNewItem">'+itemNameOptions("",true)+'</select></div>'+
+   '<div><label class="f">How many</label><input type="number" id="plNewCount" min="1" max="99" value="1"></div>'+
+   '<button class="btn small" id="plAddItem" style="flex:none">Add</button></div>'+
+   '<p class="hint">Bag size ('+(project.bagSize||12)+' slots) is set in the Project tab. These items are in the bag from the first step of the game.</p>')+
+  npcSection(PLAYER_UI,"pcombat","⚔ Combat",
+   combatSummary(),
+   '<label class="f">Combat in this game</label><select id="plCombat">'+
+    COMBAT_MODES.map(function(m){return '<option value="'+m+'"'+(pl.combat===m?" selected":"")+">"+esc(COMBAT_LABEL[m])+"</option>"}).join("")+"</select>"+
+   '<p class="hint" id="plCombatHint">'+
+    (on?"Combat is <b>on</b>. Battlers, moves, the type chart and encounter zones live in the ⚔ Combat tab; people can be given trainer teams in their own editor. Switching to Off hides and disables all of it — nothing is deleted.":
+     "Combat is <b>off</b>: a peaceful game. No battles, no encounter zones, no combat tabs or editors, and nothing combat-related in playtest. Switch it on any time — a starter kit of moves and battlers is added the first time, and your world is untouched.")+
+   "</p>"+heroStatsHtml)+
+  (on?npcSection(PLAYER_UI,"pparty","Party & battle rules",
+   "party size "+pl.partySize+" · XP: "+(pl.xpShare==="all"?"whole party":"participants")+" · lose: "+pl.losePenalty,
+   '<label class="f">Party size (1–6)</label><input type="number" id="plPartySize" min="1" max="6" value="'+pl.partySize+'">'+
+   '<label class="f">XP goes to</label><select id="plXpShare">'+
+    '<option value="participants"'+(pl.xpShare==="participants"?" selected":"")+">Battlers who fought (split)</option>"+
+    '<option value="all"'+(pl.xpShare==="all"?" selected":"")+">The whole party (split)</option></select>"+
+   '<label class="f">When the party is beaten</label><select id="plLose">'+
+    '<option value="home"'+(pl.losePenalty==="home"?" selected":"")+">Wake up at the start tile, healed</option>"+
+    '<option value="homeCoins"'+(pl.losePenalty==="homeCoins"?" selected":"")+">Wake up at start, healed, lose 10% of coins</option>"+
+    '<option value="none"'+(pl.losePenalty==="none"?" selected":"")+">Stay where you fell, healed (no penalty)</option></select>"+
+   (combatMode()==="collector"?
+    '<label class="f">Catching item</label><select id="plCatchItem">'+itemNameOptions(pl.catchItem,true)+"</select>"+
+    '<p class="hint">In a wild battle, “Catch” throws one of these from the bag. Weaker battlers are easier to catch; bosses can never be caught.</p>':"")+
+   starterRows+
+   (combatMode()==="solo"?'<p class="hint">Solo Hero: the hero fights personally (stats above) — party slots are ignored.</p>':"")+
+   '<div class="btnrow"><button class="btn small primary" id="plOpenCombat">⚔ Open the Combat tab</button></div>'
+  ):"")+
+  '<div class="row" style="margin-top:12px"><button class="btn small primary" id="plSave">Save player</button></div>';
+ /* fold/unfold in place, same pattern as the people editor */
+ function setPSectionOpen(id,open){
+  playerUiInit().sections[id]=open;
+  var head=ed.querySelector('[data-secthead="'+id+'"]');
+  var body=ed.querySelector('[data-sectbody="'+id+'"]');
+  if(head){head.setAttribute("aria-expanded",open);head.querySelector(".chev").textContent=open?"▾":"▸"}
+  if(body)body.classList.toggle("hidden",!open);
+ }
+ ed.querySelectorAll("[data-secthead]").forEach(function(head){
+  head.onclick=function(){var id=head.getAttribute("data-secthead");
+   setPSectionOpen(id,!playerUiInit().sections[id])}});
+ $("plCollapseAll").onclick=function(){
+  ["pbasics","pstart","pcombat","pparty"].forEach(function(id){setPSectionOpen(id,false)})};
+ $("plExpandAll").onclick=function(){
+  ["pbasics","pstart","pcombat","pparty"].forEach(function(id){setPSectionOpen(id,true)})};
+ var archSel=$("plHeroArch");
+ if(archSel)archSel.onchange=function(){
+  var st=statsForArchetype(archSel.value);
+  ed.querySelectorAll(".plHeroStat").forEach(function(inp){
+   inp.value=st[inp.getAttribute("data-stat")]});
+  toast("Stats filled from "+ARCHETYPES[archSel.value].label+" — tweak any number")};
+ var addBtn=$("plAddItem");
+ if(addBtn)addBtn.onclick=function(){
+  collectPlayerForm();
+  var it=$("plNewItem")?$("plNewItem").value:"";
+  if(!it){toast("Add an item in the Items tab first, then pick it here");return}
+  project.player.startItems.push({item:it,count:Math.max(1,Math.min(99,parseInt($("plNewCount").value,10)||1))});
+  renderNpcs();autosave();toast(it+" added to the starting bag")};
+ ed.querySelectorAll(".plStartDel").forEach(function(b){
+  b.onclick=function(){collectPlayerForm();
+   project.player.startItems.splice(parseInt(b.getAttribute("data-i"),10),1);
+   renderNpcs();autosave()}});
+ var oc=$("plOpenCombat");
+ if(oc)oc.onclick=function(){
+  document.querySelector('.tabs .btn[data-tab="combat"]').click()};
+ $("plSave").onclick=function(){
+  var wasOn=combatOn();
+  collectPlayerForm();
+  if(!wasOn&&combatOn())ensureCombatSeeds(project);
+  markTest("person");
+  refreshCombatVisibility();
+  renderNpcs();drawEditor();autosave();
+  toast(combatOn()?
+   "Player saved — combat is "+COMBAT_LABEL[combatMode()]+". Build battlers in the ⚔ Combat tab":
+   "Player saved — peaceful game, combat off (battlers and moves are kept, just inactive)")};
+}
+function collectPlayerForm(){
+ var pl=project.player;if(!pl)return;
+ if($("plName"))pl.name=$("plName").value.trim()||"Hero";
+ if($("plSprite")){project.heroSpriteId=$("plSprite").value;
+  if(project.heroSpriteId)markTest("sprite")}
+ if($("plCoins"))pl.startCoins=Math.max(0,Math.min(99999,parseInt($("plCoins").value,10)||0));
+ var items=[];
+ document.querySelectorAll("#npcEditor .plStartItem").forEach(function(sel,i){
+  var cnt=document.querySelectorAll("#npcEditor .plStartCount")[i];
+  if(sel.value)items.push({item:sel.value,count:Math.max(1,Math.min(99,parseInt(cnt?cnt.value:"1",10)||1))})});
+ if(document.querySelector("#npcEditor .plStartItem"))pl.startItems=items;
+ if($("plCombat"))pl.combat=$("plCombat").value;
+ if($("plPartySize"))pl.partySize=Math.max(1,Math.min(6,parseInt($("plPartySize").value,10)||6));
+ if($("plXpShare"))pl.xpShare=$("plXpShare").value;
+ if($("plLose"))pl.losePenalty=$("plLose").value;
+ if($("plCatchItem"))pl.catchItem=$("plCatchItem").value;
+ if($("plHeroArch"))pl.heroArchetype=$("plHeroArch").value;
+ if($("plHeroLevel"))pl.heroLevel=Math.max(1,Math.min(100,parseInt($("plHeroLevel").value,10)||5));
+ var stats={};
+ document.querySelectorAll("#npcEditor .plHeroStat").forEach(function(inp){
+  stats[inp.getAttribute("data-stat")]=Math.max(5,Math.min(250,parseInt(inp.value,10)||50))});
+ if(Object.keys(stats).length)pl.heroStats=stats;
+ var mv=[];
+ document.querySelectorAll("#npcEditor .plHeroMove").forEach(function(sel){
+  if(sel.value)mv.push(sel.value)});
+ if(document.querySelector("#npcEditor .plHeroMove"))pl.heroMoveIds=mv;
+ var starters=[];
+ document.querySelectorAll("#npcEditor .plStarter").forEach(function(sel){
+  starters.push(sel.value||"")});
+ if(document.querySelector("#npcEditor .plStarter"))
+  pl.starterIds=starters.filter(function(x){return !!x}).slice(0,6);
+}
+
+/* ---------- trainer teams on people (only while combat is on) ---------- */
+function trainerHtml(n){
+ var tr=n.trainer||{enabled:false,team:[],pre:"",post:"",reward:50,sight:0};
+ var h='<label class="checkline" style="margin-top:0"><input type="checkbox" id="trEnabled"'+(tr.enabled?" checked":"")+'><span><b>This person is a trainer</b><small>Talking to them — or stepping into their sight range — starts a battle against their team. Win once and they stay friendly, with normal dialogue and quests.</small></span></label>'+
+  '<label class="f">Before-battle line</label><textarea id="trPre" placeholder="You dare challenge me?">'+esc(tr.pre||"")+"</textarea>"+
+  '<label class="f">After-you-win line</label><textarea id="trPost" placeholder="Well fought! Take these coins.">'+esc(tr.post||"")+"</textarea>"+
+  '<div class="row"><div><label class="f">Reward coins</label><input type="number" id="trReward" min="0" max="99999" value="'+(tr.reward||0)+'"></div>'+
+  '<div><label class="f">Sight range (0 = talk only)</label><input type="number" id="trSight" min="0" max="8" value="'+(tr.sight||0)+'"></div></div>'+
+  '<label class="f">Team (up to 6)</label><div id="trTeamRows">';
+ tr.team.forEach(function(t,i){
+  h+='<div class="row" style="margin-bottom:5px"><select class="trTeamB" data-i="'+i+'">'+battlerOptions(t.battlerId,"— pick a battler —")+'</select>'+
+   '<input type="number" class="trTeamL" data-i="'+i+'" min="1" max="100" value="'+t.level+'" aria-label="Team member level">'+
+   '<button class="btn small danger trTeamDel" data-i="'+i+'" style="flex:none">✕</button></div>'});
+ h+="</div>"+
+  '<button class="btn small" id="trAdd">+ Add to team</button>'+
+  ((project.battlers||[]).length?"":'<p class="hint">No battlers yet — create some in the ⚔ Combat tab first.</p>');
+ return h;
+}
+function collectTrainerForm(n){
+ var en=$("trEnabled");if(!en)return;
+ var team=[];
+ document.querySelectorAll("#npcEditor .trTeamB").forEach(function(sel,i){
+  var lvl=document.querySelectorAll("#npcEditor .trTeamL")[i];
+  if(sel.value)team.push({battlerId:sel.value,
+   level:Math.max(1,Math.min(100,parseInt(lvl?lvl.value:"5",10)||5))})});
+ n.trainer={enabled:en.checked,team:team,
+  pre:$("trPre")?$("trPre").value:"",post:$("trPost")?$("trPost").value:"",
+  reward:Math.max(0,parseInt($("trReward")?$("trReward").value:"0",10)||0),
+  sight:Math.max(0,Math.min(8,parseInt($("trSight")?$("trSight").value:"0",10)||0))};
+}
+
+/* ---------- ⚔ Combat tab: battlers, moves, type chart, zones ---------- */
+function selBattler(){return (project.battlers||[]).filter(function(b){return b.id===selBattlerId})[0]||null}
+function selMove(){return (project.moves||[]).filter(function(m){return m.id===selMoveId})[0]||null}
+function selZone(){return (project.encounters||[]).filter(function(z){return z.id===selZoneId})[0]||null}
+function renderCombatTab(){
+ var root=$("combatRoot");if(!root||!project)return;
+ if(!combatOn()){root.innerHTML='<p class="hint">Combat is off for this game — turn it on in the ★ Player entry (People tab).</p>';return}
+ if((project.battlers||[]).length&&!selBattler())selBattlerId=project.battlers[0].id;
+ if((project.moves||[]).length&&!selMove())selMoveId=project.moves[0].id;
+ if((project.encounters||[]).length&&!selZone())selZoneId=project.encounters[0].id;
+ var h="";
+ /* test battle */
+ h+='<h4 style="margin-top:2px">Test battle</h4><div class="row" style="align-items:end">'+
+  '<div style="flex:2"><label class="f">Enemy battler</label><select id="tbEnemy">'+battlerOptions(selBattlerId||"","— pick a battler —")+'</select></div>'+
+  '<div><label class="f">Level</label><input type="number" id="tbLevel" min="1" max="100" value="5"></div>'+
+  '<button class="btn small primary" id="tbGo" style="flex:none">▶ Test battle</button></div>'+
+  '<p class="hint">Drops you into Playtest, straight into a battle against that battler with your current party — the fastest way to feel out balance.</p>';
+ /* battlers */
+ h+="<h4>Battlers ("+(project.battlers||[]).length+")</h4>";
+ (project.battlers||[]).forEach(function(b){
+  h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
+ h+='<button class="btn small primary" id="btnAddBattler">+ Add a battler</button>';
+ var b=selBattler();
+ if(b){
+  h+='<div class="questcard"><b>Editing: '+esc(b.name)+"</b>"+
+   '<label class="f">Name</label><input type="text" id="bName" value="'+esc(b.name)+'">'+
+   '<label class="f">Sprite (from Sprite Studio)</label><select id="bSprite">'+spriteOptions("character",b.spriteId,"Colour blob (below)")+"</select>"+
+   '<div class="row"><div><label class="f">Colour</label><select id="bColor">'+NPC_COLORS.map(function(c){return '<option value="'+c+'"'+(b.color===c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div>"+
+   '<div><label class="f">Level (wild default)</label><input type="number" id="bLevel" min="1" max="100" value="'+b.level+'"></div></div>'+
+   '<div class="row"><div><label class="f">Type 1</label><select id="bType1">'+typeOptions(b.types[0])+"</select></div>"+
+   '<div><label class="f">Type 2</label><select id="bType2"><option value="">— none —</option>'+typeOptions(b.types[1]||"")+"</select></div></div>"+
+   '<label class="f">Archetype (fills the stats — tweak freely)</label><select id="bArch">'+
+    Object.keys(ARCHETYPES).map(function(k){return '<option value="'+k+'"'+(b.archetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
+   '<div class="statgrid">'+["hp","atk","def","spd"].map(function(k){
+    return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="bStat" data-stat="'+k+'" min="5" max="250" value="'+b.stats[k]+'"></div>'}).join("")+"</div>"+
+   '<div class="row"><div><label class="f">Drops item on defeat</label><select id="bDrop">'+itemNameOptions(b.dropItem,true)+'</select></div>'+
+   '<div><label class="f">Drop chance %</label><input type="number" id="bDropChance" min="0" max="100" value="'+b.dropChance+'"></div></div>'+
+   '<label class="checkline"><input type="checkbox" id="bCatch"'+(b.catchable?" checked":"")+'><span><b>Can be caught</b> (Creature Collector)</span></label>'+
+   '<label class="checkline"><input type="checkbox" id="bBoss"'+(b.isBoss?" checked":"")+'><span><b>Boss</b> — can never be caught or run from</span></label>'+
+   '<label class="f">Learnset — moves learned at level</label><div id="bLearnRows">'+
+    b.learnset.map(function(l,i){
+     return '<div class="row" style="margin-bottom:5px"><input type="number" class="bLearnLvl" data-i="'+i+'" min="1" max="100" value="'+l.level+'" aria-label="Learn level">'+
+      '<select class="bLearnMove" data-i="'+i+'">'+moveOptions(l.moveId,"— pick a move —")+'</select>'+
+      '<button class="btn small danger bLearnDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("")+
+   '</div><button class="btn small" id="bLearnAdd">+ Add learnset entry</button>'+
+   '<div class="row" style="margin-top:10px"><button class="btn small primary" id="bSave">Save battler</button>'+
+   '<button class="btn small danger" id="bDelete">🗑 Delete</button></div></div>';
+ }
+ /* moves */
+ h+="<h4>Moves ("+(project.moves||[]).length+")</h4>";
+ (project.moves||[]).forEach(function(m){
+  h+='<button class="listitem'+(m.id===selMoveId?" active":"")+'" data-move="'+esc(m.id)+'"><span><b>'+esc(m.name)+"</b><small>"+esc(m.type)+" · "+(m.effectKind==="heal"?"heals":m.effectKind==="stat"?"stat change":m.power+" power")+" · "+m.accuracy+"% · "+m.uses+" uses</small></span></button>"});
+ h+='<button class="btn small primary" id="btnAddMove">+ Add a move</button>';
+ var m=selMove();
+ if(m){
+  h+='<div class="questcard"><b>Editing: '+esc(m.name)+"</b>"+
+   '<label class="f">Name</label><input type="text" id="mName" value="'+esc(m.name)+'">'+
+   '<div class="row"><div><label class="f">Type</label><select id="mType">'+typeOptions(m.type)+"</select></div>"+
+   '<div><label class="f">Effect</label><select id="mKind">'+
+    [["damage","Damage"],["damageStatus","Damage + status"],["heal","Heal self"],["stat","Raise/lower a stat"]].map(function(o){
+     return '<option value="'+o[0]+'"'+(m.effectKind===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></div></div>"+
+   '<div class="row"><div><label class="f">Power (0 for non-damaging)</label><input type="number" id="mPower" min="0" max="250" value="'+m.power+'"></div>'+
+   '<div><label class="f">Accuracy %</label><input type="number" id="mAcc" min="10" max="100" value="'+m.accuracy+'"></div>'+
+   '<div><label class="f">Uses per battle</label><input type="number" id="mUses" min="1" max="99" value="'+m.uses+'"></div></div>'+
+   '<div class="row"><div><label class="f">Status (for Damage + status)</label><select id="mStatus">'+
+    [["","— none —"],["poison","Poison"],["sleep","Sleep"],["paralyze","Paralyze"]].map(function(o){
+     return '<option value="'+o[0]+'"'+(m.status===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></div>"+
+   '<div><label class="f">Status chance %</label><input type="number" id="mStatusChance" min="0" max="100" value="'+m.statusChance+'"></div></div>'+
+   '<div class="row"><div><label class="f">Stat (for stat moves)</label><select id="mStat">'+
+    ["atk","def","spd"].map(function(k){return '<option value="'+k+'"'+(m.stat===k?" selected":"")+">"+k.toUpperCase()+"</option>"}).join("")+"</select></div>"+
+   '<div><label class="f">Stages (−2…+2)</label><input type="number" id="mStages" min="-2" max="2" value="'+m.statStages+'"></div></div>'+
+   '<p class="hint">Heal moves restore 30% of the user\'s max HP. Stat stages run −2…+2 in battle and reset afterwards.</p>'+
+   '<div class="row" style="margin-top:10px"><button class="btn small primary" id="mSave">Save move</button>'+
+   '<button class="btn small danger" id="mDelete">🗑 Delete</button></div></div>';
+ }
+ /* type chart */
+ h+="<h4>Type chart</h4><p class='hint'>Pick an attacking type, then set how hard it hits each defending type. Defaults are the classic chart — Leaf beats Aqua, Flame beats Leaf, Spark can't touch Stone, and so on.</p>"+
+  '<label class="f">Attacking type</label><select id="chartAtk">'+typeOptions(chartAttacker)+"</select>"+
+  '<div class="typechart">'+BATTLER_TYPES.map(function(d){
+   var v=project.typeChart[chartAttacker][d];
+   return '<div class="typecell"><b>vs '+d+'</b><select class="chartCell" data-def="'+d+'">'+
+    [[0,"0× — no effect"],[0.5,"½× — weak"],[1,"1× — normal"],[2,"2× — super"]].map(function(o){
+     return '<option value="'+o[0]+'"'+(v===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></div>"}).join("")+
+  "</div>"+
+  '<button class="btn small primary" id="chartSave">Save chart row</button> '+
+  '<button class="btn small" id="chartReset">Reset whole chart to defaults</button>';
+ /* zones */
+ h+="<h4>Encounter zones ("+(project.encounters||[]).length+")</h4>";
+ (project.encounters||[]).forEach(function(z){
+  h+='<button class="listitem'+(z.id===selZoneId?" active":"")+'" data-zone="'+esc(z.id)+'"><span><b>'+esc(z.name)+"</b><small>"+Object.keys(z.cells).length+" tiles · "+Math.round(z.chance*100)+"% per step · "+z.entries.length+" battler(s)</small></span></button>"});
+ h+='<button class="btn small primary" id="btnAddZone">+ Add a zone</button>';
+ var z=selZone();
+ if(z){
+  h+='<div class="questcard"><b>Editing: '+esc(z.name)+"</b>"+
+   '<label class="f">Zone name</label><input type="text" id="zName" value="'+esc(z.name)+'">'+
+   '<label class="f">Encounter chance per step (%)</label><input type="number" id="zChance" min="1" max="100" value="'+Math.round(z.chance*100)+'">'+
+   '<label class="f">Who lives here</label><div id="zEntryRows">'+
+    z.entries.map(function(e,i){
+     return '<div class="row" style="margin-bottom:5px"><select class="zEntryB" data-i="'+i+'">'+battlerOptions(e.battlerId,"— pick —")+'</select>'+
+      '<input type="number" class="zEntryW" data-i="'+i+'" min="1" max="100" value="'+e.weight+'" aria-label="Odds weight" title="Odds weight">'+
+      '<input type="number" class="zEntryMin" data-i="'+i+'" min="1" max="100" value="'+e.minLvl+'" aria-label="Min level" title="Min level">'+
+      '<input type="number" class="zEntryMax" data-i="'+i+'" min="1" max="100" value="'+e.maxLvl+'" aria-label="Max level" title="Max level">'+
+      '<button class="btn small danger zEntryDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("")+
+   '</div><p class="hint">Columns: battler · odds weight · min level · max level.</p>'+
+   '<button class="btn small" id="zEntryAdd">+ Add battler</button>'+
+   '<div class="row" style="margin-top:10px"><button class="btn small primary" id="zSave">Save zone</button>'+
+   '<button class="btn small" id="zPaint">🖌 Paint on map</button>'+
+   '<button class="btn small danger" id="zDelete">🗑 Delete</button></div></div>';
+ }
+ root.innerHTML=h;
+ /* wiring */
+ root.querySelectorAll("[data-battler]").forEach(function(el){
+  el.onclick=function(){collectBattlerForm();selBattlerId=el.getAttribute("data-battler");renderCombatTab()}});
+ root.querySelectorAll("[data-move]").forEach(function(el){
+  el.onclick=function(){collectMoveForm();selMoveId=el.getAttribute("data-move");renderCombatTab()}});
+ root.querySelectorAll("[data-zone]").forEach(function(el){
+  el.onclick=function(){collectZoneForm();selZoneId=el.getAttribute("data-zone");renderCombatTab()}});
+ var tg=$("tbGo");
+ if(tg)tg.onclick=function(){
+  var eid=$("tbEnemy").value;
+  if(!eid){toast("Pick an enemy battler first");return}
+  if(!(project.player.starterIds.length||combatMode()!=="collector")){
+   toast("Give the Player a starter battler first (People → ★ Player → Party)");return}
+  window.__pendingTestBattle={battlerId:eid,level:Math.max(1,Math.min(100,parseInt($("tbLevel").value,10)||5))};
+  markTest("combat");startPlay();
+  toast("Test battle! Your party vs "+(battlerById(eid)||{}).name)};
+ var ab=$("btnAddBattler");
+ if(ab)ab.onclick=function(){collectBattlerForm();
+  var nb=defaultBattler({name:"Battler "+((project.battlers||[]).length+1)});
+  project.battlers.push(nb);selBattlerId=nb.id;markTest("combat");
+  renderCombatTab();autosave();toast("Battler added — give it a sprite, types and moves")};
+ var am=$("btnAddMove");
+ if(am)am.onclick=function(){collectMoveForm();
+  var nm=defaultMove({name:"Move "+((project.moves||[]).length+1)});
+  project.moves.push(nm);selMoveId=nm.id;renderCombatTab();autosave()};
+ var az=$("btnAddZone");
+ if(az)az.onclick=function(){collectZoneForm();
+  var nz={id:uid("z"),name:"Wild zone "+((project.encounters||[]).length+1),chance:0.15,cells:{},entries:[]};
+  project.encounters.push(nz);selZoneId=nz.id;renderCombatTab();autosave();
+  toast("Zone added — save it, then Paint on map to choose its tiles")};
+ var arch=$("bArch");
+ if(arch)arch.onchange=function(){
+  var st=statsForArchetype(arch.value);
+  root.querySelectorAll(".bStat").forEach(function(inp){inp.value=st[inp.getAttribute("data-stat")]})};
+ var la=$("bLearnAdd");
+ if(la)la.onclick=function(){collectBattlerForm();var bb=selBattler();
+  if(bb){bb.learnset.push({level:1,moveId:(project.moves[0]||{}).id||""});renderCombatTab();autosave()}};
+ root.querySelectorAll(".bLearnDel").forEach(function(el){
+  el.onclick=function(){collectBattlerForm();var bb=selBattler();
+   if(bb){bb.learnset.splice(parseInt(el.getAttribute("data-i"),10),1);renderCombatTab();autosave()}}});
+ var bs=$("bSave");
+ if(bs)bs.onclick=function(){collectBattlerForm();markTest("combat");
+  renderCombatTab();autosave();toast("Battler saved: "+(selBattler()||{}).name)};
+ var bd=$("bDelete");
+ if(bd)bd.onclick=function(){var bb=selBattler();if(!bb)return;
+  pushUndo("deleting battler "+bb.name,["battlers","npcs","encounters","player"]);
+  project.battlers=project.battlers.filter(function(x){return x!==bb});
+  project.player.starterIds=project.player.starterIds.filter(function(id){return id!==bb.id});
+  (project.encounters||[]).forEach(function(zz){zz.entries=zz.entries.filter(function(e){return e.battlerId!==bb.id})});
+  project.npcs.forEach(function(n){if(n.trainer)n.trainer.team=n.trainer.team.filter(function(t){return t.battlerId!==bb.id})});
+  selBattlerId=project.battlers.length?project.battlers[0].id:null;
+  renderCombatTab();autosave();toast("Battler deleted — Undo brings it back")};
+ var ms=$("mSave");
+ if(ms)ms.onclick=function(){collectMoveForm();renderCombatTab();autosave();
+  toast("Move saved: "+(selMove()||{}).name)};
+ var md=$("mDelete");
+ if(md)md.onclick=function(){var mm=selMove();if(!mm)return;
+  pushUndo("deleting move "+mm.name,["moves","battlers","player"]);
+  project.moves=project.moves.filter(function(x){return x!==mm});
+  (project.battlers||[]).forEach(function(bb){bb.learnset=bb.learnset.filter(function(l){return l.moveId!==mm.id})});
+  project.player.heroMoveIds=project.player.heroMoveIds.filter(function(id){return id!==mm.id});
+  selMoveId=project.moves.length?project.moves[0].id:null;
+  renderCombatTab();autosave();toast("Move deleted — Undo brings it back")};
+ var ca=$("chartAtk");
+ if(ca)ca.onchange=function(){collectChartForm();chartAttacker=ca.value;renderCombatTab()};
+ var cs=$("chartSave");
+ if(cs)cs.onclick=function(){collectChartForm();autosave();toast("Type chart saved")};
+ var cr=$("chartReset");
+ if(cr)cr.onclick=function(){pushUndo("resetting the type chart",["typeChart"]);
+  project.typeChart=defaultTypeChart();renderCombatTab();autosave();toast("Type chart reset to the classic defaults")};
+ var ea=$("zEntryAdd");
+ if(ea)ea.onclick=function(){collectZoneForm();var zz=selZone();
+  if(zz){zz.entries.push({battlerId:(project.battlers[0]||{}).id||"",weight:10,minLvl:2,maxLvl:5});renderCombatTab();autosave()}};
+ root.querySelectorAll(".zEntryDel").forEach(function(el){
+  el.onclick=function(){collectZoneForm();var zz=selZone();
+   if(zz){zz.entries.splice(parseInt(el.getAttribute("data-i"),10),1);renderCombatTab();autosave()}}});
+ var zs=$("zSave");
+ if(zs)zs.onclick=function(){collectZoneForm();renderCombatTab();autosave();
+  toast("Zone saved — "+Object.keys((selZone()||{cells:{}}).cells).length+" tiles painted")};
+ var zp=$("zPaint");
+ if(zp)zp.onclick=function(){collectZoneForm();autosave();
+  setTool("encounter");renderEncZoneSelect();
+  toast("Painting “"+(selZone()||{}).name+"” — drag over the map tiles where it lives")};
+ var zd=$("zDelete");
+ if(zd)zd.onclick=function(){var zz=selZone();if(!zz)return;
+  pushUndo("deleting zone "+zz.name,["encounters"]);
+  project.encounters=project.encounters.filter(function(x){return x!==zz});
+  selZoneId=project.encounters.length?project.encounters[0].id:null;
+  renderCombatTab();drawEditor();autosave();toast("Zone deleted — Undo brings it back")};
+}
+function collectBattlerForm(){
+ var b=selBattler();if(!b||!$("bName"))return;
+ b.name=$("bName").value.trim()||"Battler";
+ b.spriteId=$("bSprite")?$("bSprite").value:"";
+ if(b.spriteId)markTest("sprite");
+ b.color=$("bColor")?$("bColor").value:b.color;
+ b.level=Math.max(1,Math.min(100,parseInt($("bLevel").value,10)||5));
+ var t1=$("bType1").value,t2=$("bType2")?$("bType2").value:"";
+ b.types=t2&&t2!==t1?[t1,t2]:[t1];
+ b.archetype=$("bArch")?$("bArch").value:"balanced";
+ var stats={};
+ document.querySelectorAll("#combatRoot .bStat").forEach(function(inp){
+  stats[inp.getAttribute("data-stat")]=Math.max(5,Math.min(250,parseInt(inp.value,10)||50))});
+ if(Object.keys(stats).length)b.stats=stats;
+ b.dropItem=$("bDrop")?$("bDrop").value:"";
+ b.dropChance=Math.max(0,Math.min(100,parseInt($("bDropChance").value,10)||0));
+ b.catchable=$("bCatch")?$("bCatch").checked:true;
+ b.isBoss=$("bBoss")?$("bBoss").checked:false;
+ var ls=[];
+ document.querySelectorAll("#combatRoot .bLearnMove").forEach(function(sel,i){
+  var lvl=document.querySelectorAll("#combatRoot .bLearnLvl")[i];
+  if(sel.value)ls.push({level:Math.max(1,Math.min(100,parseInt(lvl?lvl.value:"1",10)||1)),moveId:sel.value})});
+ if(document.querySelector("#combatRoot .bLearnMove"))b.learnset=ls;
+}
+function collectMoveForm(){
+ var m=selMove();if(!m||!$("mName"))return;
+ m.name=$("mName").value.trim()||"Move";
+ m.type=$("mType").value;m.effectKind=$("mKind").value;
+ m.power=Math.max(0,Math.min(250,parseInt($("mPower").value,10)||0));
+ m.accuracy=Math.max(10,Math.min(100,parseInt($("mAcc").value,10)||100));
+ m.uses=Math.max(1,Math.min(99,parseInt($("mUses").value,10)||20));
+ m.status=$("mStatus")?$("mStatus").value:"";
+ m.statusChance=Math.max(0,Math.min(100,parseInt($("mStatusChance").value,10)||0));
+ m.stat=$("mStat")?$("mStat").value:"atk";
+ m.statStages=Math.max(-2,Math.min(2,parseInt($("mStages").value,10)||0));
+}
+function collectZoneForm(){
+ var z=selZone();if(!z||!$("zName"))return;
+ z.name=$("zName").value.trim()||"Wild zone";
+ z.chance=Math.max(0.01,Math.min(1,(parseInt($("zChance").value,10)||15)/100));
+ var entries=[];
+ document.querySelectorAll("#combatRoot .zEntryB").forEach(function(sel,i){
+  var root=$("combatRoot");
+  var w=root.querySelectorAll(".zEntryW")[i],mn=root.querySelectorAll(".zEntryMin")[i],mx=root.querySelectorAll(".zEntryMax")[i];
+  if(sel.value)entries.push({battlerId:sel.value,
+   weight:Math.max(1,Math.min(100,parseInt(w?w.value:"10",10)||10)),
+   minLvl:Math.max(1,Math.min(100,parseInt(mn?mn.value:"2",10)||2)),
+   maxLvl:Math.max(1,Math.min(100,parseInt(mx?mx.value:"5",10)||5))})});
+ if(document.querySelector("#combatRoot .zEntryB"))z.entries=entries;
+ z.entries.forEach(function(e){if(e.maxLvl<e.minLvl)e.maxLvl=e.minLvl});
+}
+function collectChartForm(){
+ var atk=$("chartAtk");if(!atk||!project.typeChart)return;
+ var row={};
+ document.querySelectorAll("#combatRoot .chartCell").forEach(function(sel){
+  row[sel.getAttribute("data-def")]=parseFloat(sel.value)});
+ if(Object.keys(row).length)project.typeChart[atk.value]=row;
+}
+
 function renderNpcs(){
  var list=$("npcList");list.innerHTML="";
- if(!project.npcs.length)list.innerHTML='<p class="hint">No people yet. Add one — every little world needs a neighbour.</p>';
+ var plBtn=document.createElement("button");
+ plBtn.className="listitem playeritem"+(selPlayer?" active":"");
+ plBtn.innerHTML='<span class="pstar">★</span><span><b>'+esc(project.player.name)+' — the Player</b><small>starts at tile '+project.spawn.x+", "+project.spawn.y+" · "+esc(combatSummary())+" · never placed or pathed</small></span>";
+ plBtn.onclick=function(){cancelNpcMapMode();selPlayer=true;renderNpcs();drawEditor()};
+ list.appendChild(plBtn);
+ if(!project.npcs.length)list.innerHTML+='<p class="hint">No people yet. Add one — every little world needs a neighbour.</p>';
  project.npcs.forEach(function(n){
   var b=document.createElement("button");b.className="listitem"+(n.id===selNpcId?" active":"");
   var qc=n.quests.filter(function(q){return q.enabled}).length;
   var qsum=qc?qc+" quest"+(qc>1?"s":"")+(qc>1?(n.questOrder?" in order":" any order"):""):"no quests";
   if(n.generated&&n.generated.enabled)qsum+=" · +generated";
   b.innerHTML='<span class="dot" style="background:'+esc(n.color)+'"></span><span><b>'+esc(n.name)+'</b><small>'+esc(n.role||"Villager")+" · tile "+n.x+", "+n.y+" · "+esc(moveSummary(n))+" · "+esc(qsum)+"</small></span>";
-  b.onclick=function(){cancelNpcMapMode();selNpcId=n.id;renderNpcs();drawEditor()};list.appendChild(b);
+  b.onclick=function(){cancelNpcMapMode();selPlayer=false;selNpcId=n.id;renderNpcs();drawEditor()};list.appendChild(b);
  });
- var ed=$("npcEditor"),n=selNpc();
+ var ed=$("npcEditor");
+ if(selPlayer){renderPlayerEditor(ed);return}
+ var n=selNpc();
  if(!n){ed.innerHTML="";return}
  var qOn=n.quests.filter(function(q){return q.enabled}).length;
  var dlgSum=(n.dialogue||"").trim();
@@ -2398,6 +3199,9 @@ function renderNpcs(){
    '<div id="questCards">'+n.quests.map(function(q,i){return questCardHtml(n,q,i,n.quests.length)}).join("")+"</div>"+
    (n.quests.length?"":'<p class="hint">No preset quests yet — add one below, or just turn on generated quests and let their job do the asking.</p>')+
    '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>')+
+  (combatOn()?npcSection(n,"trainer","⚔ Trainer team",
+   n.trainer&&n.trainer.enabled?("team of "+n.trainer.team.length+" · "+(n.trainer.reward||0)+" coins"):"not a trainer",
+   trainerHtml(n)):"")+
   npcSection(n,"generated","Generated quests",
    n.generated.enabled?"on — from their job, forever":"off",
    '<label class="checkline" style="margin-top:0"><input type="checkbox" id="qGenEnabled"'+(n.generated.enabled?" checked":"")+'><span><b>Then keep generating quests from their job</b><small>After the preset quests above are all resolved, '+esc(n.name)+' keeps inventing new gather quests based on their role — continually, for as long as the player keeps helping.</small></span></label>'+
@@ -2439,12 +3243,12 @@ function renderNpcs(){
    var card=tog.closest(".questcard");
    setQuestOpen(card,card.classList.contains("closed"))}});
  $("npcCollapseAll").onclick=function(){
-  ["basics","dialogue","movement","quests","generated"].forEach(function(id){
+  ["basics","dialogue","movement","quests","generated","trainer"].forEach(function(id){
    setSectionOpen(id,false)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,false)})};
  $("npcExpandAll").onclick=function(){
-  ["basics","dialogue","movement","quests","generated"].forEach(function(id){
+  ["basics","dialogue","movement","quests","generated","trainer"].forEach(function(id){
    setSectionOpen(id,true)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,true)})};
@@ -2516,6 +3320,16 @@ function renderNpcs(){
    renderNpcs();drawEditor();autosave()}});
  var pauseSel=$("npcPathPause");
  if(pauseSel)pauseSel.onchange=function(){collectNpcForm(n);autosave()};
+ var trAddBtn=$("trAdd");
+ if(trAddBtn)trAddBtn.onclick=function(){collectNpcForm(n);
+  if(!n.trainer)n.trainer={enabled:true,team:[],pre:"",post:"",reward:50,sight:0};
+  n.trainer.enabled=true;
+  n.trainer.team.push({battlerId:(project.battlers[0]||{}).id||"",level:5});
+  renderNpcs();autosave();toast("Added to "+n.name+"'s team — pick the battler and level")};
+ document.querySelectorAll("#npcEditor .trTeamDel").forEach(function(b){
+  b.onclick=function(){collectNpcForm(n);
+   if(n.trainer){n.trainer.team.splice(parseInt(b.getAttribute("data-i"),10),1);
+    renderNpcs();autosave()}}});
  $("btnAddQuest").onclick=function(){collectNpcForm(n);
   var newQ=defaultQuest({title:"Quest "+(n.quests.length+1)+" for "+n.name,unlock:"nextMorning"});
   n.quests.push(newQ);
@@ -2650,6 +3464,7 @@ function genPreviewText(name,role){
 }
 function collectNpcForm(n){
  if(!$("npcName"))return;
+ collectTrainerForm(n);
  n.name=$("npcName").value.trim()||"Villager";n.role=$("npcRole").value.trim();
  n.color=$("npcColor").value;n.dialogue=$("npcDialogue").value;
  n.spriteId=$("npcSprite")?$("npcSprite").value:"";
@@ -2675,6 +3490,7 @@ function collectNpcForm(n){
  n.quests=quests;
 }
 $("btnAddNpc").onclick=function(){
+ selPlayer=false;
  var n={id:uid("n"),name:"New neighbour",role:"Villager",x:project.spawn.x+2,y:project.spawn.y,
   color:NPC_COLORS[project.npcs.length%NPC_COLORS.length],wander:true,
   move:{mode:"wander",area:null,path:[],pathMode:"loop",pathPause:1},
@@ -2725,7 +3541,13 @@ function renderItems(){
   useText.onchange=function(){it.useText=useText.value.trim();autosave()};
   var useLab=document.createElement("span");useLab.className="hint";useLab.style.alignSelf="center";
   useLab.textContent="When used: +coins";
-  useRow.appendChild(useLab);useRow.appendChild(useCoins);useRow.appendChild(useText);
+  var useHeal=document.createElement("input");useHeal.type="number";useHeal.min="0";useHeal.max="999";
+  useHeal.value=it.heal||0;useHeal.title="HP restored when used in a battle (combat games)";
+  useHeal.setAttribute("aria-label","HP restored when "+it.name+" is used in battle");
+  useHeal.style.flex="0 0 74px";
+  useHeal.onchange=function(){it.heal=Math.max(0,Math.min(999,parseInt(useHeal.value,10)||0));autosave();
+   toast(it.heal?it.name+" now heals "+it.heal+" HP in battle":it.name+" no longer heals in battle")};
+  useRow.appendChild(useLab);useRow.appendChild(useCoins);useRow.appendChild(useText);useRow.appendChild(useHeal);
   d.appendChild(useRow);
   el.appendChild(d);
  });
@@ -2734,7 +3556,7 @@ function renderItems(){
 }
 $("btnAddItem").onclick=function(){var name=$("newItemName").value.trim();if(!name){toast("Give the item a name first");return}
  var sprId=$("newItemSprite")?$("newItemSprite").value:"";
- project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId,useCoins:0,useText:""});
+ project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId,useCoins:0,useText:"",heal:0});
  if(sprId)markTest("sprite");
  $("newItemName").value="";$("newItemDesc").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" — set a thing to give it via Inspect")};
 
@@ -2821,6 +3643,7 @@ function resizeMap(newW,newH,offX,offY){
   return out}
  project.collision=shiftCellMap(project.collision);
  project.elevation=shiftCellMap(project.elevation);
+ (project.encounters||[]).forEach(function(z){z.cells=shiftCellMap(z.cells)});
  project.tiles=nt;project.mapW=newW;project.mapH=newH;
  project.objects=project.objects.filter(function(o){
   o.x+=offX;o.y+=offY;return o.x>=0&&o.y>=0&&o.x<newW&&o.y<newH});
@@ -2870,10 +3693,26 @@ $("btnUndo").onclick=doUndo;
 $("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
  document.querySelectorAll(".tabs .btn").forEach(function(q){q.classList.toggle("active",q===b)});
- ["people","items","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
+ ["people","combat","items","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
  if(b.getAttribute("data-tab")==="test")renderChecklist();
+ if(b.getAttribute("data-tab")==="combat")renderCombatTab();
 }});
+function refreshCombatVisibility(){
+ var on=combatOn();
+ var tb=$("tabBtnCombat");if(tb)tb.classList.toggle("hidden",!on);
+ var te=$("toolEncounter");if(te)te.classList.toggle("hidden",!on);
+ if(!on){
+  if(tool==="encounter")setTool("paint");
+  var ct=$("tab-combat");
+  if(ct&&!ct.classList.contains("hidden")){
+   ct.classList.add("hidden");$("tab-people").classList.remove("hidden");
+   document.querySelectorAll(".tabs .btn").forEach(function(q){
+    q.classList.toggle("active",q.getAttribute("data-tab")==="people")});
+  }
+ }
+}
 function refreshEditor(){
+ refreshCombatVisibility();
  if(inspected&&!inspected.tileOnly&&project.objects.indexOf(inspected)<0){
   inspected=null;$("inspectorFields").classList.add("hidden")}
  syncSettings();buildPalettes();renderNpcs();renderItems();updateBudget();renderChecklist();drawEditor()}
@@ -3026,6 +3865,10 @@ $("btnCreate").onclick=function(){
   updateNewSizeHint();toast("Pick a size between 4×4 and 1024×1024 ("+fmtNum(MAX_TILES)+" tiles max)");return}
  project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
   $("newTemplate").value,wh[0],wh[1],$("newView").value,$("newCart").value);
+ var cmb=$("newCombat")?$("newCombat").value:"off";
+ if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
+  if(!project.player.starterIds.length&&project.battlers.length)
+   project.player.starterIds=[project.battlers[0].id];}
  selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];paintedCount=0;inspected=null;
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
  closeNew();autosave();markTest("created");setMode("editor");
@@ -3156,6 +3999,17 @@ function startPlay(){
   (o.contents||[]).forEach(function(c){slotsAdd(slots,c.item,c.count)});
   play.storage[o.id]=slots;
  });
+ if(project.player){
+  play.coins=project.player.startCoins||0;
+  (project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
+ }
+ play.party=buildPartyInstances();
+ play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
+ play._lastTile=project.spawn.x+","+project.spawn.y;
+ if(window.__pendingTestBattle){
+  var ptb=window.__pendingTestBattle;window.__pendingTestBattle=null;
+  setTimeout(function(){if(play)startTestBattle(ptb)},400);
+ }
  setMode("play");markTest("playtest");
  $("playTitle").textContent="▶ "+project.name;
  setPlayView(play.view);updateTracker();updateClock();showPlace(project.place||project.name,project.author?"by "+project.author:"a Tilehearth game");
@@ -3421,6 +4275,9 @@ function completeEntry(e,npc){
 }
 function talkNpc(npc){
  var n=npc.ref;markTest("talked");
+ if(combatOn()&&n.trainer&&n.trainer.enabled&&n.trainer.team.length&&
+    play&&!play.trainersDone[n.id]&&play.party&&play.party.some(function(i){return i.hp>0})){
+  startTrainerBattle(npc);return}
  var fdx=play.x-npc.x,fdy=play.y-npc.y;
  npc.dir=dirFromVector(Math.abs(fdx)>6?Math.sign(fdx):0,Math.abs(fdy)>6?Math.sign(fdy):0)||"down";
  var entries=questEntries(n);
@@ -3536,7 +4393,7 @@ function updatePrompt(){if(!play)return;
  if(label===lastPrompt)return;lastPrompt=label;
  if(label){$("prompt").innerHTML="<span class='key'>A</span>"+esc(label);$("prompt").style.display="block"}
  else $("prompt").style.display="none"}
-function pressAction(){if(!play||play.sleeping||play.ui)return;
+function pressAction(){if(!play||play.sleeping||play.ui||play.battle)return;
  if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
  var t=currentTarget();if(!t)return;
  if(t.kind==="npc")talkNpc(t.npc);else interactObject(t.obj);
@@ -3713,6 +4570,7 @@ function pollGamepad(){
  return{x:x,y:y,run:btn(2)};
 }
 function updatePlay(dt,t){
+ if(play.battle){pollGamepad();return}
  if(play.ui){pollGamepad();return}
  if(!play.dlg&&!play.sleeping){play.hour+=dt*24/DAY_SECONDS;
   if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();
@@ -3732,7 +4590,9 @@ function updatePlay(dt,t){
   if(!collides(play.x,play.y+vy))play.y+=vy;
   updateActorLevel(play,true);
   play.moving=true;play.walkT+=dt*(speed/74);
+  checkEncounterStep();
  }
+ if(!play.dlg&&!play.sleeping)checkTrainerSight(dt);
  /* people: stay put, wander their area, or walk their path —
     everyone pauses while a conversation is open */
  play.npcs.forEach(function(npc){
@@ -3916,6 +4776,488 @@ function playFrame(ts){if(!play)return;rafId=requestAnimationFrame(playFrame);
  if(!lastTs)lastTs=ts;var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
  updatePlay(dt,ts/1000);drawPlay(ts/1000)}
 
+
+/* ================================================================
+   BATTLES — only exist while combat is on. Turn-based, speed order,
+   type multipliers from the editable chart, status basics (poison
+   ticks, sleep skips, paralysis slows), XP with level-ups and
+   learnsets, drops, catching (Collector), and a soft lose penalty.
+   The world freezes behind the battle overlay.
+   ================================================================ */
+function xpNeed(level){return level*20}
+function instMaxHp(inst){return Math.floor(inst.stats.hp*inst.level/50)+inst.level+10}
+function instStat(inst,k){
+ var base=Math.floor(inst.stats[k]*inst.level/50)+5;
+ var stage=inst.stages?inst.stages[k]||0:0;
+ var mult=stage>=0?1+stage*0.25:1/(1-stage*0.25);
+ var v=Math.max(1,Math.floor(base*mult));
+ if(k==="spd"&&inst.status==="paralyze")v=Math.max(1,Math.floor(v/2));
+ return v;
+}
+function movesForBattler(def,level){
+ var ids=[];
+ if(def&&(def.learnset||[]).length){
+  def.learnset.filter(function(l){return l.level<=level})
+   .sort(function(a,b){return a.level-b.level})
+   .forEach(function(l){if(ids.indexOf(l.moveId)<0)ids.push(l.moveId)});
+  ids=ids.slice(-4);
+ }
+ if(!ids.length)ids=(project.moves||[]).slice(0,2).map(function(m){return m.id});
+ return ids.map(function(id){var m=moveById(id);
+  return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x});
+}
+function makeInstance(def,level){
+ var inst={defId:def.id,name:def.name,spriteId:def.spriteId||"",color:def.color,
+  types:def.types.slice(),level:level||def.level||5,xp:0,
+  stats:{hp:def.stats.hp,atk:def.stats.atk,def:def.stats.def,spd:def.stats.spd},
+  moves:movesForBattler(def,level||def.level||5),
+  status:null,statusTurns:0,stages:{atk:0,def:0,spd:0},participated:false,isHero:false};
+ inst.maxHp=instMaxHp(inst);inst.hp=inst.maxHp;
+ return inst;
+}
+function makeHeroInstance(){
+ var pl=project.player;
+ var fake={id:"hero",name:pl.name,spriteId:"",color:"#2e8a7a",types:["Normal"],
+  stats:pl.heroStats,learnset:[]};
+ var inst=makeInstance(fake,pl.heroLevel);
+ inst.spriteId=project.heroSpriteId||"";inst.isHero=true;inst.defId="hero";
+ if(pl.heroMoveIds.length)
+  inst.moves=pl.heroMoveIds.map(function(id){var m=moveById(id);
+   return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x});
+ if(!inst.moves.length)inst.moves=movesForBattler(null,pl.heroLevel);
+ return inst;
+}
+function buildPartyInstances(){
+ var out=[];if(!combatOn()||!project.player)return out;
+ var pl=project.player,size=Math.max(1,pl.partySize||6);
+ if(combatMode()==="solo")return[makeHeroInstance()];
+ var starters=[];
+ pl.starterIds.forEach(function(id){var d=battlerById(id);if(d)starters.push(makeInstance(d,d.level))});
+ if(combatMode()==="party"){out.push(makeHeroInstance());size=Math.max(0,size-1)}
+ return out.concat(starters).slice(0,Math.max(1,pl.partySize||6));
+}
+function activeInst(){var B=play.battle;if(!B)return null;
+ return play.party[B.active]||null}
+function firstAliveParty(){
+ for(var i=0;i<play.party.length;i++)if(play.party[i].hp>0)return i;
+ return -1;
+}
+function drawBattlerSprite(cv,inst){
+ var g=cv.getContext("2d");g.clearRect(0,0,96,96);g.imageSmoothingEnabled=false;
+ var spr=inst.spriteId?assetById(inst.spriteId):null;
+ if(spr){var sc=Math.min(88/spr.w,88/spr.h);
+  drawAssetImage(g,spr,0,48-spr.w*sc/2,92-spr.h*sc,spr.w*sc,spr.h*sc,false);return}
+ /* friendly blob battler when no sprite was picked */
+ g.fillStyle=inst.color||"#7a5aa0";
+ g.beginPath();g.ellipse(48,62,30,24,0,0,Math.PI*2);g.fill();
+ g.fillStyle="rgba(255,255,255,0.25)";
+ g.beginPath();g.ellipse(38,50,10,7,-0.5,0,Math.PI*2);g.fill();
+ g.fillStyle="#20301c";
+ g.beginPath();g.arc(39,58,3.4,0,Math.PI*2);g.arc(57,58,3.4,0,Math.PI*2);g.fill();
+ g.fillStyle="#fdf6df";g.font="bold 15px Trebuchet MS";g.textAlign="center";
+ g.fillText((inst.name||"?").charAt(0).toUpperCase(),48,80);
+}
+function battleInfoHtml(inst,showXp){
+ var pct=Math.max(0,Math.round(inst.hp/inst.maxHp*100));
+ return '<span class="bname">'+esc(inst.name)+"</span> Lv "+inst.level+
+  (inst.status?' <span class="bstatus">'+esc(inst.status.toUpperCase())+"</span>":"")+
+  '<div class="bhp"><i class="'+(pct<=25?"low":"")+'" style="width:'+pct+'%"></i></div>'+
+  "<span>HP "+Math.max(0,inst.hp)+" / "+inst.maxHp+"</span>"+
+  (showXp?'<div class="bhp" style="height:6px"><i style="width:'+
+   Math.min(100,Math.round(inst.xp/xpNeed(inst.level)*100))+'%;background:#4a90c2"></i></div>':"");
+}
+function battleLog(msg){
+ var B=play.battle;if(!B)return;
+ B.log.push(msg);$("bLog").textContent=msg;
+}
+function renderBattle(){
+ var B=play.battle;if(!B)return;
+ var foe=B.enemies[B.ei],mine=activeInst();
+ if(foe)drawBattlerSprite($("bEnemy").querySelector("canvas"),foe);
+ if(mine)drawBattlerSprite($("bMine").querySelector("canvas"),mine);
+ $("bEnemyInfo").innerHTML=foe?battleInfoHtml(foe,false):"";
+ $("bMineInfo").innerHTML=mine?battleInfoHtml(mine,true):"";
+ renderBattleMenu();
+}
+function bBtn(label,sub,fn,disabled){
+ var b=document.createElement("button");b.className="btn";b.type="button";
+ b.innerHTML=esc(label)+(sub?"<small>"+esc(sub)+"</small>":"");
+ b.disabled=!!disabled;
+ b.onclick=function(){if(!b.disabled)fn()};
+ return b;
+}
+function renderBattleMenu(){
+ var B=play.battle,menu=$("bMenu");if(!B||!menu)return;
+ menu.innerHTML="";
+ var mine=activeInst(),foe=B.enemies[B.ei];
+ if(B.over){
+  menu.appendChild(bBtn("Continue","",function(){closeBattle()}));
+  return;
+ }
+ if(B.busy)return;
+ if(B.menu==="fight"&&mine){
+  mine.moves.forEach(function(slot){
+   var m=moveById(slot.id);if(!m)return;
+   menu.appendChild(bBtn(m.name,m.type+" · "+(m.power?m.power+" pow · ":"")+slot.left+" left",
+    function(){doPlayerAction({type:"move",slot:slot})},slot.left<=0))});
+  menu.appendChild(bBtn("← Back","",function(){B.menu="main";renderBattleMenu()}));
+  return;
+ }
+ if(B.menu==="item"){
+  var any=false;
+  play.bag.forEach(function(sl,i){
+   if(!sl)return;var d=itemDef(sl.item);
+   if(d&&d.heal>0){any=true;
+    menu.appendChild(bBtn(sl.item+" ×"+sl.count,"heals "+d.heal+" HP",
+     function(){doPlayerAction({type:"item",bagIndex:i})}))}});
+  if(!any){var p=document.createElement("span");p.className="hint";p.style.color="#f3e5c3";
+   p.textContent="No healing items in your bag — give an item a “heals HP in battle” value in the Items tab.";menu.appendChild(p)}
+  menu.appendChild(bBtn("← Back","",function(){B.menu="main";renderBattleMenu()}));
+  return;
+ }
+ if(B.menu==="swap"||B.menu==="forceSwap"){
+  play.party.forEach(function(inst,i){
+   if(i===B.active)return;
+   menu.appendChild(bBtn(inst.name,"Lv "+inst.level+" · HP "+Math.max(0,inst.hp)+"/"+inst.maxHp,
+    function(){doPlayerAction({type:"swap",index:i})},inst.hp<=0))});
+  if(B.menu==="swap")
+   menu.appendChild(bBtn("← Back","",function(){B.menu="main";renderBattleMenu()}));
+  return;
+ }
+ /* main menu */
+ menu.appendChild(bBtn("⚔ Fight","",function(){B.menu="fight";renderBattleMenu()}));
+ menu.appendChild(bBtn("🎒 Item","healing items",function(){B.menu="item";renderBattleMenu()}));
+ if(play.party.length>1)
+  menu.appendChild(bBtn("🔁 Swap","party",function(){B.menu="swap";renderBattleMenu()}));
+ if(B.kind==="wild"&&combatMode()==="collector")
+  menu.appendChild(bBtn("● Catch",project.player.catchItem||"needs a catch item",
+   function(){doPlayerAction({type:"catch"})},
+   !project.player.catchItem||invCount(project.player.catchItem)<=0||(foe&&foeIsBoss(foe))));
+ if(B.canRun)
+  menu.appendChild(bBtn("🏃 Run","",function(){doPlayerAction({type:"run"})}));
+}
+function foeIsBoss(inst){var d=battlerById(inst.defId);return !!(d&&d.isBoss)}
+function startBattle(opts){
+ if(!play||play.battle)return;
+ if(!play.party.length){toast("Your party is empty — give the ★ Player a starter battler first");return}
+ if(firstAliveParty()<0)play.party.forEach(function(i){i.hp=i.maxHp;i.status=null});
+ play.battle={kind:opts.kind,enemies:opts.enemies,ei:0,
+  active:firstAliveParty(),busy:false,over:false,menu:"main",log:[],
+  trainerNpc:opts.trainerNpc||null,trainerRef:opts.trainerRef||null,
+  canRun:opts.kind==="wild"||opts.kind==="test"};
+ var foe=play.battle.enemies[0];
+ if(foe&&foeIsBoss(foe))play.battle.canRun=false;
+ play.party[play.battle.active].participated=true;
+ $("battle").classList.add("open");
+ $("panel").classList.remove("open");play.ui=null;
+ sfx("quest");renderBattle();
+ battleLog(opts.kind==="trainer"?
+  (opts.trainerRef?opts.trainerRef.name:"Trainer")+" wants to battle!":
+  opts.kind==="test"?"Test battle — go!":"A wild "+foe.name+" appears!");
+ markTest("combat");
+}
+function startWildBattle(def,level,zone){
+ startBattle({kind:"wild",enemies:[makeInstance(def,level)]});
+}
+function startTrainerBattle(playNpc){
+ var n=playNpc.ref;
+ var begin=function(){
+  startBattle({kind:"trainer",trainerNpc:playNpc,trainerRef:n,
+   enemies:n.trainer.team.map(function(t){
+    var d=battlerById(t.battlerId);return d?makeInstance(d,t.level):null})
+   .filter(function(x){return !!x})})};
+ if(n.trainer.pre)say([{who:n.name,text:n.trainer.pre}],begin);
+ else begin();
+}
+function startTestBattle(pt){
+ var d=battlerById(pt.battlerId);if(!d||!play)return;
+ startBattle({kind:"test",enemies:[makeInstance(d,pt.level)]});
+}
+function checkEncounterStep(){
+ if(!combatOn()||!play||play.battle||play.dlg||play.ui||play.sleeping)return;
+ var tx=Math.floor(play.x/TILE),ty=Math.floor((play.y-2)/TILE),key=tx+","+ty;
+ if(key===play._lastTile)return;
+ play._lastTile=key;
+ if(play.encCooldown>0){play.encCooldown--;return}
+ if(!play.party.some(function(i){return i.hp>0}))return;
+ var zone=null;
+ (project.encounters||[]).forEach(function(z){
+  if(!zone&&z.cells[key]&&z.entries.length)zone=z});
+ if(!zone||Math.random()>zone.chance)return;
+ var total=0;zone.entries.forEach(function(e){total+=e.weight});
+ var roll=Math.random()*total,pick=zone.entries[zone.entries.length-1];
+ for(var i=0;i<zone.entries.length;i++){roll-=zone.entries[i].weight;
+  if(roll<=0){pick=zone.entries[i];break}}
+ var def=battlerById(pick.battlerId);if(!def)return;
+ var lvl=pick.minLvl+Math.floor(Math.random()*(pick.maxLvl-pick.minLvl+1));
+ startWildBattle(def,lvl,zone);
+}
+function checkTrainerSight(dt){
+ if(!play||!combatOn()||play.battle||play.dlg||play.ui||play.sleeping)return;
+ play.trainerCd=(play.trainerCd||0)-dt;
+ if(play.trainerCd>0)return;
+ for(var i=0;i<play.npcs.length;i++){
+  var pn=play.npcs[i],n=pn.ref;
+  if(!n.trainer||!n.trainer.enabled||!n.trainer.sight||!n.trainer.team.length)continue;
+  if(play.trainersDone[n.id])continue;
+  var dx=Math.round((pn.x-play.x)/TILE),dy=Math.round((pn.y-play.y)/TILE);
+  if((dx===0||dy===0)&&Math.abs(dx)+Math.abs(dy)<=n.trainer.sight&&Math.abs(dx)+Math.abs(dy)>0){
+   play.trainerCd=4;talkNpc(pn);return;
+  }
+ }
+}
+/* --- one side uses one move; returns nothing, logs as it goes --- */
+function performMove(user,target,slot,isMine){
+ var B=play.battle,m=moveById(slot.id);
+ if(!m)return;
+ if(user.status==="sleep"){
+  user.statusTurns--;
+  if(user.statusTurns<=0&&Math.random()<0.6){user.status=null;battleLog(user.name+" woke up!")}
+  else{battleLog(user.name+" is fast asleep.");return}
+ }
+ if(user.status==="paralyze"&&Math.random()<0.25){
+  battleLog(user.name+" is paralyzed and can't move!");return}
+ if(slot.left<=0){battleLog(user.name+" has no uses left for that move!");return}
+ slot.left--;
+ if(Math.random()*100>=m.accuracy){battleLog(user.name+" used "+m.name+" — it missed!");return}
+ if(m.effectKind==="heal"){
+  var amt=Math.max(1,Math.floor(user.maxHp*0.3));
+  user.hp=Math.min(user.maxHp,user.hp+amt);
+  battleLog(user.name+" used "+m.name+" and recovered "+amt+" HP.");sfx("harvest");return;
+ }
+ if(m.effectKind==="stat"){
+  var tgt=m.statStages>=0?user:target,key=m.stat;
+  tgt.stages[key]=Math.max(-2,Math.min(2,(tgt.stages[key]||0)+m.statStages));
+  battleLog(user.name+" used "+m.name+" — "+tgt.name+"'s "+key.toUpperCase()+
+   (m.statStages>=0?" rose!":" fell!"));sfx("advance");return;
+ }
+ var atk=instStat(user,"atk"),def=instStat(target,"def");
+ var dmg=Math.floor(((2*user.level/5+2)*m.power*atk/def)/50)+2;
+ var eff=typeEffectiveness(m.type,target.types,project.typeChart);
+ var stab=user.types.indexOf(m.type)>=0?1.2:1;
+ var crit=Math.random()<0.06?1.5:1;
+ dmg=Math.max(eff===0?0:1,Math.floor(dmg*eff*stab*crit*(0.85+Math.random()*0.15)));
+ target.hp-=dmg;
+ var el=isMine?$("bEnemy"):$("bMine");
+ if(el){el.classList.remove("bshake");void el.offsetWidth;el.classList.add("bshake")}
+ battleLog(user.name+" used "+m.name+"! "+(eff===0?"It had no effect…":
+  eff>1?"It's super effective! ":eff<1?"It's not very effective… ":"")+
+  target.name+" took "+dmg+" damage."+(crit>1?" A critical hit!":""));
+ sfx("talk");
+ if(m.effectKind==="damageStatus"&&m.status&&target.hp>0&&!target.status&&
+    Math.random()*100<m.statusChance){
+  target.status=m.status;target.statusTurns=2+Math.floor(Math.random()*3);
+  battleLog(target.name+" was "+(m.status==="poison"?"poisoned":m.status==="sleep"?"put to sleep":"paralyzed")+"!");
+ }
+}
+function poisonTick(inst){
+ if(inst.status==="poison"&&inst.hp>0){
+  var dmg=Math.max(1,Math.floor(inst.maxHp/8));
+  inst.hp-=dmg;battleLog(inst.name+" is hurt by poison (−"+dmg+").");
+ }
+}
+function awardXpAndDrops(foe){
+ var B=play.battle;
+ var gain=foe.level*9+10;
+ var eligible=play.party.filter(function(i){
+  return project.player.xpShare==="all"||i.participated});
+ if(!eligible.length)eligible=[activeInst()].filter(function(x){return !!x});
+ var each=Math.max(1,Math.floor(gain/eligible.length));
+ eligible.forEach(function(inst){
+  inst.xp+=each;
+  battleLog(inst.name+" gained "+each+" XP.");
+  while(inst.xp>=xpNeed(inst.level)&&inst.level<100){
+   inst.xp-=xpNeed(inst.level);inst.level++;
+   var oldMax=inst.maxHp;inst.maxHp=instMaxHp(inst);
+   inst.hp+=inst.maxHp-oldMax;
+   battleLog("★ "+inst.name+" grew to level "+inst.level+"!");
+   var def=battlerById(inst.defId);
+   if(def)(def.learnset||[]).forEach(function(l){
+    if(l.level===inst.level&&!inst.moves.some(function(s){return s.id===l.moveId})){
+     var mv=moveById(l.moveId);
+     if(mv){if(inst.moves.length<4){inst.moves.push({id:mv.id,left:mv.uses});
+       battleLog(inst.name+" learned "+mv.name+"!")}
+      else battleLog(inst.name+" could learn "+mv.name+", but knows 4 moves already.")}}});
+  }});
+ sfx("quest");
+ if(B.kind==="wild"){
+  var def2=battlerById(foe.defId);
+  if(def2&&def2.dropItem&&Math.random()*100<def2.dropChance){
+   if(slotsAdd(play.bag,def2.dropItem,1))
+    battleLog("The "+foe.name+" dropped "+def2.dropItem+" — into your bag!");
+   else battleLog("The "+foe.name+" dropped "+def2.dropItem+", but your bag is full.");
+  }
+ }
+}
+function foeFainted(){
+ var B=play.battle,foe=B.enemies[B.ei];
+ awardXpAndDrops(foe);
+ B.ei++;
+ if(B.ei>=B.enemies.length){endBattle("win");return true}
+ battleLog("Opponent sends out "+B.enemies[B.ei].name+"!");
+ renderBattle();return true;
+}
+function mineFainted(){
+ var B=play.battle;
+ battleLog(activeInst().name+" fainted!");
+ if(firstAliveParty()<0){endBattle("lose");return true}
+ B.menu="forceSwap";B.busy=false;renderBattle();
+ battleLog("Choose your next battler.");
+ return true;
+}
+function runSteps(steps){
+ var B=play.battle;if(!B)return;
+ if(!steps.length){B.busy=false;renderBattle();return}
+ var step=steps.shift();
+ step();
+ renderBattle();
+ if(play.battle&&!play.battle.over)
+  setTimeout(function(){runSteps(steps)},750);
+ else if(play.battle){B.busy=false;renderBattle()}
+}
+function doPlayerAction(act){
+ var B=play.battle;if(!B||B.busy||B.over)return;
+ var mine=activeInst(),foe=B.enemies[B.ei];
+ if(!mine||!foe)return;
+ B.menu="main";
+ if(act.type==="swap"){
+  B.active=act.index;play.party[B.active].participated=true;
+  battleLog("Go, "+play.party[B.active].name+"!");
+  B.busy=true;renderBattle();
+  runSteps([function(){enemyAct()}]);
+  return;
+ }
+ if(act.type==="run"){
+  B.busy=true;
+  if(Math.random()<0.7){battleLog("Got away safely!");endBattle("run")}
+  else{battleLog("Couldn't escape!");runSteps([function(){enemyAct()}])}
+  renderBattle();return;
+ }
+ if(act.type==="catch"){
+  B.busy=true;renderBattle();
+  var item=project.player.catchItem;
+  slotsRemove(play.bag,item,1);updateTracker();
+  var frac=Math.max(0,foe.hp/foe.maxHp);
+  var chance=0.3+0.6*(1-frac)-(foeIsBoss(foe)?1:0);
+  battleLog("You threw a "+item+"…");
+  setTimeout(function(){
+   if(!play||!play.battle)return;
+   if(Math.random()<chance){
+    if(play.party.length>=Math.max(1,project.player.partySize||6)){
+     battleLog("It broke free — your party is full!");B.busy=false;renderBattle();return}
+    foe.hp=Math.max(1,foe.hp);foe.status=null;
+    play.party.push(foe);
+    battleLog("Got it! "+foe.name+" joined your party!");
+    sfx("quest");endBattle("caught");
+   }else{
+    battleLog(foe.name+" broke free!");
+    runSteps([function(){enemyAct()}]);
+   }
+   renderBattle();
+  },800);
+  return;
+ }
+ if(act.type==="item"){
+  var sl=play.bag[act.bagIndex],d=sl?itemDef(sl.item):null;
+  if(!sl||!d||!(d.heal>0))return;
+  B.busy=true;
+  sl.count--;if(sl.count<=0)play.bag[act.bagIndex]=null;
+  mine.hp=Math.min(mine.maxHp,mine.hp+d.heal);
+  battleLog("Used a healing item — "+mine.name+" recovered "+d.heal+" HP.");
+  updateTracker();sfx("harvest");
+  runSteps([function(){enemyAct()}]);renderBattle();return;
+ }
+ if(act.type==="move"){
+  B.busy=true;renderBattle();
+  var foeSlot=pickEnemyMove(foe);
+  var mySpeed=instStat(mine,"spd"),foeSpeed=instStat(foe,"spd");
+  var mineFirst=mySpeed>foeSpeed||(mySpeed===foeSpeed&&Math.random()<0.5);
+  var steps=[];
+  var myStep=function(){
+   performMove(mine,foe,act.slot,true);
+   if(foe.hp<=0){foeFainted();return}
+   poisonTick(mine);renderBattle();
+   if(mine.hp<=0)mineFainted();
+  };
+  var foeStep=function(){
+   if(foe.hp<=0)return;
+   performMove(foe,mine,foeSlot,false);
+   if(mine.hp<=0){mineFainted();return}
+   poisonTick(foe);renderBattle();
+   if(foe.hp<=0)foeFainted();
+  };
+  if(mineFirst)steps=[myStep,foeStep];else steps=[foeStep,myStep];
+  runSteps(steps);
+ }
+}
+function pickEnemyMove(foe){
+ var usable=foe.moves.filter(function(s){return s.left>0});
+ if(!usable.length)return foe.moves[0]||{id:(project.moves[0]||{}).id,left:1};
+ var dmg=usable.filter(function(s){var m=moveById(s.id);return m&&m.power>0});
+ var pool=dmg.length&&Math.random()<0.8?dmg:usable;
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function enemyAct(){
+ var B=play.battle;if(!B||B.over)return;
+ var mine=activeInst(),foe=B.enemies[B.ei];
+ if(!mine||!foe||foe.hp<=0)return;
+ performMove(foe,mine,pickEnemyMove(foe),false);
+ if(mine.hp<=0){mineFainted();return}
+ poisonTick(foe);
+ if(foe.hp<=0){foeFainted();return}
+ renderBattle();
+}
+function endBattle(result){
+ var B=play.battle;if(!B)return;
+ B.over=true;B.busy=false;B.menu="end";
+ play.encCooldown=5;
+ if(result==="win"){
+  if(B.kind==="trainer"&&B.trainerRef){
+   play.trainersDone[B.trainerRef.id]=1;
+   var reward=B.trainerRef.trainer?B.trainerRef.trainer.reward||0:0;
+   play.coins+=reward;updateTracker();
+   battleLog("You beat "+B.trainerRef.name+"! Won "+reward+" coins.");
+  }else battleLog("You won the battle!");
+  sfx("quest");
+ }else if(result==="caught"){
+  battleLog("Caught! It joins your party for this playtest.");
+ }else if(result==="lose"){
+  battleLog("Your party is beaten…");
+ }else{
+  battleLog("You fled the battle.");
+ }
+ renderBattle();
+ if(result==="lose"){
+  setTimeout(function(){if(play&&play.battle)applyLosePenalty()},900);
+ }
+}
+function applyLosePenalty(){
+ var pl=project.player;
+ closeBattle(true);
+ play.party.forEach(function(i){i.hp=i.maxHp;i.status=null;i.stages={atk:0,def:0,spd:0}});
+ if(pl.losePenalty==="homeCoins"){
+  var lost=Math.floor(play.coins*0.1);play.coins-=lost;
+  if(lost)toast("You lost "+lost+" coins on the way back.");
+ }
+ if(pl.losePenalty!=="none"){
+  play.x=(project.spawn.x+0.5)*TILE;play.y=(project.spawn.y+0.85)*TILE;
+  play.level=levelAt(project.spawn.x,project.spawn.y);snapCam();
+  showPlace(project.place||project.name,"you wake up, healed");
+ }
+ updateTracker();
+ toast("Your party is healed — the adventure goes on.");
+}
+function closeBattle(silent){
+ var B=play.battle;play.battle=null;
+ $("battle").classList.remove("open");
+ if(!silent&&B&&B.kind==="trainer"&&B.trainerRef&&play.trainersDone[B.trainerRef.id]){
+  var n=B.trainerRef;
+  if(n.trainer&&n.trainer.post)
+   setTimeout(function(){if(play)say([{who:n.name,text:n.trainer.post}])},60);
+ }
+ updateTracker();updatePrompt();
+}
+
 /* ---------- panel: bag, storage, quest journal ----------
    One overlay, three screens, same slotted inventory. Tap a stack
    to pick it up, tap a slot to place/merge/swap; shift-click (or
@@ -3935,7 +5277,7 @@ function returnHeld(){
  play.held=null;return true;
 }
 function openPanel(kind,obj){
- if(!play||play.dlg||play.sleeping)return;
+ if(!play||play.dlg||play.sleeping||play.battle)return;
  if(play.ui&&play.held&&!returnHeld()){toast("No room to put that back");return}
  play.ui={kind:kind,obj:obj||null};
  $("panel").classList.add("open");
