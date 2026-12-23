@@ -278,6 +278,17 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .bshake{animation:bshake .4s}
 @keyframes bshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.bshake{animation:none}.binfo .bhp i{transition:none}}
+.kindcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.kindcard{background:#fff;border:2px solid #c9a86a;border-radius:11px;padding:12px 10px;text-align:left;color:#33240f;min-height:86px}
+.kindcard b{display:block;font-size:16px;margin-bottom:4px}
+.kindcard span{font-size:12.5px;line-height:1.4;color:#6b4d22}
+.kindcard.active{border-color:var(--amber);background:#fdf0d2;box-shadow:0 0 0 2px var(--brown)}
+@media(max-width:560px){.kindcards{grid-template-columns:1fr}}
+.wizbar{height:10px;background:#e8dcc0;border:2px solid #c9a86a;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.wizbar i{display:block;height:100%;background:var(--amber)}
+.scenebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.scenebar select{width:auto;flex:1 1 180px}
+.scenebar .btn{flex:none}
 .questcard{background:#1f3527;border:2px solid #35503d;border-radius:11px;padding:12px;margin:10px 0}
 .questcard.gen{background:#24392a}
 .questcard .row>*:first-child{flex:1.6}
@@ -405,7 +416,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <div class="cards">
     <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view, cartridge mode and world size — you start on a blank canvas, ready to paint tile by tile. Starter templates are there only if you choose one.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
     <div class="card"><h3>Continue editing</h3><p id="continueText">Your work autosaves in this browser as you build.</p><button class="btn" id="btnContinue">Open the editor</button></div>
-    <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house, and a labelled <b>combat demo</b>: the sample's ★ Player has Creature Collector on, with a starter battler and wild Sproutles in the south-west meadow. The house is <b>roofed</b> now — walk in through its door and the whole roof fades away, revealing the furniture inside; step back out and it fades back. The farm fences and paths corner and connect themselves as you look. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
+    <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house, and a labelled <b>combat demo</b>: the sample's ★ Player has Creature Collector on, with a starter battler and wild Sproutles in the south-west meadow. The house is <b>roofed</b> now — walk in through its door and the whole roof fades away, revealing the furniture inside; step back out and it fades back. The farm fences and paths corner and connect themselves as you look. And at the wood's edge, a 🚪 <b>cave mouth</b> warps you into <b>Bramble Cave</b> — a separate little scene with a gem and wild Pebblits — and back again. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
     <div class="card"><h3>🎨 Sprite Studio</h3><p>Start from the built-in <b>Tilehearth Core Pack</b> — tiles, things, characters and item icons, foldered by kind for general use — or draw your own pixel by pixel. Your creations file into your own folder automatically, ready in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
     <div class="card"><h3>Open a project file</h3><p>Load a <b>.tilehearth.json</b> project you saved earlier and keep building where you left off.</p><button class="btn" id="btnOpen">Open project…</button>
     <input type="file" id="fileProject" accept=".json,application/json" class="hidden"></div>
@@ -419,6 +430,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
       <li><b>The ★ Player &amp; combat (optional)</b> — the pinned ★ Player entry at the top of People holds everything about the hero: sprite, start tile, starting coins and bag, and the <b>Combat</b> dial. Leave it <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and you get a Battlers tab: battlers with types, stats and learnsets, a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button.</li>
+      <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes. (A third kind, <b>Platform</b>, is recorded in the New Game picker — its side-view physics arrive in the next update.)</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
     </ol>
@@ -436,6 +448,15 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <button class="btn small primary" id="btnPlay2">▶ Playtest</button>
     <button class="btn small" id="btnExport2">⬇ Export game</button>
   </div>
+  <div class="panel scenebar" id="sceneBar">
+    <b style="color:var(--amber2)">🎬 Scenes</b>
+    <select id="sceneSelect" aria-label="Scene being edited"></select>
+    <button class="btn small primary" id="btnAddScene">+ Add scene</button>
+    <button class="btn small" id="btnRenameScene">Rename</button>
+    <button class="btn small" id="btnDupScene">Duplicate</button>
+    <button class="btn small danger" id="btnDelScene">Delete</button>
+    <span class="hint" id="sceneInfo" style="flex:1 1 220px"></span>
+  </div>
   <div class="edgrid">
     <div class="panel">
       <h3>Tools</h3>
@@ -450,6 +471,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="tool" data-tool="collision">🧱 Collision</button>
         <button class="tool" data-tool="elevation">⛰ Elevation</button>
         <button class="tool" data-tool="roof">🏠 Roof</button>
+        <button class="tool" data-tool="warp">🚪 Warp / Door</button>
         <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
         <button class="tool" data-tool="pan">✋ Pan — or right-drag / middle-drag anywhere on the map</button>
       </div>
@@ -510,6 +532,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         </div>
         <p class="hint">Paint a roof <b>over</b> a house — it sits on its own layer above the floor, furniture and people inside; nothing underneath is replaced. Build the inside with <b>Floor</b> or <b>Rug</b> tiles: roof over floor is walkable (that's the inside), roof over grass or walls stays solid, so nobody can climb onto the roof from the yard — and a 🧱 Collision <b>Passable ✓</b> spot opens any roof tile you choose (a porch, say). In play, stepping inside fades the <b>whole connected roof</b> away, revealing everyone and everything under it; stepping out fades it back. The eye button cycles how the roof shows here in the editor — see-through, solid, or hidden — so you can furnish the inside either way. Brush size and paint rotation (R) apply.</p>
       </div>
+      <div class="toolpanel hidden" id="warpPanel">
+        <h4>Warp / Door 🚪</h4>
+        <p class="hint" style="margin-top:0">Click a tile — a door, cave mouth, stairs, a map edge — to place a warp there, then set where it leads in the <b>Inspect</b> panel below the map: pick the destination scene, type the arrival tile or use <b>Pick arrival on the map</b>, and choose a facing. In play, stepping on a warp fades to black and the hero arrives in the linked scene — bag, coins, party and quests all come along. Warps can link two scenes or two spots in the <b>same</b> scene (a mine entrance warping to a dug-out area). The orange 🚪 markers show here in the editor only, never in play.</p>
+        <div id="warpList"></div>
+      </div>
       <div class="toolpanel hidden" id="encounterPanel">
         <h4>Encounter zones ⚔</h4>
         <label class="f">Zone being painted</label>
@@ -562,6 +589,14 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
             <button class="tool" data-rotdeg="270">270°</button>
           </div>
           <p class="hint">Turns the tile here — and any thing or roof on the same tile — in place. Saved with the project; Undo brings the old angle back.</p>
+        </div>
+        <div id="warpInspector" class="hidden">
+          <label class="f">Warp goes to scene</label><select id="warpTargetScene"></select>
+          <div class="row"><div><label class="f">Arrival tile X</label><input type="number" id="warpTargetX" min="0" max="1023"></div>
+          <div><label class="f">Arrival tile Y</label><input type="number" id="warpTargetY" min="0" max="1023"></div>
+          <div><label class="f">Hero faces</label><select id="warpFacing"><option value="">Keep direction</option><option value="down">Down</option><option value="up">Up</option><option value="left">Left</option><option value="right">Right</option></select></div></div>
+          <div class="row" style="margin-top:10px"><button class="btn small primary" id="warpPick">🎯 Pick arrival on the map</button><button class="btn small danger" id="warpDelete">🗑 Delete warp</button></div>
+          <p class="hint">Pick arrival switches you to the destination scene — click the exact tile the hero should appear on, and you'll be brought back here. Make a matching warp over there to come back.</p>
         </div>
         <div id="inspectorFields" class="hidden">
           <div id="inspNormal">
@@ -626,7 +661,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div id="tab-project" class="hidden">
         <label class="f">Game title</label><input type="text" id="setName">
         <label class="f">Author</label><input type="text" id="setAuthor">
-        <label class="f">Place name shown on entry</label><input type="text" id="setPlace">
+        <label class="f">Place name shown on entry (this scene)</label><input type="text" id="setPlace">
+        <label class="f">Kind of game</label><select id="setGameKind"><option value="open">Open — seamless open world (one big map)</option><option value="scene">Scene — multiple linked maps with warps</option><option value="platform">Platform — side-view (coming next; editor works the same for now)</option></select>
+        <p class="hint" id="platformNote">Platform mode is recorded on this project, but side-view physics arrive in the next update — for now it builds and plays as a top-down game.</p>
+        <label class="f">Start scene (where a new game begins)</label><select id="setStartScene"></select>
+        <p class="hint">The hero's start tile lives in the start scene — switch to that scene and use the <b>Hero start</b> tool to place it. Mixed designs are welcome: a big open overworld scene plus interior and cave scenes is the classic combo, and warps work in any kind of game.</p>
         <div class="row">
           <div><label class="f">Default view</label><select id="setView"><option value="gbc">GBC 160×144</option><option value="gba">GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
           <div><label class="f">Cartridge mode</label><select id="setCart"><option value="none">Off (PC/web)</option><option value="gbc">Game Boy Color</option><option value="gba">Game Boy Advance</option></select></div>
@@ -867,17 +906,31 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 <!-- new project modal -->
 <div class="modal" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newTitle">
   <div class="sheet">
-    <h2 id="newTitle">New game from scratch</h2>
-    <p>Set the dials, then Tilehearth opens the editor with your world ready to paint.</p>
-    <label class="f">Game title</label><input type="text" id="newName" value="My Little World" maxlength="48">
-    <label class="f">Your name (author)</label><input type="text" id="newAuthor" value="" maxlength="40" placeholder="e.g. David">
-    <div class="row">
-      <div><label class="f">Starting map</label><select id="newTemplate">
-        <option value="blank" selected>Blank canvas — empty, ready to paint</option>
-        <option value="generated">🎲 Generate a world — seeded islands &amp; biomes</option>
-        <option value="village">Village starter</option>
-        <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option></select></div>
-      <div><label class="f">Map size</label><select id="newSize">
+    <h2 id="newTitle">New game</h2>
+    <p id="newStepLabel" style="font-weight:800;color:#8a6a35;margin:2px 0 0">Step 1 of 4 — What kind of game is it?</p>
+    <div class="wizbar"><i id="wizBarFill" style="width:25%"></i></div>
+
+    <div id="wizStep1">
+      <p>Pick the shape of your world. You can mix later — warps work in every kind, and an open world can still have interior scenes.</p>
+      <div class="kindcards">
+        <button type="button" class="kindcard active" data-kind="open"><b>🌍 Open</b><span>Seamless open world — one big map the hero roams freely, village to mountain with no loading.</span></button>
+        <button type="button" class="kindcard" data-kind="scene"><b>🎬 Scene</b><span>Linked maps — small scenes joined by doors and warps, like the classics: step through a door, fade, you're somewhere new.</span></button>
+        <button type="button" class="kindcard" data-kind="platform"><b>🕹 Platform</b><span>Side-view platformer — run, jump and climb. A new engine mode, arriving next.</span></button>
+      </div>
+      <p class="sizehint hidden" id="wizPlatformNote"><b>Honest note:</b> Platform mode is coming next — the world editor works the same, and your choice is saved on the project (<b>gameKind: platform</b>), but side-view physics arrive in the next update. For now a Platform project builds and playtests as a top-down game; it will convert when the platform engine lands.</p>
+    </div>
+
+    <div id="wizStep2" class="hidden">
+      <p>What your game <i>is</i> — how it fights, how big it is, and how it looks on screen. Sensible defaults are already picked; change only what you care about.</p>
+      <label class="f">Combat</label>
+      <select id="newCombat">
+        <option value="off" selected>Off — peaceful game, no battles at all</option>
+        <option value="collector">Creature Collector — catch &amp; battle wild battlers</option>
+        <option value="solo">Solo Hero — the hero fights personally</option>
+        <option value="party">Party RPG — hero + companions fight together</option>
+      </select>
+      <p class="sizehint">Combat is a per-game choice on the ★ Player entry (People tab) — you can switch it on or off later without losing any battlers, moves or zones you built.</p>
+      <label class="f">Map size</label><select id="newSize">
         <option value="24x18">Small 24×18</option>
         <option value="32x24" selected>Medium 32×24</option>
         <option value="44x32">Large 44×32</option>
@@ -885,33 +938,80 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <option value="192x144">Massive 192×144</option>
         <option value="256x256">Colossal 256×256</option>
         <option value="512x512">World 512×512</option>
-        <option value="custom">Custom size…</option></select></div>
+        <option value="custom">Custom size…</option></select>
+      <div class="row hidden" id="customSizeRow">
+        <div><label class="f">Width (tiles, 4–1024)</label><input type="number" id="newCustomW" min="4" max="1024" value="384"></div>
+        <div><label class="f">Height (tiles, 4–1024)</label><input type="number" id="newCustomH" min="4" max="1024" value="384"></div>
+      </div>
+      <label class="f">Default view</label><select id="newView"><option value="gbc">GBC 160×144</option><option value="gba" selected>GBA 240×160</option><option value="pc">PC 480×270</option></select>
+      <details style="margin-top:10px"><summary style="font-weight:800;color:#6b4d22;cursor:pointer">Advanced — cartridge &amp; palette</summary>
+        <label class="f">Cartridge mode</label><select id="newCart"><option value="none" selected>Off (PC/web)</option><option value="gbc">Game Boy Color budget</option><option value="gba">Game Boy Advance budget</option></select>
+        <label class="f">Default sprite palette</label><select id="newPalette"><option value="" selected>Follow cartridge mode</option><option value="pc">PC — full colour</option><option value="gba">GBA palette</option><option value="gbc">GBC palette</option></select>
+        <p class="sizehint">Cartridge mode just watches a ROM budget as you build. Palette is a per-sprite starting point — every sprite can switch on its own in Sprite Studio.</p>
+      </details>
     </div>
-    <div class="row hidden" id="customSizeRow">
-      <div><label class="f">Width (tiles, 4–1024)</label><input type="number" id="newCustomW" min="4" max="1024" value="384"></div>
-      <div><label class="f">Height (tiles, 4–1024)</label><input type="number" id="newCustomH" min="4" max="1024" value="384"></div>
+
+    <div id="wizStep3" class="hidden">
+      <p>Your starting canvas. Blank is the classic Tilehearth way; a template or a generated world gives you something to reshape.</p>
+      <label class="f">Starting map</label><select id="newTemplate">
+        <option value="blank" selected>Blank canvas — empty, ready to paint</option>
+        <option value="generated">🎲 Generate a world — seeded islands &amp; biomes</option>
+        <option value="village">Village starter</option>
+        <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option></select>
+      <div class="row hidden" id="seedRow">
+        <div style="flex:2"><label class="f">World seed — the same seed always grows the same world, so you can share it</label><input type="text" id="newSeed" maxlength="40" placeholder="e.g. ember-4177"></div>
+        <div style="flex:none;align-self:end"><button class="btn" id="btnSeedDice" type="button">🎲 Random seed</button></div>
+      </div>
+      <p class="sizehint hidden" id="seedHint">The generator lays out island landmasses with rivers and a lake, biome regions (meadow, forest, snow mountains with elevation and stairs, desert, farmland), a starter village with enterable roofed houses, a farm and a well near where you start, roads with bridges to a mountain peak, a grove and an oasis, and a few neighbours with simple quests. It is a <b>starting point to edit</b>, not a finished game — repaint it, move things, add your own people and quests.</p>
+      <p class="sizehint" id="newSizeHint"></p>
     </div>
-    <div class="row hidden" id="seedRow">
-      <div style="flex:2"><label class="f">World seed — the same seed always grows the same world, so you can share it</label><input type="text" id="newSeed" maxlength="40" placeholder="e.g. ember-4177"></div>
-      <div style="flex:none;align-self:end"><button class="btn" id="btnSeedDice" type="button">🎲 Random seed</button></div>
+
+    <div id="wizStep4" class="hidden">
+      <p>Last step — give it a name, and you're into the Studio.</p>
+      <label class="f">Game title</label><input type="text" id="newName" value="My Little World" maxlength="48">
+      <label class="f">Your name (author)</label><input type="text" id="newAuthor" value="" maxlength="40" placeholder="e.g. David">
+      <p class="sizehint" id="wizSummary"></p>
     </div>
-    <p class="sizehint hidden" id="seedHint">The generator lays out island landmasses with rivers and a lake, biome regions (meadow, forest, snow mountains with elevation and stairs, desert, farmland), a starter village with enterable roofed houses, a farm and a well near where you start, roads with bridges to a mountain peak, a grove and an oasis, and a few neighbours with simple quests. It is a <b>starting point to edit</b>, not a finished game — repaint it, move things, add your own people and quests.</p>
-    <p class="sizehint" id="newSizeHint"></p>
+
     <div class="row">
-      <div><label class="f">Default view</label><select id="newView"><option value="gbc">GBC 160×144</option><option value="gba" selected>GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
-      <div><label class="f">Cartridge mode</label><select id="newCart"><option value="none" selected>Off (PC/web)</option><option value="gbc">Game Boy Color budget</option><option value="gba">Game Boy Advance budget</option></select></div>
-    </div>
-    <label class="f">Combat</label>
-    <select id="newCombat">
-      <option value="off" selected>Off — peaceful game, no battles at all</option>
-      <option value="collector">Creature Collector — catch &amp; battle wild battlers</option>
-      <option value="solo">Solo Hero — the hero fights personally</option>
-      <option value="party">Party RPG — hero + companions fight together</option>
-    </select>
-    <p class="sizehint">Combat is a per-game choice on the ★ Player entry (People tab) — you can switch it on or off later without losing any battlers, moves or zones you built.</p>
-    <div class="row">
-      <button class="btn primary" id="btnCreate">Create &amp; open editor</button>
+      <button class="btn hidden" id="btnWizBack">← Back</button>
+      <button class="btn primary" id="btnWizNext">Next →</button>
+      <button class="btn primary hidden" id="btnCreate">Create &amp; open editor</button>
       <button class="btn" id="btnCancelNew">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- scene add / rename modal -->
+<div class="modal" id="sceneModal" role="dialog" aria-modal="true" aria-labelledby="sceneModalTitle">
+  <div class="sheet">
+    <h2 id="sceneModalTitle">Add a scene</h2>
+    <p id="sceneModalHint">A scene is its own little map — an interior, a cave, a dungeon floor — linked to the rest of your game with 🚪 Warps. Everything else (items, the Player, battlers, your sprites) is shared across all scenes.</p>
+    <label class="f">Scene name</label><input type="text" id="sceneName" maxlength="48" placeholder="e.g. Marta's House — Inside">
+    <div id="sceneSizeRows">
+      <label class="f">Scene size</label><select id="sceneSize">
+        <option value="12x10">Tiny interior 12×10</option>
+        <option value="16x12">Small interior 16×12</option>
+        <option value="24x18" selected>Roomy 24×18</option>
+        <option value="32x24">Medium 32×24</option>
+        <option value="44x32">Large 44×32</option>
+        <option value="96x72">Huge 96×72</option>
+        <option value="256x256">Colossal 256×256</option>
+        <option value="512x512">World 512×512</option>
+        <option value="custom">Custom size…</option></select>
+      <div class="row hidden" id="sceneCustomRow">
+        <div><label class="f">Width (tiles, 4–1024)</label><input type="number" id="sceneCustomW" min="4" max="1024" value="20"></div>
+        <div><label class="f">Height (tiles, 4–1024)</label><input type="number" id="sceneCustomH" min="4" max="1024" value="14"></div>
+      </div>
+      <label class="f">Starts as</label><select id="sceneTemplate">
+        <option value="blank" selected>Blank meadow — paint it yourself</option>
+        <option value="interior">Interior room — floor with walls and a door gap</option>
+        <option value="cave">Cave — stone floor, rock walls, a few boulders</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btnSceneModalOk">Add scene</button>
+      <button class="btn" id="btnSceneModalCancel">Cancel</button>
     </div>
   </div>
 </div>
@@ -1308,10 +1408,39 @@ function sampleProject(){var p=makeProject("Hearthwick Village","Tilehearth","sa
  if(!p.items.some(function(i){return i.name==="Tonic"}))
   p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle.",spriteId:"",useCoins:0,useText:"",heal:30});
  p.player.startItems=[{item:"Tonic",count:2},{item:"Friend Ball",count:5}];
+ /* 🎬 Scene demo: Bramble Cave — a tiny second scene linked two
+    ways by warps. The cave mouth sits at (2,2), north-west of the
+    house; the cave's own exit warp is on its arrival tile, and
+    warpArmed in the runtime stops it bouncing straight back. */
+ if(!Array.isArray(p.scenes)||!p.scenes.length)p.scenes=[{id:uid("s"),name:p.place,place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,npcs:p.npcs,collision:p.collision,elevation:p.elevation,rotations:p.rotations,roofs:p.roofs,encounters:p.encounters,spawn:{x:p.spawn.x,y:p.spawn.y}}];
+ if(!Array.isArray(p.warps))p.warps=[];
+ var caveW=14,caveH=11,caveTiles=[];
+ for(var cvy=0;cvy<caveH;cvy++)for(var cvx=0;cvx<caveW;cvx++)
+  caveTiles.push((cvx===0||cvy===0||cvx===caveW-1||cvy===caveH-1)?12:5);
+ caveTiles[5*caveW+3]=0;caveTiles[3*caveW+10]=0;caveTiles[7*caveW+6]=0;
+ var caveCells={};for(var czy=2;czy<=8;czy++)for(var czx=2;czx<=11;czx++)caveCells[czx+","+czy]=1;
+ var caveScene={id:uid("s"),name:"Bramble Cave",place:"Bramble Cave",
+  mapW:caveW,mapH:caveH,tiles:caveTiles,
+  objects:[
+   {id:uid("o"),type:"gem",assetId:"",x:7,y:2,label:"Take the gem",yieldItem:"Gem",amount:1,text:""},
+   {id:uid("o"),type:"rock",assetId:"",x:3,y:4,label:"",yieldItem:"",amount:0,text:""},
+   {id:uid("o"),type:"rock",assetId:"",x:10,y:6,label:"",yieldItem:"",amount:0,text:""},
+   {id:uid("o"),type:"sign",assetId:"",x:8,y:9,label:"Read the sign",yieldItem:"",amount:0,text:"Bramble Cave — the way back is the glowing doorway you came in by. Mind the Pebblits."}],
+  npcs:[],collision:{},elevation:{},rotations:{},roofs:{},
+  encounters:[{id:uid("z"),name:"Bramble Cave wilds",chance:0.16,cells:caveCells,
+   entries:[{battlerId:pebb?pebb.id:"",weight:10,minLvl:2,maxLvl:4}]}],
+  spawn:{x:7,y:9}};
+ p.scenes.push(caveScene);
+ p.objects.push({id:uid("o"),type:"sign",assetId:"",x:2,y:3,label:"Read the sign",yieldItem:"",amount:0,text:"🕳 Bramble Cave — step on the cave mouth to slip inside. A separate scene: your bag, coins and quests come with you."});
+ p.warps.push(
+  {id:uid("w"),sceneId:p.scenes[0].id,x:2,y:2,targetSceneId:caveScene.id,targetX:7,targetY:9,facing:"up"},
+  {id:uid("w"),sceneId:caveScene.id,x:7,y:9,targetSceneId:p.scenes[0].id,targetX:2,targetY:3,facing:"down"});
+ p.gameKind="scene";p.worldStyle="scenes";
  var cells={};for(var zy=19;zy<=22;zy++)for(var zx=2;zx<=8;zx++)cells[zx+","+zy]=1;
  p.encounters=[{id:uid("z"),name:"South-west meadow (combat demo)",chance:0.18,cells:cells,
   entries:[{battlerId:sprout?sprout.id:"",weight:10,minLvl:2,maxLvl:4},
    {battlerId:pebb?pebb.id:"",weight:6,minLvl:2,maxLvl:3}]}];
+ if(p.scenes&&p.scenes[0])p.scenes[0].encounters=p.encounters;
  return p}
 
 /* ---------- 🎲 seeded world generator ----------
@@ -1784,6 +1913,148 @@ function itemNameOptions(selected,allowBlank){
  return html;
 }
 
+
+/* ---------- 🎬 Scenes ----------
+   A project is a list of scenes plus shared game data (items,
+   player/combat, battlers/moves, assets). Each scene owns its own
+   map: size, tiles, objects, NPCs, roofs, elevation, collision,
+   rotations, encounter zones and hero start. The ACTIVE scene's
+   fields are mirrored onto the project itself (project.tiles,
+   project.objects, ...), so every existing editor/play system
+   works on the active scene unchanged; switching scenes captures
+   the mirror back into the old scene and loads the new one in.
+   Old projects have no scenes list: normalizeProject wraps their
+   single map as Scene 1, identical in behaviour. gameKind records
+   the kind of game picked in the wizard: "open" (seamless world,
+   the default), "scene" (linked maps), or "platform" (recorded
+   now, side-view physics arrive in a later update). Kinds are a
+   design choice, not a lock: warps and extra scenes work in any
+   kind, and big maps work in scene games too. */
+function sceneById(id){
+ if(!project||!Array.isArray(project.scenes))return null;
+ for(var i=0;i<project.scenes.length;i++)if(project.scenes[i].id===id)return project.scenes[i];
+ return null;
+}
+function assignSceneToProject(p,sc){
+ if(!p||!sc)return;
+ p.mapW=sc.mapW;p.mapH=sc.mapH;p.tiles=sc.tiles;p.objects=sc.objects;
+ p.npcs=sc.npcs;p.collision=sc.collision;p.elevation=sc.elevation;
+ p.rotations=sc.rotations;p.roofs=sc.roofs;p.encounters=sc.encounters;
+ p.spawn={x:sc.spawn.x,y:sc.spawn.y};p.place=sc.place||sc.name;
+}
+function captureActiveScene(){
+ if(!project||!Array.isArray(project.scenes))return;
+ var sc=sceneById(project.activeSceneId);if(!sc)return;
+ sc.mapW=project.mapW;sc.mapH=project.mapH;sc.tiles=project.tiles;
+ sc.objects=project.objects;sc.npcs=project.npcs;
+ sc.collision=project.collision;sc.elevation=project.elevation;
+ sc.rotations=project.rotations;sc.roofs=project.roofs;
+ sc.encounters=project.encounters;
+ sc.spawn={x:project.spawn.x,y:project.spawn.y};
+ sc.place=project.place;
+}
+function loadScene(id){
+ var sc=sceneById(id);if(!sc)return false;
+ captureActiveScene();
+ assignSceneToProject(project,sc);
+ project.activeSceneId=sc.id;
+ roofRev++;invalidateObjIndex();minimapDirty=true;
+ return true;
+}
+function sanitizeScene(raw,assetIds,customIds,battlerIds){
+ raw=(raw&&typeof raw==="object")?raw:{};
+ var wh=clampMapSize(raw.mapW,raw.mapH),w=wh[0],h=wh[1];
+ function cm(src,valid){
+  var out={};
+  if(!src||typeof src!=="object"||Array.isArray(src))return out;
+  Object.keys(src).slice(0,1100000).forEach(function(k){
+   var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
+   var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
+   if(cx>=w||cy>=h)return;
+   var v=valid(src[k]);if(v!=null)out[cx+","+cy]=v});
+  return out}
+ var tiles=[],srcTiles=Array.isArray(raw.tiles)?raw.tiles:[];
+ for(var i=0;i<w*h;i++){
+  var t=srcTiles[i];
+  tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,17,0));
+ }
+ var roofs={};
+ var roofSrc=(raw.roofs&&typeof raw.roofs==="object"&&!Array.isArray(raw.roofs))?raw.roofs:{};
+ Object.keys(roofSrc).slice(0,1100000).forEach(function(k){
+  var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
+  var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
+  if(cx>=w||cy>=h)return;
+  var v=roofSrc[k];
+  if(typeof v==="string"&&(customIds[v]||assetIds[v]))roofs[cx+","+cy]=v;
+  else if(typeof v==="number"||/^\d+$/.test(String(v))){
+   var nv=clampInt(v,0,17,-1);if(nv>=0)roofs[cx+","+cy]=nv}
+ });
+ var objects=(Array.isArray(raw.objects)?raw.objects:[]).filter(function(o){
+  return o&&(OBJECTS.some(function(d){return d.type===o.type})||
+   (o.type==="custom"&&assetIds[o.assetId]));
+ }).map(function(o){
+  var out={id:String(o.id||uid("o")),type:o.type,
+   assetId:o.type==="custom"?String(o.assetId):"",
+   x:clampInt(o.x,0,w-1,0),y:clampInt(o.y,0,h-1,0),
+   label:String(o.label||""),yieldItem:String(o.yieldItem||""),
+   amount:clampInt(o.amount,0,9999,0),text:String(o.text||"")};
+  if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
+  var d=objDef(o.type);
+  if(d.storage&&o.type!=="custom"){
+   out.storeName=String(o.storeName||d.name).slice(0,48);
+   out.storeSize=clampInt(o.storeSize,1,36,d.slots||12);
+   out.contents=(Array.isArray(o.contents)?o.contents:[]).slice(0,36)
+    .filter(function(c){return c&&c.item})
+    .map(function(c){return{item:String(c.item).slice(0,48),
+     count:clampInt(c.count,1,99,1)}});
+  }
+  return out;
+ });
+ var npcs=(Array.isArray(raw.npcs)?raw.npcs:[]).filter(function(n){return n&&typeof n==="object"})
+  .map(function(n){
+   n.id=String(n.id||uid("n"));n.name=String(n.name||"Villager");
+   n.role=String(n.role||"");n.dialogue=String(n.dialogue||"");
+   n.x=clampInt(n.x,0,w-1,1);n.y=clampInt(n.y,0,h-1,1);
+   n.color=/^#[0-9a-f]{6}$/i.test(n.color||"")?n.color:"#c25a52";
+   n.spriteId=assetIds[n.spriteId]?String(n.spriteId):"";
+   n.move=sanitizeMove(n.move,!!n.wander,w,h);
+   n.wander=n.move.mode!=="stay";
+   return normalizeNpc(n);
+  });
+ npcs.forEach(function(n){n.trainer=sanitizeTrainer(n.trainer,battlerIds)});
+ var zones=(Array.isArray(raw.encounters)?raw.encounters:[]).map(sanitizeZone)
+  .filter(function(z){return !!z}).slice(0,40);
+ zones.forEach(function(z){
+  z.entries=z.entries.filter(function(e){return battlerIds[e.battlerId]});
+  var zc={};Object.keys(z.cells).forEach(function(k){
+   var m=/^(\d+),(\d+)$/.exec(k);
+   if(m&&parseInt(m[1],10)<w&&parseInt(m[2],10)<h)zc[k]=1});
+  z.cells=zc});
+ var sp=(raw.spawn&&typeof raw.spawn==="object")?raw.spawn:{};
+ return{id:String(raw.id||uid("s")),
+  name:String(raw.name||"Scene").slice(0,48)||"Scene",
+  place:String(raw.place||raw.name||"Scene").slice(0,64),
+  mapW:w,mapH:h,tiles:tiles,objects:objects,npcs:npcs,
+  collision:cm(raw.collision,function(v){
+   return v==="solid"||v==="pass"||v==="secret"?v:null}),
+  elevation:cm(raw.elevation,function(v){
+   var n=parseInt(v,10);return n>=1&&n<=3?n:null}),
+  rotations:cm(raw.rotations,function(v){
+   var n=parseInt(v,10);return n>=1&&n<=3?n:null}),
+  roofs:roofs,encounters:zones,
+  spawn:{x:clampInt(sp.x,0,w-1,1),y:clampInt(sp.y,0,h-1,1)}};
+}
+function warpAt(sceneId,x,y){
+ if(!project||!Array.isArray(project.warps))return null;
+ for(var i=0;i<project.warps.length;i++){
+  var w=project.warps[i];
+  if(w.sceneId===sceneId&&w.x===x&&w.y===y)return w}
+ return null;
+}
+function sceneDisplayName(id){
+ var sc=sceneById(id);return sc?sc.name:"(deleted scene)";
+}
+
 function normalizeProject(p){
  if(!p||typeof p!=="object")return p;
  p.name=String(p.name||"Untitled");p.author=String(p.author||"");
@@ -1918,6 +2189,43 @@ function normalizeProject(p){
  p.player.starterIds=p.player.starterIds.filter(function(id){return battlerIds[id]});
  p.player.heroMoveIds=p.player.heroMoveIds.filter(function(id){return moveIds[id]});
  p.npcs.forEach(function(n){n.trainer=sanitizeTrainer(n.trainer,battlerIds)});
+ /* 🎬 scenes, warps & kind of game. An old single-map project is
+    wrapped as exactly one scene — the same map, people and spawn —
+    so it opens and plays exactly as before. */
+ p.gameKind=["open","scene","platform"].indexOf(p.gameKind)>=0?p.gameKind:
+  (p.worldStyle==="scenes"||(Array.isArray(p.scenes)&&p.scenes.length>1)?"scene":"open");
+ p.worldStyle=p.gameKind==="scene"?"scenes":"open";
+ if(!Array.isArray(p.scenes)||!p.scenes.length){
+  p.scenes=[{id:uid("s"),name:String(p.place||"Scene 1").slice(0,48),
+   place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,
+   npcs:p.npcs,collision:p.collision,elevation:p.elevation,
+   rotations:p.rotations,roofs:p.roofs,encounters:p.encounters,
+   spawn:{x:p.spawn.x,y:p.spawn.y}}];
+ }else{
+  p.scenes=p.scenes.slice(0,64).map(function(rs){
+   return sanitizeScene(rs,assetIds,customIds,battlerIds)});
+  var seenSid={};
+  p.scenes.forEach(function(sc){
+   if(seenSid[sc.id])sc.id=uid("s");seenSid[sc.id]=1});
+ }
+ var sceneIds={};p.scenes.forEach(function(sc){sceneIds[sc.id]=sc});
+ p.startSceneId=sceneIds[p.startSceneId]?String(p.startSceneId):p.scenes[0].id;
+ var actSc=sceneIds[p.activeSceneId]||sceneIds[p.startSceneId];
+ assignSceneToProject(p,actSc);
+ p.activeSceneId=actSc.id;
+ /* 🚪 warps: global list, each lives on one scene and lands on a
+    tile in a (possibly the same) scene */
+ p.warps=(Array.isArray(p.warps)?p.warps:[]).filter(function(wp){
+  return wp&&typeof wp==="object"&&sceneIds[wp.sceneId]&&sceneIds[wp.targetSceneId];
+ }).slice(0,2000).map(function(wp){
+  var from=sceneIds[wp.sceneId],to=sceneIds[wp.targetSceneId];
+  return{id:String(wp.id||uid("w")),sceneId:String(wp.sceneId),
+   x:clampInt(wp.x,0,from.mapW-1,0),y:clampInt(wp.y,0,from.mapH-1,0),
+   targetSceneId:String(wp.targetSceneId),
+   targetX:clampInt(wp.targetX,0,to.mapW-1,0),
+   targetY:clampInt(wp.targetY,0,to.mapH-1,0),
+   facing:["down","up","left","right"].indexOf(wp.facing)>=0?wp.facing:""};
+ });
  return p;
 }
 function roleCategory(role){var r=(role||"").toLowerCase();
@@ -2011,6 +2319,7 @@ function fmtBytes(n){
  return (n/(1024*1024)).toFixed(1)+" MB";
 }
 function projectJsonBytes(){
+ captureActiveScene();
  try{return JSON.stringify(project).length}catch(e){return 0}
 }
 function showAutosaveBanner(bytes){
@@ -2026,7 +2335,7 @@ function hideAutosaveBanner(){
  var banner=$("autosaveBanner");if(banner)banner.classList.add("hidden");
  document.body.classList.remove("autosave-warn");
 }
-function autosave(){var el=$("autosaveInfo"),text=null;
+function autosave(){captureActiveScene();var el=$("autosaveInfo"),text=null;
  try{text=JSON.stringify(project);
   localStorage.setItem(PROJ_KEY,text);
   autosaveFailed=false;autosaveAcked=false;hideAutosaveBanner();
@@ -2052,6 +2361,7 @@ var CHECKS=[
  ["storage","Open your bag (I) and a chest, crate or fridge in playtest — move an item between them"],
  ["collider","Paint a secret/passable Collision spot or raise Elevation with stairs, then walk it in playtest"],
  ["roof","Paint a 🏠 Roof over a house (Floor inside), then walk in during playtest and watch the whole roof fade away"],
+ ["scenes","Scenes: add a second scene (🎬 Scenes bar), link it with a 🚪 Warp, then walk through the warp in playtest — bag and quests come with you"],
  ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
  ["completed","Complete a quest in playtest"],
@@ -2162,7 +2472,7 @@ function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+",
    paint stroke never clones the whole sprite library. This is the
    safety net that lets Delete buttons act immediately, with no
    confirmation dialogs. (Pixel edits have their own Undo stroke.) */
-var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","rotations"];
+var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","rotations","scenes","warps","activeSceneId","startSceneId","gameKind","worldStyle"];
 var UNDO_ASSETS=["assets","folders","activeFolderId"];
 function updateUndoButtons(){
  var top=undoStack[undoStack.length-1];
@@ -2204,6 +2514,9 @@ function doUndo(){
  var entry=undoStack.pop();
  if(!entry){toast("Nothing to undo");updateUndoButtons();return}
  Object.keys(entry.data).forEach(function(f){project[f]=entry.data[f]});
+ if(entry.data.scenes&&project.scenes&&project.scenes.length){
+  var usc=sceneById(project.activeSceneId)||project.scenes[0];
+  project.activeSceneId=usc.id;assignSceneToProject(project,usc)}
  selNpcId=entry.selNpcId;
  if(!project.npcs.some(function(n){return n.id===selNpcId}))
   selNpcId=project.npcs.length?project.npcs[0].id:null;
@@ -2552,6 +2865,21 @@ function drawEditor(){
    edCtx.setLineDash([]);
   }
  }
+ /* 🚪 warp markers — editor only, never in play */
+ if(project.warps&&project.warps.length){
+  project.warps.forEach(function(w){
+   if(w.sceneId!==project.activeSceneId)return;
+   if(!inView(w.x,w.y))return;
+   var wx=(w.x-camX)*cell,wy=(w.y-camY)*cell;
+   edCtx.fillStyle=(selectedWarp&&selectedWarp.id===w.id)?"rgba(255,217,122,0.95)":"rgba(232,120,40,0.88)";
+   edCtx.strokeStyle="#2b1a05";edCtx.lineWidth=2;
+   var inset=Math.max(1,cell*0.08);
+   if(edCtx.roundRect){edCtx.beginPath();edCtx.roundRect(wx+inset,wy+inset,cell-inset*2,cell-inset*2,4);edCtx.fill();edCtx.stroke()}
+   else{edCtx.fillRect(wx+inset,wy+inset,cell-inset*2,cell-inset*2);edCtx.strokeRect(wx+inset,wy+inset,cell-inset*2,cell-inset*2)}
+   if(cell>=11){edCtx.font=Math.max(10,cell*0.62)+"px sans-serif";edCtx.textAlign="center";
+    edCtx.fillText("🚪",wx+cell/2,wy+cell*0.74)}
+  });
+ }
  /* rotation badges: a small ↻n tag on every turned tile */
  if(cell>=13){
   for(var ry4=ty0;ry4<=ty1;ry4++)for(var rx4=tx0;rx4<=tx1;rx4++){
@@ -2846,6 +3174,8 @@ function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(
  $("collisionPanel").classList.toggle("hidden",t!=="collision");
  $("elevationPanel").classList.toggle("hidden",t!=="elevation");
  $("roofPanel").classList.toggle("hidden",t!=="roof");
+ var wp=$("warpPanel");if(wp)wp.classList.toggle("hidden",t!=="warp");
+ if(t==="warp")renderWarpList();
  $("scatterPanel").classList.toggle("hidden",t!=="scatter");
  if(t==="roof")syncRoofPanel();
  var ep=$("encounterPanel");if(ep)ep.classList.toggle("hidden",t!=="encounter");
@@ -2913,6 +3243,30 @@ var painting=false,paintMoved=false;
 function applyTool(cell,first){
  var x=cell.x,y=cell.y;
  if(tool==="pan")return;
+ if(tool==="warp"){
+  if(warpPick){
+   var pw=(project.warps||[]).filter(function(w){return w.id===warpPick.warpId})[0];
+   var backTo=warpPick.returnSceneId;warpPick=null;
+   if(pw){pw.targetX=x;pw.targetY=y}
+   if(backTo&&backTo!==project.activeSceneId)switchToScene(backTo,false);
+   if(pw){selectedWarp=pw;showWarpInspector(pw)}
+   drawEditor();autosave();
+   toast(pw?("Arrival set: “"+sceneDisplayName(pw.targetSceneId)+"” at "+pw.targetX+", "+pw.targetY+" — step on the warp in Playtest to try it"):"That warp is gone");
+   return;
+  }
+  if(!first)return;
+  var existing=warpAt(project.activeSceneId,x,y);
+  if(existing){selectedWarp=existing;showWarpInspector(existing);drawEditor();
+   toast("Warp → “"+sceneDisplayName(existing.targetSceneId)+"” at "+existing.targetX+", "+existing.targetY+" — edit it in Inspect below");return}
+  var nw={id:uid("w"),sceneId:project.activeSceneId,x:x,y:y,
+   targetSceneId:project.activeSceneId,targetX:x,targetY:y,facing:""};
+  if(!project.warps)project.warps=[];
+  project.warps.push(nw);selectedWarp=nw;
+  showWarpInspector(nw);markTest("scenes");
+  minimapDirty=true;drawEditor();autosave();
+  toast("Warp placed — now set its destination in the Inspect panel below the map (destination scene + arrival tile)");
+  return;
+ }
  if(tool==="inspect"||tool==="select"){
   inspected=objAtCell(x,y)||{x:x,y:y,tileOnly:true};
   showInspector(x,y);drawEditor();return;
@@ -3091,6 +3445,7 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
   erase:"erasing",spawn:"moving the hero start",
   collision:"painting collision",elevation:"painting elevation",
   roof:"painting a roof",
+  warp:"placing a warp",
   encounter:"painting an encounter zone",
   scatter:"scatter painting"}[tool];
  if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
@@ -3193,6 +3548,7 @@ document.addEventListener("keyup",function(ev){
  if(ev.code==="Space"){spaceDown=false;edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}});
 
 function showInspector(x,y){
+ var wi=$("warpInspector");if(wi)wi.classList.add("hidden");
  var o=objAtCell(x,y);
  if(!o){
   var t=tileAt(x,y),td=tileDef(t);
@@ -4207,6 +4563,16 @@ function syncSettings(){
  hs.innerHTML=spriteOptions("character",project.heroSpriteId,"Built-in hero");
  hs.value=project.heroSpriteId||"";
 }
+$("setGameKind").addEventListener("change",function(){
+ project.gameKind=this.value;
+ project.worldStyle=this.value==="scene"?"scenes":"open";
+ renderSceneBar();autosave();
+ toast(this.value==="scene"?"Scene-based game — add scenes above the map and link them with 🚪 Warps":
+  this.value==="platform"?"Platform recorded — side-view physics arrive in the next update; the editor works the same until then":
+  "Open world — one seamless map (scenes and warps still work here too)")});
+$("setStartScene").addEventListener("change",function(){
+ project.startSceneId=this.value;renderSceneBar();autosave();
+ toast("New games will start in “"+sceneDisplayName(this.value)+"”, at that scene's Hero start tile")});
 $("setBagSize").addEventListener("change",function(){
  project.bagSize=Math.max(4,Math.min(36,parseInt(this.value,10)||12));
  this.value=project.bagSize;autosave();
@@ -4343,7 +4709,199 @@ function refreshCombatVisibility(){
   }
  }
 }
+
+/* ---------- 🎬 scene switcher, add / rename / duplicate / delete ---------- */
+var selectedWarp=null,warpPick=null;
+function renderSceneBar(){
+ var sel=$("sceneSelect");if(!sel||!project)return;
+ captureActiveScene();
+ sel.innerHTML=(project.scenes||[]).map(function(sc){
+  return '<option value="'+esc(sc.id)+'"'+(sc.id===project.activeSceneId?" selected":"")+">"+
+   esc(sc.name)+" · "+sc.mapW+"×"+sc.mapH+(sc.id===project.startSceneId?" ★ start":"")+"</option>"}).join("");
+ sel.value=project.activeSceneId;
+ var kindLabel=project.gameKind==="scene"?"Scene-based game":project.gameKind==="platform"?"Platform (coming next)":"Open world";
+ var info=$("sceneInfo");
+ if(info)info.textContent=kindLabel+" · "+(project.scenes||[]).length+" scene"+((project.scenes||[]).length===1?"":"s")+
+  " · start: "+sceneDisplayName(project.startSceneId)+
+  ((project.scenes||[]).length===1?" — add a scene for interiors, caves and dungeons; link them with 🚪 Warps.":"");
+ var ss=$("setStartScene");
+ if(ss){ss.innerHTML=(project.scenes||[]).map(function(sc){
+   return '<option value="'+esc(sc.id)+'"'+(sc.id===project.startSceneId?" selected":"")+">"+esc(sc.name)+"</option>"}).join("");
+  ss.value=project.startSceneId}
+ var gk=$("setGameKind");if(gk)gk.value=project.gameKind||"open";
+ var pn=$("platformNote");if(pn)pn.classList.toggle("hidden",project.gameKind!=="platform");
+}
+function switchToScene(id,announce){
+ if(id===project.activeSceneId){renderSceneBar();return}
+ cancelNpcMapMode();inspected=null;selectedWarp=null;
+ var wi=$("warpInspector");if(wi)wi.classList.add("hidden");
+ if(!loadScene(id))return;
+ selNpcId=project.npcs.length?project.npcs[0].id:null;
+ selPlayer=false;edViewProject=null;
+ refreshEditor();resetEditorView();drawEditor();autosave();
+ if(announce!==false)toast("Now editing “"+sceneDisplayName(id)+"” ("+project.mapW+"×"+project.mapH+")");
+}
+$("sceneSelect").addEventListener("change",function(){switchToScene(this.value)});
+var sceneModalMode="add";
+function openSceneModal(mode){
+ sceneModalMode=mode;
+ var isRename=mode==="rename";
+ $("sceneModalTitle").textContent=isRename?"Rename scene":"Add a scene";
+ $("sceneModalHint").textContent=isRename?
+  "Rename the scene you're editing. Its warps, people and tiles are untouched.":
+  "A scene is its own little map — an interior, a cave, a dungeon floor — linked to the rest of your game with 🚪 Warps. Everything else (items, the Player, battlers, your sprites) is shared across all scenes.";
+ $("sceneSizeRows").classList.toggle("hidden",isRename);
+ $("btnSceneModalOk").textContent=isRename?"Rename":"Add scene & edit it";
+ if(isRename){var sc=sceneById(project.activeSceneId);$("sceneName").value=sc?sc.name:""}
+ else $("sceneName").value="";
+ $("sceneModal").classList.add("open");
+ setTimeout(function(){$("sceneName").focus();$("sceneName").select()},30);
+}
+function closeSceneModal(){$("sceneModal").classList.remove("open")}
+$("sceneSize").addEventListener("change",function(){
+ $("sceneCustomRow").classList.toggle("hidden",this.value!=="custom")});
+$("btnAddScene").onclick=function(){openSceneModal("add")};
+$("btnRenameScene").onclick=function(){openSceneModal("rename")};
+$("btnSceneModalCancel").onclick=closeSceneModal;
+$("sceneModal").addEventListener("click",function(ev){if(ev.target===this)closeSceneModal()});
+function buildSceneData(name,w,h,template){
+ var wh=clampMapSize(w,h);w=wh[0];h=wh[1];
+ var tiles=new Array(w*h).fill(0),objects=[];
+ function set(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)tiles[y*w+x]=t}
+ if(template==="interior"){
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++)
+   set(x,y,(x===0||y===0||x===w-1||y===h-1)?12:10);
+  set(Math.floor(w/2),h-1,10); /* door gap in the south wall */
+ }else if(template==="cave"){
+  for(var y2=0;y2<h;y2++)for(var x2=0;x2<w;x2++)
+   set(x2,y2,(x2===0||y2===0||x2===w-1||y2===h-1)?12:5);
+  for(var i=0;i<Math.max(3,Math.floor(w*h/60));i++){
+   var rx=1+Math.floor(hash(i,7)*(w-2)),ry=1+Math.floor(hash(3,i)*(h-2));
+   if(Math.abs(rx-w/2)<=1&&Math.abs(ry-h/2)<=1)continue;
+   objects.push({id:uid("o"),type:"rock",assetId:"",x:rx,y:ry,label:"",yieldItem:"",amount:0,text:""});
+  }
+ }
+ return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
+  objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
+  roofs:{},encounters:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
+}
+$("btnSceneModalOk").onclick=function(){
+ var name=$("sceneName").value.trim();
+ if(sceneModalMode==="rename"){
+  var sc=sceneById(project.activeSceneId);if(!sc)return;
+  if(!name){toast("Give the scene a name first");return}
+  pushUndo("renaming a scene",["scenes"]);
+  if(sc.place===sc.name)sc.place=name.slice(0,48);
+  sc.name=name.slice(0,48);
+  project.place=sc.place;
+  closeSceneModal();renderSceneBar();autosave();
+  toast("Scene renamed to “"+sc.name+"”");return;
+ }
+ if(!name)name="Scene "+((project.scenes||[]).length+1);
+ var w,h;
+ if($("sceneSize").value==="custom"){
+  w=parseInt($("sceneCustomW").value,10)||0;h=parseInt($("sceneCustomH").value,10)||0;
+  if(w<4||h<4||w>MAX_MAP||h>MAX_MAP||w*h>MAX_TILES){
+   toast("Scene size needs 4–1024 tiles a side, "+fmtNum(MAX_TILES)+" tiles max");return}
+ }else{var parts=$("sceneSize").value.split("x");w=parseInt(parts[0],10);h=parseInt(parts[1],10)}
+ pushUndo("adding a scene",UNDO_MAP.concat(["npcs"]));
+ captureActiveScene();
+ var ns=buildSceneData(name.slice(0,48),w,h,$("sceneTemplate").value);
+ project.scenes.push(ns);
+ closeSceneModal();
+ switchToScene(ns.id,false);
+ markTest("scenes");
+ toast("Scene “"+ns.name+"” added ("+ns.mapW+"×"+ns.mapH+") — you're editing it now. Link it with the 🚪 Warp tool");
+};
+$("btnDupScene").onclick=function(){
+ var src=sceneById(project.activeSceneId);if(!src)return;
+ captureActiveScene();
+ pushUndo("duplicating scene "+src.name,UNDO_MAP.concat(["npcs"]));
+ var clone=JSON.parse(JSON.stringify(src));
+ clone.id=uid("s");clone.name=(src.name+" copy").slice(0,48);clone.place=clone.name;
+ var objIdMap={};
+ clone.objects.forEach(function(o){var nid=uid("o");objIdMap[o.id]=nid;o.id=nid});
+ clone.npcs.forEach(function(n){n.id=uid("n")});
+ project.scenes.push(clone);
+ (project.warps||[]).filter(function(w){return w.sceneId===src.id}).forEach(function(w){
+  var nw=JSON.parse(JSON.stringify(w));nw.id=uid("w");nw.sceneId=clone.id;
+  if(nw.targetSceneId===src.id)nw.targetSceneId=clone.id;
+  project.warps.push(nw)});
+ switchToScene(clone.id,false);autosave();
+ toast("Duplicated as “"+clone.name+"” — you're editing the copy");
+};
+$("btnDelScene").onclick=function(){
+ if((project.scenes||[]).length<=1){toast("That's the only scene — a game needs at least one");return}
+ var sc=sceneById(project.activeSceneId);if(!sc)return;
+ if(sc.id===project.startSceneId){
+  toast("“"+sc.name+"” is the start scene — pick a different Start scene in the Project tab first, then delete it");return}
+ pushUndo("deleting scene "+sc.name,UNDO_MAP.concat(["npcs"]));
+ captureActiveScene();
+ var removedWarps=(project.warps||[]).filter(function(w){
+  return w.sceneId===sc.id||w.targetSceneId===sc.id}).length;
+ project.warps=(project.warps||[]).filter(function(w){
+  return w.sceneId!==sc.id&&w.targetSceneId!==sc.id});
+ project.scenes=project.scenes.filter(function(x){return x.id!==sc.id});
+ selectedWarp=null;
+ switchToScene(project.scenes[0].id,false);autosave();
+ toast("Scene “"+sc.name+"” deleted"+(removedWarps?" (and "+removedWarps+" warp"+(removedWarps===1?"":"s")+" that touched it)":"")+" — Undo brings it back");
+};
+/* ---------- 🚪 warp inspector + list ---------- */
+function renderWarpList(){
+ var el=$("warpList");if(!el||!project)return;
+ var list=(project.warps||[]).filter(function(w){return w.sceneId===project.activeSceneId});
+ el.innerHTML=list.length?list.map(function(w){
+  return '<button class="listitem" data-warpjump="'+esc(w.id)+'"><span>🚪</span><span><b>'+w.x+", "+w.y+'</b><small>→ '+esc(sceneDisplayName(w.targetSceneId))+" at "+w.targetX+", "+w.targetY+"</small></span></button>"}).join("")
+  :'<p class="hint">No warps in this scene yet — click a door, cave mouth or map edge to place one.</p>';
+ el.querySelectorAll("[data-warpjump]").forEach(function(b){
+  b.onclick=function(){
+   var w=(project.warps||[]).filter(function(q){return q.id===b.getAttribute("data-warpjump")})[0];
+   if(!w)return;selectedWarp=w;centerEditorOn(w.x,w.y);showWarpInspector(w);drawEditor()}});
+}
+function showWarpInspector(w){
+ $("inspectorFields").classList.add("hidden");
+ var ir=$("inspRotate");if(ir)ir.classList.add("hidden");
+ $("warpInspector").classList.remove("hidden");
+ $("inspectorText").innerHTML="<b>🚪 Warp</b> at "+w.x+", "+w.y+" in “"+esc(sceneDisplayName(w.sceneId))+
+  "” → <b>"+esc(sceneDisplayName(w.targetSceneId))+"</b> at "+w.targetX+", "+w.targetY+
+  ". In play, stepping on it fades to black and the hero arrives there — bag, coins, party, quests and time all carry over.";
+ var ts=$("warpTargetScene");
+ ts.innerHTML=(project.scenes||[]).map(function(sc){
+  return '<option value="'+esc(sc.id)+'"'+(sc.id===w.targetSceneId?" selected":"")+">"+esc(sc.name)+"</option>"}).join("");
+ ts.value=w.targetSceneId;
+ $("warpTargetX").value=w.targetX;$("warpTargetY").value=w.targetY;
+ $("warpFacing").value=w.facing||"";
+}
+function collectWarpForm(){
+ var w=selectedWarp;if(!w)return;
+ w.targetSceneId=$("warpTargetScene").value||w.targetSceneId;
+ var tsc=sceneById(w.targetSceneId);
+ var mx=tsc?tsc.mapW-1:1023,my=tsc?tsc.mapH-1:1023;
+ w.targetX=Math.max(0,Math.min(mx,parseInt($("warpTargetX").value,10)||0));
+ w.targetY=Math.max(0,Math.min(my,parseInt($("warpTargetY").value,10)||0));
+ $("warpTargetX").value=w.targetX;$("warpTargetY").value=w.targetY;
+ w.facing=$("warpFacing").value||"";
+ renderWarpList();drawEditor();autosave();
+}
+["warpTargetScene","warpTargetX","warpTargetY","warpFacing"].forEach(function(id){
+ $(id).addEventListener("change",collectWarpForm)});
+$("warpPick").onclick=function(){
+ var w=selectedWarp;if(!w)return;
+ collectWarpForm();
+ warpPick={warpId:w.id,returnSceneId:project.activeSceneId};
+ if(w.targetSceneId!==project.activeSceneId)switchToScene(w.targetSceneId,false);
+ toast("Click the arrival tile in “"+sceneDisplayName(w.targetSceneId)+"” — you'll be brought back to the warp");
+};
+$("warpDelete").onclick=function(){
+ var w=selectedWarp;if(!w)return;
+ pushUndo("deleting a warp",["warps"]);
+ project.warps=project.warps.filter(function(q){return q!==w});
+ selectedWarp=null;$("warpInspector").classList.add("hidden");
+ renderWarpList();drawEditor();autosave();
+ toast("Warp deleted — Undo brings it back")};
+
 function refreshEditor(){
+ renderSceneBar();
  refreshCombatVisibility();
  if(inspected&&!inspected.tileOnly&&project.objects.indexOf(inspected)<0){
   inspected=null;$("inspectorFields").classList.add("hidden")}
@@ -4391,6 +4949,7 @@ function download(name,content,type){
 }
 function safeName(s){return (s||"tilehearth").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")||"tilehearth"}
 function saveProjectFile(){
+ captureActiveScene();
  download(safeName(project.name)+".tilehearth.json",JSON.stringify(project,null,2),"application/json");
  markTest("saved");
  if(autosaveFailed){autosaveAcked=true;hideAutosaveBanner();
@@ -4406,6 +4965,7 @@ function cleanCloneBanner(clone){
  if(sizeInfo){sizeInfo.classList.add("hidden");sizeInfo.textContent=""}
 }
 function exportGame(){
+ captureActiveScene();
  normalizeProject(project);
  var clone=document.documentElement.cloneNode(true);
  var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
@@ -4496,8 +5056,50 @@ function updateNewSizeHint(){
 $("btnSeedDice").onclick=function(){$("newSeed").value=randomSeedWord();updateNewSizeHint();
  toast("Seed: "+$("newSeed").value+" — the same seed always grows the same world")};
 $("newSeed").addEventListener("input",updateNewSizeHint);
+/* Stepped wizard: kind of game → what the game is → starting
+   canvas → name. One gentle question at a time, sensible defaults
+   everywhere, Back always available. Every dial the old one-screen
+   wizard had is still here (cartridge + palette ride in Advanced
+   on the view step). */
+var wizStep=1,wizKind="open";
+var WIZ_TITLES=["What kind of game is it?","What is your game? — combat, size & screen","Your starting canvas","Name it — then into the Studio"];
+function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view (coming next)":"🌍 Open — seamless open world"}
+function updateWizSummary(){
+ var wh=wizardSize();
+ var cmb=$("newCombat")?$("newCombat").value:"off";
+ $("wizSummary").innerHTML="Kind: <b>"+wizKindLabel(wizKind)+"</b> · Combat: <b>"+
+  esc(($("newCombat").selectedOptions&&$("newCombat").selectedOptions[0])?$("newCombat").selectedOptions[0].textContent.split(" —")[0]:cmb)+
+  "</b> · Map: <b>"+wh[0]+"×"+wh[1]+"</b> · View: <b>"+esc($("newView").value.toUpperCase())+
+  "</b> · Starts: <b>"+esc(($("newTemplate").selectedOptions&&$("newTemplate").selectedOptions[0])?$("newTemplate").selectedOptions[0].textContent.split(" —")[0]:"Blank")+"</b>"+
+  (wizKind==="platform"?'<br><b>Platform note:</b> your choice is saved on the project (gameKind: platform) and the editor works the same — side-view physics arrive in the next update, so for now it builds and playtests top-down.':"")+
+  (wizKind==="scene"?'<br><b>Scene tip:</b> your first scene is below — add more with <b>+ Add scene</b> above the map and link them with the 🚪 Warp tool.':"");
+}
+function showWizStep(n){
+ wizStep=Math.max(1,Math.min(4,n));
+ for(var i=1;i<=4;i++)$("wizStep"+i).classList.toggle("hidden",i!==wizStep);
+ $("newStepLabel").textContent="Step "+wizStep+" of 4 — "+WIZ_TITLES[wizStep-1];
+ $("wizBarFill").style.width=(wizStep*25)+"%";
+ $("btnWizBack").classList.toggle("hidden",wizStep===1);
+ $("btnWizNext").classList.toggle("hidden",wizStep===4);
+ $("btnCreate").classList.toggle("hidden",wizStep!==4);
+ if(wizStep===3)updateNewSizeHint();
+ if(wizStep===4){updateWizSummary();$("newName").focus();$("newName").select()}
+}
+document.querySelectorAll(".kindcard").forEach(function(c){
+ c.onclick=function(){
+  wizKind=c.getAttribute("data-kind")||"open";
+  document.querySelectorAll(".kindcard").forEach(function(q){
+   q.classList.toggle("active",q===c)});
+  $("wizPlatformNote").classList.toggle("hidden",wizKind!=="platform");
+ }});
+$("btnWizNext").onclick=function(){showWizStep(wizStep+1)};
+$("btnWizBack").onclick=function(){showWizStep(wizStep-1)};
 function openNew(){if(!$("newSeed").value)$("newSeed").value=randomSeedWord();
- $("newModal").classList.add("open");updateNewSizeHint();$("newName").focus();$("newName").select()}
+ wizKind="open";
+ document.querySelectorAll(".kindcard").forEach(function(q){
+  q.classList.toggle("active",q.getAttribute("data-kind")==="open")});
+ $("wizPlatformNote").classList.add("hidden");
+ $("newModal").classList.add("open");showWizStep(1);updateNewSizeHint()}
 function closeNew(){$("newModal").classList.remove("open")}
 $("btnCreate").onclick=function(){
  var wh=wizardSize();
@@ -4510,6 +5112,9 @@ $("btnCreate").onclick=function(){
   project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
    $("newTemplate").value,wh[0],wh[1],$("newView").value,$("newCart").value);
  }
+ project.gameKind=wizKind;
+ project.worldStyle=wizKind==="scene"?"scenes":"open";
+ if($("newPalette")&&$("newPalette").value)project.paletteMode=$("newPalette").value;
  var cmb=$("newCombat")?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   if(!project.player.starterIds.length&&project.battlers.length)
@@ -4518,6 +5123,8 @@ $("btnCreate").onclick=function(){
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
  closeNew();autosave();markTest("created");setMode("editor");
  toast("Welcome to "+project.name+" ("+project.mapW+"×"+project.mapH+") — "+
+  (wizKind==="scene"?"a scene-based game: add scenes above the map, link them with 🚪 Warps — ":
+   wizKind==="platform"?"a Platform project (physics arrive next update; editor works the same) — ":"")+
   ($("newTemplate").value==="blank"?"a blank canvas, ready to paint":
    $("newTemplate").value==="generated"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
    "paint, place, add people")+", then Playtest");
@@ -4551,6 +5158,7 @@ $("btnResetTest").onclick=function(){testState={};try{localStorage.removeItem(TE
    ================================================================ */
 var canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
 var play=null,keys={},touchKeys={},touchCount={},padPrev={},rafId=null,lastTs=0,soundOn=true,audioCtx=null;
+var editorSceneBeforePlay=null;
 function blip(f,d,delay,type){if(!soundOn)return;try{
  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
  if(audioCtx.state==="suspended")audioCtx.resume();
@@ -4633,6 +5241,11 @@ function useHotbar(){
 function startPlay(){
  stopPlay();
  normalizeProject(project);
+ /* a play run always begins in the START scene, at its Hero start
+    tile — whatever scene the editor happened to be showing */
+ editorSceneBeforePlay=project.activeSceneId;
+ if(project.startSceneId&&project.activeSceneId!==project.startSceneId)
+  loadScene(project.startSceneId);
  play={x:(project.spawn.x+0.5)*TILE,y:(project.spawn.y+0.85)*TILE,level:levelAt(project.spawn.x,project.spawn.y),dir:"down",moving:false,walkT:0,
   camX:0,camY:0,hour:project.startHour||9,day:1,coins:0,quests:{},gen:{},
   bag:emptySlots(project.bagSize||12),storage:{},ui:null,held:null,hotSel:0,
@@ -4650,6 +5263,7 @@ function startPlay(){
   play.coins=project.player.startCoins||0;
   (project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
  }
+ play.sceneId=project.activeSceneId;play.warpArmed=true;play.warpBusy=false;
  play.party=buildPartyInstances();
  play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
  play._lastTile=project.spawn.x+","+project.spawn.y;
@@ -4663,10 +5277,70 @@ function startPlay(){
  setPlayView(play.view);updateTracker();updateClock();showPlace(project.place||project.name,project.author?"by "+project.author:"a Tilehearth game");
  lastTs=0;rafId=requestAnimationFrame(playFrame);
 }
-function stopPlay(){if(rafId)cancelAnimationFrame(rafId);rafId=null;play=null;keys={};touchKeys={};touchCount={};
+function stopPlay(){
+ if(play&&editorSceneBeforePlay&&project&&project.scenes&&
+    project.activeSceneId!==editorSceneBeforePlay){
+  captureActiveScene();loadScene(editorSceneBeforePlay);
+ }
+ editorSceneBeforePlay=null;
+ if(rafId)cancelAnimationFrame(rafId);rafId=null;play=null;keys={};touchKeys={};touchCount={};
  $("dialogue").style.display="none";$("prompt").style.display="none";
  $("panel").classList.remove("open")}
 $("btnRestartPlay").onclick=function(){startPlay();toast("Playtest restarted from the hero start")};
+/* ---------- 🎬 travelling between scenes in play ----------
+   The hero's bag, coins, party, quest states and the clock all
+   live on `play`, so they carry across a warp untouched. Only the
+   world underneath changes: the new scene loads in, its people
+   wake up, its chests keep whatever the session stored in them
+   (play.storage is keyed by thing id, shared across scenes). */
+function buildPlayNpcs(){
+ return project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,level:levelAt(n.x,n.y),dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}});
+}
+function initPlayStorage(){
+ project.objects.forEach(function(o){
+  if(!isStorage(o)||play.storage[o.id])return;
+  var slots=emptySlots(o.storeSize||12);
+  (o.contents||[]).forEach(function(c){slotsAdd(slots,c.item,c.count)});
+  play.storage[o.id]=slots;
+ });
+}
+function loadPlayScene(sceneId,tx,ty,facing){
+ captureActiveScene();
+ if(!loadScene(sceneId))return false;
+ play.sceneId=sceneId;
+ play.npcs=buildPlayNpcs();
+ initPlayStorage();
+ play.x=(tx+0.5)*TILE;play.y=(ty+0.85)*TILE;
+ play.level=levelAt(tx,ty);
+ if(facing)play.dir=facing;
+ play._lastTile=tx+","+ty;
+ play.roofAlpha={};play.roofInside=null;play.encCooldown=2;
+ snapCam();
+ showPlace(project.place||sceneDisplayName(sceneId),project.name||"");
+ updateTracker();updatePrompt();
+ return true;
+}
+function triggerWarp(w){
+ if(!play||play.warpBusy)return;
+ play.warpBusy=true;sfx("advance");markTest("scenes");
+ $("fade").style.opacity="1";
+ var tw=w;
+ setTimeout(function(){
+  if(!play)return;
+  loadPlayScene(tw.targetSceneId,tw.targetX,tw.targetY,tw.facing);
+  setTimeout(function(){
+   if(!play)return;
+   $("fade").style.opacity="0";play.warpBusy=false;play.warpArmed=false;
+  },140);
+ },430);
+}
+function checkWarpStep(){
+ if(!play||play.warpBusy||play.dlg||play.ui||play.battle||play.sleeping)return;
+ var tx=Math.floor(play.x/TILE),ty=Math.floor((play.y-2)/TILE);
+ var w=warpAt(play.sceneId,tx,ty);
+ if(!w){play.warpArmed=true;return}
+ if(play.warpArmed)triggerWarp(w);
+}
 function setPlayView(v){if(!VIEWS[v]||!play)return;play.view=v;canvas.width=VIEWS[v][0];canvas.height=VIEWS[v][1];
  ctx.imageSmoothingEnabled=false;
  document.querySelectorAll(".viewbtn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
@@ -5242,6 +5916,7 @@ function updatePlay(dt,t){
   updateActorLevel(play,true);
   play.moving=true;play.walkT+=dt*(speed/74);
   checkEncounterStep();
+  checkWarpStep();
  }
  if(!play.dlg&&!play.sleeping)checkTrainerSight(dt);
  /* roof fade: the connected patch the hero is inside eases away to
