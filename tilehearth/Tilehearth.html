@@ -76,6 +76,16 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 #editorCanvas{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;touch-action:none;cursor:crosshair;background:#79b657}
 .statusbar{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}
 .statusbar b{color:var(--amber2)}
+.maptools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.maptools #zoomLabel{min-width:46px;text-align:center;font-weight:800;color:var(--amber2);font-size:13px}
+.maptools .maphint{flex:1 1 150px}
+#minimap{margin-left:auto;width:168px;max-width:44vw;height:auto;display:block;background:#79b657;border:2px solid var(--line);border-radius:8px;image-rendering:pixelated;cursor:pointer;touch-action:none}
+#toolGrid .tool:last-child{grid-column:1/-1}
+.growgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+.growgrid .btn{padding:6px 2px}
+.growgrid .spacer{visibility:hidden}
+.sizehint{font-size:12.5px;color:#6b4d22;line-height:1.45;margin:8px 0 0}
+.sizehint b{color:#8a3b12}
 .tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
 .tabs .btn{flex:1;padding:6px 4px;font-size:12.5px}
 .listitem{display:flex;align-items:center;gap:8px;background:#24392a;border:2px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:7px;width:100%;text-align:left;color:var(--ink)}
@@ -259,7 +269,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <button class="btn primary big" id="btnDownloadStudio">⬇ Download Tilehearth</button>
   </div>
   <div class="cards">
-    <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view and cartridge mode, choose a starting map — then build it tile by tile.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
+    <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view, cartridge mode and world size — you start on a blank canvas, ready to paint tile by tile. Starter templates are there only if you choose one.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
     <div class="card"><h3>Continue editing</h3><p id="continueText">Your work autosaves in this browser as you build.</p><button class="btn" id="btnContinue">Open the editor</button></div>
     <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
     <div class="card"><h3>🎨 Sprite Studio</h3><p>Start from the built-in <b>Tilehearth Core Pack</b> — tiles, things, characters and item icons, foldered by kind for general use — or draw your own pixel by pixel. Your creations file into your own folder automatically, ready in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
@@ -269,7 +279,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <div class="steps">
     <h3>How making a game works</h3>
     <ol>
-      <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, map size.</li>
+      <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, and map size, from a 24×18 garden to a 512×512 world (custom sizes up to 1024×1024). You can grow the map later, in any direction, without losing work.</li>
       <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles.</li>
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets (each sheet gets its own folder automatically). Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, chests, signs, beds, your own sprite-things, and where the hero starts.</li>
@@ -301,9 +311,10 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="tool" data-tool="erase">Erase</button>
         <button class="tool" data-tool="spawn">Hero start</button>
         <button class="tool" data-tool="select">Inspect</button>
+        <button class="tool" data-tool="pan">✋ Pan the world (or scroll to zoom, middle-drag to move)</button>
       </div>
       <label class="f">Brush size</label>
-      <div class="row"><button class="btn small active" id="brush1">1 tile</button><button class="btn small" id="brush3">3 × 3</button></div>
+      <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
       <h4>Tiles</h4>
       <div class="palette" id="tilePalette"></div>
       <h4>Things</h4>
@@ -318,7 +329,16 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     </div>
 
     <div class="mapcol">
-      <div class="canvaswrap"><canvas id="editorCanvas" width="704" height="528" aria-label="Map editor canvas. Paint tiles and place objects with mouse or touch."></canvas></div>
+      <div class="maptools">
+        <button class="btn small" id="zoomOut" aria-label="Zoom out">−</button>
+        <span id="zoomLabel">100%</span>
+        <button class="btn small" id="zoomIn" aria-label="Zoom in">+</button>
+        <button class="btn small" id="zoomFit">Fit whole world</button>
+        <button class="btn small" id="jumpSpawn">⌂ Hero start</button>
+        <span class="hint maphint">Scroll / pinch to zoom · click the minimap to jump</span>
+        <canvas id="minimap" width="168" height="112" aria-label="Minimap of the whole world. Click or drag to jump to that part of the map."></canvas>
+      </div>
+      <div class="canvaswrap"><canvas id="editorCanvas" width="704" height="480" aria-label="Map editor canvas. Paint tiles and place objects with mouse or touch. Scroll to zoom, use the Pan tool to move around a big world."></canvas></div>
       <div class="statusbar"><span id="cellInfo">Hover the map…</span><span id="mapInfo"></span><span id="autosaveInfo">Autosaves as you build</span></div>
       <div class="panel" style="margin-top:12px" id="inspectorPanel">
         <h3>Inspect</h3>
@@ -348,7 +368,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       </div>
 
       <div id="tab-items" class="hidden">
-        <p class="hint">Items are what quests ask for and things give. Wheat, apples, herbs and gems come built in — add your own here, then set a thing's “Gives item” with Inspect.</p>
+        <p class="hint">Items are what quests ask for and things give. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
         <div id="itemList"></div>
         <label class="f">New item name</label><input type="text" id="newItemName" placeholder="e.g. Moonpetal">
         <label class="f">Description</label><input type="text" id="newItemDesc" placeholder="Glows faintly at dusk.">
@@ -374,6 +394,26 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <h4>Cartridge budget</h4>
         <div class="meter"><i id="budgetBar" style="width:0%"></i></div>
         <p class="hint" id="budgetText"></p>
+        <h4>World size</h4>
+        <p class="hint" id="mapSizeInfo"></p>
+        <label class="f">Grow the world by</label>
+        <select id="growAmount">
+          <option value="8">8 tiles</option><option value="16" selected>16 tiles</option>
+          <option value="32">32 tiles</option><option value="64">64 tiles</option>
+          <option value="128">128 tiles</option><option value="256">256 tiles</option>
+        </select>
+        <div class="growgrid">
+          <span class="spacer"></span><button class="btn small" id="growNorth">⬆ North</button><span class="spacer"></span>
+          <button class="btn small" id="growWest">⬅ West</button><button class="btn small" id="growAll">Grow all sides</button><button class="btn small" id="growEast">East ➡</button>
+          <span class="spacer"></span><button class="btn small" id="growSouth">⬇ South</button><span class="spacer"></span>
+        </div>
+        <p class="hint">Growing adds fresh meadow on that side — everything you built stays exactly where it was. Worlds can reach 1024×1024 (1,048,576 tiles).</p>
+        <div class="row">
+          <div><label class="f">Width (tiles)</label><input type="number" id="resizeW" min="4" max="1024"></div>
+          <div><label class="f">Height (tiles)</label><input type="number" id="resizeH" min="4" max="1024"></div>
+        </div>
+        <button class="btn small" id="btnResizeMap" style="margin-top:8px">Resize to this size</button>
+        <p class="hint">Resize keeps the top-left corner anchored. Shrinking crops what falls outside — Undo brings it back.</p>
         <h4>Map</h4>
         <div class="row"><button class="btn small" id="btnClearObjects">Remove all things</button><button class="btn small danger" id="btnResetMap">Reset to grass</button></div>
       </div>
@@ -556,11 +596,24 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <label class="f">Your name (author)</label><input type="text" id="newAuthor" value="" maxlength="40" placeholder="e.g. David">
     <div class="row">
       <div><label class="f">Starting map</label><select id="newTemplate">
-        <option value="village">Village starter</option><option value="blank">Blank meadow</option>
+        <option value="blank" selected>Blank canvas — empty, ready to paint</option>
+        <option value="village">Village starter</option>
         <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option></select></div>
       <div><label class="f">Map size</label><select id="newSize">
-        <option value="24x18">Small 24×18</option><option value="32x24" selected>Medium 32×24</option><option value="44x32">Large 44×32</option></select></div>
+        <option value="24x18">Small 24×18</option>
+        <option value="32x24" selected>Medium 32×24</option>
+        <option value="44x32">Large 44×32</option>
+        <option value="96x72">Huge 96×72</option>
+        <option value="192x144">Massive 192×144</option>
+        <option value="256x256">Colossal 256×256</option>
+        <option value="512x512">World 512×512</option>
+        <option value="custom">Custom size…</option></select></div>
     </div>
+    <div class="row hidden" id="customSizeRow">
+      <div><label class="f">Width (tiles, 4–1024)</label><input type="number" id="newCustomW" min="4" max="1024" value="384"></div>
+      <div><label class="f">Height (tiles, 4–1024)</label><input type="number" id="newCustomH" min="4" max="1024" value="384"></div>
+    </div>
+    <p class="sizehint" id="newSizeHint"></p>
     <div class="row">
       <div><label class="f">Default view</label><select id="newView"><option value="gbc">GBC 160×144</option><option value="gba" selected>GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
       <div><label class="f">Cartridge mode</label><select id="newCart"><option value="none" selected>Off (PC/web)</option><option value="gbc">Game Boy Color budget</option><option value="gba">Game Boy Advance budget</option></select></div>
@@ -584,6 +637,17 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
    into the game — the same build that later wraps for Windows/Linux
    and compiles to .gbc/.gba with the cartridge runtime. */
 var TILE=16, VIEWS={gbc:[160,144],gba:[240,160],pc:[480,270]}, DAY_SECONDS=360;
+/* Massive worlds: up to 1024x1024 = 1,048,576 tiles. The editor and
+   playtest only ever draw the visible window, so size costs storage,
+   not frame rate. */
+var MAX_MAP=1024, MAX_TILES=1048576;
+function fmtNum(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function clampMapSize(w,h){
+ w=Math.max(4,Math.min(MAX_MAP,parseInt(w,10)||32));
+ h=Math.max(4,Math.min(MAX_MAP,parseInt(h,10)||24));
+ if(w*h>MAX_TILES)h=Math.max(4,Math.floor(MAX_TILES/w));
+ return[w,h];
+}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(p){return p+Math.random().toString(36).slice(2,9)}
@@ -624,19 +688,24 @@ var NPC_COLORS=["#c25a52","#4a7a9e","#7a5aa0","#549646","#e8a33d","#b04a7a","#2e
 var project=null, mode="home";
 function blankTiles(w,h,base){var a=[];for(var y=0;y<h;y++)for(var x=0;x<w;x++){var r=hash(x,y);a.push(base!=null?base:(r<0.62?0:r<0.86?1:r<0.94?2:3))}return a}
 function makeProject(name,author,template,w,h,view,cart){
+ var wh=clampMapSize(w,h);w=wh[0];h=wh[1];
  var p={version:1,name:name||"My Little World",author:author||"",place:name||"My Little World",
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
   objects:[],npcs:[],items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves."},{id:uid("i"),name:"Apple",desc:"Shiny and sweet."},{id:uid("i"),name:"Herb",desc:"Smells of rain."},{id:uid("i"),name:"Gem",desc:"It hums faintly."}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
-  spawn:{x:Math.floor(w/2),y:Math.floor(h/2)+3},startHour:9};
+  spawn:{x:Math.floor(w/2),y:Math.floor(h/2)},startHour:9};
+ /* A new file starts as a blank canvas: plain ground, nothing
+    pre-placed — no border trees, objects, people, quests or items.
+    Templates below only happen when explicitly chosen. */
+ if(template==="blank"){
+  p.tiles=new Array(w*h).fill(0);p.items=[];
+  return normalizeProject(p);
+ }
  function set(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
  function rect(x0,y0,x1,y1,t){for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++)set(x,y,t)}
- function add(type,x,y,extra){if(x<1||y<1||x>=w-1||y>=h-1)return;if(p.objects.some(function(o){return o.x===x&&o.y===y}))return;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var k in extra)o[k]=extra[k];p.objects.push(o)}
- function border(){for(var x=0;x<w;x++){add(x%5===3?"rock":"tree",x,0);add(x%6===4?"rock":"tree",x,h-1)}for(var y=1;y<h-1;y++){add(y%5===2?"rock":"tree",0,y);add(y%6===3?"rock":"tree",w-1,y)}
-  /* border objects sit on edge tiles: allow them */
- }
- /* allow edge objects for border */
- var rawAdd=add; add=function(type,x,y,extra){if(x<0||y<0||x>=w||y>=h)return;if(p.objects.some(function(o){return o.x===x&&o.y===y}))return;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var k in extra)o[k]=extra[k];p.objects.push(o)};
+ var occ={};
+ function add(type,x,y,extra){if(x<0||y<0||x>=w||y>=h)return;var key=x+","+y;if(occ[key])return;occ[key]=1;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var k in extra)o[k]=extra[k];p.objects.push(o)}
+ function border(){for(var x=0;x<w;x++){add(x%5===3?"rock":"tree",x,0);add(x%6===4?"rock":"tree",x,h-1)}for(var y=1;y<h-1;y++){add(y%5===2?"rock":"tree",0,y);add(y%6===3?"rock":"tree",w-1,y)}}
  border();
  var cx=Math.floor(w/2),cy=Math.floor(h/2);
  if(template==="village"||template==="sample"){
@@ -694,9 +763,21 @@ function makeProject(name,author,template,w,h,view,cart){
    dialogue:"Shh — the herbs listen better than people do.",
    questOrder:true,generated:{enabled:true,delay:"nextMorning"},
    quests:[{enabled:true,title:"Wren's Remedy",item:"Herb",count:3,reward:35,unlock:"immediate",offer:"I need 3 fresh herbs from the woodland clearings. Will you gather them?",progress:"Herbs grow in the clearings — look for the pale leaves.",done:"Perfect specimens. The remedy will sing tonight. Thank you."}]});
- }else{ /* blank */
-  rect(cx-4,cy,cx+4,cy,4);add("tree",cx-6,cy-4);add("tree",cx+6,cy-3);add("flowers",cx-2,cy+2);add("sign",cx+2,cy+1,{text:"A brand-new world. Paint it yours."});
-  p.spawn={x:cx,y:cy+2};
+ }
+ /* Big worlds get wilds: groves, rocks and herbs scattered through
+    the meadow (never on paths, soil, water or the starter clearing),
+    so a 512x512 world has somewhere to explore in every direction. */
+ if(w*h>64*48){
+  var target=Math.min(800,Math.floor(w*h/300)),placedWild=0;
+  for(var wi=0;wi<target*5&&placedWild<target;wi++){
+   var wx=1+Math.floor(hash(wi,17)*(w-2)),wy=1+Math.floor(hash(wi,91)*(h-2));
+   if(Math.abs(wx-cx)<15&&Math.abs(wy-cy)<12)continue;
+   var wt=p.tiles[wy*w+wx];if(wt>3)continue;
+   if(occ[wx+","+wy]||occ[(wx+1)+","+wy]||occ[(wx-1)+","+wy]||occ[wx+","+(wy+1)]||occ[wx+","+(wy-1)])continue;
+   var roll=hash(wi,53);
+   add(roll<0.6?"tree":roll<0.72?"rock":roll<0.8?"appletree":roll<0.9?"herb":"flowers",wx,wy);
+   placedWild++;
+  }
  }
  return normalizeProject(p);
 }
@@ -753,7 +834,7 @@ function normalizeProject(p){
  p.place=String(p.place||p.name);
  p.view=VIEWS[p.view]?p.view:"gba";
  p.cartridge=["none","gbc","gba"].indexOf(p.cartridge)>=0?p.cartridge:"none";
- p.mapW=clampInt(p.mapW,4,200,32);p.mapH=clampInt(p.mapH,4,200,24);
+ var wh2=clampMapSize(p.mapW,p.mapH);p.mapW=wh2[0];p.mapH=wh2[1];
  p.startHour=clampInt(p.startHour,0,23,9);
  p.customTiles=(Array.isArray(p.customTiles)?p.customTiles:[]).filter(function(ct){
   return ct&&typeof ct.id==="string"&&typeof ct.data==="string"&&
@@ -896,8 +977,11 @@ function makeGeneratedQuest(n,index){
 /* ---------- persistence + test checklist ---------- */
 var PROJ_KEY="tilehearth-studio-project-v1",TEST_KEY="tilehearth-studio-test-v1";
 var memProj=null;
-function autosave(){try{localStorage.setItem(PROJ_KEY,JSON.stringify(project))}catch(e){memProj=project}
- var el=$("autosaveInfo");if(el)el.textContent="Autosaved "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function autosave(){var el=$("autosaveInfo");
+ try{localStorage.setItem(PROJ_KEY,JSON.stringify(project));
+  if(el)el.textContent="Autosaved "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ }catch(e){memProj=project;
+  if(el)el.textContent="World too big for browser autosave — use Save project to keep it safe"}}
 function loadAutosave(){try{var r=localStorage.getItem(PROJ_KEY);if(r)return JSON.parse(r)}catch(e){}return memProj}
 var CHECKS=[
  ["created","Create a new game from scratch (or open the sample)"],
@@ -948,9 +1032,31 @@ function tileAt(x,y){if(x<0||y<0||x>=project.mapW||y>=project.mapH)return 0;retu
 function isSolidTile(t){if(typeof t==="string"){var a=assetById(t);return a?!!a.solid:false}var d=tileDef(t);return d?d.solid:false}
 function objDisplayName(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?a.name:"Sprite thing"}return objDef(o.type).name}
 function objIsSolid(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?!!a.solid:true}return !!objDef(o.type).solid}
-function objAtCell(x,y){for(var i=0;i<project.objects.length;i++)if(project.objects[i].x===x&&project.objects[i].y===y)return project.objects[i];return null}
-function pushUndo(){undoStack.push(JSON.stringify({tiles:project.tiles,objects:project.objects,spawn:project.spawn}));if(undoStack.length>40)undoStack.shift()}
-function doUndo(){var s=undoStack.pop();if(!s){toast("Nothing to undo");return}var d=JSON.parse(s);project.tiles=d.tiles;project.objects=d.objects;project.spawn=d.spawn;inspected=null;refreshEditor();autosave()}
+/* Spatial index so looking up a thing is O(1) even in a 512x512
+   world with thousands of trees — editor, collisions and playtest
+   culling all go through objAtCell. */
+var objIndex=null,objIndexFor=null,objIndexLen=-1;
+function invalidateObjIndex(){objIndex=null;objIndexFor=null;objIndexLen=-1}
+function ensureObjIndex(){
+ if(objIndex&&objIndexFor===project.objects&&objIndexLen===project.objects.length)return objIndex;
+ objIndex=new Map();objIndexFor=project.objects;objIndexLen=project.objects.length;
+ project.objects.forEach(function(o){objIndex.set(o.x+","+o.y,o)});
+ return objIndex;
+}
+function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+","+y)||null}
+function pushUndo(){
+ undoStack.push({tiles:project.tiles.slice(),
+  objects:JSON.parse(JSON.stringify(project.objects)),
+  spawn:{x:project.spawn.x,y:project.spawn.y},mapW:project.mapW,mapH:project.mapH});
+ /* A 1024x1024 snapshot is ~1M tiles: keep fewer of them. */
+ var cap=project.tiles.length>100000?6:project.tiles.length>20000?12:40;
+ while(undoStack.length>cap)undoStack.shift();
+}
+function doUndo(){var d=undoStack.pop();if(!d){toast("Nothing to undo");return}
+ project.tiles=d.tiles;project.objects=d.objects;project.spawn=d.spawn;
+ if(d.mapW){project.mapW=d.mapW;project.mapH=d.mapH}
+ inspected=null;invalidateObjIndex();minimapDirty=true;
+ refreshEditor();autosave();toast("Undone")}
 
 var animT=0;
 function drawTileShape(g,t,x,y,s){
@@ -1007,42 +1113,169 @@ function drawObjectShape(g,o,x,y,s,t){
   case "plant":R(5,10,6,5,"#b06a45");R(7,4,2,7,"#4e7d38");R(4,3,4,3,"#549646");R(9,2,4,3,"#6db35c");break;
  }
 }
+/* ---------- editor viewport: zoom, pan, minimap ----------
+   The canvas is a window onto the world, not the whole world:
+   only visible tiles/things are drawn, so a 1024x1024 map edits
+   as smoothly as a 24x18 one. edCell = screen px per tile,
+   edCamX/Y = world tile at the canvas top-left. */
+var edCell=22,edCamX=0,edCamY=0,edViewProject=null,minimapDirty=true;
+function editorCanvasSize(){
+ var wrapW=(edCanvas.parentElement?edCanvas.parentElement.clientWidth:720)-16;
+ var w=Math.max(280,wrapW||704);
+ var h=Math.max(300,Math.min(600,Math.round(w*0.68)));
+ if(edCanvas.width!==w)edCanvas.width=w;
+ if(edCanvas.height!==h)edCanvas.height=h;
+ edCanvas.style.height=h+"px";
+ return[w,h];
+}
+function clampEdCam(){
+ var vw=edCanvas.width/edCell,vh=edCanvas.height/edCell;
+ edCamX=project.mapW<=vw?(project.mapW-vw)/2:Math.max(0,Math.min(project.mapW-vw,edCamX));
+ edCamY=project.mapH<=vh?(project.mapH-vh)/2:Math.max(0,Math.min(project.mapH-vh,edCamY));
+}
+function fitEditorView(){
+ var sz=editorCanvasSize();
+ edCell=Math.min(32,sz[0]/project.mapW,sz[1]/project.mapH);
+ edCamX=(project.mapW-sz[0]/edCell)/2;edCamY=(project.mapH-sz[1]/edCell)/2;
+ clampEdCam();
+}
+function centerEditorOn(tx,ty){
+ edCamX=tx+0.5-(edCanvas.width/edCell)/2;
+ edCamY=ty+0.5-(edCanvas.height/edCell)/2;
+ clampEdCam();
+}
+function resetEditorView(){
+ editorCanvasSize();
+ if(project.mapW<=64&&project.mapH<=48)fitEditorView();
+ else{edCell=22;centerEditorOn(project.spawn.x,project.spawn.y)}
+}
+function zoomEditor(factor,px,py){
+ editorCanvasSize();
+ if(px==null){px=edCanvas.width/2;py=edCanvas.height/2}
+ var anchorX=edCamX+px/edCell,anchorY=edCamY+py/edCell;
+ var fitCell=Math.min(edCanvas.width/project.mapW,edCanvas.height/project.mapH);
+ edCell=Math.max(Math.min(0.5,fitCell),Math.min(64,edCell*factor));
+ edCamX=anchorX-px/edCell;edCamY=anchorY-py/edCell;
+ clampEdCam();drawEditor();
+}
+var miniCanvas=$("minimap"),miniCtx=miniCanvas.getContext("2d");
+var miniBase=document.createElement("canvas");
+var TILE_RGB=[[121,182,87],[113,173,81],[132,186,98],[106,168,78],[217,184,120],[184,178,164],[122,82,48],[138,106,58],[74,144,194],[236,217,160],[200,155,98],[176,74,74],[232,220,192],[160,58,58],[168,124,70],[238,244,248]];
+function drawMinimap(){
+ if(!project||!miniCanvas)return;
+ var mScale=Math.min(168/project.mapW,112/project.mapH);
+ var mw=Math.max(44,Math.round(project.mapW*mScale));
+ var mh=Math.max(36,Math.round(project.mapH*mScale));
+ if(miniCanvas.width!==mw)miniCanvas.width=mw;
+ if(miniCanvas.height!==mh)miniCanvas.height=mh;
+ miniCanvas.style.width=mw+"px";
+ if(minimapDirty||miniBase.width!==mw||miniBase.height!==mh){
+  miniBase.width=mw;miniBase.height=mh;
+  var g=miniBase.getContext("2d"),img=g.createImageData(mw,mh),data=img.data;
+  for(var py=0;py<mh;py++){
+   var ty=Math.min(project.mapH-1,Math.floor(py/mh*project.mapH));
+   for(var px=0;px<mw;px++){
+    var tx=Math.min(project.mapW-1,Math.floor(px/mw*project.mapW));
+    var t=project.tiles[ty*project.mapW+tx];
+    var rgb=typeof t==="number"?(TILE_RGB[t]||TILE_RGB[0]):[232,163,61];
+    var i=(py*mw+px)*4;data[i]=rgb[0];data[i+1]=rgb[1];data[i+2]=rgb[2];data[i+3]=255;
+   }
+  }
+  g.putImageData(img,0,0);
+  project.objects.forEach(function(o){
+   g.fillStyle=o.type==="tree"||o.type==="appletree"?"rgba(24,64,28,0.85)":"rgba(253,246,223,0.9)";
+   g.fillRect(Math.floor(o.x/project.mapW*mw),Math.floor(o.y/project.mapH*mh),2,2);
+  });
+  minimapDirty=false;
+ }
+ miniCtx.drawImage(miniBase,0,0);
+ project.npcs.forEach(function(n){
+  miniCtx.fillStyle="#c25a52";
+  miniCtx.fillRect(n.x/project.mapW*mw-2,n.y/project.mapH*mh-2,4,4);
+ });
+ miniCtx.fillStyle="#ffd97a";miniCtx.strokeStyle="#2b1a05";miniCtx.lineWidth=1;
+ var sx=project.spawn.x/project.mapW*mw,sy=project.spawn.y/project.mapH*mh;
+ miniCtx.beginPath();miniCtx.arc(sx,sy,3.5,0,Math.PI*2);miniCtx.fill();miniCtx.stroke();
+ var vx=edCamX/project.mapW*mw,vy=edCamY/project.mapH*mh;
+ var vw2=(edCanvas.width/edCell)/project.mapW*mw,vh2=(edCanvas.height/edCell)/project.mapH*mh;
+ miniCtx.strokeStyle="#ffd97a";miniCtx.lineWidth=2;
+ miniCtx.strokeRect(Math.max(1,vx),Math.max(1,vy),
+  Math.min(mw-2,vw2),Math.min(mh-2,vh2));
+}
+var miniDragging=false;
+function miniJump(ev){
+ if(!project)return;
+ var r=miniCanvas.getBoundingClientRect();
+ var tx=(ev.clientX-r.left)/r.width*project.mapW;
+ var ty=(ev.clientY-r.top)/r.height*project.mapH;
+ if(edCell<14)edCell=22; /* jumping from fit view zooms you in */
+ centerEditorOn(tx,ty);drawEditor();
+}
+miniCanvas.addEventListener("pointerdown",function(ev){
+ ev.preventDefault();miniCanvas.setPointerCapture(ev.pointerId);miniDragging=true;miniJump(ev)});
+miniCanvas.addEventListener("pointermove",function(ev){if(miniDragging)miniJump(ev)});
+miniCanvas.addEventListener("pointerup",function(){miniDragging=false});
+miniCanvas.addEventListener("pointercancel",function(){miniDragging=false});
+
 function drawEditor(){
  if(!project||mode!=="editor")return;
- var wrapW=edCanvas.parentElement.clientWidth-16||704;
- var cell=Math.max(10,Math.floor(wrapW/project.mapW));
- edCanvas.width=cell*project.mapW;edCanvas.height=cell*project.mapH;
- edCanvas.style.height=(cell*project.mapH)+"px";
- for(var y=0;y<project.mapH;y++)for(var x=0;x<project.mapW;x++)drawTileShape(edCtx,tileAt(x,y),x*cell,y*cell,cell);
- var sorted=project.objects.slice().sort(function(a,b){return a.y-b.y});
- sorted.forEach(function(o){drawObjectShape(edCtx,o,o.x*cell,o.y*cell,cell,0)});
+ if(edViewProject!==project){edViewProject=project;minimapDirty=true;resetEditorView()}
+ editorCanvasSize();clampEdCam();
+ var cell=edCell,camX=edCamX,camY=edCamY;
+ edCtx.imageSmoothingEnabled=false;
+ edCtx.fillStyle="#0f2417";edCtx.fillRect(0,0,edCanvas.width,edCanvas.height);
+ var tx0=Math.max(0,Math.floor(camX)),ty0=Math.max(0,Math.floor(camY));
+ var tx1=Math.min(project.mapW-1,Math.ceil(camX+edCanvas.width/cell));
+ var ty1=Math.min(project.mapH-1,Math.ceil(camY+edCanvas.height/cell));
+ for(var y=ty0;y<=ty1;y++)for(var x=tx0;x<=tx1;x++)
+  drawTileShape(edCtx,tileAt(x,y),(x-camX)*cell,(y-camY)*cell,cell+0.5);
+ /* things, top row first so tall sprites overlap correctly */
+ for(var oy=ty0;oy<=Math.min(project.mapH-1,ty1+1);oy++)
+  for(var ox=Math.max(0,tx0-1);ox<=Math.min(project.mapW-1,tx1+1);ox++){
+   var o=objAtCell(ox,oy);
+   if(o)drawObjectShape(edCtx,o,(ox-camX)*cell,(oy-camY)*cell,cell,0);
+  }
+ function inView(x,y){return x>=tx0-1&&x<=tx1+1&&y>=ty0-1&&y<=ty1+1}
  /* spawn */
- edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=2;
- edCtx.strokeRect(project.spawn.x*cell+2,project.spawn.y*cell+2,cell-4,cell-4);
- edCtx.fillStyle="#2b1a05";edCtx.font="bold "+Math.max(10,cell-4)+"px Trebuchet MS";edCtx.textAlign="center";
- edCtx.fillText("★",project.spawn.x*cell+cell/2,project.spawn.y*cell+cell-3);
+ if(inView(project.spawn.x,project.spawn.y)){
+  var spx=(project.spawn.x-camX)*cell,spy=(project.spawn.y-camY)*cell;
+  edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=2;
+  edCtx.strokeRect(spx+2,spy+2,Math.max(4,cell-4),Math.max(4,cell-4));
+  edCtx.fillStyle="#2b1a05";edCtx.font="bold "+Math.max(10,cell-4)+"px Trebuchet MS";edCtx.textAlign="center";
+  edCtx.fillText("★",spx+cell/2,spy+cell-3);
+ }
  /* npcs */
  project.npcs.forEach(function(n){
-  var cx=n.x*cell+cell/2,cy=n.y*cell+cell/2;
+  if(!inView(n.x,n.y))return;
+  var nx=(n.x-camX)*cell,ny=(n.y-camY)*cell;
+  var cx=nx+cell/2,cy=ny+cell/2;
   var spr=n.spriteId?assetById(n.spriteId):null;
   if(spr){var sc=Math.min(cell/spr.w,cell*1.5/spr.h);
-   drawAssetImage(edCtx,spr,0,cx-spr.w*sc/2,(n.y+1)*cell-spr.h*sc,spr.w*sc,spr.h*sc,false);
+   drawAssetImage(edCtx,spr,0,cx-spr.w*sc/2,ny+cell-spr.h*sc,spr.w*sc,spr.h*sc,false);
    if(n.id===selNpcId){edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=2;
-    edCtx.strokeRect(n.x*cell+1,n.y*cell+1,cell-2,cell-2)}}
+    edCtx.strokeRect(nx+1,ny+1,cell-2,cell-2)}}
   else{
-  edCtx.beginPath();edCtx.arc(cx,cy,cell*0.38,0,Math.PI*2);edCtx.fillStyle=n.color;edCtx.fill();
+  edCtx.beginPath();edCtx.arc(cx,cy,Math.max(3,cell*0.38),0,Math.PI*2);edCtx.fillStyle=n.color;edCtx.fill();
   edCtx.lineWidth=n.id===selNpcId?3:2;edCtx.strokeStyle=n.id===selNpcId?"#ffd97a":"#0a130d";edCtx.stroke();
-  edCtx.fillStyle="#fff";edCtx.font="bold "+Math.max(10,cell*0.55)+"px Trebuchet MS";
-  edCtx.fillText((n.name||"?").charAt(0).toUpperCase(),cx,cy+cell*0.2);}
-  if(n.quests.some(function(q){return q.enabled})||(n.generated&&n.generated.enabled)){edCtx.fillStyle="#ffd97a";edCtx.font="bold 13px Trebuchet MS";edCtx.fillText("!",cx+cell*0.4,cy-cell*0.3)}
+  if(cell>=9){edCtx.fillStyle="#fff";edCtx.font="bold "+Math.max(10,cell*0.55)+"px Trebuchet MS";edCtx.textAlign="center";
+  edCtx.fillText((n.name||"?").charAt(0).toUpperCase(),cx,cy+cell*0.2);}}
+  if(cell>=9&&(n.quests.some(function(q){return q.enabled})||(n.generated&&n.generated.enabled))){
+   edCtx.fillStyle="#ffd97a";edCtx.font="bold 13px Trebuchet MS";edCtx.textAlign="center";
+   edCtx.fillText("!",cx+cell*0.4,cy-cell*0.3)}
  });
- /* grid */
- edCtx.strokeStyle="rgba(10,19,13,0.18)";edCtx.lineWidth=1;edCtx.beginPath();
- for(var gx=0;gx<=project.mapW;gx++){edCtx.moveTo(gx*cell+.5,0);edCtx.lineTo(gx*cell+.5,edCanvas.height)}
- for(var gy=0;gy<=project.mapH;gy++){edCtx.moveTo(0,gy*cell+.5);edCtx.lineTo(edCanvas.width,gy*cell+.5)}
- edCtx.stroke();
- if(inspected){edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=3;edCtx.strokeRect(inspected.x*cell+1,inspected.y*cell+1,cell-2,cell-2)}
- $("mapInfo").innerHTML="Map <b>"+project.mapW+"×"+project.mapH+"</b> · "+project.objects.length+" things · "+project.npcs.length+" people";
+ /* grid (only when tiles are big enough for it to help) */
+ if(cell>=6){
+  edCtx.strokeStyle="rgba(10,19,13,0.18)";edCtx.lineWidth=1;edCtx.beginPath();
+  for(var gx=tx0;gx<=tx1+1;gx++){var px=Math.round((gx-camX)*cell)+.5;edCtx.moveTo(px,0);edCtx.lineTo(px,edCanvas.height)}
+  for(var gy=ty0;gy<=ty1+1;gy++){var py=Math.round((gy-camY)*cell)+.5;edCtx.moveTo(0,py);edCtx.lineTo(edCanvas.width,py)}
+  edCtx.stroke();
+ }
+ if(inspected&&inView(inspected.x,inspected.y)){
+  edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=3;
+  edCtx.strokeRect((inspected.x-camX)*cell+1,(inspected.y-camY)*cell+1,cell-2,cell-2)}
+ $("zoomLabel").textContent=Math.round(cell/22*100)+"%";
+ $("mapInfo").innerHTML="Map <b>"+project.mapW+"×"+project.mapH+"</b> · "+fmtNum(project.mapW*project.mapH)+" tiles · "+project.objects.length+" things · "+project.npcs.length+" people";
+ drawMinimap();
 }
 function assetsByFolder(kind){
  var groups=[];
@@ -1109,17 +1342,27 @@ function buildPalettes(){
   });
  });
 }
-function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tool")===t)})}
+function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tool")===t)});
+ edCanvas.style.cursor=t==="pan"?"grab":"crosshair"}
 document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){setTool(b.getAttribute("data-tool"))}});
-$("brush1").onclick=function(){brush=1;$("brush1").classList.add("active");$("brush3").classList.remove("active")};
-$("brush3").onclick=function(){brush=3;$("brush3").classList.add("active");$("brush1").classList.remove("active")};
+[1,3,5,9].forEach(function(n){
+ $("brush"+n).onclick=function(){brush=n;
+  [1,3,5,9].forEach(function(m){$("brush"+m).classList.toggle("active",m===n)})};
+});
+$("zoomIn").onclick=function(){zoomEditor(1.35)};
+$("zoomOut").onclick=function(){zoomEditor(1/1.35)};
+$("zoomFit").onclick=function(){fitEditorView();drawEditor()};
+$("jumpSpawn").onclick=function(){if(edCell<8)edCell=22;centerEditorOn(project.spawn.x,project.spawn.y);drawEditor()};
 
 function cellFromEvent(ev){var r=edCanvas.getBoundingClientRect();
- var x=Math.floor((ev.clientX-r.left)/r.width*project.mapW),y=Math.floor((ev.clientY-r.top)/r.height*project.mapH);
- return{x:Math.max(0,Math.min(project.mapW-1,x)),y:Math.max(0,Math.min(project.mapH-1,y))}}
+ var px=(ev.clientX-r.left)*(edCanvas.width/r.width),py=(ev.clientY-r.top)*(edCanvas.height/r.height);
+ var x=Math.floor(edCamX+px/edCell),y=Math.floor(edCamY+py/edCell);
+ return{x:Math.max(0,Math.min(project.mapW-1,x)),y:Math.max(0,Math.min(project.mapH-1,y)),
+  outside:x<0||y<0||x>=project.mapW||y>=project.mapH}}
 var painting=false,paintMoved=false;
 function applyTool(cell,first){
  var x=cell.x,y=cell.y;
+ if(tool==="pan")return;
  if(tool==="inspect"||tool==="select"){
   inspected=objAtCell(x,y)||{x:x,y:y,tileOnly:true};
   showInspector(x,y);drawEditor();return;
@@ -1137,48 +1380,98 @@ function applyTool(cell,first){
    var d=objDef(selObject);
    project.objects.push({id:uid("o"),type:selObject,assetId:"",x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""});
   }
-  markTest("placed");drawEditor();autosave();updateBudget();return;
+  markTest("placed");minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
  if(tool==="erase"){
   var o=objAtCell(x,y);
   if(o){project.objects=project.objects.filter(function(q){return q!==o})}
   else project.tiles[y*project.mapW+x]=0;
-  drawEditor();autosave();updateBudget();return;
+  minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
  if(tool==="fill"){
   if(!first)return;
   var target=tileAt(x,y);if(target===selTile)return;
-  var stack=[[x,y]],seen={};
-  while(stack.length){var c=stack.pop(),k=c[0]+","+c[1];if(seen[k])continue;seen[k]=1;
-   if(c[0]<0||c[1]<0||c[0]>=project.mapW||c[1]>=project.mapH)continue;
-   if(tileAt(c[0],c[1])!==target)continue;
-   project.tiles[c[1]*project.mapW+c[0]]=selTile;paintedCount++;
-   stack.push([c[0]+1,c[1]],[c[0]-1,c[1]],[c[0],c[1]+1],[c[0],c[1]-1])}
+  /* typed-array flood fill: a whole 1024x1024 meadow fills fast */
+  var W=project.mapW,H=project.mapH,seen=new Uint8Array(W*H),stack=[y*W+x];
+  while(stack.length){var idx=stack.pop();if(seen[idx])continue;seen[idx]=1;
+   if(project.tiles[idx]!==target)continue;
+   project.tiles[idx]=selTile;paintedCount++;
+   var fx=idx%W,fy=(idx-fx)/W;
+   if(fx+1<W)stack.push(idx+1);if(fx>0)stack.push(idx-1);
+   if(fy+1<H)stack.push(idx+W);if(fy>0)stack.push(idx-W)}
   if(paintedCount>=10)markTest("painted");
-  drawEditor();autosave();updateBudget();return;
+  minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
  /* paint */
- var half=brush===3?1:0;
+ var half=Math.floor(brush/2);
  for(var yy=y-half;yy<=y+half;yy++)for(var xx=x-half;xx<=x+half;xx++){
   if(xx<0||yy<0||xx>=project.mapW||yy>=project.mapH)continue;
   if(project.tiles[yy*project.mapW+xx]!==selTile){project.tiles[yy*project.mapW+xx]=selTile;paintedCount++}
  }
  if(typeof selTile==="string"&&assetById(selTile))markTest("sprite");
  if(paintedCount>=10)markTest("painted");
- drawEditor();
+ minimapDirty=true;drawEditor();
 }
-edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();edCanvas.setPointerCapture(ev.pointerId);
+var edPointers={},pinchDist=0,panning=null,spaceDown=false;
+function pointerDist(){var pts=Object.keys(edPointers).map(function(k){return edPointers[k]});
+ if(pts.length<2)return 0;
+ var dx=pts[0].x-pts[1].x,dy=pts[0].y-pts[1].y;return Math.sqrt(dx*dx+dy*dy)}
+function pointerMid(){var pts=Object.keys(edPointers).map(function(k){return edPointers[k]});
+ return{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2}}
+edCanvas.addEventListener("contextmenu",function(ev){ev.preventDefault()});
+edCanvas.addEventListener("wheel",function(ev){
+ ev.preventDefault();if(!project)return;
+ var r=edCanvas.getBoundingClientRect();
+ zoomEditor(Math.exp(-ev.deltaY*0.0016),
+  (ev.clientX-r.left)*(edCanvas.width/r.width),
+  (ev.clientY-r.top)*(edCanvas.height/r.height));
+},{passive:false});
+edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
+ try{edCanvas.setPointerCapture(ev.pointerId)}catch(e){}
+ edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+ if(Object.keys(edPointers).length===2){painting=false;panning=null;pinchDist=pointerDist();return}
+ if(tool==="pan"||ev.button===1||ev.button===2||spaceDown){
+  panning={x:ev.clientX,y:ev.clientY,camX:edCamX,camY:edCamY};
+  edCanvas.style.cursor="grabbing";return}
  pushUndo();painting=true;paintMoved=false;applyTool(cellFromEvent(ev),true)});
 edCanvas.addEventListener("pointermove",function(ev){
+ if(edPointers[ev.pointerId])edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+ if(Object.keys(edPointers).length===2&&pinchDist>0){
+  var d=pointerDist(),mid=pointerMid(),r=edCanvas.getBoundingClientRect();
+  if(d>0)zoomEditor(d/pinchDist,(mid.x-r.left)*(edCanvas.width/r.width),(mid.y-r.top)*(edCanvas.height/r.height));
+  pinchDist=d;return}
+ if(panning){
+  var scale=edCanvas.width/edCanvas.getBoundingClientRect().width;
+  edCamX=panning.camX-(ev.clientX-panning.x)*scale/edCell;
+  edCamY=panning.camY-(ev.clientY-panning.y)*scale/edCell;
+  clampEdCam();drawEditor();return}
+ if(!project)return;
  var c=cellFromEvent(ev);var o=objAtCell(c.x,c.y);
  var npc=project.npcs.filter(function(n){return n.x===c.x&&n.y===c.y})[0];
  var td=tileDef(tileAt(c.x,c.y));
- $("cellInfo").innerHTML="Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))));
+ $("cellInfo").innerHTML=c.outside?"Outside the world — grow it in Project → World size":
+  "Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))));
  if(painting&&(tool==="paint"||tool==="erase")){paintMoved=true;applyTool(c,false)}
 });
 function endPaint(){if(painting){painting=false;autosave();updateBudget()}}
-edCanvas.addEventListener("pointerup",endPaint);edCanvas.addEventListener("pointercancel",endPaint);
+function endPointer(ev){
+ delete edPointers[ev.pointerId];
+ if(Object.keys(edPointers).length<2)pinchDist=0;
+ if(panning){panning=null;edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}
+ endPaint();
+}
+edCanvas.addEventListener("pointerup",endPointer);edCanvas.addEventListener("pointercancel",endPointer);
 window.addEventListener("resize",function(){if(mode==="editor")drawEditor();if(mode==="play")fitPlay()});
+document.addEventListener("keydown",function(ev){
+ if(mode!=="editor"||isTyping(ev))return;
+ if(ev.code==="Space"){spaceDown=true;edCanvas.style.cursor="grab";ev.preventDefault()}
+ else if(ev.code==="Equal"||ev.code==="NumpadAdd")zoomEditor(1.35);
+ else if(ev.code==="Minus"||ev.code==="NumpadSubtract")zoomEditor(1/1.35);
+ else if(ev.code==="Digit0"){fitEditorView();drawEditor()}
+ else if(ev.code==="Home"){$("jumpSpawn").click()}
+});
+document.addEventListener("keyup",function(ev){
+ if(ev.code==="Space"){spaceDown=false;edCanvas.style.cursor=tool==="pan"?"grab":"crosshair"}});
 
 function showInspector(x,y){
  var o=objAtCell(x,y);
@@ -1195,7 +1488,7 @@ $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
  autosave();toast("Updated "+objDisplayName(inspected))};
 $("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;pushUndo();
  project.objects=project.objects.filter(function(o){return o!==inspected});inspected=null;
- $("inspectorFields").classList.add("hidden");drawEditor();autosave();updateBudget()};
+ $("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget()};
 
 /* ---------- people & quests editor ---------- */
 function selNpc(){return project.npcs.filter(function(n){return n.id===selNpcId})[0]||null}
@@ -1386,6 +1679,11 @@ function syncSettings(){
  $("setPlace").value=project.place||project.name;$("setView").value=project.view;
  $("setCart").value=project.cartridge;$("setHour").value=project.startHour;
  $("setPaletteMode").value=project.paletteMode||"pc";
+ var tilesTotal=project.mapW*project.mapH;
+ $("mapSizeInfo").innerHTML="Now <b>"+project.mapW+"×"+project.mapH+"</b> · "+fmtNum(tilesTotal)+" tiles"+
+  (tilesTotal>=262144?" — a truly massive world. Save project files regularly; browser autosave may not hold it.":"");
+ if(document.activeElement!==$("resizeW"))$("resizeW").value=project.mapW;
+ if(document.activeElement!==$("resizeH"))$("resizeH").value=project.mapH;
  var hs=$("heroSpriteSelect");
  hs.innerHTML=spriteOptions("character",project.heroSpriteId,"Built-in hero");
  hs.value=project.heroSpriteId||"";
@@ -1405,20 +1703,76 @@ $("setPaletteMode").addEventListener("change",function(){
 });
 function updateBudget(){
  if(!project)return;
+ var tilesTotal=project.mapW*project.mapH;
+ var mapKB=tilesTotal/1024; /* ~1 byte of tile data per tile */
  var textChars=JSON.stringify(project.npcs).length+project.objects.reduce(function(a,o){return a+(o.text||"").length},0);
  var spriteKB=(project.assets||[]).reduce(function(a,s){return a+s.w*s.h*s.frames.length*(s.paletteMode==="pc"?3:0.5)/1024},0);
- var estKB=Math.round(18+project.mapW*project.mapH*0.012+project.objects.length*0.05+project.npcs.length*0.4+textChars*0.001+project.customTiles.length*0.25+spriteKB);
+ var estKB=Math.round(18+mapKB+project.objects.length*0.05+project.npcs.length*0.4+textChars*0.001+project.customTiles.length*0.25+spriteKB);
  var limit=project.cartridge==="gbc"?512:project.cartridge==="gba"?8192:0;
  var pct=limit?Math.min(100,Math.round(estKB/limit*100)):0;
  var bar=$("budgetBar");bar.style.width=(limit?pct:8)+"%";bar.className=limit&&estKB>limit?"over":"";
+ var mapLine=" Map "+project.mapW+"×"+project.mapH+" = "+fmtNum(tilesTotal)+" tiles (~"+(mapKB>=10?fmtNum(mapKB):mapKB.toFixed(1))+" KB of tile data).";
  $("budgetText").innerHTML=limit?
-  "Estimated ROM <b>"+estKB+" KB</b> of "+limit+" KB "+project.cartridge.toUpperCase()+" budget ("+pct+"%). "+
-  (estKB>limit?"<b>Over budget</b> — shrink the map, trim dialogue, or drop custom tiles before a cartridge build.":
-   "Fits. Tile types, people, dialogue, custom tiles and your "+(project.assets||[]).length+" sprites all count toward a real cartridge.") :
-  "Cartridge mode is off — PC/web build, no hardware budget, full-colour sprites at any size. Turn on GBC/GBA to watch the ROM estimate as you build. Current estimate: <b>"+estKB+" KB</b>.";
+  "Estimated ROM <b>"+fmtNum(estKB)+" KB</b> of "+fmtNum(limit)+" KB "+project.cartridge.toUpperCase()+" budget ("+pct+"%). "+
+  (estKB>limit?"<b>Over budget</b> — this world is too big for a "+project.cartridge.toUpperCase()+" cartridge as-is. Shrink the map (Project → World size), trim dialogue, drop custom tiles, or switch cartridge mode off for a PC/web build.":
+   mapKB>limit/2?"<b>Heads-up:</b> the map alone is over half the cartridge. It fits, but leaves little room for sprites and dialogue.":
+   "Fits. Tile types, people, dialogue, custom tiles and your "+(project.assets||[]).length+" sprites all count toward a real cartridge.")+mapLine :
+  "Cartridge mode is off — PC/web build, no hardware budget, full-colour sprites at any size. Current estimate: <b>"+fmtNum(estKB)+" KB</b>."+mapLine+
+  (estKB>512?" That would not fit a GBC cartridge (512 KB)"+(estKB>8192?" or a GBA cartridge (8,192 KB)":"")+" — fine for PC/web, and the budget meter will warn you if you turn a cartridge mode on.":" Turn on GBC/GBA to watch the ROM estimate as you build.");
 }
-$("btnClearObjects").onclick=function(){pushUndo();project.objects=[];drawEditor();autosave();updateBudget();toast("All things removed (Undo brings them back)")};
-$("btnResetMap").onclick=function(){pushUndo();project.tiles=blankTiles(project.mapW,project.mapH);drawEditor();autosave();toast("Map reset to meadow (Undo brings it back)")};
+
+/* ---------- grow / resize the world without losing work ---------- */
+function resizeMap(newW,newH,offX,offY){
+ newW=parseInt(newW,10);newH=parseInt(newH,10);
+ if(isNaN(newW)||isNaN(newH)||newW<4||newH<4){toast("World size needs a width and height of at least 4 tiles");return false}
+ if(newW>MAX_MAP||newH>MAX_MAP||newW*newH>MAX_TILES){
+  toast("That's past the limit — worlds max out at 1024×1024 ("+fmtNum(MAX_TILES)+" tiles)");return false}
+ if(newW===project.mapW&&newH===project.mapH&&!offX&&!offY){toast("Already "+newW+"×"+newH);return false}
+ pushUndo();
+ var oldW=project.mapW,oldH=project.mapH,oldTiles=project.tiles;
+ var nt=blankTiles(newW,newH);
+ for(var y=0;y<oldH;y++){
+  var ny=y+offY;if(ny<0||ny>=newH)continue;
+  for(var x=0;x<oldW;x++){
+   var nx=x+offX;if(nx<0||nx>=newW)continue;
+   nt[ny*newW+nx]=oldTiles[y*oldW+x];
+  }
+ }
+ var before=project.objects.length;
+ project.tiles=nt;project.mapW=newW;project.mapH=newH;
+ project.objects=project.objects.filter(function(o){
+  o.x+=offX;o.y+=offY;return o.x>=0&&o.y>=0&&o.x<newW&&o.y<newH});
+ var cropped=before-project.objects.length;
+ project.npcs.forEach(function(n){
+  n.x=Math.max(0,Math.min(newW-1,n.x+offX));
+  n.y=Math.max(0,Math.min(newH-1,n.y+offY))});
+ project.spawn={x:Math.max(0,Math.min(newW-1,project.spawn.x+offX)),
+  y:Math.max(0,Math.min(newH-1,project.spawn.y+offY))};
+ inspected=null;invalidateObjIndex();minimapDirty=true;
+ edCamX+=offX;edCamY+=offY; /* keep looking at the same place */
+ syncSettings();drawEditor();autosave();updateBudget();
+ toast("World is now "+newW+"×"+newH+" ("+fmtNum(newW*newH)+" tiles)"+
+  (cropped?" — "+cropped+" thing"+(cropped===1?"":"s")+" cropped off the edge":" — everything you built is still here")+
+  ". Undo restores the old size.");
+ return true;
+}
+function growWorld(dir){
+ var amt=parseInt($("growAmount").value,10)||16;
+ if(dir==="north")resizeMap(project.mapW,project.mapH+amt,0,amt);
+ else if(dir==="south")resizeMap(project.mapW,project.mapH+amt,0,0);
+ else if(dir==="west")resizeMap(project.mapW+amt,project.mapH,amt,0);
+ else if(dir==="east")resizeMap(project.mapW+amt,project.mapH,0,0);
+ else resizeMap(project.mapW+amt*2,project.mapH+amt*2,amt,amt);
+}
+$("growNorth").onclick=function(){growWorld("north")};
+$("growSouth").onclick=function(){growWorld("south")};
+$("growWest").onclick=function(){growWorld("west")};
+$("growEast").onclick=function(){growWorld("east")};
+$("growAll").onclick=function(){growWorld("all")};
+$("btnResizeMap").onclick=function(){
+ resizeMap($("resizeW").value,$("resizeH").value,0,0)};
+$("btnClearObjects").onclick=function(){pushUndo();project.objects=[];minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed (Undo brings them back)")};
+$("btnResetMap").onclick=function(){pushUndo();project.tiles=blankTiles(project.mapW,project.mapH);minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (Undo brings it back)")};
 $("btnUndo").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
  document.querySelectorAll(".tabs .btn").forEach(function(q){q.classList.toggle("active",q===b)});
@@ -1450,8 +1804,11 @@ $("fileTilesheet").addEventListener("change",function(ev){
   }
   var placed=0;
   if(cols<=project.mapW&&rows<=project.mapH){
+   var ox=Math.max(0,Math.min(project.mapW-cols,Math.floor(edCamX)));
+   var oy=Math.max(0,Math.min(project.mapH-rows,Math.floor(edCamY)));
    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
-    var idx2=y*cols+x;if(idx2<added.length){project.tiles[y*project.mapW+x]=added[idx2].id;placed++}}
+    var idx2=y*cols+x;if(idx2<added.length){project.tiles[(oy+y)*project.mapW+ox+x]=added[idx2].id;placed++}}
+   minimapDirty=true;
   }
   selTile=added[0].id;setTool("paint");buildPalettes();drawEditor();autosave();updateBudget();
   toast("Sliced "+added.length+" tiles into 📁 "+folder.name+(placed?" and laid them on the map":"")+" — paint with them, or edit any in Sprite Studio");
@@ -1517,16 +1874,50 @@ function handleProjectFile(ev){var f=ev.target.files[0];if(!f)return;
 $("fileProject").addEventListener("change",handleProjectFile);
 
 /* ---------- new project flow ---------- */
-function openNew(){$("newModal").classList.add("open");$("newName").focus();$("newName").select()}
+function wizardSize(){
+ if($("newSize").value==="custom")
+  return[parseInt($("newCustomW").value,10)||0,parseInt($("newCustomH").value,10)||0];
+ var parts=$("newSize").value.split("x");
+ return[parseInt(parts[0],10),parseInt(parts[1],10)];
+}
+function updateNewSizeHint(){
+ var custom=$("newSize").value==="custom";
+ $("customSizeRow").classList.toggle("hidden",!custom);
+ var wh=wizardSize(),w=wh[0],h=wh[1],tiles=w*h,cart=$("newCart").value;
+ var msg;
+ if(w<4||h<4)msg="<b>Too small</b> — each side needs at least 4 tiles.";
+ else if(w>MAX_MAP||h>MAX_MAP||tiles>MAX_TILES)
+  msg="<b>Past the limit</b> — worlds max out at 1024×1024 ("+fmtNum(MAX_TILES)+" tiles).";
+ else{
+  msg="<b>"+w+"×"+h+"</b> = "+fmtNum(tiles)+" tiles"+
+   (tiles>=262144?" — a truly massive world. The editor zooms, pans and minimaps; playtest only draws what's on screen, so it stays smooth. Save project files regularly: browser autosave may not hold a world this big.":
+    tiles>=65536?" — colossal. Zoom, pan and the minimap keep it easy to build in; playtest only draws what's on screen.":
+    tiles>=10000?" — plenty of room to roam, and you can grow it later in any direction.":
+    " — cosy. You can grow it later in any direction without losing work.");
+  var mapKB=tiles/1024;
+  if(cart==="gbc"&&mapKB>256)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 512 KB GBC budget"+(mapKB>512?" — over budget before sprites or dialogue. Pick a smaller size or PC/web mode.":".");
+  if(cart==="gba"&&mapKB>4096)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 8,192 KB GBA budget.";
+  if($("newTemplate").value==="blank")msg+=" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
+ }
+ $("newSizeHint").innerHTML=msg;
+}
+["newSize","newCart","newTemplate"].forEach(function(id){
+ $(id).addEventListener("change",updateNewSizeHint)});
+["newCustomW","newCustomH"].forEach(function(id){
+ $(id).addEventListener("input",updateNewSizeHint)});
+function openNew(){$("newModal").classList.add("open");updateNewSizeHint();$("newName").focus();$("newName").select()}
 function closeNew(){$("newModal").classList.remove("open")}
 $("btnCreate").onclick=function(){
- var size=$("newSize").value.split("x");
+ var wh=wizardSize();
+ if(wh[0]<4||wh[1]<4||wh[0]>MAX_MAP||wh[1]>MAX_MAP||wh[0]*wh[1]>MAX_TILES){
+  updateNewSizeHint();toast("Pick a size between 4×4 and 1024×1024 ("+fmtNum(MAX_TILES)+" tiles max)");return}
  project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
-  $("newTemplate").value,parseInt(size[0],10),parseInt(size[1],10),$("newView").value,$("newCart").value);
+  $("newTemplate").value,wh[0],wh[1],$("newView").value,$("newCart").value);
  selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];paintedCount=0;inspected=null;
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
  closeNew();autosave();markTest("created");setMode("editor");
- toast("Welcome to "+project.name+" — paint, place, add people, then Playtest");
+ toast("Welcome to "+project.name+" ("+project.mapW+"×"+project.mapH+") — "+
+  ($("newTemplate").value==="blank"?"a blank canvas, ready to paint":"paint, place, add people")+", then Playtest");
 };
 $("btnCancelNew").onclick=closeNew;
 $("newModal").addEventListener("click",function(ev){if(ev.target===this)closeNew()});
@@ -2015,10 +2406,17 @@ function drawPlay(t){
   drawTileShape(ctx,tileAt(tx,ty),tx*TILE-camX,ty*TILE-camY,TILE);
   if(tileAt(tx,ty)===8&&waterFrame){ctx.fillStyle="#7ab8dd";ctx.fillRect(tx*TILE-camX+8,ty*TILE-camY+6,5,1)}
  }
+ /* viewport culling: only things in/near the visible window are
+    drawn, however massive the world is */
  var list=[];
- project.objects.forEach(function(o){if(play.taken[o.id])return;
-  if(o.x<tx0-1||o.x>tx1+1||o.y<ty0-1||o.y>ty1+1)return;list.push({y:(o.y+1)*TILE,obj:o})});
- play.npcs.forEach(function(n){list.push({y:n.y,npc:n})});
+ for(var oy2=Math.max(0,ty0-1);oy2<=Math.min(project.mapH-1,ty1+1);oy2++)
+  for(var ox2=Math.max(0,tx0-1);ox2<=Math.min(project.mapW-1,tx1+1);ox2++){
+   var oo=objAtCell(ox2,oy2);
+   if(oo&&!play.taken[oo.id])list.push({y:(oo.y+1)*TILE,obj:oo});
+  }
+ play.npcs.forEach(function(n){
+  if(n.x<camX-32||n.x>camX+vw+32||n.y<camY-40||n.y>camY+vh+32)return;
+  list.push({y:n.y,npc:n})});
  list.push({y:play.y,hero:true});
  list.sort(function(a,b){return a.y-b.y});
  list.forEach(function(d){
@@ -2047,7 +2445,7 @@ function drawPlay(t){
    STARS.forEach(function(s){ctx.fillRect(s[0]*vw,s[1]*vh*0.7,s[2],s[2])})}
   /* lamp + fireplace glows */
   ctx.globalCompositeOperation="lighter";ctx.globalAlpha=Math.min(1,dark*1.9);
-  project.objects.forEach(function(o){if(o.type!=="lamp"&&o.type!=="fireplace")return;
+  list.forEach(function(d){var o=d.obj;if(!o||(o.type!=="lamp"&&o.type!=="fireplace"))return;
    var gx=o.x*TILE+8-camX,gy=o.y*TILE+4-camY;
    var grad=ctx.createRadialGradient(gx,gy,2,gx,gy,28);
    grad.addColorStop(0,"rgba(255,205,110,0.8)");grad.addColorStop(1,"rgba(255,170,60,0)");
