@@ -430,7 +430,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
       <li><b>The ★ Player &amp; combat (optional)</b> — the pinned ★ Player entry at the top of People holds everything about the hero: sprite, start tile, starting coins and bag, and the <b>Combat</b> dial. Leave it <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and you get a Battlers tab: battlers with types, stats and learnsets, a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button.</li>
-      <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes. (A third kind, <b>Platform</b>, is recorded in the New Game picker — its side-view physics arrive in the next update.)</li>
+      <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
+      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> to finish the level. The starter level template is playable instantly. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
     </ol>
@@ -456,6 +457,10 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <button class="btn small" id="btnDupScene">Duplicate</button>
     <button class="btn small danger" id="btnDelScene">Delete</button>
     <span class="hint" id="sceneInfo" style="flex:1 1 220px"></span>
+  </div>
+  <div class="panel scenebar hidden" id="platformBar" style="border-color:var(--teal)">
+    <b style="color:var(--amber2)">🕹 Platform game</b>
+    <span class="hint" style="flex:1 1 260px">Side view in Playtest: <b>← →</b> run, <b>Space / ↑ / W</b> jump (hold = higher, ↓+jump drops through one-way ledges). Plain <b>Grass tiles are the sky backdrop</b> — build ground from Stone / Soil / Wall tiles and make it solid (their own collider, or 🧱 Collision → Solid). Floating ledges: paint 🧱 <b>One-way ═</b> over Stone, or place a <b>One-way ledge</b> thing. Danger: <b>Spikes</b> things or 🧱 <b>Hazard ▲</b> paint. Finish: a <b>Goal flag</b> thing (place a 🚪 Warp on its tile to exit to another scene instead of restarting). Falling out of the world or touching a hazard returns the hero to the Hero start tile — <b>no penalty</b>. People stand on the ground under their tile and stay put; turn-based combat, encounter zones and trainer sight (horizontal only) work as usual.</span>
   </div>
   <div class="edgrid">
     <div class="panel">
@@ -500,9 +505,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool" data-collision="solid"><span class="legenddot" style="background:#e84545"></span>Solid ✕</button>
           <button class="tool active" data-collision="pass"><span class="legenddot" style="background:#2e8a7a"></span>Passable ✓</button>
           <button class="tool" data-collision="secret"><span class="legenddot" style="background:#7a5aa0"></span>Secret ★</button>
+          <button class="tool" data-collision="oneway"><span class="legenddot" style="background:#4a90c2"></span>One-way ═</button>
+          <button class="tool" data-collision="hazard"><span class="legenddot" style="background:#ff6e28"></span>Hazard ▲</button>
           <button class="tool" data-collision="erase">Erase override</button>
         </div>
-        <p class="hint">Paint over any tile or thing to override its collider, just in those spots — brush size applies, drag to paint. <b>Passable</b> removes the collider (a gap in a wall). <b>Secret</b> is passable <i>and</i> the tile/thing draws over the hero while they're inside — a hidden passage. <b>Erase override</b> returns a spot to its default. Walls, water and roofs are solid by default; so are trees, fences and chests. The overlay only shows here in the editor, never in play. People respect it too.</p>
+        <p class="hint">Paint over any tile or thing to override its collider, just in those spots — brush size applies, drag to paint. <b>Passable</b> removes the collider (a gap in a wall). <b>Secret</b> is passable <i>and</i> the tile/thing draws over the hero while they're inside — a hidden passage. <b>Erase override</b> returns a spot to its default. Walls, water and roofs are solid by default; so are trees, fences and chests. The overlay only shows here in the editor, never in play. People respect it too.<br><b>🕹 Platform games:</b> <b>One-way ═</b> is a ledge the hero jumps up through and lands on top of (↓+jump drops back through), and <b>Hazard ▲</b> is spikes — touching it pops the hero back to the start tile, no penalty. In top-down games One-way spots behave like the tile's default and Hazard spots are harmless decoration markers — they only bite in Platform mode.</p>
       </div>
       <div class="toolpanel hidden" id="elevationPanel">
         <h4>Elevation paint</h4>
@@ -530,7 +537,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool" id="roofUseBuiltin">Use built-in Roof</button>
           <button class="tool" id="roofViewBtn">👁 Roof in editor: see-through</button>
         </div>
-        <p class="hint">Paint a roof <b>over</b> a house — it sits on its own layer above the floor, furniture and people inside; nothing underneath is replaced. Build the inside with <b>Floor</b> or <b>Rug</b> tiles: roof over floor is walkable (that's the inside), roof over grass or walls stays solid, so nobody can climb onto the roof from the yard — and a 🧱 Collision <b>Passable ✓</b> spot opens any roof tile you choose (a porch, say). In play, stepping inside fades the <b>whole connected roof</b> away, revealing everyone and everything under it; stepping out fades it back. The eye button cycles how the roof shows here in the editor — see-through, solid, or hidden — so you can furnish the inside either way. Brush size and paint rotation (R) apply.</p>
+        <p class="hint">Paint a roof <b>over</b> a house — it sits on its own layer above the floor, furniture and people inside; nothing underneath is replaced. Build the inside with <b>Floor</b> or <b>Rug</b> tiles: roof over floor is walkable (that's the inside), roof over grass or walls stays solid, so nobody can climb onto the roof from the yard — and a 🧱 Collision <b>Passable ✓</b> spot opens any roof tile you choose (a porch, say). In play, stepping inside fades the <b>whole connected roof</b> away, revealing everyone and everything under it; stepping out fades it back. The eye button cycles how the roof shows here in the editor — see-through, solid, or hidden — so you can furnish the inside either way. Brush size and paint rotation (R) apply. The roof's <b>south edge draws as a shallow eave</b> — just a strip across the top of those tiles — so the front wall and the door stay visible from outside; the rest of the roof still covers the house and fades as one piece when you step in.</p>
       </div>
       <div class="toolpanel hidden" id="warpPanel">
         <h4>Warp / Door 🚪</h4>
@@ -622,6 +629,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
             <option value="solid">Solid — bump into it</option>
             <option value="pass">Walk-through — no collider</option>
             <option value="over">Draw over player — walk behind it</option>
+            <option value="oneway">One-way platform — land from above, pass from below (Platform mode)</option>
           </select>
           <p class="hint" id="inspColliderHint"></p>
           <div class="row" style="margin-top:10px"><button class="btn small primary" id="inspApply">Apply</button><button class="btn small danger" id="inspDelete" title="Delete this placed thing — Undo brings it back">🗑 Delete thing</button></div>
@@ -662,8 +670,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <label class="f">Game title</label><input type="text" id="setName">
         <label class="f">Author</label><input type="text" id="setAuthor">
         <label class="f">Place name shown on entry (this scene)</label><input type="text" id="setPlace">
-        <label class="f">Kind of game</label><select id="setGameKind"><option value="open">Open — seamless open world (one big map)</option><option value="scene">Scene — multiple linked maps with warps</option><option value="platform">Platform — side-view (coming next; editor works the same for now)</option></select>
-        <p class="hint" id="platformNote">Platform mode is recorded on this project, but side-view physics arrive in the next update — for now it builds and plays as a top-down game.</p>
+        <label class="f">Kind of game</label><select id="setGameKind"><option value="open">Open — seamless open world (one big map)</option><option value="scene">Scene — multiple linked maps with warps</option><option value="platform">Platform — side-view platformer (gravity, jumping, one-way ledges)</option></select>
+        <p class="hint" id="platformNote">This game plays from the side: gravity, running and jumping, one-way ledges, hazards and goal flags. Plain Grass tiles are the sky backdrop in play — ground needs a solid collider. People stand on their ground and stay put; combat stays turn-based. Switching kind only changes how Playtest moves — your maps, people and quests are untouched.</p>
         <label class="f">Start scene (where a new game begins)</label><select id="setStartScene"></select>
         <p class="hint">The hero's start tile lives in the start scene — switch to that scene and use the <b>Hero start</b> tool to place it. Mixed designs are welcome: a big open overworld scene plus interior and cave scenes is the classic combo, and warps work in any kind of game.</p>
         <div class="row">
@@ -893,7 +901,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="touchbtn" id="btnA" aria-label="Talk or interact">A</button>
       </div>
     </div>
-    <p class="keysline"><b>Arrows/WASD</b> walk · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use selected item · <b>I</b> bag · <b>Q</b> quest journal · <b>T</b> +1 hour · gamepad works too</p>
+    <p class="keysline" id="keysLine"><b>Arrows/WASD</b> walk · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use selected item · <b>I</b> bag · <b>Q</b> quest journal · <b>T</b> +1 hour · gamepad works too</p>
   </div>
 </section>
 </main>
@@ -915,9 +923,9 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div class="kindcards">
         <button type="button" class="kindcard active" data-kind="open"><b>🌍 Open</b><span>Seamless open world — one big map the hero roams freely, village to mountain with no loading.</span></button>
         <button type="button" class="kindcard" data-kind="scene"><b>🎬 Scene</b><span>Linked maps — small scenes joined by doors and warps, like the classics: step through a door, fade, you're somewhere new.</span></button>
-        <button type="button" class="kindcard" data-kind="platform"><b>🕹 Platform</b><span>Side-view platformer — run, jump and climb. A new engine mode, arriving next.</span></button>
+        <button type="button" class="kindcard" data-kind="platform"><b>🕹 Platform</b><span>Side-view platformer — gravity, running and jumping, one-way ledges, spike hazards and a goal flag. The same editor, seen from the side.</span></button>
       </div>
-      <p class="sizehint hidden" id="wizPlatformNote"><b>Honest note:</b> Platform mode is coming next — the world editor works the same, and your choice is saved on the project (<b>gameKind: platform</b>), but side-view physics arrive in the next update. For now a Platform project builds and playtests as a top-down game; it will convert when the platform engine lands.</p>
+      <p class="sizehint hidden" id="wizPlatformNote"><b>Platform it is!</b> Your game plays from the side: ← → run, Space / ↑ jump (hold for higher), one-way ledges, hazards that pop you back to the start with no penalty, and a Goal flag to finish a level. Pick the <b>🕹 Platform starter level</b> on the Starting canvas step and it's playable the second it opens — ground, ledges, treasure, spikes and the flag, all ready to reshape.</p>
     </div>
 
     <div id="wizStep2" class="hidden">
@@ -957,7 +965,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <option value="blank" selected>Blank canvas — empty, ready to paint</option>
         <option value="generated">🎲 Generate a world — seeded islands &amp; biomes</option>
         <option value="village">Village starter</option>
-        <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option></select>
+        <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option>
+        <option value="platform">🕹 Platform starter level — ground, ledges, treasure, spikes &amp; goal flag</option></select>
       <div class="row hidden" id="seedRow">
         <div style="flex:2"><label class="f">World seed — the same seed always grows the same world, so you can share it</label><input type="text" id="newSeed" maxlength="40" placeholder="e.g. ember-4177"></div>
         <div style="flex:none;align-self:end"><button class="btn" id="btnSeedDice" type="button">🎲 Random seed</button></div>
@@ -1103,7 +1112,10 @@ var OBJECTS=[
  {type:"table",name:"Table",solid:true,label:"Look at the table",text:"A sturdy table."},
  {type:"fireplace",name:"Fireplace",solid:true,label:"Warm your hands",text:"The hearth crackles warmly."},
  {type:"shelf",name:"Shelf",solid:true,label:"Browse the shelf",text:"Books on farming and bread."},
- {type:"plant",name:"Plant",solid:true,label:"Water the plant",text:"It perks up immediately."}
+ {type:"plant",name:"Plant",solid:true,label:"Water the plant",text:"It perks up immediately."},
+ {type:"ledge",name:"One-way ledge",solid:false,defCollider:"oneway",label:""},
+ {type:"spikes",name:"Spikes",solid:false,hazard:true,label:""},
+ {type:"goalflag",name:"Goal flag",solid:false,goal:true,label:"Reach the goal!"}
 ];
 function objDef(type){for(var i=0;i<OBJECTS.length;i++)if(OBJECTS[i].type===type)return OBJECTS[i];return OBJECTS[0]}
 /* ---------- colliders, secret passages, elevation ----------
@@ -1120,8 +1132,9 @@ function objDef(type){for(var i=0;i<OBJECTS.length;i++)if(OBJECTS[i].type===type
    Cliff edges between levels are solid unless a Stairs/Ramp tile
    connects them (or falling down is allowed). Old projects have
    neither map, so they stay flat with default colliders. */
-var COLLIDERS=["solid","pass","over"];
-function colliderLabel(c){return c==="solid"?"Solid":c==="over"?"Draw over player":"Walk-through"}
+var COLLIDERS=["solid","pass","over","oneway"];
+function colliderLabel(c){return c==="solid"?"Solid":c==="over"?"Draw over player":c==="oneway"?"One-way platform":"Walk-through"}
+function isPlatform(){return !!(project&&project.gameKind==="platform")}
 function assetCollider(a){
  return a&&COLLIDERS.indexOf(a.collider)>=0?a.collider:(a&&a.solid?"solid":"pass")}
 function setAssetCollider(a,mode){
@@ -1134,12 +1147,15 @@ function tileCollider(t){
 function objCollider(o){
  if(o&&COLLIDERS.indexOf(o.collider)>=0)return o.collider;
  if(o&&o.type==="custom"){var a=assetById(o.assetId);return a?assetCollider(a):"solid"}
+ if(o&&objDef(o.type).defCollider)return objDef(o.type).defCollider;
  return o&&objDef(o.type).solid?"solid":"pass"}
+function isHazardObj(o){return !!(o&&objDef(o.type).hazard)}
+function isGoalObj(o){return !!(o&&objDef(o.type).goal)}
 function cellKey(x,y){return x+","+y}
 function collisionAt(x,y){
  if(!project||!project.collision)return null;
  var v=project.collision[cellKey(x,y)];
- return v==="solid"||v==="pass"||v==="secret"?v:null}
+ return v==="solid"||v==="pass"||v==="secret"||v==="oneway"||v==="hazard"?v:null}
 function levelAt(x,y){
  if(!project||!project.elevation)return 0;
  var v=parseInt(project.elevation[cellKey(x,y)],10);
@@ -1222,6 +1238,26 @@ function roofComponents(){
  roofCompCache={byKey:byKey,comps:comps};
  roofCompFor=project.roofs;roofCompRev=roofRev;
  return roofCompCache}
+/* South-eave cells: the southernmost row of a roof patch — the row
+   painted over the building's south wall and its door. Those cells
+   must NOT render as full roof tiles: from outside, a full tile
+   there buries the south wall and hides the door completely.
+   Instead they draw as a shallow eave strip across the TOP of the
+   cell, so the wall and door beneath stay visible, while the rest
+   of the patch still covers the interior and the whole patch —
+   eave included — fades as one component when the hero steps
+   inside. Render-time only, decided from the component shape, so
+   every already-painted roof (sample, generated worlds, saved
+   projects) fixes itself with no repainting and no data change.
+   Collision is untouched: an eave cell is still a roof cell. */
+function roofSouthEave(x,y,comps){
+ if(roofAt(x,y)==null)return false;
+ comps=comps||roofComponents();
+ var own=comps.byKey[cellKey(x,y)];
+ if(!own)return false;
+ if(comps.byKey[cellKey(x,y+1)]===own)return false; /* roof continues south — interior row */
+ if(comps.byKey[cellKey(x,y-1)]!==own)return false; /* no roofed interior north of it — not a south wall row */
+ return true}
 /* Which roof patch is the hero "inside"? Their own cell's roof if
    they stand under one; otherwise a small flood through interior
    cells (Floor/Rug tiles and roofed cells — never out across the
@@ -1283,6 +1319,60 @@ function makeProject(name,author,template,w,h,view,cart){
     Templates below only happen when explicitly chosen. */
  if(template==="blank"){
   p.tiles=new Array(w*h).fill(0);p.items=[];
+  return normalizeProject(p);
+ }
+ if(template==="platform"){
+  /* 🕹 Platform starter level — a small side-view level that is
+     playable the second it opens: grass-topped solid ground (Stone/
+     Soil tiles + Solid collision paint, the same collider data the
+     top-down engine uses), one-way ledges you jump up through and
+     land on, a spike pit, touch-to-collect treasure, a greeter who
+     stands on the ground, and a Goal flag at the far end. Grass
+     tiles are the sky backdrop in Platform play. Falling out of
+     the world or touching spikes returns you to the start tile —
+     no penalty, ever. */
+  p.tiles=new Array(w*h).fill(0);
+  if(!p.items.some(function(i){return i.name==="Keepsake"}))
+   p.items.push({id:uid("i"),name:"Keepsake",desc:"A shiny platform treasure.",useCoins:25,useText:"The keepsake sparkles and turns into coins."});
+  function pset(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
+  function psolid(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="solid"}
+  function poneway(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="oneway"}
+  function phazard(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="hazard"}
+  var gy=h-2; /* ground top row */
+  if(gy<6)gy=h-2;
+  var pitX=Math.max(8,Math.floor(w*0.45)),pitW=w>=28?3:2;
+  for(var gx=0;gx<w;gx++){
+   if(gx>=pitX&&gx<pitX+pitW)continue; /* the spike pit: a gap in the ground */
+   pset(gx,gy,1);psolid(gx,gy);
+   pset(gx,gy+1,6);psolid(gx,gy+1);
+  }
+  for(var px2=pitX;px2<pitX+pitW;px2++){pset(px2,gy+1,6);phazard(px2,gy+1)}
+  /* a low step and a taller block to hop up, mid-level */
+  var stepX=Math.max(5,Math.floor(w*0.28));
+  pset(stepX,gy-1,5);psolid(stepX,gy-1);
+  var blockX=Math.min(w-8,Math.floor(w*0.68));
+  pset(blockX,gy-1,5);psolid(blockX,gy-1);pset(blockX,gy-2,5);psolid(blockX,gy-2);
+  /* one-way ledges: a rising staircase of platforms across the level */
+  function ledge(lx,ly,len){for(var li=0;li<len;li++){pset(lx+li,ly,5);poneway(lx+li,ly)}}
+  var l1x=Math.max(3,Math.floor(w*0.16)),l2x=Math.max(6,Math.floor(w*0.36)),l3x=Math.min(w-6,Math.floor(w*0.58));
+  ledge(l1x,gy-2,3);
+  ledge(l2x,gy-4,4);
+  ledge(l3x,gy-3,3);
+  ledge(Math.min(w-5,Math.floor(w*0.8)),gy-5,3);
+  var occP={};
+  function padd(type,x,y,extra){if(x<0||y<0||x>=w||y>=h)return;var k=x+","+y;if(occP[k])return;occP[k]=1;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var kk in extra)o[kk]=extra[k];p.objects.push(o)}
+  padd("sign",2,gy-1,{text:"🕹 Platform starter level — run with ← → (or A/D), jump with Space / ↑ / W. Hold jump for a higher leap, tap it for a short hop. ↓ + jump drops through a one-way ledge. Touch treasure to collect it, mind the spikes, and reach the Goal flag!"});
+  padd("collect",l1x+1,gy-3);
+  padd("gem",l2x+1,gy-5);
+  padd("collect",l3x+1,gy-4);
+  padd("gem",blockX,gy-3);
+  for(var spx=pitX;spx<pitX+pitW;spx++)padd("spikes",spx,gy+1);
+  padd("goalflag",w-2,gy-1);
+  p.spawn={x:1,y:gy-1};
+  p.npcs.push({id:uid("n"),name:"Pip",role:"Greeter",x:4,y:gy-1,color:"#4a7a9e",wander:false,
+   move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
+   dialogue:"Welcome to your first platform level! The pale ledges are one-way — jump up through them and land on top. The flag at the far end finishes the level. Falling or spikes just pop you back to the start, no penalty.",
+   questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]});
   return normalizeProject(p);
  }
  function set(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
@@ -1927,7 +2017,8 @@ function itemNameOptions(selected,allowBlank){
    single map as Scene 1, identical in behaviour. gameKind records
    the kind of game picked in the wizard: "open" (seamless world,
    the default), "scene" (linked maps), or "platform" (recorded
-   now, side-view physics arrive in a later update). Kinds are a
+   with its own side-view physics: gravity, jumping, one-way
+   ledges, hazards and goal flags). Kinds are a
    design choice, not a lock: warps and extra scenes work in any
    kind, and big maps work in scene games too. */
 function sceneById(id){
@@ -2036,7 +2127,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
   place:String(raw.place||raw.name||"Scene").slice(0,64),
   mapW:w,mapH:h,tiles:tiles,objects:objects,npcs:npcs,
   collision:cm(raw.collision,function(v){
-   return v==="solid"||v==="pass"||v==="secret"?v:null}),
+   return v==="solid"||v==="pass"||v==="secret"||v==="oneway"||v==="hazard"?v:null}),
   elevation:cm(raw.elevation,function(v){
    var n=parseInt(v,10);return n>=1&&n<=3?n:null}),
   rotations:cm(raw.rotations,function(v){
@@ -2076,7 +2167,7 @@ function normalizeProject(p){
    var v=valid(src[k]);if(v!=null)out[cx+","+cy]=v});
   return out}
  p.collision=sanitizeCellMap(p.collision,function(v){
-  return v==="solid"||v==="pass"||v==="secret"?v:null});
+  return v==="solid"||v==="pass"||v==="secret"||v==="oneway"||v==="hazard"?v:null});
  p.elevation=sanitizeCellMap(p.elevation,function(v){
   var n=parseInt(v,10);return n>=1&&n<=3?n:null});
  p.rotations=sanitizeCellMap(p.rotations,function(v){
@@ -2362,6 +2453,7 @@ var CHECKS=[
  ["collider","Paint a secret/passable Collision spot or raise Elevation with stairs, then walk it in playtest"],
  ["roof","Paint a 🏠 Roof over a house (Floor inside), then walk in during playtest and watch the whole roof fade away"],
  ["scenes","Scenes: add a second scene (🎬 Scenes bar), link it with a 🚪 Warp, then walk through the warp in playtest — bag and quests come with you"],
+ ["platform","Platform: start a 🕹 Platform game (starter level), run & jump (Space/↑), land on a one-way ledge from above, drop through with ↓+jump, and touch the Goal flag"],
  ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
  ["completed","Complete a quest in playtest"],
@@ -2683,6 +2775,9 @@ function drawObjectShape(g,o,x,y,s,t,rot){
   case "fireplace":R(1,0,14,15,"#9d6a5a");R(4,6,8,9,"#33241c");R(6,9,4,6,"#e8763a");R(7,10,2,4,"#ffd97a");break;
   case "shelf":R(1,0,14,15,"#8a6236");R(3,2,2,5,"#b04a4a");R(5,2,2,5,"#4a7a9e");R(7,2,2,5,"#549646");R(9,2,2,5,"#e8a33d");R(2,8,12,1,"#6b4525");break;
   case "plant":R(5,10,6,5,"#b06a45");R(7,4,2,7,"#4e7d38");R(4,3,4,3,"#549646");R(9,2,4,3,"#6db35c");break;
+  case "ledge":R(0,2,16,4,"#a87c46");R(0,2,16,2,"#e8cc92");R(2,6,2,3,"#8a6236");R(12,6,2,3,"#8a6236");break;
+  case "spikes":R(0,14,16,2,"#6e6e7a");for(var spi=0;spi<4;spi++){var sx2=spi*4;g.fillStyle="#c2c2ca";g.beginPath();g.moveTo(x+sx2*s/16,y+14*s/16);g.lineTo(x+(sx2+2)*s/16,y+3*s/16);g.lineTo(x+(sx2+4)*s/16,y+14*s/16);g.closePath();g.fill();g.fillStyle="#8d8d94";g.beginPath();g.moveTo(x+(sx2+2)*s/16,y+3*s/16);g.lineTo(x+(sx2+4)*s/16,y+14*s/16);g.lineTo(x+(sx2+2)*s/16,y+14*s/16);g.closePath();g.fill()}break;
+  case "goalflag":R(7,1,2,15,"#6b4525");R(9,1,6,5,"#e84545");R(9,1,6,2,"#f2762e");R(6,0,4,2,"#ffd97a");break;
  }
 }
 /* ---------- editor viewport: zoom, pan, minimap ----------
@@ -2850,11 +2945,22 @@ function drawEditor(){
     Roof tool active, painted cells get an amber outline too. */
  if(roofView!=="hidden"||tool==="roof"){
   var roofAlpha=roofView==="solid"?1:roofView==="hidden"?0.22:0.55;
+  var edRoofComps=roofComponents();
   edCtx.save();edCtx.globalAlpha=roofAlpha;
   for(var ry2=ty0;ry2<=ty1;ry2++)for(var rx2=tx0;rx2<=tx1;rx2++){
    var rt=roofAt(rx2,ry2);if(rt==null)continue;
-   drawTileShape(edCtx,rt,(rx2-camX)*cell,(ry2-camY)*cell,cell+0.5,
-    rotationAt(rx2,ry2),roofMaskFor(rx2,ry2,rt));
+   var ex2=(rx2-camX)*cell,ey2=(ry2-camY)*cell;
+   if(roofSouthEave(rx2,ry2,edRoofComps)){
+    /* same eave strip as play: the south wall + door show through */
+    edCtx.save();edCtx.beginPath();
+    edCtx.rect(ex2,ey2,cell,Math.max(3,Math.round(cell*0.36)));edCtx.clip();
+    drawTileShape(edCtx,rt,ex2,ey2,cell+0.5,
+     rotationAt(rx2,ry2),roofMaskFor(rx2,ry2,rt));
+    edCtx.restore();
+   }else{
+    drawTileShape(edCtx,rt,ex2,ey2,cell+0.5,
+     rotationAt(rx2,ry2),roofMaskFor(rx2,ry2,rt));
+   }
   }
   edCtx.restore();
   if(tool==="roof"){
@@ -2938,8 +3044,8 @@ function drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1){
   }
   var ov=collisionAt(x,y);
   if(ov){
-   var col=ov==="solid"?"232,69,69":ov==="pass"?"46,138,122":"122,90,160";
-   var sym=ov==="solid"?"✕":ov==="pass"?"✓":"★";
+   var col=ov==="solid"?"232,69,69":ov==="pass"?"46,138,122":ov==="oneway"?"74,144,194":ov==="hazard"?"255,110,40":"122,90,160";
+   var sym=ov==="solid"?"✕":ov==="pass"?"✓":ov==="oneway"?"═":ov==="hazard"?"▲":"★";
    if(full){
     edCtx.fillStyle="rgba("+col+",0.38)";edCtx.fillRect(px,py,cell,cell);
     edCtx.strokeStyle="rgba("+col+",0.95)";edCtx.lineWidth=2;
@@ -3205,6 +3311,8 @@ document.querySelectorAll("#collisionModes .tool").forEach(function(b){
   toast(collisionMode==="solid"?"Painting Solid ✕ — nothing can walk there":
    collisionMode==="pass"?"Painting Passable ✓ — removes the collider there (a gap in a wall)":
    collisionMode==="secret"?"Painting Secret ★ — walk through, and it draws over the hero (hidden passage)":
+   collisionMode==="oneway"?"Painting One-way ═ — a Platform ledge: jump up through it, land on top (top-down games ignore it)":
+   collisionMode==="hazard"?"Painting Hazard ▲ — Platform spikes: touching pops the hero back to the start, no penalty":
    "Erasing collision overrides — spots return to their default collider")}});
 document.querySelectorAll("#elevationModes .tool").forEach(function(b){
  b.onclick=function(){elevLevel=parseInt(b.getAttribute("data-elev"),10)||0;
@@ -3483,7 +3591,7 @@ edCanvas.addEventListener("pointermove",function(ev){
   (rotInfo?" · ↻ rotated "+(rotInfo*90)+"°":"")+
   (lvlInfo?" · level "+lvlInfo:"")+
   (isConnectorCell(c.x,c.y)?" · climbs between levels":"")+
-  (ovInfo?" · collision: "+(ovInfo==="secret"?"secret ★":ovInfo==="pass"?"passable ✓":"solid ✕"):"");
+  (ovInfo?" · collision: "+(ovInfo==="secret"?"secret ★":ovInfo==="pass"?"passable ✓":ovInfo==="oneway"?"one-way ═":ovInfo==="hazard"?"hazard ▲":"solid ✕"):"");
  $("cellInfo").innerHTML=npcMapMode?
   (npcMapMode.kind==="area"?"Drag a rectangle — they must stay inside it":"Click tiles in order to lay the path")+" · tile <b>"+c.x+", "+c.y+"</b>":
   c.outside?"Outside the world — grow it in Project → World size":
@@ -3558,7 +3666,8 @@ function showInspector(x,y){
    " · collider by default: <b>"+colliderLabel(tileCollider(t))+"</b>"+
    (ov?" · Collision paint override here: <b>"+
      (ov==="secret"?"Secret ★ (walk through, drawn over hero)":
-      ov==="pass"?"Passable ✓":"Solid ✕")+"</b>":"")+
+      ov==="pass"?"Passable ✓":ov==="oneway"?"One-way ═ (Platform ledge)":
+      ov==="hazard"?"Hazard ▲ (Platform spikes)":"Solid ✕")+"</b>":"")+
    (lvl?" · elevation level <b>"+lvl+"</b>":"")+
    (roofAt(x,y)!=null?" · 🏠 roof overhead: <b>"+esc(tileDisplayName(roofAt(x,y)))+"</b> (remove it with the 🏠 Roof tool's Erase, or the Erase tool)":"")+
    (isConnectorCell(x,y)?" · stairs/ramp: connects neighbouring levels":"")+
@@ -4568,7 +4677,7 @@ $("setGameKind").addEventListener("change",function(){
  project.worldStyle=this.value==="scene"?"scenes":"open";
  renderSceneBar();autosave();
  toast(this.value==="scene"?"Scene-based game — add scenes above the map and link them with 🚪 Warps":
-  this.value==="platform"?"Platform recorded — side-view physics arrive in the next update; the editor works the same until then":
+  this.value==="platform"?"🕹 Platform game — Playtest now runs side-view: gravity, jumping, one-way ledges, hazards and goal flags (your world is untouched)":
   "Open world — one seamless map (scenes and warps still work here too)")});
 $("setStartScene").addEventListener("change",function(){
  project.startSceneId=this.value;renderSceneBar();autosave();
@@ -4719,7 +4828,8 @@ function renderSceneBar(){
   return '<option value="'+esc(sc.id)+'"'+(sc.id===project.activeSceneId?" selected":"")+">"+
    esc(sc.name)+" · "+sc.mapW+"×"+sc.mapH+(sc.id===project.startSceneId?" ★ start":"")+"</option>"}).join("");
  sel.value=project.activeSceneId;
- var kindLabel=project.gameKind==="scene"?"Scene-based game":project.gameKind==="platform"?"Platform (coming next)":"Open world";
+ var kindLabel=project.gameKind==="scene"?"Scene-based game":project.gameKind==="platform"?"🕹 Platform game":"Open world";
+ var pb=$("platformBar");if(pb)pb.classList.toggle("hidden",project.gameKind!=="platform");
  var info=$("sceneInfo");
  if(info)info.textContent=kindLabel+" · "+(project.scenes||[]).length+" scene"+((project.scenes||[]).length===1?"":"s")+
   " · start: "+sceneDisplayName(project.startSceneId)+
@@ -5045,6 +5155,7 @@ function updateNewSizeHint(){
   if(cart==="gbc"&&mapKB>256)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 512 KB GBC budget"+(mapKB>512?" — over budget before sprites or dialogue. Pick a smaller size or PC/web mode.":".");
   if(cart==="gba"&&mapKB>4096)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 8,192 KB GBA budget.";
   if($("newTemplate").value==="blank")msg+=" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
+  if($("newTemplate").value==="platform")msg+=" Starts as the <b>🕹 Platform starter level</b> — solid ground, one-way ledges, touch treasure, a spike pit and a Goal flag, playable instantly in Platform games.";
   if(gen)msg+=" Grown from seed <b>“"+esc(($("newSeed").value||"").trim()||"tilehearth")+"”</b> — the same seed at the same size always grows the same world.";
  }
  $("newSizeHint").innerHTML=msg;
@@ -5063,7 +5174,7 @@ $("newSeed").addEventListener("input",updateNewSizeHint);
    on the view step). */
 var wizStep=1,wizKind="open";
 var WIZ_TITLES=["What kind of game is it?","What is your game? — combat, size & screen","Your starting canvas","Name it — then into the Studio"];
-function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view (coming next)":"🌍 Open — seamless open world"}
+function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view platformer":"🌍 Open — seamless open world"}
 function updateWizSummary(){
  var wh=wizardSize();
  var cmb=$("newCombat")?$("newCombat").value:"off";
@@ -5071,7 +5182,7 @@ function updateWizSummary(){
   esc(($("newCombat").selectedOptions&&$("newCombat").selectedOptions[0])?$("newCombat").selectedOptions[0].textContent.split(" —")[0]:cmb)+
   "</b> · Map: <b>"+wh[0]+"×"+wh[1]+"</b> · View: <b>"+esc($("newView").value.toUpperCase())+
   "</b> · Starts: <b>"+esc(($("newTemplate").selectedOptions&&$("newTemplate").selectedOptions[0])?$("newTemplate").selectedOptions[0].textContent.split(" —")[0]:"Blank")+"</b>"+
-  (wizKind==="platform"?'<br><b>Platform note:</b> your choice is saved on the project (gameKind: platform) and the editor works the same — side-view physics arrive in the next update, so for now it builds and playtests top-down.':"")+
+  (wizKind==="platform"?'<br><b>Platform note:</b> side-view physics — gravity, variable-height jumps, one-way ledges, hazards (back to start, no penalty) and a goal flag. Grass tiles are the sky backdrop; the starter level template is playable the moment it opens.':"")+
   (wizKind==="scene"?'<br><b>Scene tip:</b> your first scene is below — add more with <b>+ Add scene</b> above the map and link them with the 🚪 Warp tool.':"");
 }
 function showWizStep(n){
@@ -5091,6 +5202,10 @@ document.querySelectorAll(".kindcard").forEach(function(c){
   document.querySelectorAll(".kindcard").forEach(function(q){
    q.classList.toggle("active",q===c)});
   $("wizPlatformNote").classList.toggle("hidden",wizKind!=="platform");
+  /* 🕹 Platform pairs with its starter level: preselect it so the
+     game is playable instantly (still changeable on step 3) */
+  if(wizKind==="platform"&&$("newTemplate").value==="blank"){$("newTemplate").value="platform";updateNewSizeHint()}
+  else if(wizKind!=="platform"&&$("newTemplate").value==="platform"){$("newTemplate").value="blank";updateNewSizeHint()}
  }});
 $("btnWizNext").onclick=function(){showWizStep(wizStep+1)};
 $("btnWizBack").onclick=function(){showWizStep(wizStep-1)};
@@ -5105,12 +5220,16 @@ $("btnCreate").onclick=function(){
  var wh=wizardSize();
  if(wh[0]<4||wh[1]<4||wh[0]>MAX_MAP||wh[1]>MAX_MAP||wh[0]*wh[1]>MAX_TILES){
   updateNewSizeHint();toast("Pick a size between 4×4 and 1024×1024 ("+fmtNum(MAX_TILES)+" tiles max)");return}
- if($("newTemplate").value==="generated"){
+ if($("newTemplate").value==="generated"&&wizKind!=="platform"){
   project=generateWorldProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
    wh[0],wh[1],$("newView").value,$("newCart").value,($("newSeed").value||"").trim()||"tilehearth");
  }else{
+  /* a Platform kind with a blank/generated pick still starts from
+     the platform starter level — a top-down blank is no use to it */
+  var tmpl=$("newTemplate").value;
+  if(wizKind==="platform"&&(tmpl==="blank"||tmpl==="generated"))tmpl="platform";
   project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
-   $("newTemplate").value,wh[0],wh[1],$("newView").value,$("newCart").value);
+   tmpl,wh[0],wh[1],$("newView").value,$("newCart").value);
  }
  project.gameKind=wizKind;
  project.worldStyle=wizKind==="scene"?"scenes":"open";
@@ -5124,9 +5243,10 @@ $("btnCreate").onclick=function(){
  closeNew();autosave();markTest("created");setMode("editor");
  toast("Welcome to "+project.name+" ("+project.mapW+"×"+project.mapH+") — "+
   (wizKind==="scene"?"a scene-based game: add scenes above the map, link them with 🚪 Warps — ":
-   wizKind==="platform"?"a Platform project (physics arrive next update; editor works the same) — ":"")+
-  ($("newTemplate").value==="blank"?"a blank canvas, ready to paint":
-   $("newTemplate").value==="generated"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
+   wizKind==="platform"?"a 🕹 Platform game: side view, gravity and jumping — ":"")+
+  ($("newTemplate").value==="blank"&&wizKind!=="platform"?"a blank canvas, ready to paint":
+   $("newTemplate").value==="generated"&&wizKind!=="platform"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
+   wizKind==="platform"?"the starter level is ready — press Playtest and run right, Space to jump, reach the flag":
    "paint, place, add people")+", then Playtest");
 };
 $("btnCancelNew").onclick=closeNew;
@@ -5264,6 +5384,14 @@ function startPlay(){
   (project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
  }
  play.sceneId=project.activeSceneId;play.warpArmed=true;play.warpBusy=false;
+ /* 🕹 platform physics state (unused by top-down kinds) */
+ play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
+ play.dropT=0;play.hazardCd=0;play._jumpHeld=false;play._jumpCutDone=true;play._groundIsOneway=false;
+ if(isPlatform())play.npcs.forEach(function(npc){platSettleNpc(npc)});
+ var kl=$("keysLine");
+ if(kl)kl.innerHTML=isPlatform()?
+  "<b>← → / A D</b> run · <b>Shift</b> run faster · <b>Space / ↑ / W</b> jump — hold for higher, tap for a short hop · <b>↓ + jump</b> drop through one-way ledges · <b>Z / E</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use item · <b>I</b> bag · <b>Q</b> journal · gamepad: stick/D-pad run, <b>A</b> jump, <b>B</b> talk":
+  "<b>Arrows/WASD</b> walk · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use selected item · <b>I</b> bag · <b>Q</b> quest journal · <b>T</b> +1 hour · gamepad works too";
  play.party=buildPartyInstances();
  play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
  play._lastTile=project.spawn.x+","+project.spawn.y;
@@ -5294,7 +5422,9 @@ $("btnRestartPlay").onclick=function(){startPlay();toast("Playtest restarted fro
    wake up, its chests keep whatever the session stored in them
    (play.storage is keyed by thing id, shared across scenes). */
 function buildPlayNpcs(){
- return project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,level:levelAt(n.x,n.y),dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}});
+ var list=project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,level:levelAt(n.x,n.y),dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}});
+ if(isPlatform()&&play)list.forEach(function(npc){platSettleNpc(npc)});
+ return list;
 }
 function initPlayStorage(){
  project.objects.forEach(function(o){
@@ -5312,6 +5442,7 @@ function loadPlayScene(sceneId,tx,ty,facing){
  initPlayStorage();
  play.x=(tx+0.5)*TILE;play.y=(ty+0.85)*TILE;
  play.level=levelAt(tx,ty);
+ play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;play.dropT=0;play.hazardCd=0.6;
  if(facing)play.dir=facing;
  play._lastTile=tx+","+ty;
  play.roofAlpha={};play.roofInside=null;play.encCooldown=2;
@@ -5713,7 +5844,7 @@ var lastPrompt="";
 function updatePrompt(){if(!play)return;
  var t=(!play.dlg&&!play.sleeping&&!play.ui)?currentTarget():null,label=t?t.label:"";
  if(label===lastPrompt)return;lastPrompt=label;
- if(label){$("prompt").innerHTML="<span class='key'>A</span>"+esc(label);$("prompt").style.display="block"}
+ if(label){$("prompt").innerHTML="<span class='key'>"+(isPlatform()?"Z":"A")+"</span>"+esc(label);$("prompt").style.display="block"}
  else $("prompt").style.display="none"}
 function pressAction(){if(!play||play.sleeping||play.ui||play.battle)return;
  if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
@@ -5779,6 +5910,195 @@ function updateActorLevel(actor,isHero){
    x:play.x+(Math.random()-0.5)*12,y:play.y-1,
    vx:(Math.random()-0.5)*26,vy:-Math.random()*16,
    life:0.45,col:"#d9c9a6"});
+ }
+}
+/* ================================================================
+   🕹 PLATFORM MODE — side-view physics for gameKind "platform"
+   projects only. Top-down kinds never touch this code. Gravity
+   pulls the hero down; ground is the SAME collider data the
+   top-down engine uses (solid tiles/things + Collision paint).
+   Collision paint gains two platform values: "oneway" (solid only
+   from above — jump up through it, land on it, ↓+jump drops
+   through) and "hazard" (touch = back to the start tile). Spikes
+   things are hazards you can see; Goal flag things finish the
+   level. Falling out of the bottom of the world also returns the
+   hero to the scene's start tile. There is NO penalty for any of
+   this — no coins lost, no hearts — you just pop back to the
+   start and try again. People don't wander in platform mode: they
+   stand at their tile, settled onto the ground beneath them.
+   ================================================================ */
+var PLAT_HW=6,PLAT_H=15,PLAT_GRAV=640,PLAT_JUMP=252,PLAT_MAXFALL=270;
+function platCellKind(tx,ty){
+ if(tx<0||tx>=project.mapW)return "solid";
+ if(ty<0||ty>=project.mapH)return null;
+ var ov=collisionAt(tx,ty);
+ if(ov==="solid")return "solid";
+ if(ov==="pass"||ov==="secret")return null;
+ if(ov==="oneway")return "oneway";
+ if(ov==="hazard")return "hazard";
+ var o=objAtCell(tx,ty);
+ if(o&&play&&play.taken[o.id])o=null;
+ if(o){
+  if(isGoalObj(o))return "goal";
+  if(isHazardObj(o))return "hazard";
+ }
+ if(tileCollider(tileAt(tx,ty))==="solid")return "solid";
+ if(tileCollider(tileAt(tx,ty))==="oneway")return "oneway";
+ if(o){
+  var oc=objCollider(o);
+  if(oc==="solid")return "solid";
+  if(oc==="oneway")return "oneway";
+ }
+ return null;
+}
+function platBoxTiles(x,y){
+ return{x0:Math.floor((x-PLAT_HW)/TILE),x1:Math.floor((x+PLAT_HW-0.01)/TILE),
+  y0:Math.floor((y-PLAT_H)/TILE),y1:Math.floor((y-0.01)/TILE)};
+}
+function platRespawn(reason){
+ if(!play||play.warpBusy)return;
+ var sx=project.spawn.x,sy=project.spawn.y;
+ play.x=(sx+0.5)*TILE;play.y=(sy+0.85)*TILE;
+ play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
+ play.hazardCd=1.1;play._lastTile=sx+","+sy;
+ snapCam();sfx("advance");
+ for(var i=0;i<7;i++)play.particles.push({x:play.x+(Math.random()-0.5)*12,y:play.y-2,
+  vx:(Math.random()-0.5)*26,vy:-Math.random()*18,life:0.45,col:"#d9c9a6"});
+ toast(reason==="hazard"?"Ouch — spikes! Back to the start (no penalty)":
+  reason==="goal"?"🏁 Level complete! Back to the start — run it again, or head back to the editor":
+  "You fell out of the world — back to the start (no penalty)");
+ if(reason==="goal"){markTest("platform");sfx("quest")}
+}
+function platSettleNpc(npc){
+ /* drop a person straight down until their feet rest on solid or
+    one-way ground; if the column is bottomless they stay put */
+ var tx=Math.floor(npc.x/TILE);
+ for(var ty=Math.floor((npc.y-1)/TILE);ty<project.mapH;ty++){
+  var k=platCellKind(tx,ty);
+  if(k==="solid"||k==="oneway"){npc.y=ty*TILE;return} /* feet rest exactly on the ground top */
+ }
+}
+function platAutoGather(o){
+ var d=o.type==="custom"?{}:objDef(o.type);
+ if(!o.yieldItem||play.taken[o.id])return false;
+ if(d.repeat==="daily"){
+  if(play.appleDay[o.id]===play.day)return false;
+ }
+ var amt=o.amount||1;
+ var added=slotsAdd(play.bag,o.yieldItem,amt);
+ if(!added){if(!play._bagFullToast||absHour()-play._bagFullToast>0.05){play._bagFullToast=absHour();toast("Your bag is full!")}return false}
+ if(d.repeat==="daily")play.appleDay[o.id]=play.day;else play.taken[o.id]=1;
+ sparkle(o.x*TILE+8,o.y*TILE+6,"#f6d96a");sfx("harvest");updateTracker();markTest("gathered");
+ toast("Collected "+o.yieldItem+" ×"+added+" (have "+invCount(o.yieldItem)+")");
+ return true;
+}
+function platTouchChecks(){
+ if(!play||play.hazardCd>0||play.dlg||play.ui||play.battle||play.sleeping||play.warpBusy)return;
+ var b=platBoxTiles(play.x,play.y);
+ for(var ty=b.y0;ty<=b.y1;ty++)for(var tx=b.x0;tx<=b.x1;tx++){
+  var k=platCellKind(tx,ty);
+  if(k==="hazard"){platRespawn("hazard");return}
+  if(k==="goal"){
+   var gw=warpAt(play.sceneId,tx,ty);
+   if(gw){triggerWarp(gw);return}
+   platRespawn("goal");return;
+  }
+ }
+ /* treasure is touch-to-collect in platform mode */
+ var seen={};
+ for(var ty2=b.y0;ty2<=b.y1;ty2++)for(var tx2=b.x0;tx2<=b.x1;tx2++){
+  var o=objAtCell(tx2,ty2);
+  if(o&&!seen[o.id]){seen[o.id]=1;platAutoGather(o)}
+ }
+}
+var jumpSpaceHeld=false,touchJumpHeld=false;
+function platJumpHeld(pad){
+ return !!(keys.up||touchKeys.up||jumpSpaceHeld||touchJumpHeld||(pad&&pad.jump));
+}
+function updatePlatform(dt,pad){
+ /* gravity always applies (even mid-chat, so nobody floats) */
+ var frozen=play.dlg||play.ui||play.battle||play.sleeping;
+ var mx=frozen?0:(((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+(pad?pad.x:0));
+ mx=Math.max(-1,Math.min(1,mx));
+ var run=(keys.run||(pad&&pad.run));
+ var maxSpeed=run?132:96;
+ var accel=play.onGround?900:620;
+ var targetV=mx*maxSpeed;
+ if(play.vx<targetV)play.vx=Math.min(targetV,play.vx+accel*dt);
+ else if(play.vx>targetV)play.vx=Math.max(targetV,play.vx-accel*dt);
+ if(mx){play.dir=mx<0?"left":"right";play.moving=true;play.walkT+=dt*Math.abs(play.vx)/70}
+ else play.moving=Math.abs(play.vx)>8;
+ /* timers */
+ if(play.onGround)play.coyote=0.09;else play.coyote=Math.max(0,play.coyote-dt);
+ play.jumpBuffer=Math.max(0,(play.jumpBuffer||0)-dt);
+ play.hazardCd=Math.max(0,(play.hazardCd||0)-dt);
+ var wantJump=platJumpHeld(pad);
+ if(frozen)wantJump=false;
+ /* drop through one-way ledges: ↓ held while jump is pressed */
+ var dropThrough=wantJump&&((keys.down||touchKeys.down)||(pad&&pad.y>0));
+ if(wantJump&&!play._jumpHeld)play.jumpBuffer=0.12;
+ play._jumpHeld=wantJump;
+ if(play.jumpBuffer>0&&(play.onGround||play.coyote>0)){
+  if(dropThrough&&play.onGround&&play._groundIsOneway){
+   play.dropT=0.18;play.onGround=false;play.jumpBuffer=0;play.coyote=0;
+  }else if(!dropThrough){
+   play.vy=-PLAT_JUMP;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
+   play._jumpCutDone=false;sfx("advance");
+  }
+ }
+ /* variable jump height: releasing jump early cuts the rise */
+ if(!wantJump&&play.vy<0&&!play._jumpCutDone){play.vy*=0.45;play._jumpCutDone=true}
+ play.dropT=Math.max(0,(play.dropT||0)-dt);
+ /* ---- move X, resolve against solid tiles/things only ---- */
+ if(play.vx){
+  var nx=play.x+play.vx*dt;
+  var bx=platBoxTiles(nx,play.y),hit=false;
+  for(var ty=bx.y0;ty<=bx.y1&&!hit;ty++)for(var tx=bx.x0;tx<=bx.x1;tx++)
+   if(platCellKind(tx,ty)==="solid"){hit=true;break}
+  if(hit){
+   if(play.vx>0)nx=Math.floor((nx+PLAT_HW)/TILE)*TILE-PLAT_HW-0.01;
+   else nx=(Math.floor((nx-PLAT_HW)/TILE)+1)*TILE+PLAT_HW+0.01;
+   play.vx=0;
+  }
+  play.x=nx;
+ }
+ /* ---- move Y: gravity, landing, head bumps, one-way rules.
+    Landing only ever checks the tile rows the FEET cross this
+    frame, so falling alongside a tall wall never snaps the hero
+    on top of it; head bumps only check the row the head enters. */
+ play.vy=Math.min(PLAT_MAXFALL,play.vy+PLAT_GRAV*dt);
+ var prevFeet=play.y,ny=play.y+play.vy*dt,landed=false,landOneway=false;
+ var cols=platBoxTiles(play.x,play.y);
+ if(play.vy>=0){
+  var fromRow=Math.floor(prevFeet/TILE),toRow=Math.floor((ny-0.01)/TILE),landTop=null,landOw=false;
+  for(var r=Math.max(0,fromRow);r<=toRow;r++){
+   var top=r*TILE;if(ny<top)continue;
+   for(var cx2=cols.x0;cx2<=cols.x1;cx2++){
+    var k2=platCellKind(cx2,r);
+    if(k2==="solid"){landTop=top;landOw=false;break}
+    if(k2==="oneway"&&play.dropT<=0&&prevFeet<=top+0.6){landTop=top;landOw=true;break}
+   }
+   if(landTop!=null)break;
+  }
+  if(landTop!=null){play.y=landTop;play.vy=0;landed=true;landOneway=landOw}
+  else play.y=ny;
+ }else{
+  var headRow=Math.floor((ny-PLAT_H)/TILE),bonk=false;
+  for(var cx3=cols.x0;cx3<=cols.x1;cx3++)
+   if(platCellKind(cx3,headRow)==="solid")bonk=true;
+  if(bonk){play.y=(headRow+1)*TILE+PLAT_H;play.vy=0}
+  else play.y=ny;
+ }
+ play.onGround=landed;play._groundIsOneway=landOneway;
+ play.level=levelAt(Math.floor(play.x/TILE),Math.floor((play.y-1)/TILE));
+ /* world edges + falling out */
+ if(play.x<PLAT_HW)play.x=PLAT_HW;
+ if(play.x>project.mapW*TILE-PLAT_HW)play.x=project.mapW*TILE-PLAT_HW;
+ if(play.y>(project.mapH+2)*TILE){platRespawn("fall");return}
+ if(!frozen){
+  checkEncounterStep();
+  checkWarpStep();
+  platTouchChecks();
  }
 }
 /* People move three ways: stay put, wander (around home, or fenced
@@ -5885,14 +6205,21 @@ function pollGamepad(){
  var ax=gp.axes[0]||0,ay=gp.axes[1]||0;
  if(!x&&!y&&Math.sqrt(ax*ax+ay*ay)>0.4){var s=Math.round(Math.atan2(ay,ax)/(Math.PI/4));
   x=Math.round(Math.cos(s*Math.PI/4));y=Math.round(Math.sin(s*Math.PI/4))}
- if(edge("a",0))pressAction();
+ var aHeld=btn(0);
+ if(isPlatform()){
+  if(edge("a",0)&&play)play.jumpBuffer=0.12; /* A jumps in platform mode */
+  if(edge("b",1))pressAction(); /* B talks / interacts */
+ }else{
+  if(edge("a",0))pressAction();
+  edge("b",1);
+ }
  if(edge("lb",4)){play.hotSel=(play.hotSel+Math.min(9,play.bag.length)-1)%Math.min(9,play.bag.length);renderHotbar()}
  if(edge("rb",5)){play.hotSel=(play.hotSel+1)%Math.min(9,play.bag.length);renderHotbar()}
  if(edge("y",3))useHotbar();
  if(edge("start",9))toggleBag();
  if(edge("back",8))toggleJournal();
- edge("b",1);edge("dup",12);edge("ddown",13);edge("dleft",14);edge("dright",15);
- return{x:x,y:y,run:btn(2)};
+ edge("dup",12);edge("ddown",13);edge("dleft",14);edge("dright",15);
+ return{x:x,y:y,run:btn(2),jump:aHeld||btn(12)};
 }
 function updatePlay(dt,t){
  if(play.battle){pollGamepad();return}
@@ -5903,20 +6230,25 @@ function updatePlay(dt,t){
   if(minute!==play.lastMinute){play.lastMinute=minute;updateTracker();checkQuestPopups()}}
  if(play.dlg&&!lineFull()){play.dlg.chars+=dt*46;renderDlg()}
  var pad=pollGamepad();
- var mx=((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+pad.x;
- var my=((keys.down||touchKeys.down)?1:0)-((keys.up||touchKeys.up)?1:0)+pad.y;
- mx=Math.max(-1,Math.min(1,mx));my=Math.max(-1,Math.min(1,my));
+ var plat=isPlatform();
  play.moving=false;
- if(!play.dlg&&!play.sleeping&&(mx||my)){
-  play.dir=dirFromVector(mx,my);
-  var speed=(keys.run||pad.run)?112:74,len=Math.sqrt(mx*mx+my*my);
-  var vx=mx/len*speed*dt,vy=my/len*speed*dt;
-  if(!collides(play.x+vx,play.y))play.x+=vx;
-  if(!collides(play.x,play.y+vy))play.y+=vy;
-  updateActorLevel(play,true);
-  play.moving=true;play.walkT+=dt*(speed/74);
-  checkEncounterStep();
-  checkWarpStep();
+ if(plat){
+  updatePlatform(dt,pad);
+ }else{
+  var mx=((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+pad.x;
+  var my=((keys.down||touchKeys.down)?1:0)-((keys.up||touchKeys.up)?1:0)+pad.y;
+  mx=Math.max(-1,Math.min(1,mx));my=Math.max(-1,Math.min(1,my));
+  if(!play.dlg&&!play.sleeping&&(mx||my)){
+   play.dir=dirFromVector(mx,my);
+   var speed=(keys.run||pad.run)?112:74,len=Math.sqrt(mx*mx+my*my);
+   var vx=mx/len*speed*dt,vy=my/len*speed*dt;
+   if(!collides(play.x+vx,play.y))play.x+=vx;
+   if(!collides(play.x,play.y+vy))play.y+=vy;
+   updateActorLevel(play,true);
+   play.moving=true;play.walkT+=dt*(speed/74);
+   checkEncounterStep();
+   checkWarpStep();
+  }
  }
  if(!play.dlg&&!play.sleeping)checkTrainerSight(dt);
  /* roof fade: the connected patch the hero is inside eases away to
@@ -5935,6 +6267,7 @@ function updatePlay(dt,t){
     everyone pauses while a conversation is open */
  play.npcs.forEach(function(npc){
   npc.moving=false;if(play.dlg)return;
+  if(plat)return; /* 🕹 platform people stand on their ground — no wandering off cliffs */
   updateNpcMovement(npc,dt,t);
  });
  var wantX=clampCam(play.x-canvas.width/2,project.mapW*TILE-canvas.width);
@@ -6003,6 +6336,15 @@ function drawPlayTile(tx,ty,camX,camY,t){
  var lvl=levelAt(tx,ty),dy=-elevOffset(lvl);
  var px=tx*TILE-camX,py=ty*TILE-camY+dy;
  var ptile=tileAt(tx,ty);
+ if(isPlatform()&&ptile===0){
+  /* 🕹 in Platform mode, plain Grass is the sky backdrop — the
+     level's real ground is solid Stone/Soil/Wall with colliders */
+  var skyMix=Math.max(0,Math.min(1,ty/Math.max(1,project.mapH)));
+  ctx.fillStyle=skyMix<0.5?"#9fd3ee":"#bfe3f5";ctx.fillRect(px,py,TILE,TILE);
+  if(hash(tx*3+11,Math.floor(ty/2))>0.93){ctx.fillStyle="rgba(255,255,255,0.75)";
+   ctx.fillRect(px+2,py+6,10,3);ctx.fillRect(px+5,py+4,5,2)}
+  return;
+ }
  drawTileShape(ctx,ptile,px,py,TILE,rotationAt(tx,ty),autoMaskFor(tx,ty,ptile));
  if(tileAt(tx,ty)===8&&Math.floor(t*1.6)%2){
   ctx.fillStyle="#7ab8dd";ctx.fillRect(px+8,py+6,5,1)}
@@ -6026,11 +6368,28 @@ function drawPlayTile(tx,ty,camX,camY,t){
 function drawPlay(t){
  animT=t;
  var vw=canvas.width,vh=canvas.height,camX=Math.round(play.camX),camY=Math.round(play.camY);
- ctx.fillStyle="#79b657";ctx.fillRect(0,0,vw,vh);
+ ctx.fillStyle=isPlatform()?"#9fd3ee":"#79b657";ctx.fillRect(0,0,vw,vh);
  var tx0=Math.max(0,Math.floor(camX/TILE)),ty0=Math.max(0,Math.floor(camY/TILE));
  var tx1=Math.min(project.mapW-1,Math.ceil((camX+vw)/TILE)),ty1=Math.min(project.mapH-1,Math.ceil((camY+vh)/TILE));
  for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++)
   drawPlayTile(tx,ty,camX,camY,t);
+ if(isPlatform()){
+  /* painted one-way ledges and hazard cells get a clear read in
+     play: a pale plank top for one-way, steel spikes for hazard */
+  for(var py2=ty0;py2<=ty1;py2++)for(var px2=tx0;px2<=tx1;px2++){
+   var pk=platCellKind(px2,py2);if(pk!=="oneway"&&pk!=="hazard")continue;
+   var ox=px2*TILE-camX,oy=py2*TILE-camY;
+   if(pk==="oneway"&&collisionAt(px2,py2)==="oneway"){
+    ctx.fillStyle="#e8cc92";ctx.fillRect(ox,oy,TILE,3);
+    ctx.fillStyle="#8a6236";ctx.fillRect(ox,oy+3,TILE,1);
+   }else if(pk==="hazard"&&collisionAt(px2,py2)==="hazard"){
+    ctx.fillStyle="#c2c2ca";
+    for(var spi2=0;spi2<4;spi2++){var sx3=ox+spi2*4;
+     ctx.beginPath();ctx.moveTo(sx3,oy+15);ctx.lineTo(sx3+2,oy+4);ctx.lineTo(sx3+4,oy+15);ctx.closePath();ctx.fill()}
+    ctx.fillStyle="#6e6e7a";ctx.fillRect(ox,oy+14,TILE,2);
+   }
+  }
+ }
  var heroRow=Math.floor((play.y-1)/TILE),heroLvl=play.level||0;
  function behindHigherGround(tx,ty){
   var lvl=levelAt(tx,ty);if(!lvl)return false;
@@ -6101,10 +6460,23 @@ function drawPlay(t){
    var cid6=rcomps2.byKey[cellKey(rx6,ry6)];
    var alpha6=play.roofAlpha[cid6]==null?1:play.roofAlpha[cid6];
    if(alpha6<=0.01)continue;
+   var px6=rx6*TILE-camX,py6=ry6*TILE-camY-elevOffset(levelAt(rx6,ry6));
    ctx.save();ctx.globalAlpha=alpha6;
-   drawTileShape(ctx,rt6,rx6*TILE-camX,ry6*TILE-camY-elevOffset(levelAt(rx6,ry6)),TILE,
-    rotationAt(rx6,ry6),roofMaskFor(rx6,ry6,rt6));
-   ctx.restore();
+   if(roofSouthEave(rx6,ry6,rcomps2)){
+    /* eave strip only: clip the roof tile to the top of the cell
+       so the south wall and door below it stay visible */
+    ctx.beginPath();ctx.rect(px6,py6,TILE,6);ctx.clip();
+    drawTileShape(ctx,rt6,px6,py6,TILE,
+     rotationAt(rx6,ry6),roofMaskFor(rx6,ry6,rt6));
+    ctx.restore();
+    ctx.save();ctx.globalAlpha=alpha6;
+    ctx.fillStyle="#7a2e22";ctx.fillRect(px6,py6+5,TILE,1); /* eave trim shadow line */
+    ctx.restore();
+   }else{
+    drawTileShape(ctx,rt6,px6,py6,TILE,
+     rotationAt(rx6,ry6),roofMaskFor(rx6,ry6,rt6));
+    ctx.restore();
+   }
   }
  }
  play.particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life*1.8);
@@ -6356,6 +6728,7 @@ function checkTrainerSight(dt){
   if(!n.trainer||!n.trainer.enabled||!n.trainer.sight||!n.trainer.team.length)continue;
   if(play.trainersDone[n.id])continue;
   var dx=Math.round((pn.x-play.x)/TILE),dy=Math.round((pn.y-play.y)/TILE);
+  if(isPlatform()&&dy!==0)continue; /* 🕹 platform trainers only spot you on their own level, horizontally */
   if((dx===0||dy===0)&&Math.abs(dx)+Math.abs(dy)<=n.trainer.sight&&Math.abs(dx)+Math.abs(dy)>0){
    play.trainerCd=4;talkNpc(pn);return;
   }
@@ -6909,6 +7282,8 @@ document.addEventListener("keydown",function(ev){
   if(play.dlg&&(ev.code==="ArrowLeft"||ev.code==="KeyA"))moveChoice(-1);
   if(play.dlg&&(ev.code==="ArrowRight"||ev.code==="KeyD"))moveChoice(1);
   ev.preventDefault();return}
+ if(ev.code==="Space"&&isPlatform()){
+  jumpSpaceHeld=true;if(play&&!ev.repeat)play.jumpBuffer=0.12;ev.preventDefault();return}
  if(ev.repeat)return;
  if(ev.code==="KeyZ"||ev.code==="Enter"||ev.code==="Space"||ev.code==="KeyE"){pressAction();ev.preventDefault()}
  else if(/^Digit[1-9]$/.test(ev.code)){
@@ -6921,9 +7296,10 @@ document.addEventListener("keydown",function(ev){
  else if(ev.code==="KeyT")$("btnTime").click();
  else if(ev.code==="Escape"&&!window.TILEHEARTH_AUTOPLAY){stopPlay();setMode("editor")}
 });
-document.addEventListener("keyup",function(ev){if(KEYMAP[ev.code]){var m=KEYMAP[ev.code];
+document.addEventListener("keyup",function(ev){if(ev.code==="Space")jumpSpaceHeld=false;
+ if(KEYMAP[ev.code]){var m=KEYMAP[ev.code];
  (Array.isArray(m)?m:[m]).forEach(function(k){keys[k]=false})}});
-window.addEventListener("blur",function(){keys={}});
+window.addEventListener("blur",function(){keys={};jumpSpaceHeld=false;touchJumpHeld=false});
 function bindTouch(id,keyList){var el=$(id),active=false;
  function on(ev){ev.preventDefault();if(active)return;active=true;
   keyList.forEach(function(k){touchCount[k]=(touchCount[k]||0)+1;touchKeys[k]=true});el.classList.add("on")}
@@ -6937,9 +7313,13 @@ bindTouch("btnUp",["up"]);bindTouch("btnDown",["down"]);bindTouch("btnLeft",["le
 bindTouch("btnUpLeft",["up","left"]);bindTouch("btnUpRight",["up","right"]);
 bindTouch("btnDownLeft",["down","left"]);bindTouch("btnDownRight",["down","right"]);
 (function(){var el=$("btnA");
- el.addEventListener("pointerdown",function(ev){ev.preventDefault();el.classList.add("on");pressAction()});
- el.addEventListener("pointerup",function(){el.classList.remove("on")});
- el.addEventListener("pointerleave",function(){el.classList.remove("on")})})();
+ el.addEventListener("pointerdown",function(ev){ev.preventDefault();el.classList.add("on");
+  if(isPlatform()&&play){touchJumpHeld=true;play.jumpBuffer=0.12} /* 🕹 A jumps on touch in platform mode */
+  else pressAction()});
+ function aUp(){el.classList.remove("on");touchJumpHeld=false}
+ el.addEventListener("pointerup",aUp);
+ el.addEventListener("pointerleave",aUp);
+ el.addEventListener("pointercancel",aUp)})();
 [["btnBag",toggleBag],["btnQuests",toggleJournal]].forEach(function(pair){
  var el=$(pair[0]);if(!el)return;
  el.addEventListener("pointerdown",function(ev){
@@ -7595,7 +7975,8 @@ function renderAssetProps(){
    ?'<label class="f">Collider</label><select id="assetCollider">'+
     [["solid","Solid — hero and people bump into it"],
      ["pass","Walk-through — no collider"],
-     ["over","Draw over player — walk behind it"]].map(function(o){
+     ["over","Draw over player — walk behind it"],
+     ["oneway","One-way platform — land from above, pass from below (Platform mode)"]].map(function(o){
       return '<option value="'+o[0]+'"'+(assetCollider(a)===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+
     "</select>"+
     '<p class="hint">'+(a.kind==="tile"
@@ -7725,6 +8106,7 @@ function wireAssetProps(a){
   setAssetCollider(a,this.value);autosave();renderAssetList();
   toast(a.name+" collider: "+colliderLabel(a.collider)+
    (a.collider==="over"?" — the hero can walk behind it":
+    a.collider==="oneway"?" — in Platform games the hero lands on it from above and passes from below":
     a.collider==="solid"?" — hero and people bump into it":" — walk straight through"))};
  if(a.kind==="object"){
   $("assetLabel").addEventListener("change",function(){a.label=this.value;autosave()});
