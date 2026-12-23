@@ -164,6 +164,9 @@
   .c-rust{background:linear-gradient(155deg,#a34a2e,#5f2812)} .c-plum{background:linear-gradient(155deg,#7a3b63,#45203a)}
   .c-sage{background:linear-gradient(155deg,#6b8f5e,#3c5a31)}
   .c-amber{background:linear-gradient(155deg,#c96a1b,#7c3408)}
+  .c-hearth{background:linear-gradient(160deg,#14532d,#0b2e3a 70%)}
+  .cover-logo{width:46px;height:46px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  @media(max-width:640px){.cover-logo{width:34px;height:34px}}
 
   /* coming soon — grayed-out spines, not links yet */
   .c-soon{background:linear-gradient(155deg,#a3a69f,#74776f)}
@@ -305,6 +308,9 @@
             <a class="book w-wide" data-cat="playable party" data-search="personality dehancements cards party roleplay multiplayer room" href="https://iamacrena.com/personality-dehancements/" aria-label="Personality Dehancements — play the game">
               <div class="cover c-sky"><div class="cover-top"><span class="genre" data-edit="pdBoxGenre">Cards · Party</span><span class="status" data-edit="pdBoxStatus">Playable</span></div><h3 data-edit="pdBoxTitle">Personality Dehancements</h3><p data-edit="pdBoxSubtitle">Get dealt a personality — play the whole game as them. Layers onto any game.</p><div class="meta"><span>Multiplayer</span><span>2–18 players</span></div><div class="foot"><span class="callno">DW · 003</span><span class="open">→</span></div></div>
             </a>
+            <a class="book w-xl" data-cat="playable" data-search="tilehearth game engine maker editor sprites quests gbc gba pc download build little worlds" href="https://iamacrena.com/tilehearth/" aria-label="Tilehearth — open the game engine studio">
+              <div class="cover c-hearth"><div class="cover-top"><img class="cover-logo" src="/tilehearth/logo.png" alt="" /><span class="genre" data-edit="thBoxGenre">Game Engine</span><span class="status" data-edit="thBoxStatus">Download</span></div><h3 data-edit="thBoxTitle">Tilehearth</h3><p data-edit="thBoxSubtitle">Build little worlds — an easy 2D game engine with map, sprite, NPC and quest editors.</p><div class="meta"><span>Studio</span><span>GBC · GBA · PC</span></div><div class="foot"><span class="callno">DW · 004</span><span class="open">→</span></div></div>
+            </a>
             <div class="empty-space" aria-hidden="true"><span data-edit-html="openShelfSpaceLabel">Open shelf<br>space for<br>new games</span></div>
           </div>
         </section>
@@ -346,6 +352,7 @@
 
     <div class="foot">
       <div class="foot-links">
+        <a href="/tilehearth/Tilehearth.html" download="Tilehearth.html">⬇ Download Tilehearth</a>
         <button type="button" data-open="shopPanel" data-edit="shopButtonLabel">Shop</button>
         <button type="button" data-open="aboutPanel" data-edit="aboutButtonLabel">About</button>
       </div>
@@ -405,6 +412,10 @@ var EDITABLE_TEXT = {
   ccBoxStatus: "Playable",
   ccBoxTitle: "Conveyor Chaos",
   ccBoxSubtitle: "Spin the belts, ride the packages — first to deliver all 8 to the center wins.",
+  thBoxGenre: "Game Engine",
+  thBoxStatus: "Download",
+  thBoxTitle: "Tilehearth",
+  thBoxSubtitle: "Build little worlds — an easy 2D game engine with map, sprite, NPC and quest editors.",
   comingSoonStatus: "Soon",
   firstComingSoonTitle: "Coming Soon",
   secondComingSoonTitle: "Coming Soon",

@@ -1,0 +1,2904 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 112'%3E%3Cpolygon points='10,54 60,78 60,100 10,76' fill='%237a4a26'/%3E%3Cpolygon points='60,78 110,54 110,76 60,100' fill='%235d371c'/%3E%3Cpolygon points='60,30 110,54 60,78 10,54' fill='%2379b657'/%3E%3Crect x='34' y='38' width='28' height='22' rx='2' fill='%23fdf6df'/%3E%3Cpolygon points='29,40 48,24 67,40' fill='%23e8763a'/%3E%3Cpath d='M44 60V49a4 4 0 0 1 8 0v11z' fill='%235b3a12'/%3E%3Crect x='86' y='46' width='6' height='14' fill='%235b3a12'/%3E%3Ccircle cx='89' cy='34' r='13' fill='%233f7d3a'/%3E%3Ccircle cx='78' cy='42' r='9' fill='%233f7d3a'/%3E%3Ccircle cx='100' cy='42' r='9' fill='%233f7d3a'/%3E%3C/svg%3E">
+<title>Tilehearth Studio — build little worlds</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#101d16;--panel:#18291e;--panel2:#1f3527;--line:#0a130d;--ink:#f3e5c3;--mut:#b9d3ae;--amber:#e8a33d;--amber2:#ffd97a;--cream:#fdf6df;--brown:#5b3a12;--red:#c25a52;--teal:#2e8a7a}
+html,body{height:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:3px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand .logo{width:46px;height:43px;flex:none}
+.logo{display:block}
+.hero .logo{width:min(196px,54vw);height:auto;margin:0 auto 4px;animation:thbob 3.8s ease-in-out infinite}
+@keyframes thbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.dlbanner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;max-width:1080px;margin:26px auto 0;background:var(--panel2);border:3px solid var(--amber);border-radius:16px;padding:18px 22px;box-shadow:0 5px 0 var(--line);text-align:left}
+.dlbanner .logo{width:76px;height:71px;flex:none}
+.dlbanner .dltext{flex:1 1 300px}
+.dlbanner h3{margin:0 0 5px;font-size:20px;color:var(--amber2)}
+.dlbanner p{margin:0;color:var(--mut);line-height:1.5;font-size:14.5px}
+.btn.big{font-size:16px;padding:13px 22px;border-radius:11px;min-height:50px}
+footer.sitefoot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;color:var(--mut);font-size:13px;padding:6px 16px 34px}
+footer.sitefoot .logo{width:34px;height:32px}
+footer.sitefoot a{color:var(--amber2);font-weight:700}
+#place .logo{width:62px;height:58px;margin:0 auto 2px;filter:drop-shadow(2px 3px 0 rgba(10,19,13,.55))}
+.brand h1{margin:0;font-size:22px;color:var(--amber2);text-shadow:2px 2px 0 var(--brown);letter-spacing:.4px}
+.brand span{font-size:12.5px;color:var(--mut);font-style:italic}
+.btn{background:#24392a;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:700;box-shadow:0 2px 0 var(--line);min-height:38px}
+.btn:hover{background:#2e4a35}.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.primary{background:var(--amber);color:#2b1a05;border-color:var(--brown)}
+.btn.active{background:var(--amber);color:#2b1a05;border-color:var(--brown)}
+.btn.danger{background:#5a2a26}.btn.small{padding:4px 9px;min-height:32px;font-size:12.5px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber2);outline-offset:1px}
+main{max-width:1440px;margin:0 auto;padding:18px 16px 40px}
+.hidden{display:none!important}
+/* home */
+.hero{max-width:860px;margin:26px auto 8px;text-align:center}
+.hero .kicker{color:var(--amber2);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px}
+.hero h2{font-size:clamp(30px,5.5vw,52px);margin:8px 0 10px;line-height:1.08;color:#fff7dd}
+.hero p{color:var(--mut);font-size:17px;line-height:1.55;margin:0 auto;max-width:680px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:1080px;margin:28px auto}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 0 var(--line)}
+.card h3{margin:0 0 8px;font-size:19px;color:var(--amber2)}
+.card p{color:var(--mut);line-height:1.5;font-size:14.5px;margin:0 0 16px}
+.steps{max-width:1080px;margin:8px auto;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:14px;padding:20px 24px}
+.steps h3{margin:0 0 10px;color:var(--brown)}
+.steps ol{margin:0;padding-left:22px;line-height:1.65}
+.steps b{color:var(--brown)}
+/* editor */
+.edbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.edbar .projname{font-size:20px;font-weight:800;color:var(--amber2);margin-right:auto}
+.edbar .projname small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.edgrid{display:grid;grid-template-columns:230px minmax(0,1fr) 320px;gap:12px;align-items:start}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:15px;color:var(--amber2)}
+.panel h4{margin:16px 0 8px;font-size:13px;color:var(--amber2);text-transform:uppercase;letter-spacing:1px}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.45}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{background:#24392a;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:7px 6px;font-size:12.5px;font-weight:700;min-height:38px}
+.tool.active{background:var(--amber);color:#2b1a05;border-color:var(--brown)}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.swatch{border:2px solid var(--line);border-radius:8px;padding:3px;background:#24392a;color:var(--ink);font-size:10px;font-weight:700;line-height:1.15;min-height:52px}
+.swatch canvas{width:32px;height:32px;image-rendering:pixelated;display:block;margin:0 auto 2px;border-radius:3px}
+.swatch.active{border-color:var(--amber2);background:#4a3a14}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;background:#0f1f15;color:var(--ink);border:2px solid #35503d;border-radius:8px;padding:8px 10px;font-size:14px}
+textarea{min-height:64px;resize:vertical;line-height:1.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.canvaswrap{background:#0a130d;border:3px solid var(--line);border-radius:12px;padding:8px;box-shadow:inset 0 0 0 2px #3a5a40}
+#editorCanvas{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;touch-action:none;cursor:crosshair;background:#79b657}
+.statusbar{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}
+.statusbar b{color:var(--amber2)}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.tabs .btn{flex:1;padding:6px 4px;font-size:12.5px}
+.listitem{display:flex;align-items:center;gap:8px;background:#24392a;border:2px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:7px;width:100%;text-align:left;color:var(--ink)}
+.listitem.active{border-color:var(--amber2);background:#3d3418}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
+.listitem small{display:block;color:var(--mut)}
+.meter{height:12px;background:#0f1f15;border:2px solid var(--line);border-radius:7px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal)}
+.meter i.over{background:var(--red)}
+.check{list-style:none;margin:0;padding:0}
+.check li{padding:7px 0 7px 30px;position:relative;line-height:1.4;font-size:14px;border-bottom:1px solid #2a4232}
+.check li::before{content:"○";position:absolute;left:4px;color:var(--mut);font-size:17px}
+.check li.done{color:var(--mut)}
+.check li.done::before{content:"✓";color:#7cc46a;font-weight:900}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:11px;padding:11px 18px;font-weight:800;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(6,11,8,.78);display:none;align-items:center;justify-content:center;padding:14px}
+.modal.open{display:flex}
+.modal .sheet{background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:15px;max-width:560px;width:100%;max-height:92dvh;overflow-y:auto;padding:22px 24px}
+.sheet h2{margin:0 0 4px;color:var(--brown)}
+.sheet p{line-height:1.5}
+.sheet label.f{color:#6b4d22}
+.sheet input,.sheet select{background:#fff;color:#33240f;border-color:#c9a86a}
+.sheet .btn{margin-top:14px}
+/* play */
+#playWrap{max-width:980px;margin:0 auto}
+.playbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.playbar .title{font-size:19px;font-weight:800;color:var(--amber2);margin-right:auto}
+#frame{position:relative;margin:0 auto;border:4px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 0 0 2px #3a5a40;background:#79b657;line-height:0;width:fit-content;max-width:100%}
+#game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;max-width:100%}
+.hud{position:absolute;z-index:5;line-height:1.3;pointer-events:none;background:rgba(16,29,22,.88);border:2px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px}
+#tracker{top:8px;left:8px;max-width:62%}#tracker b{color:var(--amber2)}
+#clock{top:8px;right:8px;text-align:right;white-space:nowrap}
+#prompt{left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;font-weight:700;display:none}
+#prompt .key{background:var(--amber);color:#2b1a05;border-radius:4px;padding:0 6px;margin-right:5px}
+#place{position:absolute;z-index:6;top:21%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;width:max-content;max-width:92%;line-height:1.25}
+#place.show{opacity:1}
+#place .name{font-size:clamp(19px,4.5vw,30px);font-weight:800;letter-spacing:1.5px;color:#fff7dd;text-shadow:2px 2px 0 rgba(10,19,13,.85)}
+#place .sub{font-size:12px;color:#ffe9b0;text-shadow:1px 1px 0 #000;letter-spacing:2px;text-transform:uppercase}
+#dialogue{position:absolute;z-index:8;left:50%;bottom:10px;transform:translateX(-50%);width:min(94%,560px);display:none;line-height:1.45;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(10,19,13,.55);padding:12px 16px 10px;cursor:pointer}
+#dialogue .who{position:absolute;top:-13px;left:14px;background:var(--amber);color:#2b1a05;border:2px solid var(--brown);border-radius:7px;padding:1px 10px;font-weight:800;font-size:13px}
+#dialogue .text{min-height:44px;font-size:16px;margin-top:4px}
+#dialogue .more{text-align:right;font-size:12px;color:#8a6a35;font-weight:700}
+#choices{display:none;gap:8px;margin-top:8px;flex-wrap:wrap}
+#choices button{flex:1 1 42%;background:#fff;border:2px solid var(--brown);border-radius:9px;padding:8px;font-weight:800;color:#33240f;min-height:42px}
+/* sprite studio */
+.spritegrid{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:12px;align-items:start}
+.assetitem{display:flex;align-items:center;gap:9px;background:#24392a;border:2px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:7px;width:100%;text-align:left;color:var(--ink)}
+.assetitem.active{border-color:var(--amber2);background:#3d3418}
+.assetitem canvas{width:36px;height:36px;image-rendering:pixelated;flex:none;border-radius:5px;background:repeating-conic-gradient(#3a4a3e 0 25%,#2c3a30 0 50%) 0 0/12px 12px}
+.assetitem small{display:block;color:var(--mut)}
+.pixwrap{background:#0a130d;border:3px solid var(--line);border-radius:12px;padding:10px;box-shadow:inset 0 0 0 2px #3a5a40;text-align:center}
+#pixelCanvas{width:100%;max-width:512px;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#46564a 0 25%,#334238 0 50%) 0 0/24px 24px}
+.palgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:8px 0}
+.palcolor{height:30px;border:2px solid var(--line);border-radius:7px;padding:0}
+.palcolor.active{border-color:var(--amber2);box-shadow:0 0 0 2px var(--brown)}
+.palcolor.transp{background:repeating-conic-gradient(#ddd 0 25%,#999 0 50%) 0 0/12px 12px;color:#33240f;font-weight:900;font-size:13px}
+input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35503d;border-radius:8px;padding:3px;cursor:pointer}
+.previewbox{background:#0a130d;border:2px solid var(--line);border-radius:10px;padding:8px;text-align:center;margin-bottom:10px}
+.previewbox canvas{image-rendering:pixelated;image-rendering:crisp-edges;max-width:100%;border-radius:5px}
+.frametabs{display:flex;gap:6px}.frametabs .btn{flex:1}
+.spritebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.spritebar .title{font-size:20px;font-weight:800;color:var(--amber2);margin-right:auto}
+.spritebar .title small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.itemicon{width:30px;height:30px;image-rendering:pixelated;flex:none;border-radius:5px;background:#0f1f15}
+@media(max-width:1080px){.spritegrid{grid-template-columns:220px minmax(0,1fr)}.spriteprops{grid-column:1/-1}}
+@media(max-width:760px){.spritegrid{grid-template-columns:1fr}.spriteedit{order:-1}}
+.questcard{background:#1f3527;border:2px solid #35503d;border-radius:11px;padding:12px;margin:10px 0}
+.questcard.gen{background:#24392a}
+.questcard .row>*:first-child{flex:1.6}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qhead b{color:var(--amber2)}
+.qheadbtns{display:flex;gap:5px}
+.checkline{display:flex;gap:9px;align-items:flex-start;background:#0f1f15;border:2px solid #35503d;border-radius:9px;padding:10px;margin:10px 0;cursor:pointer;line-height:1.4;font-size:13.5px}
+.checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--amber)}
+.checkline small{display:block;color:var(--mut);margin-top:2px}
+#choices button.sel{background:var(--amber2)}
+#fade{position:absolute;inset:0;z-index:9;background:#060b08;opacity:0;pointer-events:none;transition:opacity .55s;border-radius:6px}
+.keysline{text-align:center;color:var(--mut);font-size:12.5px;margin-top:10px}
+#touch{display:none}
+@media(max-width:1080px){.edgrid{grid-template-columns:210px minmax(0,1fr)}.sidepanel{grid-column:1/-1}}
+@media(hover:none),(max-width:760px){
+ .brand span{display:none}.brand h1{font-size:18px}.brand .logo{width:38px;height:35px}header{padding:6px 9px}
+ .dlbanner{justify-content:center;text-align:center}.dlbanner .btn{width:100%}
+ main{padding:12px 9px 30px}
+ .edgrid{grid-template-columns:1fr}
+ .mapcol{order:-1}
+ .palette{grid-template-columns:repeat(5,1fr)}
+ .keysline{display:none}
+ #playWrap{padding-bottom:180px}
+ #touch{display:block}
+ .dpad{position:fixed;z-index:30;left:16px;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:144px;height:144px}
+ .touchbtn{position:absolute;width:48px;height:48px;border-radius:12px;background:rgba(36,57,42,.93);color:var(--ink);border:2px solid rgba(243,229,195,.5);font-size:17px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;padding:0}
+ .touchbtn.on{background:rgba(232,163,61,.92);color:#2b1a05}
+ #btnUp{left:48px;top:0}#btnDown{left:48px;top:96px}#btnLeft{left:0;top:48px}#btnRight{left:96px;top:48px}
+ .diagbtn{width:42px;height:42px;font-size:15px;background:rgba(36,57,42,.8)}
+ #btnUpLeft{left:3px;top:3px}#btnUpRight{left:99px;top:3px}#btnDownLeft{left:3px;top:99px}#btnDownRight{left:99px;top:99px}
+ #btnA{position:fixed;z-index:30;right:22px;bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;border-radius:50%;background:rgba(232,163,61,.95);color:#2b1a05;font-size:24px;border-color:var(--brown)}
+ .hud{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#place,#fade,.toast{transition:none}.hero .logo{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="th-logo" viewBox="0 0 120 112">
+<ellipse cx="60" cy="105" rx="33" ry="5.5" fill="#000" opacity=".28"/>
+<path d="M14 12l1.8 4.6L20.5 18l-4.7 1.8L14 24.5l-1.8-4.7L7.5 18l4.7-1.4z" fill="#ffd97a"/>
+<path d="M105 6l1.5 3.8 3.8 1.4-3.8 1.5L105 16.5l-1.5-3.8-3.8-1.5 3.8-1.4z" fill="#ffd97a"/>
+<circle cx="72" cy="9" r="3.4" fill="#fdf6df" opacity=".85"/><circle cx="66" cy="14" r="2.6" fill="#fdf6df" opacity=".7"/>
+<polygon points="10,54 60,78 60,100 10,76" fill="#7a4a26" stroke="#0a130d" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="60,78 110,54 110,76 60,100" fill="#5d371c" stroke="#0a130d" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="30" cy="72" rx="4" ry="2.4" fill="#96683c"/><ellipse cx="46" cy="84" rx="4.6" ry="2.6" fill="#96683c"/>
+<ellipse cx="82" cy="72" rx="4" ry="2.4" fill="#7a4a26"/><ellipse cx="70" cy="86" rx="4.6" ry="2.6" fill="#7a4a26"/>
+<polygon points="60,30 110,54 60,78 10,54" fill="#79b657" stroke="#0a130d" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="60,30 110,54 60,78" fill="#6aa84c" opacity=".55"/>
+<path d="M35 42l50 24M85 42L35 66" stroke="#5d9440" stroke-width="2" opacity=".55"/>
+<path d="M52 61c6 6-2 8 6 15" fill="none" stroke="#b98d4f" stroke-width="9" stroke-linecap="round"/>
+<path d="M52 61c6 6-2 8 6 15" fill="none" stroke="#e8d29a" stroke-width="6.5" stroke-linecap="round"/>
+<rect x="55" y="17" width="7" height="13" fill="#9d6a5a" stroke="#0a130d" stroke-width="2.4"/>
+<rect x="34" y="38" width="28" height="22" rx="2" fill="#fdf6df" stroke="#0a130d" stroke-width="3"/>
+<polygon points="29,40 48,23 67,40" fill="#e8763a" stroke="#0a130d" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="48,23 67,40 48,40" fill="#d1602a" opacity=".75"/>
+<circle cx="48" cy="35" r="3.4" fill="#ffd97a" stroke="#0a130d" stroke-width="2"/>
+<path d="M44 60V49a4 4 0 0 1 8 0v11z" fill="#5b3a12" stroke="#0a130d" stroke-width="2.2"/>
+<circle cx="50" cy="55" r="1.3" fill="#ffd97a"/>
+<rect x="54.5" y="45.5" width="6.5" height="6.5" fill="#ffd97a" stroke="#0a130d" stroke-width="2"/>
+<rect x="86" y="45" width="6.5" height="15" rx="2" fill="#5b3a12" stroke="#0a130d" stroke-width="2.4"/>
+<circle cx="78" cy="42" r="9.5" fill="#3f7d3a" stroke="#0a130d" stroke-width="3"/>
+<circle cx="100" cy="42" r="9.5" fill="#3f7d3a" stroke="#0a130d" stroke-width="3"/>
+<circle cx="89" cy="33" r="13" fill="#3f7d3a" stroke="#0a130d" stroke-width="3"/>
+<circle cx="84" cy="29" r="6" fill="#57a047"/>
+<circle cx="94" cy="38" r="1.9" fill="#c25a52"/><circle cx="82" cy="43" r="1.9" fill="#c25a52"/><circle cx="99" cy="30" r="1.9" fill="#e8a33d"/>
+<circle cx="23" cy="56" r="6" fill="#57a047" stroke="#0a130d" stroke-width="2.4"/>
+<circle cx="30" cy="59" r="4.6" fill="#3f7d3a" stroke="#0a130d" stroke-width="2.2"/>
+<circle cx="21" cy="54" r="1.6" fill="#fdf6df"/><circle cx="27" cy="58" r="1.6" fill="#ffd97a"/><circle cx="70" cy="66" r="1.6" fill="#fdf6df"/><circle cx="74" cy="63" r="1.6" fill="#e8a33d"/>
+</symbol></defs></svg>
+<header>
+  <div class="brand"><svg class="logo" role="img" aria-label="Tilehearth logo: a floating tile island with a cottage and tree"><use href="#th-logo"/></svg><div><h1>Tilehearth</h1><span>build little worlds — Studio</span></div></div>
+  <button class="btn" id="navHome">Home</button>
+  <button class="btn" id="navEditor">Editor</button>
+  <button class="btn" id="navSprites">🎨 Sprites</button>
+  <button class="btn primary" id="navPlay">▶ Playtest</button>
+  <button class="btn" id="navSave">Save project</button>
+  <button class="btn primary" id="navDownload">⬇ Download Studio</button>
+  <button class="btn" id="navExport">⬇ Export game</button>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section id="homeView">
+  <div class="hero">
+    <svg class="logo" role="img" aria-label="Tilehearth logo: a floating isometric tile island with a cozy cottage, a tree, and a winding path"><use href="#th-logo"/></svg>
+    <div class="kicker">Tilehearth Studio · build little worlds</div>
+    <h2>Make a little world<br>from scratch.</h2>
+    <p>Paint a tile map, place your people, give them quests, then walk into your world and play it — no code. When it feels right, export it as one file anyone can play.</p>
+  </div>
+  <div class="dlbanner">
+    <svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg>
+    <div class="dltext"><h3>Take Tilehearth with you</h3>
+    <p>Download the whole Studio as <b>one self-contained file</b> — save it to your PC, double-click, and build offline in your browser. No install. (The downloaded copy keeps its own autosave on that PC, separate from here.)</p></div>
+    <button class="btn primary big" id="btnDownloadStudio">⬇ Download Tilehearth</button>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view and cartridge mode, choose a starting map — then build it tile by tile.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
+    <div class="card"><h3>Continue editing</h3><p id="continueText">Your work autosaves in this browser as you build.</p><button class="btn" id="btnContinue">Open the editor</button></div>
+    <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
+    <div class="card"><h3>🎨 Sprite Studio</h3><p>Draw your own tiles, things, characters and item icons pixel by pixel — animated frames, mirror drawing, palettes, import &amp; export. Everything you make is usable in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
+    <div class="card"><h3>Open a project file</h3><p>Load a <b>.tilehearth.json</b> project you saved earlier and keep building where you left off.</p><button class="btn" id="btnOpen">Open project…</button>
+    <input type="file" id="fileProject" accept=".json,application/json" class="hidden"></div>
+  </div>
+  <div class="steps">
+    <h3>How making a game works</h3>
+    <ol>
+      <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, map size.</li>
+      <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles.</li>
+      <li><b>Draw your sprites</b> — in the Sprite Studio, make tiles, things, characters and item icons pixel by pixel, or start from a built-in and make it yours. Import image sheets, export PNGs.</li>
+      <li><b>Place things</b> — trees, fences, wheat, chests, signs, beds, your own sprite-things, and where the hero starts.</li>
+      <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever.</li>
+      <li><b>Playtest instantly</b> — one button drops you into your world in 8-direction movement.</li>
+      <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ EDITOR ============ -->
+<section id="editorView" class="hidden">
+  <div class="edbar">
+    <div class="projname"><span id="projTitle">Untitled</span><small id="projSub"></small></div>
+    <button class="btn small" id="btnUndo">↩ Undo</button>
+    <button class="btn small" id="btnNew2">New</button>
+    <button class="btn small" id="btnOpen2">Open…</button>
+    <button class="btn small" id="btnSave2">Save project</button>
+    <button class="btn small primary" id="btnPlay2">▶ Playtest</button>
+    <button class="btn small" id="btnExport2">⬇ Export game</button>
+  </div>
+  <div class="edgrid">
+    <div class="panel">
+      <h3>Tools</h3>
+      <div class="toolgrid" id="toolGrid">
+        <button class="tool active" data-tool="paint">Paint</button>
+        <button class="tool" data-tool="fill">Fill</button>
+        <button class="tool" data-tool="object">Place thing</button>
+        <button class="tool" data-tool="erase">Erase</button>
+        <button class="tool" data-tool="spawn">Hero start</button>
+        <button class="tool" data-tool="select">Inspect</button>
+      </div>
+      <label class="f">Brush size</label>
+      <div class="row"><button class="btn small active" id="brush1">1 tile</button><button class="btn small" id="brush3">3 × 3</button></div>
+      <h4>Tiles</h4>
+      <div class="palette" id="tilePalette"></div>
+      <h4>Things</h4>
+      <div class="palette" id="objPalette"></div>
+      <h4>Your own tile map</h4>
+      <p class="hint">Drop in a PNG/JPG tile sheet. Tilehearth slices it into 16×16 tiles, adds them to the palette, and lays them on the map if they fit.</p>
+      <button class="btn small" id="btnTilesheet">Import tile sheet…</button>
+      <input type="file" id="fileTilesheet" accept="image/*" class="hidden">
+      <h4>Your own sprites</h4>
+      <p class="hint">Tiles and things you draw in the Sprite Studio appear in the palettes above, marked ✦.</p>
+      <button class="btn small primary" id="btnOpenSprites">🎨 Open Sprite Studio</button>
+    </div>
+
+    <div class="mapcol">
+      <div class="canvaswrap"><canvas id="editorCanvas" width="704" height="528" aria-label="Map editor canvas. Paint tiles and place objects with mouse or touch."></canvas></div>
+      <div class="statusbar"><span id="cellInfo">Hover the map…</span><span id="mapInfo"></span><span id="autosaveInfo">Autosaves as you build</span></div>
+      <div class="panel" style="margin-top:12px" id="inspectorPanel">
+        <h3>Inspect</h3>
+        <p class="hint" id="inspectorText">Pick the Inspect tool and click any tile, thing, or person to edit its label and what it gives the player.</p>
+        <div id="inspectorFields" class="hidden">
+          <label class="f">Label shown to player</label><input type="text" id="inspLabel">
+          <div class="row"><div><label class="f">Gives item</label><input type="text" id="inspYield" placeholder="e.g. Wheat"></div>
+          <div><label class="f">Amount / coins</label><input type="number" id="inspAmount" min="0" max="999"></div></div>
+          <label class="f">Sign / flavour text</label><textarea id="inspText"></textarea>
+          <div class="row" style="margin-top:10px"><button class="btn small primary" id="inspApply">Apply</button><button class="btn small danger" id="inspDelete">Delete thing</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel sidepanel">
+      <div class="tabs">
+        <button class="btn active" data-tab="people">People</button>
+        <button class="btn" data-tab="items">Items</button>
+        <button class="btn" data-tab="project">Project</button>
+        <button class="btn" data-tab="test">Test ✓</button>
+      </div>
+
+      <div id="tab-people">
+        <div id="npcList"></div>
+        <button class="btn small primary" id="btnAddNpc">+ Add a person</button>
+        <div id="npcEditor"></div>
+      </div>
+
+      <div id="tab-items" class="hidden">
+        <p class="hint">Items are what quests ask for and things give. Wheat, apples, herbs and gems come built in — add your own here, then set a thing's “Gives item” with Inspect.</p>
+        <div id="itemList"></div>
+        <label class="f">New item name</label><input type="text" id="newItemName" placeholder="e.g. Moonpetal">
+        <label class="f">Description</label><input type="text" id="newItemDesc" placeholder="Glows faintly at dusk.">
+        <label class="f">Icon (from Sprite Studio)</label><select id="newItemSprite"></select>
+        <button class="btn small primary" id="btnAddItem" style="margin-top:10px">+ Add item</button>
+      </div>
+
+      <div id="tab-project" class="hidden">
+        <label class="f">Game title</label><input type="text" id="setName">
+        <label class="f">Author</label><input type="text" id="setAuthor">
+        <label class="f">Place name shown on entry</label><input type="text" id="setPlace">
+        <div class="row">
+          <div><label class="f">Default view</label><select id="setView"><option value="gbc">GBC 160×144</option><option value="gba">GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
+          <div><label class="f">Cartridge mode</label><select id="setCart"><option value="none">Off (PC/web)</option><option value="gbc">Game Boy Color</option><option value="gba">Game Boy Advance</option></select></div>
+        </div>
+        <label class="f">Starting hour (0–23)</label><input type="number" id="setHour" min="0" max="23">
+        <label class="f">Hero sprite (from Sprite Studio)</label><select id="heroSpriteSelect"></select>
+        <label class="f">Default sprite palette</label><select id="setPaletteMode">
+          <option value="pc">PC — full colour, any size</option>
+          <option value="gba">GBA palette</option>
+          <option value="gbc">GBC palette</option></select>
+        <p class="hint">New sprites start in this mode. Each sprite can switch modes on its own in Sprite Studio.</p>
+        <h4>Cartridge budget</h4>
+        <div class="meter"><i id="budgetBar" style="width:0%"></i></div>
+        <p class="hint" id="budgetText"></p>
+        <h4>Map</h4>
+        <div class="row"><button class="btn small" id="btnClearObjects">Remove all things</button><button class="btn small danger" id="btnResetMap">Reset to grass</button></div>
+      </div>
+
+      <div id="tab-test" class="hidden">
+        <h3>Test the whole system</h3>
+        <p class="hint">Work down the list — each step ticks itself off as you do it for real.</p>
+        <ul class="check" id="checkList"></ul>
+        <button class="btn small" id="btnResetTest" style="margin-top:12px">Reset checklist</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SPRITE STUDIO ============ -->
+<section id="spriteView" class="hidden">
+  <div class="spritebar">
+    <div class="title">🎨 Sprite Studio<small>Draw tiles, things, characters &amp; item icons — they live in your project and export with your game.</small></div>
+    <button class="btn small" id="btnSpritesToEditor">← Map editor</button>
+    <button class="btn small primary" id="btnSpritesPlay">▶ Playtest</button>
+  </div>
+  <div class="spritegrid">
+    <div class="panel">
+      <h3>Asset library</h3>
+      <div class="row">
+        <select id="assetFilter" aria-label="Filter assets by kind">
+          <option value="all">All kinds</option><option value="tile">Tiles</option>
+          <option value="object">Things</option><option value="character">Characters</option><option value="item">Item icons</option>
+        </select>
+      </div>
+      <input type="text" id="assetSearch" placeholder="Search sprites…" style="margin:8px 0" aria-label="Search sprites">
+      <div id="assetList"></div>
+      <h4>New sprite</h4>
+      <div class="toolgrid">
+        <button class="tool" data-newasset="tile">+ Tile 16×16</button>
+        <button class="tool" data-newasset="object">+ Thing 16×16</button>
+        <button class="tool" data-newasset="character">+ Character 16×20</button>
+        <button class="tool" data-newasset="item">+ Item icon 16×16</button>
+      </div>
+      <label class="f">Or start from a built-in, then make it yours</label>
+      <select id="starterSelect"></select>
+      <button class="btn small primary" id="btnStarter" style="margin-top:8px">Create from starter</button>
+      <h4>Import images</h4>
+      <p class="hint">Bring in a PNG/JPG as one sprite, or slice a whole sprite sheet into the library.</p>
+      <div class="row">
+        <div><label class="f">As kind</label><select id="importKind">
+          <option value="tile">Tile</option><option value="object" selected>Thing</option>
+          <option value="character">Character</option><option value="item">Item icon</option></select></div>
+        <div><label class="f">Size</label><select id="importSize">
+          <option value="16">16×16</option><option value="24">24×24</option><option value="32">32×32</option>
+          <option value="48">48×48 (PC)</option><option value="64">64×64 (PC)</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" id="btnImportImage">Import image…</button>
+        <button class="btn small" id="btnImportSheet">Slice sheet…</button>
+      </div>
+      <input type="file" id="fileSpriteImage" accept="image/*" class="hidden">
+      <input type="file" id="fileSpriteSheet" accept="image/*" class="hidden">
+      <h4>Export</h4>
+      <div class="row">
+        <button class="btn small" id="btnExportSpritePng">⬇ This sprite PNG</button>
+        <button class="btn small" id="btnExportSheetPng">⬇ Library sheet PNG</button>
+      </div>
+    </div>
+
+    <div class="spriteedit">
+      <div class="panel" style="margin-bottom:12px">
+        <div class="toolgrid" id="spriteTools" style="grid-template-columns:repeat(4,1fr)">
+          <button class="tool active" data-stool="pencil">✏️ Pencil</button>
+          <button class="tool" data-stool="erase">🧽 Eraser</button>
+          <button class="tool" data-stool="fill">🪣 Fill</button>
+          <button class="tool" data-stool="pick">💧 Pick colour</button>
+          <button class="tool" data-stool="line">╱ Line</button>
+          <button class="tool" data-stool="rect">▭ Rectangle</button>
+          <button class="tool" data-stool="ellipse">◯ Ellipse</button>
+          <button class="tool" data-stool="rectfill">▬ Filled rect</button>
+        </div>
+        <div class="row" style="margin-top:8px;align-items:center">
+          <button class="btn small active" id="sbrush1">Brush 1</button>
+          <button class="btn small" id="sbrush2">Brush 2×2</button>
+          <button class="btn small" id="btnSpriteUndo">↩ Undo</button>
+          <button class="btn small" id="btnSpriteRedo">↪ Redo</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="checkline" style="margin:0"><input type="checkbox" id="mirrorX"><span><b>Mirror left/right</b><small>Draw both sides at once — great for faces &amp; trees.</small></span></label>
+          <label class="checkline" style="margin:0"><input type="checkbox" id="mirrorY"><span><b>Mirror up/down</b><small>Top and bottom together.</small></span></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="checkline" style="margin:0"><input type="checkbox" id="showGrid" checked><span><b>Pixel grid</b></span></label>
+          <label class="checkline" style="margin:0"><input type="checkbox" id="onionSkin" checked><span><b>Onion skin</b><small>Ghost of the other frame.</small></span></label>
+        </div>
+      </div>
+      <div class="pixwrap">
+        <canvas id="pixelCanvas" width="512" height="512" aria-label="Pixel editor canvas. Draw with mouse or touch."></canvas>
+        <div class="statusbar" style="justify-content:center"><span id="pixelInfo">Pick a sprite, then draw.</span></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h3>Colour</h3>
+        <div class="row" style="align-items:end">
+          <div><label class="f">Current colour</label><input type="color" id="spriteColorInput" value="#c25a52"></div>
+          <div><label class="f">Hex</label><input type="text" id="spriteColorHex" value="#c25a52" maxlength="7"></div>
+          <button class="btn small" id="btnTransparent">Transparent</button>
+        </div>
+        <div class="palgrid" id="paletteGrid"></div>
+        <p class="hint" id="paletteHint">PC mode: full colour, any hex, larger sprites welcome. Switch a sprite to GBA or GBC mode (right panel) to paint inside those palettes instead — it's a per-sprite choice, never a hard limit.</p>
+        <h4>Recent colours</h4>
+        <div class="palgrid" id="recentGrid"></div>
+      </div>
+    </div>
+
+    <div class="panel spriteprops">
+      <h3>Preview in your world</h3>
+      <div class="previewbox"><canvas id="spritePreview" width="192" height="128"></canvas>
+        <div class="hint" id="previewCaption">How it looks in game, animated.</div></div>
+      <div class="previewbox"><canvas id="spriteActual" width="16" height="16"></canvas>
+        <div class="hint">Actual size ×4</div></div>
+      <div id="assetProps"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAY ============ -->
+<section id="playView" class="hidden">
+  <div id="playWrap">
+    <div class="playbar">
+      <div class="title" id="playTitle">Playtest</div>
+      <button class="btn small viewbtn" data-view="gbc">GBC</button>
+      <button class="btn small viewbtn" data-view="gba">GBA</button>
+      <button class="btn small viewbtn" data-view="pc">PC</button>
+      <button class="btn small" id="btnTime">+1h</button>
+      <button class="btn small" id="btnSound">Sound: on</button>
+      <button class="btn small" id="btnRestartPlay">Restart</button>
+      <button class="btn small primary" id="btnBackEditor">← Back to editor</button>
+    </div>
+    <div id="frame">
+      <canvas id="game" width="240" height="160" aria-label="Playtest of your Tilehearth game. Walk in 8 directions with arrow keys or WASD, talk with Z."></canvas>
+      <div class="hud" id="tracker"></div>
+      <div class="hud" id="clock"></div>
+      <div id="place"><svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg><div class="name"></div><div class="sub"></div></div>
+      <div class="hud" id="prompt"></div>
+      <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more">▼ A / Z</div></div>
+      <div id="fade"></div>
+      <div id="touch">
+        <div class="dpad">
+          <button class="touchbtn diagbtn" id="btnUpLeft" aria-label="Walk up-left">↖</button>
+          <button class="touchbtn" id="btnUp" aria-label="Walk up">▲</button>
+          <button class="touchbtn diagbtn" id="btnUpRight" aria-label="Walk up-right">↗</button>
+          <button class="touchbtn" id="btnLeft" aria-label="Walk left">◀</button>
+          <button class="touchbtn" id="btnRight" aria-label="Walk right">▶</button>
+          <button class="touchbtn diagbtn" id="btnDownLeft" aria-label="Walk down-left">↙</button>
+          <button class="touchbtn" id="btnDown" aria-label="Walk down">▼</button>
+          <button class="touchbtn diagbtn" id="btnDownRight" aria-label="Walk down-right">↘</button>
+        </div>
+        <button class="touchbtn" id="btnA" aria-label="Talk or interact">A</button>
+      </div>
+    </div>
+    <p class="keysline"><b>Arrows/WASD</b> walk (hold two for diagonals) · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1/2/3</b> GBC/GBA/PC · <b>T</b> +1 hour · gamepad works too</p>
+  </div>
+</section>
+</main>
+<footer class="sitefoot" id="siteFoot">
+  <svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg>
+  <span><b>Tilehearth</b> — build little worlds · part of the <a href="https://iamacrena.com/">iamacrena.com</a> hub</span>
+  <button class="btn small primary" id="btnDownloadStudio2">⬇ Download Studio</button>
+</footer>
+
+<!-- new project modal -->
+<div class="modal" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+  <div class="sheet">
+    <h2 id="newTitle">New game from scratch</h2>
+    <p>Set the dials, then Tilehearth opens the editor with your world ready to paint.</p>
+    <label class="f">Game title</label><input type="text" id="newName" value="My Little World" maxlength="48">
+    <label class="f">Your name (author)</label><input type="text" id="newAuthor" value="" maxlength="40" placeholder="e.g. David">
+    <div class="row">
+      <div><label class="f">Starting map</label><select id="newTemplate">
+        <option value="village">Village starter</option><option value="blank">Blank meadow</option>
+        <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option></select></div>
+      <div><label class="f">Map size</label><select id="newSize">
+        <option value="24x18">Small 24×18</option><option value="32x24" selected>Medium 32×24</option><option value="44x32">Large 44×32</option></select></div>
+    </div>
+    <div class="row">
+      <div><label class="f">Default view</label><select id="newView"><option value="gbc">GBC 160×144</option><option value="gba" selected>GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
+      <div><label class="f">Cartridge mode</label><select id="newCart"><option value="none" selected>Off (PC/web)</option><option value="gbc">Game Boy Color budget</option><option value="gba">Game Boy Advance budget</option></select></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="btnCreate">Create &amp; open editor</button>
+      <button class="btn" id="btnCancelNew">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="appScript">
+"use strict";
+/* Tilehearth Studio: editor + playtest + export in one self-contained file.
+   A project is plain JSON: tiles, things, people, quests, items.
+   Export embeds that JSON into a copy of this file that boots straight
+   into the game — the same build that later wraps for Windows/Linux
+   and compiles to .gbc/.gba with the cartridge runtime. */
+var TILE=16, VIEWS={gbc:[160,144],gba:[240,160],pc:[480,270]}, DAY_SECONDS=360;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(p){return p+Math.random().toString(36).slice(2,9)}
+function hash(x,y){var n=(x*374761393+y*668265263)^((x*374761393+y*668265263)>>13);return((n*1274126177)>>>0)/4294967295}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800)}
+
+/* ---------- tiles & things catalogue ---------- */
+var TILES=[
+ {id:0,name:"Grass",solid:false},{id:1,name:"Meadow",solid:false},{id:2,name:"Flowers",solid:false},
+ {id:3,name:"Tall grass",solid:false},{id:4,name:"Path",solid:false},{id:5,name:"Stone",solid:false},
+ {id:6,name:"Soil",solid:false},{id:7,name:"Sprouts",solid:false},{id:8,name:"Water",solid:true},
+ {id:9,name:"Sand",solid:false},{id:10,name:"Floor",solid:false},{id:11,name:"Rug",solid:false},
+ {id:12,name:"Wall",solid:true},{id:13,name:"Roof",solid:true},{id:14,name:"Bridge",solid:false},{id:15,name:"Snow",solid:false}
+];
+function tileDef(id){for(var i=0;i<TILES.length;i++)if(TILES[i].id===id)return TILES[i];return null}
+var OBJECTS=[
+ {type:"tree",name:"Tree",solid:true},{type:"appletree",name:"Apple tree",solid:true,label:"Shake the apple tree",yieldItem:"Apple",amount:1,repeat:"daily"},
+ {type:"rock",name:"Rock",solid:true},{type:"fence",name:"Fence",solid:true},{type:"gatepost",name:"Gate post",solid:true},
+ {type:"wheat",name:"Wheat",solid:true,label:"Gather wheat",yieldItem:"Wheat",amount:1},
+ {type:"herb",name:"Herb",solid:true,label:"Pick the herb",yieldItem:"Herb",amount:1},
+ {type:"gem",name:"Gem",solid:true,label:"Take the gem",yieldItem:"Gem",amount:1},
+ {type:"collect",name:"Collectible",solid:true,label:"Pick it up",yieldItem:"Keepsake",amount:1},
+ {type:"chest",name:"Chest",solid:true,label:"Open the chest",amount:15},
+ {type:"sign",name:"Sign",solid:true,label:"Read the sign",text:"A hand-painted sign."},
+ {type:"well",name:"Well",solid:true,label:"Look in the well",text:"Cold, clear water."},
+ {type:"lamp",name:"Lamp",solid:true},{type:"flowers",name:"Flower bed",solid:false},
+ {type:"bed",name:"Bed",solid:true,label:"Sleep until morning"},
+ {type:"table",name:"Table",solid:true,label:"Look at the table",text:"A sturdy table."},
+ {type:"fireplace",name:"Fireplace",solid:true,label:"Warm your hands",text:"The hearth crackles warmly."},
+ {type:"shelf",name:"Shelf",solid:true,label:"Browse the shelf",text:"Books on farming and bread."},
+ {type:"plant",name:"Plant",solid:true,label:"Water the plant",text:"It perks up immediately."}
+];
+function objDef(type){for(var i=0;i<OBJECTS.length;i++)if(OBJECTS[i].type===type)return OBJECTS[i];return OBJECTS[0]}
+var NPC_COLORS=["#c25a52","#4a7a9e","#7a5aa0","#549646","#e8a33d","#b04a7a","#2e8a7a","#8a6236"];
+
+/* ---------- project model ---------- */
+var project=null, mode="home";
+function blankTiles(w,h,base){var a=[];for(var y=0;y<h;y++)for(var x=0;x<w;x++){var r=hash(x,y);a.push(base!=null?base:(r<0.62?0:r<0.86?1:r<0.94?2:3))}return a}
+function makeProject(name,author,template,w,h,view,cart){
+ var p={version:1,name:name||"My Little World",author:author||"",place:name||"My Little World",
+  view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
+  objects:[],npcs:[],items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves."},{id:uid("i"),name:"Apple",desc:"Shiny and sweet."},{id:uid("i"),name:"Herb",desc:"Smells of rain."},{id:uid("i"),name:"Gem",desc:"It hums faintly."}],
+  customTiles:[],assets:seedAssets(),heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
+  spawn:{x:Math.floor(w/2),y:Math.floor(h/2)+3},startHour:9};
+ function set(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
+ function rect(x0,y0,x1,y1,t){for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++)set(x,y,t)}
+ function add(type,x,y,extra){if(x<1||y<1||x>=w-1||y>=h-1)return;if(p.objects.some(function(o){return o.x===x&&o.y===y}))return;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var k in extra)o[k]=extra[k];p.objects.push(o)}
+ function border(){for(var x=0;x<w;x++){add(x%5===3?"rock":"tree",x,0);add(x%6===4?"rock":"tree",x,h-1)}for(var y=1;y<h-1;y++){add(y%5===2?"rock":"tree",0,y);add(y%6===3?"rock":"tree",w-1,y)}
+  /* border objects sit on edge tiles: allow them */
+ }
+ /* allow edge objects for border */
+ var rawAdd=add; add=function(type,x,y,extra){if(x<0||y<0||x>=w||y>=h)return;if(p.objects.some(function(o){return o.x===x&&o.y===y}))return;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var k in extra)o[k]=extra[k];p.objects.push(o)};
+ border();
+ var cx=Math.floor(w/2),cy=Math.floor(h/2);
+ if(template==="village"||template==="sample"){
+  rect(2,cy,w-3,cy,4);rect(cx,3,cx,h-4,4);rect(cx-3,cy-2,cx+3,cy+2,5);
+  /* house with enterable interior */
+  var hx=3,hy=3,hw2=Math.min(8,w-14),hh2=6;
+  for(var y=hy;y<hy+hh2;y++)for(var x=hx;x<hx+hw2;x++)set(x,y,(x===hx||x===hx+hw2-1||y===hy||y===hy+hh2-1)?12:10);
+  set(hx+3,hy+hh2-1,10);rect(hx+2,hy+3,hx+4,hy+4,11);rect(hx+3,hy+hh2,hx+3,cy-1,4);
+  add("bed",hx+1,hy+1);add("table",hx+hw2-2,hy+2);add("fireplace",hx+hw2-2,hy+1);add("shelf",hx+1,hy+4);add("plant",hx+hw2-2,hy+4);
+  add("chest",hx+hw2+1,hy+hh2);add("well",cx+2,cy-1);add("sign",cx-2,cy+3,{text:(p.name||"Our village")+" — pop. small, hearts big."});
+  add("lamp",cx-3,cy-2);add("lamp",cx+3,cy+2);add("flowers",cx-4,cy-1);add("flowers",cx+4,cy+1);
+  add("appletree",cx-6,cy+4);add("tree",cx+6,cy-5);add("tree",3,cy+4);add("tree",w-4,4);
+  /* farm east */
+  var fx=Math.min(w-11,cx+6),fy=Math.min(h-9,cy+1);
+  rect(fx+1,fy+1,fx+8,fy+6,6);for(var yy=fy+1;yy<=fy+6;yy++)for(var xx=fx+1;xx<=fx+8;xx++)if((xx+yy)%3===0)set(xx,yy,7);
+  for(var i=fx;i<=fx+9;i++){add("fence",i,fy);add("fence",i,fy+7)}
+  for(var j=fy+1;j<=fy+6;j++){if(j!==fy+3)add("fence",fx,j);add("fence",fx+9,j)}
+  add("gatepost",fx,fy+2);add("gatepost",fx,fy+4);
+  [[2,2],[5,2],[7,3],[3,5],[6,5],[4,4]].forEach(function(s){add("wheat",fx+s[0],fy+s[1])});
+  add("sign",fx-2,fy+3,{text:"The farm — mind the gate, mind the crows."});
+  p.spawn={x:cx,y:cy+4};
+  p.npcs.push({id:uid("n"),name:"Marta",role:"Baker",x:fx-2,y:fy+2,color:"#c25a52",wander:true,
+   dialogue:"Oh, hello! You must be the new neighbour. I'm Marta — I bake for half the village.",
+   questOrder:true,generated:{enabled:true,delay:"nextMorning"},
+   quests:[
+    {enabled:true,title:"Marta's Wheat",item:"Wheat",count:3,reward:30,unlock:"immediate",
+     offer:"My knees aren't what they were. Could you gather 3 sheaves of wheat from the farm, just through the gate?",
+     progress:"The golden wheat is inside the farm fence. Walk up to a sheaf and press A.",
+     done:"Three beautiful sheaves! Here — coins, and my grandmother's bread recipe: flour, patience, and a warm hearth."},
+    {enabled:true,title:"Bread for the Whole Village",item:"Wheat",count:5,reward:50,unlock:"nextMorning",
+     offer:"You were such a help before. The village social is coming up — could you gather 5 more sheaves? I'll bake for everyone.",
+     progress:"Five sheaves from the farm, same as before. They've grown back nicely, haven't they?",
+     done:"Look at that golden pile! Everyone eats well tonight, thanks to you."}
+   ]});
+ }else if(template==="farm"){
+  rect(2,cy,w-3,cy,4);rect(cx,2,cx,h-3,4);
+  rect(3,3,cx-3,cy-3,6);rect(cx+3,3,w-4,cy-3,7);rect(3,cy+3,cx-3,h-4,7);rect(cx+3,cy+3,w-4,h-4,6);
+  for(var i2=2;i2<w-2;i2+=4){add("fence",i2,2);add("fence",i2,h-3)}
+  [[5,5],[8,6],[cx+5,5],[6,h-6],[cx+6,h-6],[cx-5,cy+5]].forEach(function(s){add("wheat",s[0],s[1])});
+  add("appletree",cx-2,cy-2);add("well",cx+2,cy+2);add("sign",cx-2,cy+2,{text:"Sunpatch Farm — fresh everything."});
+  add("chest",cx+3,cy-2);add("lamp",cx-3,cy);add("lamp",cx+3,cy);
+  p.spawn={x:cx,y:cy+3};
+  p.npcs.push({id:uid("n"),name:"Old Bram",role:"Farmer",x:cx+2,y:cy-2,color:"#549646",wander:true,
+   dialogue:"Morning! Fine soil this year, if the crows leave it be.",
+   questOrder:true,generated:{enabled:true,delay:"nextMorning"},
+   quests:[{enabled:true,title:"Harvest Help",item:"Wheat",count:4,reward:40,unlock:"immediate",offer:"Lend a hand with the harvest? Gather 4 sheaves and I'll pay fair.",progress:"Sheaves are in the four fields.",done:"Good hands! Here's your pay, and take an apple for the road."}]});
+ }else if(template==="woods"){
+  for(var y2=2;y2<h-2;y2++)for(var x2=Math.floor(w*0.55);x2<w-2;x2++){var dx=(x2-w*0.75)/(w*0.18),dy=(y2-h*0.35)/(h*0.24),d=dx*dx+dy*dy;if(d<0.8)set(x2,y2,8);else if(d<1.15)set(x2,y2,9)}
+  rect(2,cy,Math.floor(w*0.7),cy,4);
+  for(var k=0;k<26;k++){var tx=2+Math.floor(hash(k,3)*(w-4)),ty=2+Math.floor(hash(7,k)*(h-4));if(p.tiles[ty*w+tx]!==8&&Math.abs(ty-cy)>1)add(k%6===5?"rock":"tree",tx,ty)}
+  [[4,4],[7,h-5],[cx,4],[cx-3,h-4]].forEach(function(s){add("herb",s[0],s[1])});
+  add("gem",w-4,h-4);add("sign",cx,cy+2,{text:"Bramblewood Edge — mind the pond."});add("lamp",cx-3,cy-1);
+  p.spawn={x:4,y:cy};
+  p.npcs.push({id:uid("n"),name:"Wren",role:"Herbalist",x:cx,y:cy-2,color:"#7a5aa0",wander:true,
+   dialogue:"Shh — the herbs listen better than people do.",
+   questOrder:true,generated:{enabled:true,delay:"nextMorning"},
+   quests:[{enabled:true,title:"Wren's Remedy",item:"Herb",count:3,reward:35,unlock:"immediate",offer:"I need 3 fresh herbs from the woodland clearings. Will you gather them?",progress:"Herbs grow in the clearings — look for the pale leaves.",done:"Perfect specimens. The remedy will sing tonight. Thank you."}]});
+ }else{ /* blank */
+  rect(cx-4,cy,cx+4,cy,4);add("tree",cx-6,cy-4);add("tree",cx+6,cy-3);add("flowers",cx-2,cy+2);add("sign",cx+2,cy+1,{text:"A brand-new world. Paint it yours."});
+  p.spawn={x:cx,y:cy+2};
+ }
+ return normalizeProject(p);
+}
+function sampleProject(){var p=makeProject("Hearthwick Village","Tilehearth","sample",32,24,"gba","none");p.place="Hearthwick Village";return p}
+
+/* ---------- quests: chains, order rule, generated follow-ups ----------
+   A person carries quests[] (preset, in list order), questOrder
+   (checked = each unlocks only after the previous is resolved, plus
+   that quest's unlock delay), and generated (after the preset chain,
+   keep inventing job-based quests forever). Old projects with a
+   single n.quest are migrated by normalizeNpc. */
+function defaultQuest(part){part=part||{};return{
+ id:String(part.id||uid("q")),enabled:part.enabled!==false,
+ title:String(part.title||"A small favour"),item:String(part.item||"Wheat"),
+ count:Math.min(99,Math.max(1,parseInt(part.count,10)||3)),
+ reward:part.reward==null?25:Math.min(9999,Math.max(0,parseInt(part.reward,10)||0)),
+ offer:String(part.offer||"Could you gather a few things for me?"),
+ progress:String(part.progress||"Still gathering? Thank you kindly."),
+ done:String(part.done||"You did it! Here is your reward."),
+ unlock:["immediate","hours3","hours6","nextMorning"].indexOf(part.unlock)>=0?part.unlock:"nextMorning"}}
+function normalizeNpc(n){
+ if(!Array.isArray(n.quests))n.quests=n.quest?[defaultQuest(n.quest)]:[];
+ n.quests=n.quests.map(function(q){return defaultQuest(q)});
+ n.questOrder=n.questOrder==null?true:!!n.questOrder;
+ if(!n.generated||typeof n.generated!=="object")n.generated={enabled:false,delay:"nextMorning"};
+ n.generated={enabled:!!n.generated.enabled,
+  delay:["immediate","hours3","hours6","nextMorning"].indexOf(n.generated.delay)>=0?n.generated.delay:"nextMorning"};
+ delete n.quest;return n;
+}
+/* Imported project files are untrusted input: coerce every field to
+   its expected type here so nothing from a crafted .tilehearth.json
+   can reach innerHTML as markup or load an external image. */
+function clampInt(v,lo,hi,fallback){var n=parseInt(v,10);
+ if(isNaN(n))n=fallback;return Math.max(lo,Math.min(hi,n))}
+function normalizeProject(p){
+ if(!p||typeof p!=="object")return p;
+ p.name=String(p.name||"Untitled");p.author=String(p.author||"");
+ p.place=String(p.place||p.name);
+ p.view=VIEWS[p.view]?p.view:"gba";
+ p.cartridge=["none","gbc","gba"].indexOf(p.cartridge)>=0?p.cartridge:"none";
+ p.mapW=clampInt(p.mapW,4,200,32);p.mapH=clampInt(p.mapH,4,200,24);
+ p.startHour=clampInt(p.startHour,0,23,9);
+ p.customTiles=(Array.isArray(p.customTiles)?p.customTiles:[]).filter(function(ct){
+  return ct&&typeof ct.id==="string"&&typeof ct.data==="string"&&
+   /^data:image\/(png|jpeg|gif|webp);base64,/.test(ct.data);
+ }).map(function(ct){return{id:ct.id,name:String(ct.name||"Tile"),data:ct.data}});
+ /* sprite-studio assets: pixel grids, validated colour by colour */
+ p.assets=(Array.isArray(p.assets)?p.assets:[]).filter(function(a){return a&&typeof a==="object"})
+  .map(function(a){
+   var w=clampInt(a.w,4,128,16),h=clampInt(a.h,4,128,16);
+   var frames=(Array.isArray(a.frames)?a.frames:[]).slice(0,2).map(function(fr){
+    var out=[],src=Array.isArray(fr)?fr:[];
+    for(var i=0;i<w*h;i++){var c=src[i];
+     out.push(typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():"")}
+    return out});
+   if(!frames.length)frames=[new Array(w*h).fill("")];
+   return{id:String(a.id||uid("a")),name:String(a.name||"Sprite"),
+    kind:["tile","object","character","item"].indexOf(a.kind)>=0?a.kind:"object",
+    w:w,h:h,frames:frames,animated:!!a.animated,solid:!!a.solid,
+    paletteMode:["pc","gba","gbc"].indexOf(a.paletteMode)>=0?a.paletteMode:"pc",
+    label:String(a.label||""),yieldItem:String(a.yieldItem||""),
+    amount:clampInt(a.amount,0,999,0),text:String(a.text||"")};
+  });
+ var assetIds={};p.assets.forEach(function(a){assetIds[a.id]=a});
+ p.heroSpriteId=assetIds[p.heroSpriteId]?String(p.heroSpriteId):"";
+ p.paletteMode=["pc","gba","gbc"].indexOf(p.paletteMode)>=0?p.paletteMode:"pc";
+ var customIds={};p.customTiles.forEach(function(ct){customIds[ct.id]=1});
+ var tiles=Array.isArray(p.tiles)?p.tiles:[];
+ p.tiles=[];
+ for(var i=0;i<p.mapW*p.mapH;i++){
+  var t=tiles[i];
+  p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,15,0));
+ }
+ p.objects=(Array.isArray(p.objects)?p.objects:[]).filter(function(o){
+  return o&&(OBJECTS.some(function(d){return d.type===o.type})||
+   (o.type==="custom"&&assetIds[o.assetId]));
+ }).map(function(o){return{id:String(o.id||uid("o")),type:o.type,
+  assetId:o.type==="custom"?String(o.assetId):"",
+  x:clampInt(o.x,0,p.mapW-1,0),y:clampInt(o.y,0,p.mapH-1,0),
+  label:String(o.label||""),yieldItem:String(o.yieldItem||""),
+  amount:clampInt(o.amount,0,9999,0),text:String(o.text||"")}});
+ p.items=(Array.isArray(p.items)?p.items:[]).filter(function(it){return it&&it.name})
+  .map(function(it){return{id:String(it.id||uid("i")),name:String(it.name),desc:String(it.desc||""),
+   spriteId:assetIds[it.spriteId]?String(it.spriteId):""}});
+ p.spawn=p.spawn&&typeof p.spawn==="object"?p.spawn:{};
+ p.spawn={x:clampInt(p.spawn.x,0,p.mapW-1,1),y:clampInt(p.spawn.y,0,p.mapH-1,1)};
+ p.npcs=(Array.isArray(p.npcs)?p.npcs:[]).filter(function(n){return n&&typeof n==="object"})
+  .map(function(n){
+   n.id=String(n.id||uid("n"));n.name=String(n.name||"Villager");
+   n.role=String(n.role||"");n.dialogue=String(n.dialogue||"");
+   n.x=clampInt(n.x,0,p.mapW-1,1);n.y=clampInt(n.y,0,p.mapH-1,1);
+   n.color=/^#[0-9a-f]{6}$/i.test(n.color||"")?n.color:"#c25a52";
+   n.spriteId=assetIds[n.spriteId]?String(n.spriteId):"";
+   n.wander=!!n.wander;
+   return normalizeNpc(n);
+  });
+ return p;
+}
+function roleCategory(role){var r=(role||"").toLowerCase();
+ if(/baker|cook|chef|innkeep/.test(r))return"baker";
+ if(/herbal|healer|apothec|witch|alchem/.test(r))return"herbalist";
+ if(/merchant|shop|trader|grocer|seller/.test(r))return"merchant";
+ if(/garden|florist/.test(r))return"gardener";
+ if(/smith|miner|forge/.test(r))return"smith";
+ if(/farm|rancher|shepherd/.test(r))return"farmer";
+ return"villager"}
+var ROLE_PREF={baker:["Wheat","Apple","Herb"],farmer:["Wheat","Herb","Apple"],
+ herbalist:["Herb","Apple","Wheat"],merchant:["Apple","Wheat","Herb"],
+ gardener:["Herb","Apple","Wheat"],smith:["Wheat","Apple","Herb"],villager:["Wheat","Apple","Herb"]};
+/* Generated quests only ask for things that regrow — wheat and herbs
+   return overnight, apple trees bear daily — so they never run dry. */
+function renewableSources(){var map={};if(!project)return map;
+ project.objects.forEach(function(o){
+  if((o.type==="wheat"||o.type==="herb"||o.type==="appletree")&&o.yieldItem)
+   map[o.yieldItem]=(map[o.yieldItem]||0)+1});
+ return map}
+function generatedPool(n){var src=renewableSources(),pref=ROLE_PREF[roleCategory(n.role)]||[];
+ var pool=pref.filter(function(i){return src[i]});
+ return pool.length?pool:Object.keys(src)}
+var GEN_TEXT={
+ baker:{titles:["Fresh Loaves","Market Morning","The Daily Bake","Something Sweet"],
+  offers:["The oven's warm and the village is hungry. Could you gather {count} × {item} for me?",
+   "Orders are piling up at the bakery. {count} × {item} would save my morning — will you?",
+   "I'm trying a new recipe and need {count} × {item}. Fancy a gather?"],
+  progress:"No rush — the dough can wait a little.",
+  done:"Perfect! The whole street will smell of fresh baking tonight."},
+ farmer:{titles:["Harvest Help","Field Work","Before the Crows","A Fair Day's Gather"],
+  offers:["Fields won't harvest themselves. Gather {count} × {item} and I'll pay fair.",
+   "Crows are circling again. Could you bring in {count} × {item} before they do?",
+   "Soil's been generous this season. Lend a hand with {count} × {item}?"],
+  progress:"Sheaves and pickings are out in the fields.",
+  done:"Good hands, as always. Here's your pay."},
+ herbalist:{titles:["The Remedy Shelf","Fresh Pickings","For the Tincture","Leaves & Light"],
+  offers:["My remedy shelf is bare again. Could you gather {count} × {item} for me?",
+   "The tincture needs fresh stock — {count} × {item}, picked kindly. Will you?",
+   "Someone in the village is ailing. {count} × {item} would help me help them."],
+  progress:"Look where the light falls softest — that's where they grow best.",
+  done:"Beautiful specimens. The remedy will sing tonight."},
+ merchant:{titles:["Stock for the Stall","Market Day","A Trader's Favour","Shelves to Fill"],
+  offers:["Market day's coming and my shelves are thin. Gather {count} × {item} and I'll make it worth your while.",
+   "Travellers pay well for local goods. {count} × {item} for the stall?",
+   "I've a buyer asking after {item}. Bring me {count} and we both profit."],
+  progress:"Quality over speed — my customers can tell the difference.",
+  done:"Splendid stock! This will sell by sundown."},
+ gardener:{titles:["Garden Rounds","Tending & Gathering","For the Beds","Green Thumbs"],
+  offers:["The beds are overflowing again. Could you gather {count} × {item} for me?",
+   "Everything's ripe at once, as usual. {count} × {item} would be a mercy.",
+   "I'm planting anew and need {count} × {item} gathered first. Will you?"],
+  progress:"Mind the bees — they're only doing their job too.",
+  done:"Lovely. The garden thanks you, and so do I."},
+ smith:{titles:["Supplies for the Forge","Keeping the Crew Fed","Workshop Stores","An Errand Between Hammers"],
+  offers:["Forge work makes a crew hungry. Could you gather {count} × {item} for the workshop?",
+   "I'm mid-commission and can't leave the anvil. {count} × {item} would keep us going.",
+   "Stores are low at the forge. Gather {count} × {item} and I'll owe you one."],
+  progress:"No hurry — iron waits better than people do.",
+  done:"That'll keep the hammers swinging. Thank you."},
+ villager:{titles:["A Small Favour","Neighbourly Help","One More Thing","Around the Village"],
+  offers:["Could you gather {count} × {item} for me? I'd be ever so grateful.",
+   "I hate to ask again, but {count} × {item} would help more than you know.",
+   "There's always something, isn't there? Today it's {count} × {item}. Will you?"],
+  progress:"Thank you kindly for helping out.",
+  done:"You did it again! This village is lucky to have you."}
+};
+function fillText(s,vals){return s.replace(/\{(\w+)\}/g,function(m,k){return vals[k]==null?m:vals[k]})}
+function makeGeneratedQuest(n,index){
+ var pool=generatedPool(n);if(!pool.length)return null;
+ var seed=0,name=n.name||"";for(var i=0;i<name.length;i++)seed+=name.charCodeAt(i);
+ var item=pool[(index-1)%pool.length]; /* first generated quest asks for the job's signature item, then rotates */
+ var sources=renewableSources()[item]||1;
+ var count=item==="Apple"?1+(index%2):2+((index+seed)%3);
+ count=Math.max(1,Math.min(count,sources));
+ var t=GEN_TEXT[roleCategory(n.role)];
+ var vals={item:item,count:count,name:n.name,role:n.role||"neighbour"};
+ return{id:"gen-"+n.id+"-"+index,generated:true,enabled:true,
+  title:t.titles[(index-1)%t.titles.length],item:item,count:count,
+  reward:count*10+5+(index%3)*5,
+  offer:fillText(t.offers[(index-1)%t.offers.length],vals),
+  progress:fillText(t.progress,vals),done:t.done,unlock:n.generated.delay};
+}
+
+/* ---------- persistence + test checklist ---------- */
+var PROJ_KEY="tilehearth-studio-project-v1",TEST_KEY="tilehearth-studio-test-v1";
+var memProj=null;
+function autosave(){try{localStorage.setItem(PROJ_KEY,JSON.stringify(project))}catch(e){memProj=project}
+ var el=$("autosaveInfo");if(el)el.textContent="Autosaved "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function loadAutosave(){try{var r=localStorage.getItem(PROJ_KEY);if(r)return JSON.parse(r)}catch(e){}return memProj}
+var CHECKS=[
+ ["created","Create a new game from scratch (or open the sample)"],
+ ["painted","Paint at least 10 tiles on the map"],
+ ["placed","Place a thing — tree, wheat, chest, anything"],
+ ["person","Add or edit a person with dialogue"],
+ ["quest","Give someone a quest — add a second in order, or turn on generated quests"],
+ ["sprite","Draw a sprite in Sprite Studio and use it — paint it, place it, or give it to a person, the hero, or an item"],
+ ["playtest","Press Playtest and walk your world"],
+ ["talked","Talk to a person in playtest"],
+ ["gathered","Gather an item in playtest"],
+ ["completed","Complete a quest in playtest"],
+ ["saved","Save the project file"],
+ ["exported","Export the standalone game file"]
+];
+var testState={};
+try{testState=JSON.parse(localStorage.getItem(TEST_KEY)||"{}")}catch(e){testState={}}
+function markTest(k){if(testState[k])return;testState[k]=1;try{localStorage.setItem(TEST_KEY,JSON.stringify(testState))}catch(e){}renderChecklist();
+ var done=CHECKS.filter(function(c){return testState[c[0]]}).length;
+ if(done===CHECKS.length)toast("Whole system tested — you built, played, saved and exported a game!")}
+function renderChecklist(){var ul=$("checkList");if(!ul)return;ul.innerHTML=CHECKS.map(function(c){
+ return '<li class="'+(testState[c[0]]?"done":"")+'">'+esc(c[1])+"</li>"}).join("")}
+
+/* ---------- mode switching ---------- */
+function setMode(m){mode=m;
+ $("homeView").classList.toggle("hidden",m!=="home");
+ $("editorView").classList.toggle("hidden",m!=="editor");
+ $("spriteView").classList.toggle("hidden",m!=="sprites");
+ $("playView").classList.toggle("hidden",m!=="play");
+ $("navEditor").classList.toggle("active",m==="editor");
+ $("navSprites").classList.toggle("active",m==="sprites");
+ $("navPlay").classList.toggle("active",m==="play");
+ $("siteFoot").classList.toggle("hidden",m!=="home");
+ if(m==="editor"){refreshEditor();setTimeout(drawEditor,30)}
+ if(m==="sprites"){renderSpriteStudio()}
+ if(m==="play"){fitPlay()}
+ window.scrollTo(0,0);
+}
+
+/* ---------- editor state ---------- */
+var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,inspected=null,undoStack=[];
+var edCanvas=$("editorCanvas"),edCtx=edCanvas.getContext("2d");edCtx.imageSmoothingEnabled=false;
+var customImages={};
+function customImg(ct){if(!customImages[ct.id]){var im=new Image();
+ if(/^data:image\/(png|jpeg|gif|webp);base64,/.test(ct.data||"")){im.src=ct.data;im.onload=function(){drawEditor();buildPalettes()}}
+ customImages[ct.id]=im}return customImages[ct.id]}
+function tileAt(x,y){if(x<0||y<0||x>=project.mapW||y>=project.mapH)return 0;return project.tiles[y*project.mapW+x]}
+function isSolidTile(t){if(typeof t==="string"){var a=assetById(t);return a?!!a.solid:false}var d=tileDef(t);return d?d.solid:false}
+function objDisplayName(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?a.name:"Sprite thing"}return objDef(o.type).name}
+function objIsSolid(o){if(o.type==="custom"){var a=assetById(o.assetId);return a?!!a.solid:true}return !!objDef(o.type).solid}
+function objAtCell(x,y){for(var i=0;i<project.objects.length;i++)if(project.objects[i].x===x&&project.objects[i].y===y)return project.objects[i];return null}
+function pushUndo(){undoStack.push(JSON.stringify({tiles:project.tiles,objects:project.objects,spawn:project.spawn}));if(undoStack.length>40)undoStack.shift()}
+function doUndo(){var s=undoStack.pop();if(!s){toast("Nothing to undo");return}var d=JSON.parse(s);project.tiles=d.tiles;project.objects=d.objects;project.spawn=d.spawn;inspected=null;refreshEditor();autosave()}
+
+var animT=0;
+function drawTileShape(g,t,x,y,s){
+ if(typeof t==="string"){var as=assetById(t);
+  if(as){drawAssetImage(g,as,assetFrameIndex(as,animT),x,y,s,s,false);return}
+  var ct=null;project.customTiles.forEach(function(c){if(c.id===t)ct=c});
+  if(ct){var im=customImg(ct);if(im.complete&&im.naturalWidth){g.drawImage(im,x,y,s,s);return}}g.fillStyle="#888";g.fillRect(x,y,s,s);return}
+ function R(rx,ry,rw,rh,col){g.fillStyle=col;g.fillRect(x+rx*s/16,y+ry*s/16,Math.ceil(rw*s/16),Math.ceil(rh*s/16))}
+ var grass=function(base,dark,light){R(0,0,16,16,base);[[2,3],[9,2],[13,6],[5,9],[11,12]].forEach(function(p,i){R(p[0],p[1],2,1,i%2?dark:light)})};
+ switch(t){
+  case 0:grass("#79b657","#679c48","#8cc46a");break;
+  case 1:grass("#71ad51","#5f9443","#84ba62");R(6,11,3,2,"#679c48");break;
+  case 2:grass("#79b657","#679c48","#8cc46a");[[3,4,"#f6e27a"],[11,8,"#f2a7c3"],[6,12,"#fff"]].forEach(function(f){R(f[0],f[1],2,2,f[2])});break;
+  case 3:grass("#6aa84e","#55873c","#7cb95c");for(var i=0;i<5;i++){R(1+i*3,5,2,9,"#4e7d38");R(1+i*3,4,2,2,"#8cc46a")}break;
+  case 4:R(0,0,16,16,"#d9b878");[[2,4],[8,2],[12,7],[4,11]].forEach(function(p,i){R(p[0],p[1],2,1,i%2?"#c4a35e":"#e8cc92")});break;
+  case 5:R(0,0,16,16,"#b8b2a4");R(0,7,16,1,"#9d9688");R(7,0,1,8,"#9d9688");R(3,8,1,8,"#9d9688");R(11,8,1,8,"#9d9688");break;
+  case 6:R(0,0,16,16,"#7a5230");R(0,3,16,2,"#66421f");R(0,10,16,2,"#66421f");break;
+  case 7:drawTileShape(g,6,x,y,s);[[3,5],[10,4],[6,11]].forEach(function(p){R(p[0],p[1],1,3,"#4e7d38");R(p[0]-1,p[1],3,1,"#7cb95c")});break;
+  case 8:R(0,0,16,16,"#4a90c2");R(2,4,5,1,"#7ab8dd");R(9,10,5,1,"#7ab8dd");break;
+  case 9:R(0,0,16,16,"#ecd9a0");R(3,5,2,1,"#dcc584");R(10,11,2,1,"#dcc584");break;
+  case 10:R(0,0,16,16,"#c89b62");R(0,5,16,1,"#a87c46");R(0,11,16,1,"#a87c46");break;
+  case 11:R(0,0,16,16,"#b04a4a");R(1,1,14,14,"#c25a52");R(4,4,8,8,"#e8a33d");R(6,6,4,4,"#b04a4a");break;
+  case 12:R(0,0,16,16,"#e8dcc0");R(0,0,16,2,"#8a6a45");R(0,14,16,2,"#8a6a45");R(7,2,2,12,"#d8c9a6");break;
+  case 13:R(0,0,16,16,"#b04a4a");R(0,0,16,3,"#c25a52");R(0,7,16,1,"#8f3a3a");R(0,13,16,3,"#8f3a3a");R(4,3,1,10,"#8f3a3a");R(11,3,1,10,"#8f3a3a");break;
+  case 14:R(0,0,16,16,"#a87c46");R(0,2,16,2,"#8a6236");R(0,12,16,2,"#8a6236");R(3,0,1,16,"#c49a5e");R(11,0,1,16,"#c49a5e");break;
+  case 15:R(0,0,16,16,"#eef4f8");R(3,5,3,1,"#d4e2ec");R(10,11,3,1,"#d4e2ec");break;
+  default:grass("#79b657","#679c48","#8cc46a");
+ }
+}
+function drawObjectShape(g,o,x,y,s,t){
+ if(o.type==="custom"){var a=assetById(o.assetId);
+  if(a){var scale=s/16,dw=a.w*scale,dh=a.h*scale;
+   drawAssetImage(g,a,assetFrameIndex(a,t||animT),x+(s-dw)/2,y+s-dh,dw,dh,false);return}}
+ function R(rx,ry,rw,rh,col){g.fillStyle=col;g.fillRect(x+rx*s/16,y+ry*s/16,Math.ceil(rw*s/16),Math.ceil(rh*s/16))}
+ switch(o.type){
+  case "tree":case "appletree":R(6,10,4,6,"#6b4525");R(2,-4,12,12,"#3f7a34");R(4,-7,8,4,"#3f7a34");R(3,-5,5,4,"#549646");R(9,-1,4,3,"#549646");
+   if(o.type==="appletree"){R(4,-2,2,2,"#e84545");R(10,-4,2,2,"#e84545");R(8,1,2,2,"#e84545")}break;
+  case "rock":R(2,8,12,6,"#8d8d94");R(4,5,8,4,"#a5a5ad");R(5,6,3,2,"#c2c2ca");break;
+  case "fence":R(0,6,16,2,"#a87c46");R(0,11,16,2,"#a87c46");R(2,3,3,12,"#8a6236");R(11,3,3,12,"#8a6236");break;
+  case "gatepost":R(5,1,6,15,"#8a6236");R(4,-1,8,4,"#a87c46");break;
+  case "wheat":for(var i=0;i<4;i++){R(2+i*4,6,1,9,"#c9a227");R(1+i*4,1,3,6,"#f0c94e")}break;
+  case "herb":R(7,8,2,7,"#4e7d38");R(3,5,5,4,"#7cc46a");R(9,4,5,4,"#a8dc9a");R(6,2,4,4,"#cfe8c0");break;
+  case "gem":R(6,3,4,3,"#7ad0e8");R(4,6,8,3,"#4a90c2");R(6,9,4,4,"#2e6a9e");R(7,4,1,1,"#fff");break;
+  case "collect":R(5,5,6,6,"#ffd97a");R(7,3,2,10,"#e8a33d");R(3,7,10,2,"#e8a33d");break;
+  case "chest":R(2,5,12,10,"#a87c46");R(2,5,12,3,"#c49a5e");R(2,9,12,1,"#6b4525");R(7,8,2,4,"#f0c94e");break;
+  case "sign":R(7,7,2,9,"#6b4525");R(1,0,14,9,"#a87c46");R(2,1,12,7,"#c49a5e");R(4,3,8,1,"#6b4525");R(5,5,6,1,"#6b4525");break;
+  case "well":R(2,8,12,7,"#9d9688");R(4,10,8,3,"#2e4a5e");R(3,1,2,8,"#6b4525");R(11,1,2,8,"#6b4525");R(1,-3,14,4,"#b04a4a");break;
+  case "lamp":R(7,5,2,11,"#3a3a42");R(4,-2,8,8,"#3a3a42");R(5,-1,6,6,(t&&isNight())?"#ffd97a":"#cfe4ee");break;
+  case "flowers":R(3,9,2,2,"#f2a7c3");R(9,6,2,2,"#f6e27a");R(12,11,2,2,"#fff");R(6,12,2,2,"#f2a7c3");break;
+  case "bed":R(1,1,14,14,"#8a6236");R(2,2,12,12,"#fdf6df");R(2,7,12,7,"#4a7a9e");R(4,3,8,3,"#fff");break;
+  case "table":R(1,4,14,9,"#a87c46");R(1,4,14,2,"#c49a5e");R(6,6,4,3,"#fdf6df");break;
+  case "fireplace":R(1,0,14,15,"#9d6a5a");R(4,6,8,9,"#33241c");R(6,9,4,6,"#e8763a");R(7,10,2,4,"#ffd97a");break;
+  case "shelf":R(1,0,14,15,"#8a6236");R(3,2,2,5,"#b04a4a");R(5,2,2,5,"#4a7a9e");R(7,2,2,5,"#549646");R(9,2,2,5,"#e8a33d");R(2,8,12,1,"#6b4525");break;
+  case "plant":R(5,10,6,5,"#b06a45");R(7,4,2,7,"#4e7d38");R(4,3,4,3,"#549646");R(9,2,4,3,"#6db35c");break;
+ }
+}
+function drawEditor(){
+ if(!project||mode!=="editor")return;
+ var wrapW=edCanvas.parentElement.clientWidth-16||704;
+ var cell=Math.max(10,Math.floor(wrapW/project.mapW));
+ edCanvas.width=cell*project.mapW;edCanvas.height=cell*project.mapH;
+ edCanvas.style.height=(cell*project.mapH)+"px";
+ for(var y=0;y<project.mapH;y++)for(var x=0;x<project.mapW;x++)drawTileShape(edCtx,tileAt(x,y),x*cell,y*cell,cell);
+ var sorted=project.objects.slice().sort(function(a,b){return a.y-b.y});
+ sorted.forEach(function(o){drawObjectShape(edCtx,o,o.x*cell,o.y*cell,cell,0)});
+ /* spawn */
+ edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=2;
+ edCtx.strokeRect(project.spawn.x*cell+2,project.spawn.y*cell+2,cell-4,cell-4);
+ edCtx.fillStyle="#2b1a05";edCtx.font="bold "+Math.max(10,cell-4)+"px Trebuchet MS";edCtx.textAlign="center";
+ edCtx.fillText("★",project.spawn.x*cell+cell/2,project.spawn.y*cell+cell-3);
+ /* npcs */
+ project.npcs.forEach(function(n){
+  var cx=n.x*cell+cell/2,cy=n.y*cell+cell/2;
+  var spr=n.spriteId?assetById(n.spriteId):null;
+  if(spr){var sc=Math.min(cell/spr.w,cell*1.5/spr.h);
+   drawAssetImage(edCtx,spr,0,cx-spr.w*sc/2,(n.y+1)*cell-spr.h*sc,spr.w*sc,spr.h*sc,false);
+   if(n.id===selNpcId){edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=2;
+    edCtx.strokeRect(n.x*cell+1,n.y*cell+1,cell-2,cell-2)}}
+  else{
+  edCtx.beginPath();edCtx.arc(cx,cy,cell*0.38,0,Math.PI*2);edCtx.fillStyle=n.color;edCtx.fill();
+  edCtx.lineWidth=n.id===selNpcId?3:2;edCtx.strokeStyle=n.id===selNpcId?"#ffd97a":"#0a130d";edCtx.stroke();
+  edCtx.fillStyle="#fff";edCtx.font="bold "+Math.max(10,cell*0.55)+"px Trebuchet MS";
+  edCtx.fillText((n.name||"?").charAt(0).toUpperCase(),cx,cy+cell*0.2);}
+  if(n.quests.some(function(q){return q.enabled})||(n.generated&&n.generated.enabled)){edCtx.fillStyle="#ffd97a";edCtx.font="bold 13px Trebuchet MS";edCtx.fillText("!",cx+cell*0.4,cy-cell*0.3)}
+ });
+ /* grid */
+ edCtx.strokeStyle="rgba(10,19,13,0.18)";edCtx.lineWidth=1;edCtx.beginPath();
+ for(var gx=0;gx<=project.mapW;gx++){edCtx.moveTo(gx*cell+.5,0);edCtx.lineTo(gx*cell+.5,edCanvas.height)}
+ for(var gy=0;gy<=project.mapH;gy++){edCtx.moveTo(0,gy*cell+.5);edCtx.lineTo(edCanvas.width,gy*cell+.5)}
+ edCtx.stroke();
+ if(inspected){edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=3;edCtx.strokeRect(inspected.x*cell+1,inspected.y*cell+1,cell-2,cell-2)}
+ $("mapInfo").innerHTML="Map <b>"+project.mapW+"×"+project.mapH+"</b> · "+project.objects.length+" things · "+project.npcs.length+" people";
+}
+function buildPalettes(){
+ var tp=$("tilePalette");tp.innerHTML="";
+ TILES.forEach(function(t){
+  var b=document.createElement("button");b.className="swatch"+(selTile===t.id?" active":"");b.title=t.name+(t.solid?" (solid)":"");
+  var c=document.createElement("canvas");c.width=32;c.height=32;drawTileShape(c.getContext("2d"),t.id,0,0,32);
+  b.appendChild(c);b.appendChild(document.createTextNode(t.name));
+  b.onclick=function(){selTile=t.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+ });
+ project.customTiles.forEach(function(ct){
+  var b=document.createElement("button");b.className="swatch"+(selTile===ct.id?" active":"");b.title=ct.name;
+  var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");var im=customImg(ct);
+  if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,32,32);else{g.fillStyle="#888";g.fillRect(0,0,32,32)}
+  b.appendChild(c);b.appendChild(document.createTextNode(ct.name));
+  b.onclick=function(){selTile=ct.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+ });
+ (project.assets||[]).filter(function(a){return a.kind==="tile"}).forEach(function(a){
+  var b=document.createElement("button");b.className="swatch"+(selTile===a.id?" active":"");
+  b.title=a.name+" (your sprite"+(a.solid?", solid":"")+")";
+  var c=document.createElement("canvas");c.width=32;c.height=32;
+  drawAssetImage(c.getContext("2d"),a,0,0,0,32,32,false);
+  b.appendChild(c);b.appendChild(document.createTextNode("✦ "+a.name));
+  b.onclick=function(){selTile=a.id;setTool("paint");buildPalettes()};tp.appendChild(b);
+ });
+ var op=$("objPalette");op.innerHTML="";
+ OBJECTS.forEach(function(d){
+  var b=document.createElement("button");b.className="swatch"+(selObject===d.type?" active":"");b.title=d.name;
+  var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");
+  drawTileShape(g,0,0,0,32);drawObjectShape(g,{type:d.type},4,8,24,0);
+  b.appendChild(c);b.appendChild(document.createTextNode(d.name));
+  b.onclick=function(){selObject=d.type;setTool("object");buildPalettes()};op.appendChild(b);
+ });
+ (project.assets||[]).filter(function(a){return a.kind==="object"}).forEach(function(a){
+  var key="asset:"+a.id;
+  var b=document.createElement("button");b.className="swatch"+(selObject===key?" active":"");
+  b.title=a.name+" (your sprite"+(a.solid?", solid":"")+")";
+  var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");
+  drawTileShape(g,0,0,0,32);
+  var sc=Math.min(28/a.w,28/a.h);
+  drawAssetImage(g,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false);
+  b.appendChild(c);b.appendChild(document.createTextNode("✦ "+a.name));
+  b.onclick=function(){selObject=key;setTool("object");buildPalettes()};op.appendChild(b);
+ });
+}
+function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tool")===t)})}
+document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){setTool(b.getAttribute("data-tool"))}});
+$("brush1").onclick=function(){brush=1;$("brush1").classList.add("active");$("brush3").classList.remove("active")};
+$("brush3").onclick=function(){brush=3;$("brush3").classList.add("active");$("brush1").classList.remove("active")};
+
+function cellFromEvent(ev){var r=edCanvas.getBoundingClientRect();
+ var x=Math.floor((ev.clientX-r.left)/r.width*project.mapW),y=Math.floor((ev.clientY-r.top)/r.height*project.mapH);
+ return{x:Math.max(0,Math.min(project.mapW-1,x)),y:Math.max(0,Math.min(project.mapH-1,y))}}
+var painting=false,paintMoved=false;
+function applyTool(cell,first){
+ var x=cell.x,y=cell.y;
+ if(tool==="inspect"||tool==="select"){
+  inspected=objAtCell(x,y)||{x:x,y:y,tileOnly:true};
+  showInspector(x,y);drawEditor();return;
+ }
+ if(tool==="spawn"){project.spawn={x:x,y:y};toast("Hero will start here ★");drawEditor();autosave();return}
+ if(tool==="object"){
+  if(!first)return;
+  if(objAtCell(x,y)){toast("Something is already there — erase it first");return}
+  if(selObject.indexOf("asset:")===0){
+   var a=assetById(selObject.slice(6));if(!a){toast("That sprite is gone — pick another thing");return}
+   project.objects.push({id:uid("o"),type:"custom",assetId:a.id,x:x,y:y,
+    label:a.label||"",yieldItem:a.yieldItem||"",amount:a.amount||0,text:a.text||""});
+   markTest("sprite");
+  }else{
+   var d=objDef(selObject);
+   project.objects.push({id:uid("o"),type:selObject,assetId:"",x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""});
+  }
+  markTest("placed");drawEditor();autosave();updateBudget();return;
+ }
+ if(tool==="erase"){
+  var o=objAtCell(x,y);
+  if(o){project.objects=project.objects.filter(function(q){return q!==o})}
+  else project.tiles[y*project.mapW+x]=0;
+  drawEditor();autosave();updateBudget();return;
+ }
+ if(tool==="fill"){
+  if(!first)return;
+  var target=tileAt(x,y);if(target===selTile)return;
+  var stack=[[x,y]],seen={};
+  while(stack.length){var c=stack.pop(),k=c[0]+","+c[1];if(seen[k])continue;seen[k]=1;
+   if(c[0]<0||c[1]<0||c[0]>=project.mapW||c[1]>=project.mapH)continue;
+   if(tileAt(c[0],c[1])!==target)continue;
+   project.tiles[c[1]*project.mapW+c[0]]=selTile;paintedCount++;
+   stack.push([c[0]+1,c[1]],[c[0]-1,c[1]],[c[0],c[1]+1],[c[0],c[1]-1])}
+  if(paintedCount>=10)markTest("painted");
+  drawEditor();autosave();updateBudget();return;
+ }
+ /* paint */
+ var half=brush===3?1:0;
+ for(var yy=y-half;yy<=y+half;yy++)for(var xx=x-half;xx<=x+half;xx++){
+  if(xx<0||yy<0||xx>=project.mapW||yy>=project.mapH)continue;
+  if(project.tiles[yy*project.mapW+xx]!==selTile){project.tiles[yy*project.mapW+xx]=selTile;paintedCount++}
+ }
+ if(typeof selTile==="string"&&assetById(selTile))markTest("sprite");
+ if(paintedCount>=10)markTest("painted");
+ drawEditor();
+}
+edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();edCanvas.setPointerCapture(ev.pointerId);
+ pushUndo();painting=true;paintMoved=false;applyTool(cellFromEvent(ev),true)});
+edCanvas.addEventListener("pointermove",function(ev){
+ var c=cellFromEvent(ev);var o=objAtCell(c.x,c.y);
+ var npc=project.npcs.filter(function(n){return n.x===c.x&&n.y===c.y})[0];
+ var td=tileDef(tileAt(c.x,c.y));
+ $("cellInfo").innerHTML="Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))));
+ if(painting&&(tool==="paint"||tool==="erase")){paintMoved=true;applyTool(c,false)}
+});
+function endPaint(){if(painting){painting=false;autosave();updateBudget()}}
+edCanvas.addEventListener("pointerup",endPaint);edCanvas.addEventListener("pointercancel",endPaint);
+window.addEventListener("resize",function(){if(mode==="editor")drawEditor();if(mode==="play")fitPlay()});
+
+function showInspector(x,y){
+ var o=objAtCell(x,y);
+ if(!o){$("inspectorText").textContent="Tile "+x+", "+y+" — paint it, or place a thing on it. Inspect a placed thing to edit what it says and gives.";
+  $("inspectorFields").classList.add("hidden");return}
+ $("inspectorText").innerHTML="<b>"+esc(objDisplayName(o))+"</b> at "+x+", "+y;
+ $("inspectorFields").classList.remove("hidden");
+ $("inspLabel").value=o.label||"";$("inspYield").value=o.yieldItem||"";
+ $("inspAmount").value=o.amount||0;$("inspText").value=o.text||"";
+}
+$("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
+ inspected.label=$("inspLabel").value;inspected.yieldItem=$("inspYield").value.trim();
+ inspected.amount=Math.max(0,parseInt($("inspAmount").value,10)||0);inspected.text=$("inspText").value;
+ autosave();toast("Updated "+objDisplayName(inspected))};
+$("inspDelete").onclick=function(){if(!inspected||inspected.tileOnly)return;pushUndo();
+ project.objects=project.objects.filter(function(o){return o!==inspected});inspected=null;
+ $("inspectorFields").classList.add("hidden");drawEditor();autosave();updateBudget()};
+
+/* ---------- people & quests editor ---------- */
+function selNpc(){return project.npcs.filter(function(n){return n.id===selNpcId})[0]||null}
+function renderNpcs(){
+ var list=$("npcList");list.innerHTML="";
+ if(!project.npcs.length)list.innerHTML='<p class="hint">No people yet. Add one — every little world needs a neighbour.</p>';
+ project.npcs.forEach(function(n){
+  var b=document.createElement("button");b.className="listitem"+(n.id===selNpcId?" active":"");
+  var qc=n.quests.filter(function(q){return q.enabled}).length;
+  var qsum=qc?qc+" quest"+(qc>1?"s":"")+(qc>1?(n.questOrder?" in order":" any order"):""):"no quests";
+  if(n.generated&&n.generated.enabled)qsum+=" · +generated";
+  b.innerHTML='<span class="dot" style="background:'+esc(n.color)+'"></span><span><b>'+esc(n.name)+'</b><small>'+esc(n.role||"Villager")+" · tile "+n.x+", "+n.y+" · "+esc(qsum)+"</small></span>";
+  b.onclick=function(){selNpcId=n.id;renderNpcs();drawEditor()};list.appendChild(b);
+ });
+ var ed=$("npcEditor"),n=selNpc();
+ if(!n){ed.innerHTML="";return}
+ ed.innerHTML=
+  '<label class="f">Name</label><input type="text" id="npcName" value="'+esc(n.name)+'">'+
+  '<div class="row"><div><label class="f">Role / job</label><input type="text" id="npcRole" value="'+esc(n.role||"")+'" placeholder="Baker, Farmer, Herbalist…"></div>'+
+  '<div><label class="f">Colour</label><select id="npcColor">'+NPC_COLORS.map(function(c){return '<option value="'+c+'"'+(n.color===c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div></div>"+
+  '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
+  '<label class="f">Greeting dialogue</label><textarea id="npcDialogue">'+esc(n.dialogue||"")+"</textarea>"+
+  '<div class="row" style="margin-top:8px"><button class="btn small" id="npcPlace">📍 Move: click map</button>'+
+  '<button class="btn small" id="npcWander">Wanders: '+(n.wander?"yes":"no")+"</button></div>"+
+  '<h4>Quests</h4>'+
+  '<p class="hint">Give '+esc(n.name)+' as many quests as you like, in a list. Like Marta: first “Marta\'s Wheat”, then — once that\'s resolved — another pops up later, and so on.</p>'+
+  '<label class="checkline"><input type="checkbox" id="qOrder"'+(n.questOrder?" checked":"")+'><span><b>Keep quests in order</b><small>Checked: each quest unlocks only after the one above it is resolved (plus its “pops up” delay), so they can never be done out of order. Unchecked: every quest is offered at once and the player picks any order.</small></span></label>'+
+  '<div id="questCards">'+n.quests.map(function(q,i){return questCardHtml(q,i,n.quests.length)}).join("")+"</div>"+
+  (n.quests.length?"":'<p class="hint">No preset quests yet — add one below, or just turn on generated quests and let their job do the asking.</p>')+
+  '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>'+
+  '<div class="questcard gen">'+
+   '<label class="checkline" style="margin-top:0"><input type="checkbox" id="qGenEnabled"'+(n.generated.enabled?" checked":"")+'><span><b>Then keep generating quests from their job</b><small>After the preset quests above are all resolved, '+esc(n.name)+' keeps inventing new gather quests based on their role — continually, for as long as the player keeps helping.</small></span></label>'+
+   '<label class="f">Each new generated quest pops up</label><select id="qGenDelay">'+unlockOptions(n.generated.delay)+"</select>"+
+   '<p class="hint" id="genPreview">'+esc(genPreviewText(n.name,n.role))+"</p>"+
+  "</div>"+
+  '<div class="row" style="margin-top:12px"><button class="btn small primary" id="npcSave">Save person</button>'+
+  '<button class="btn small danger" id="npcDelete">Delete</button></div>';
+ function syncUnlockDisabled(){
+  var off=!$("qOrder").checked;
+  var sels=document.querySelectorAll("#npcEditor .qUnlock");
+  for(var i=0;i<sels.length;i++)sels[i].disabled=off;
+ }
+ syncUnlockDisabled();
+ $("qOrder").onchange=syncUnlockDisabled;
+ function refreshGenPreview(){$("genPreview").textContent=genPreviewText($("npcName").value.trim()||n.name,$("npcRole").value)}
+ $("npcRole").addEventListener("input",refreshGenPreview);
+ $("npcName").addEventListener("input",refreshGenPreview);
+ $("npcPlace").onclick=function(){collectNpcForm(n);toast("Click a tile on the map to move "+n.name);
+  var once=function(ev){edCanvas.removeEventListener("pointerdown",once,true);
+   var c=cellFromEvent(ev);n.x=c.x;n.y=c.y;ev.preventDefault();ev.stopPropagation();
+   renderNpcs();drawEditor();autosave();toast(n.name+" moved to "+c.x+", "+c.y)};
+  edCanvas.addEventListener("pointerdown",once,true)};
+ $("npcWander").onclick=function(){collectNpcForm(n);n.wander=!n.wander;renderNpcs();autosave()};
+ $("btnAddQuest").onclick=function(){collectNpcForm(n);
+  n.quests.push(defaultQuest({title:"Quest "+(n.quests.length+1)+" for "+n.name,unlock:"nextMorning"}));
+  renderNpcs();autosave();
+  var cards=document.querySelectorAll("#npcEditor .questcard[data-qid]");
+  var last=cards[cards.length-1];
+  if(last){last.scrollIntoView({block:"nearest"});var t=last.querySelector(".qTitle");if(t){t.focus();t.select()}}
+  toast("Quest "+n.quests.length+" added — it pops up after the one above it is resolved")};
+ var ups=document.querySelectorAll("#npcEditor .qUp"),downs=document.querySelectorAll("#npcEditor .qDown"),dels=document.querySelectorAll("#npcEditor .qDelete");
+ function wireMove(btn,dir){btn.onclick=function(){collectNpcForm(n);
+  var i=parseInt(btn.getAttribute("data-i"),10),j=i+dir;
+  if(j<0||j>=n.quests.length)return;
+  var tmp=n.quests[i];n.quests[i]=n.quests[j];n.quests[j]=tmp;
+  renderNpcs();autosave()}}
+ for(var ui=0;ui<ups.length;ui++)wireMove(ups[ui],-1);
+ for(var di=0;di<downs.length;di++)wireMove(downs[di],1);
+ for(var xi=0;xi<dels.length;xi++)(function(btn){btn.onclick=function(){collectNpcForm(n);
+  n.quests.splice(parseInt(btn.getAttribute("data-i"),10),1);renderNpcs();autosave()}})(dels[xi]);
+ $("npcSave").onclick=function(){
+  collectNpcForm(n);
+  markTest("person");
+  if(n.quests.some(function(q){return q.enabled})||n.generated.enabled)markTest("quest");
+  renderNpcs();drawEditor();autosave();updateBudget();
+  var qc=n.quests.filter(function(q){return q.enabled}).length;
+  toast("Saved "+n.name+" — "+qc+" quest"+(qc===1?"":"s")+(n.questOrder&&qc>1?" in order":"")+(n.generated.enabled?", then generated "+(n.role||"villager")+" quests forever":""))};
+ $("npcDelete").onclick=function(){project.npcs=project.npcs.filter(function(q){return q!==n});selNpcId=null;renderNpcs();drawEditor();autosave()};
+}
+function questItemOptions(selected){
+ var itemNames={};project.items.forEach(function(i){itemNames[i.name]=1});
+ ["Wheat","Apple","Herb","Gem","Keepsake"].forEach(function(s){itemNames[s]=1});
+ if(selected)itemNames[selected]=1;
+ return Object.keys(itemNames).map(function(s){
+  return '<option'+(selected===s?" selected":"")+">"+esc(s)+"</option>"}).join("");
+}
+function unlockOptions(selected){
+ return [["immediate","Right after the previous quest is resolved"],
+  ["hours3","A few hours later (+3 in-game hours)"],
+  ["hours6","Later that day (+6 in-game hours)"],
+  ["nextMorning","Next morning"]].map(function(o){
+   return '<option value="'+o[0]+'"'+(selected===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("");
+}
+function questCardHtml(q,i,total){
+ return '<div class="questcard" data-qid="'+esc(q.id)+'">'+
+  '<div class="qhead"><b>Quest '+(i+1)+'</b><span class="qheadbtns">'+
+   '<button class="btn small qUp" data-i="'+i+'" title="Move earlier in the chain"'+(i===0?" disabled":"")+'>↑</button>'+
+   '<button class="btn small qDown" data-i="'+i+'" title="Move later in the chain"'+(i===total-1?" disabled":"")+'>↓</button>'+
+   '<button class="btn small danger qDelete" data-i="'+i+'" title="Delete this quest">✕</button></span></div>'+
+  '<label class="checkline"><input type="checkbox" class="qEnabled"'+(q.enabled?" checked":"")+'><span><b>This quest is on</b></span></label>'+
+  '<label class="f">Quest title</label><input type="text" class="qTitle" value="'+esc(q.title)+'">'+
+  '<div class="row"><div><label class="f">Gather item</label><select class="qItem">'+questItemOptions(q.item)+"</select></div>"+
+  '<div><label class="f">How many</label><input type="number" class="qCount" min="1" max="99" value="'+q.count+'"></div>'+
+  '<div><label class="f">Reward coins</label><input type="number" class="qReward" min="0" max="9999" value="'+q.reward+'"></div></div>'+
+  '<label class="f">Offer text (with Accept / Not now choice)</label><textarea class="qOffer">'+esc(q.offer)+"</textarea>"+
+  '<label class="f">Reminder while gathering</label><textarea class="qProgress">'+esc(q.progress)+"</textarea>"+
+  '<label class="f">Thank-you on completion</label><textarea class="qDone">'+esc(q.done)+"</textarea>"+
+  (i===0
+   ?'<p class="hint">First in the list — available from the start of the game.</p>'
+   :'<label class="f">Pops up (once the quest above is resolved)</label><select class="qUnlock">'+unlockOptions(q.unlock)+"</select>")+
+  "</div>";
+}
+function genPreviewText(name,role){
+ var pool=generatedPool({name:name,role:role});
+ if(!pool.length)return "⚠ Place wheat, herbs, or an apple tree on the map first — generated quests only ask for things that regrow, so they can keep coming forever without running dry.";
+ return (name||"They")+" the "+(role||"Villager")+" will keep asking for "+pool.join(" / ")+
+  ", in amounts the world can regrow — wheat and herbs return overnight, apple trees bear daily.";
+}
+function collectNpcForm(n){
+ if(!$("npcName"))return;
+ n.name=$("npcName").value.trim()||"Villager";n.role=$("npcRole").value.trim();
+ n.color=$("npcColor").value;n.dialogue=$("npcDialogue").value;
+ n.spriteId=$("npcSprite")?$("npcSprite").value:"";
+ if(n.spriteId)markTest("sprite");
+ n.questOrder=$("qOrder").checked;
+ n.generated={enabled:$("qGenEnabled").checked,delay:$("qGenDelay").value};
+ var cards=document.querySelectorAll("#npcEditor .questcard[data-qid]"),quests=[];
+ for(var i=0;i<cards.length;i++){
+  var c=cards[i];
+  var val=function(cls){var el=c.querySelector("."+cls);return el?el.value:""};
+  var old=null;
+  for(var k=0;k<n.quests.length;k++)if(n.quests[k].id===c.getAttribute("data-qid"))old=n.quests[k];
+  quests.push({id:c.getAttribute("data-qid"),
+   enabled:c.querySelector(".qEnabled").checked,
+   title:val("qTitle").trim()||"A favour",item:val("qItem"),
+   count:Math.max(1,parseInt(val("qCount"),10)||1),
+   reward:Math.max(0,parseInt(val("qReward"),10)||0),
+   offer:val("qOffer"),progress:val("qProgress"),done:val("qDone"),
+   unlock:val("qUnlock")||(old?old.unlock:"nextMorning")});
+ }
+ n.quests=quests;
+}
+$("btnAddNpc").onclick=function(){
+ var n={id:uid("n"),name:"New neighbour",role:"Villager",x:project.spawn.x+2,y:project.spawn.y,
+  color:NPC_COLORS[project.npcs.length%NPC_COLORS.length],wander:true,
+  dialogue:"Hello! Lovely day in our little world, isn't it?",
+  questOrder:true,generated:{enabled:false,delay:"nextMorning"},
+  quests:[defaultQuest({enabled:false,title:"A small favour",item:"Wheat",count:3,reward:25,unlock:"immediate",
+   offer:"Could you gather a few things for me?",progress:"Still gathering? Thank you kindly.",done:"You did it! Here is your reward."})]};
+ project.npcs.push(n);selNpcId=n.id;markTest("person");renderNpcs();drawEditor();autosave();toast("Person added — name them, write their lines, place them on the map")};
+
+/* ---------- items ---------- */
+function renderItems(){
+ var el=$("itemList");el.innerHTML=project.items.length?"":'<p class="hint">No items yet.</p>';
+ project.items.forEach(function(it){
+  var d=document.createElement("div");d.className="listitem";d.style.flexWrap="wrap";
+  var icon=document.createElement("canvas");icon.width=32;icon.height=32;icon.className="itemicon";
+  var spr=it.spriteId?assetById(it.spriteId):null;
+  if(spr)drawAssetImage(icon.getContext("2d"),spr,0,0,0,32,32,false);
+  else{var g=icon.getContext("2d");g.fillStyle="#35503d";g.font="bold 18px Trebuchet MS";g.textAlign="center";g.fillText("?",16,22)}
+  d.appendChild(icon);
+  var span=document.createElement("span");span.style.flex="1";
+  span.innerHTML="<b>"+esc(it.name)+"</b><small>"+esc(it.desc||"")+"</small>";
+  d.appendChild(span);
+  var del=document.createElement("button");del.className="btn small danger";del.textContent="✕";
+  del.onclick=function(){project.items=project.items.filter(function(q){return q!==it});renderItems();renderNpcs();autosave()};
+  d.appendChild(del);
+  var sel=document.createElement("select");sel.style.flex="1 1 100%";sel.setAttribute("aria-label","Icon for "+it.name);
+  sel.innerHTML=spriteOptions("item",it.spriteId,"No icon");
+  sel.onchange=function(){it.spriteId=sel.value;if(sel.value)markTest("sprite");renderItems();autosave()};
+  d.appendChild(sel);
+  el.appendChild(d);
+ });
+ var ns=$("newItemSprite");
+ if(ns){var cur=ns.value;ns.innerHTML=spriteOptions("item",cur,"No icon");ns.value=cur||""}
+}
+$("btnAddItem").onclick=function(){var name=$("newItemName").value.trim();if(!name){toast("Give the item a name first");return}
+ var sprId=$("newItemSprite")?$("newItemSprite").value:"";
+ project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId});
+ if(sprId)markTest("sprite");
+ $("newItemName").value="";$("newItemDesc").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" — set a thing to give it via Inspect")};
+
+/* ---------- project settings & budget ---------- */
+function syncSettings(){
+ $("projTitle").textContent=project.name;
+ $("projSub").textContent=(project.author?"by "+project.author+" · ":"")+project.mapW+"×"+project.mapH+" map · "+(project.cartridge==="none"?"PC/web":project.cartridge.toUpperCase()+" cartridge mode");
+ $("setName").value=project.name;$("setAuthor").value=project.author||"";
+ $("setPlace").value=project.place||project.name;$("setView").value=project.view;
+ $("setCart").value=project.cartridge;$("setHour").value=project.startHour;
+ $("setPaletteMode").value=project.paletteMode||"pc";
+ var hs=$("heroSpriteSelect");
+ hs.innerHTML=spriteOptions("character",project.heroSpriteId,"Built-in hero");
+ hs.value=project.heroSpriteId||"";
+}
+$("heroSpriteSelect").addEventListener("change",function(){
+ project.heroSpriteId=this.value;if(this.value)markTest("sprite");autosave();
+ toast(this.value?"Hero sprite set — Playtest to see yourself":"Built-in hero restored")});
+$("setPaletteMode").addEventListener("change",function(){
+ project.paletteMode=this.value;autosave();
+ toast("New sprites will start in "+(this.value==="pc"?"PC full-colour":this.value.toUpperCase()+" palette")+" mode")});
+["setName","setAuthor","setPlace","setView","setCart","setHour"].forEach(function(id){
+ $(id).addEventListener("change",function(){
+  project.name=$("setName").value.trim()||"Untitled";project.author=$("setAuthor").value.trim();
+  project.place=$("setPlace").value.trim()||project.name;project.view=$("setView").value;
+  project.cartridge=$("setCart").value;project.startHour=Math.max(0,Math.min(23,parseInt($("setHour").value,10)||9));
+  syncSettings();autosave();updateBudget()});
+});
+function updateBudget(){
+ if(!project)return;
+ var textChars=JSON.stringify(project.npcs).length+project.objects.reduce(function(a,o){return a+(o.text||"").length},0);
+ var spriteKB=(project.assets||[]).reduce(function(a,s){return a+s.w*s.h*s.frames.length*(s.paletteMode==="pc"?3:0.5)/1024},0);
+ var estKB=Math.round(18+project.mapW*project.mapH*0.012+project.objects.length*0.05+project.npcs.length*0.4+textChars*0.001+project.customTiles.length*0.25+spriteKB);
+ var limit=project.cartridge==="gbc"?512:project.cartridge==="gba"?8192:0;
+ var pct=limit?Math.min(100,Math.round(estKB/limit*100)):0;
+ var bar=$("budgetBar");bar.style.width=(limit?pct:8)+"%";bar.className=limit&&estKB>limit?"over":"";
+ $("budgetText").innerHTML=limit?
+  "Estimated ROM <b>"+estKB+" KB</b> of "+limit+" KB "+project.cartridge.toUpperCase()+" budget ("+pct+"%). "+
+  (estKB>limit?"<b>Over budget</b> — shrink the map, trim dialogue, or drop custom tiles before a cartridge build.":
+   "Fits. Tile types, people, dialogue, custom tiles and your "+(project.assets||[]).length+" sprites all count toward a real cartridge.") :
+  "Cartridge mode is off — PC/web build, no hardware budget, full-colour sprites at any size. Turn on GBC/GBA to watch the ROM estimate as you build. Current estimate: <b>"+estKB+" KB</b>.";
+}
+$("btnClearObjects").onclick=function(){pushUndo();project.objects=[];drawEditor();autosave();updateBudget();toast("All things removed (Undo brings them back)")};
+$("btnResetMap").onclick=function(){pushUndo();project.tiles=blankTiles(project.mapW,project.mapH);drawEditor();autosave();toast("Map reset to meadow (Undo brings it back)")};
+$("btnUndo").onclick=doUndo;
+document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll(".tabs .btn").forEach(function(q){q.classList.toggle("active",q===b)});
+ ["people","items","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
+ if(b.getAttribute("data-tab")==="test")renderChecklist();
+}});
+function refreshEditor(){
+ if(inspected&&!inspected.tileOnly&&project.objects.indexOf(inspected)<0){
+  inspected=null;$("inspectorFields").classList.add("hidden")}
+ syncSettings();buildPalettes();renderNpcs();renderItems();updateBudget();renderChecklist();drawEditor()}
+
+/* ---------- tile sheet import ---------- */
+$("btnTilesheet").onclick=function(){$("fileTilesheet").click()};
+$("fileTilesheet").addEventListener("change",function(ev){
+ var f=ev.target.files[0];if(!f)return;
+ var img=new Image();var url=URL.createObjectURL(f);
+ img.onload=function(){
+  var cols=Math.floor(img.naturalWidth/16),rows=Math.floor(img.naturalHeight/16);
+  if(cols<1||rows<1){toast("That image is smaller than one 16×16 tile");return}
+  var total=Math.min(cols*rows,64),added=[];
+  pushUndo();
+  for(var i=0;i<total;i++){
+   var c=document.createElement("canvas");c.width=16;c.height=16;
+   c.getContext("2d").drawImage(img,(i%cols)*16,Math.floor(i/cols)*16,16,16,0,0,16,16);
+   var ct={id:uid("ct"),name:"Tile "+(project.customTiles.length+1),data:c.toDataURL("image/png")};
+   project.customTiles.push(ct);added.push(ct);
+  }
+  var placed=0;
+  if(cols<=project.mapW&&rows<=project.mapH){
+   for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
+    var idx2=y*cols+x;if(idx2<added.length){project.tiles[y*project.mapW+x]=added[idx2].id;placed++}}
+  }
+  selTile=added[0].id;setTool("paint");buildPalettes();drawEditor();autosave();updateBudget();
+  toast("Sliced "+added.length+" tiles from your sheet"+(placed?" and laid them on the map":"")+" — paint with them from the palette");
+  URL.revokeObjectURL(url);
+ };
+ img.onerror=function(){toast("Could not read that image")};
+ img.src=url;ev.target.value="";
+});
+
+/* ---------- save / open / export ---------- */
+function download(name,content,type){
+ var blob=new Blob([content],{type:type});var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+}
+function safeName(s){return (s||"tilehearth").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")||"tilehearth"}
+function saveProjectFile(){
+ download(safeName(project.name)+".tilehearth.json",JSON.stringify(project,null,2),"application/json");
+ markTest("saved");toast("Project saved — open it anytime with “Open project”");
+}
+function exportGame(){
+ normalizeProject(project);
+ var clone=document.documentElement.cloneNode(true);
+ var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
+ var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
+ var foot=clone.querySelector("#siteFoot");if(foot)foot.classList.add("hidden");
+ var script=clone.querySelector("#appScript");
+ var inject=document.createElement("script");inject.id="tilehearthExportData";
+ inject.textContent="window.TILEHEARTH_EXPORT="+JSON.stringify(project).replace(/</g,"\\u003c")+";window.TILEHEARTH_AUTOPLAY=true;";
+ script.parentNode.insertBefore(inject,script);
+ var title=clone.querySelector("title");if(title)title.textContent=project.name+" — a Tilehearth game";
+ download(safeName(project.name)+".html","<!doctype html>\n"+clone.outerHTML,"text/html");
+ markTest("exported");
+ toast("Game exported — one file, plays offline on any PC. Send it to a friend!");
+}
+function downloadStudio(){
+ var clone=document.documentElement.cloneNode(true);
+ var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
+ var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
+ var modal=clone.querySelector("#newModal");if(modal)modal.classList.remove("open");
+ var header=clone.querySelector("header");if(header)header.removeAttribute("style");
+ var back=clone.querySelector("#btnBackEditor");if(back)back.removeAttribute("style");
+ ["homeView","editorView","spriteView","playView"].forEach(function(id){
+  var el=clone.querySelector("#"+id);if(el)el.classList.toggle("hidden",id!=="homeView");});
+ clone.querySelectorAll("script").forEach(function(sc){
+  if(sc.id==="tilehearthExportData"||sc.textContent.indexOf("window.TILEHEARTH_EXPORT=")===0)sc.remove();});
+ clone.querySelectorAll("header .btn.active").forEach(function(b){b.classList.remove("active")});
+ var title=clone.querySelector("title");if(title)title.textContent="Tilehearth Studio — build little worlds";
+ download("Tilehearth-Studio.html","<!doctype html>\n"+clone.outerHTML,"text/html");
+ toast("Tilehearth downloaded — one file, runs offline. Double-click it anytime!");
+}
+function openProjectData(data){
+ if(!data||!Array.isArray(data.tiles)||!data.mapW){toast("That file is not a Tilehearth project");return}
+ project=normalizeProject(data);project.customTiles=project.customTiles||[];project.items=project.items||[];
+ project.objects=project.objects||[];project.npcs=project.npcs||[];
+ selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];inspected=null;customImages={};
+ selAssetId=project.assets.length?project.assets[0].id:null;assetCache={};spriteUndoStack=[];spriteRedoStack=[];
+ autosave();markTest("created");setMode("editor");toast("Opened “"+project.name+"”");
+}
+function handleProjectFile(ev){var f=ev.target.files[0];if(!f)return;
+ var r=new FileReader();r.onload=function(){try{openProjectData(JSON.parse(r.result))}catch(e){toast("Could not read that project file")}};
+ r.readAsText(f);ev.target.value=""}
+$("fileProject").addEventListener("change",handleProjectFile);
+
+/* ---------- new project flow ---------- */
+function openNew(){$("newModal").classList.add("open");$("newName").focus();$("newName").select()}
+function closeNew(){$("newModal").classList.remove("open")}
+$("btnCreate").onclick=function(){
+ var size=$("newSize").value.split("x");
+ project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
+  $("newTemplate").value,parseInt(size[0],10),parseInt(size[1],10),$("newView").value,$("newCart").value);
+ selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];paintedCount=0;inspected=null;
+ closeNew();autosave();markTest("created");setMode("editor");
+ toast("Welcome to "+project.name+" — paint, place, add people, then Playtest");
+};
+$("btnCancelNew").onclick=closeNew;
+$("newModal").addEventListener("click",function(ev){if(ev.target===this)closeNew()});
+
+/* ---------- header / home wiring ---------- */
+$("btnNew").onclick=openNew;$("btnNew2").onclick=openNew;
+$("btnContinue").onclick=function(){setMode("editor")};
+$("btnSample").onclick=function(){project=sampleProject();selNpcId=project.npcs[0].id;autosave();markTest("created");startPlay()};
+$("btnOpen").onclick=function(){$("fileProject").click()};
+$("btnOpen2").onclick=function(){$("fileProject").click()};
+$("navHome").onclick=function(){stopPlay();setMode("home")};
+$("navEditor").onclick=function(){stopPlay();setMode("editor")};
+$("navSprites").onclick=function(){stopPlay();setMode("sprites")};
+$("btnSpritesHome").onclick=function(){setMode("sprites")};
+$("btnOpenSprites").onclick=function(){setMode("sprites")};
+$("btnSpritesToEditor").onclick=function(){setMode("editor")};
+$("btnSpritesPlay").onclick=function(){startPlay()};
+$("navPlay").onclick=function(){startPlay()};
+$("btnPlay2").onclick=function(){startPlay()};
+$("navSave").onclick=saveProjectFile;$("btnSave2").onclick=saveProjectFile;
+$("navExport").onclick=exportGame;$("btnExport2").onclick=exportGame;
+$("navDownload").onclick=downloadStudio;$("btnDownloadStudio").onclick=downloadStudio;$("btnDownloadStudio2").onclick=downloadStudio;
+$("btnBackEditor").onclick=function(){stopPlay();setMode("editor")};
+$("btnResetTest").onclick=function(){testState={};try{localStorage.removeItem(TEST_KEY)}catch(e){}renderChecklist()};
+
+/* ================================================================
+   PLAYTEST RUNTIME — the same engine the exported game runs
+   ================================================================ */
+var canvas=$("game"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+var play=null,keys={},touchKeys={},touchCount={},padPrev={},rafId=null,lastTs=0,soundOn=true,audioCtx=null;
+function blip(f,d,delay,type){if(!soundOn)return;try{
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ var t0=audioCtx.currentTime+(delay||0),o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type=type||"square";o.frequency.value=f;g.gain.setValueAtTime(0.04,t0);
+ g.gain.exponentialRampToValueAtTime(0.0008,t0+d);o.connect(g);g.connect(audioCtx.destination);
+ o.start(t0);o.stop(t0+d+0.02)}catch(e){}}
+function sfx(n){if(n==="talk")blip(660,.07);else if(n==="advance")blip(880,.05);
+ else if(n==="harvest"){blip(523,.08);blip(784,.1,.07)}else if(n==="coin"){blip(988,.07);blip(1319,.14,.06)}
+ else if(n==="quest"){blip(523,.1);blip(659,.1,.1);blip(784,.1,.2);blip(1047,.2,.3)}
+ else if(n==="sleep"){blip(392,.25,0,"triangle");blip(523,.35,.25,"triangle")}}
+function dirFromVector(mx,my){if(!mx&&!my)return null;var v=my<0?"up":my>0?"down":"",h=mx<0?"left":mx>0?"right":"";return v&&h?v+"-"+h:(v||h)}
+function dirVector(d){return[d.indexOf("left")>=0?-1:d.indexOf("right")>=0?1:0,d.indexOf("up")===0?-1:d.indexOf("down")===0?1:0]}
+
+function startPlay(){
+ stopPlay();
+ normalizeProject(project);
+ play={x:(project.spawn.x+0.5)*TILE,y:(project.spawn.y+0.85)*TILE,dir:"down",moving:false,walkT:0,
+  camX:0,camY:0,hour:project.startHour||9,day:1,coins:0,inventory:{},quests:{},gen:{},
+  waitingSeen:{},announced:{},lastMinute:-1,
+  taken:{},opened:{},appleDay:{},particles:[],dlg:null,sleeping:false,view:project.view||"gba",
+  npcs:project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null}})};
+ setMode("play");markTest("playtest");
+ $("playTitle").textContent="▶ "+project.name;
+ setPlayView(play.view);updateTracker();updateClock();showPlace(project.place||project.name,project.author?"by "+project.author:"a Tilehearth game");
+ lastTs=0;rafId=requestAnimationFrame(playFrame);
+}
+function stopPlay(){if(rafId)cancelAnimationFrame(rafId);rafId=null;play=null;keys={};touchKeys={};touchCount={};
+ $("dialogue").style.display="none";$("prompt").style.display="none"}
+$("btnRestartPlay").onclick=function(){startPlay();toast("Playtest restarted from the hero start")};
+function setPlayView(v){if(!VIEWS[v]||!play)return;play.view=v;canvas.width=VIEWS[v][0];canvas.height=VIEWS[v][1];
+ ctx.imageSmoothingEnabled=false;
+ document.querySelectorAll(".viewbtn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
+ fitPlay();snapCam()}
+function fitPlay(){if(!play)return;var availW=Math.min(window.innerWidth-24,940);
+ var scale=Math.min(availW/canvas.width,(window.innerHeight*0.62)/canvas.height);
+ if(window.innerWidth>760)scale=Math.max(1,Math.floor(scale));
+ scale=Math.max(0.6,scale);
+ canvas.style.width=Math.floor(canvas.width*scale)+"px";canvas.style.height=Math.floor(canvas.height*scale)+"px"}
+document.querySelectorAll(".viewbtn").forEach(function(b){b.onclick=function(){setPlayView(b.getAttribute("data-view"));sfx("advance")}});
+$("btnTime").onclick=function(){if(!play)return;play.hour+=1;if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();updateTracker();checkQuestPopups();sfx("advance")};
+$("btnSound").onclick=function(){soundOn=!soundOn;$("btnSound").textContent="Sound: "+(soundOn?"on":"off");if(soundOn)sfx("advance")};
+function snapCam(){if(!play)return;play.camX=clampCam(play.x-canvas.width/2,project.mapW*TILE-canvas.width);
+ play.camY=clampCam(play.y-canvas.height/2,project.mapH*TILE-canvas.height)}
+function clampCam(v,max){if(max<=0)return max/2;return Math.max(0,Math.min(max,v))}
+function isNight(){return play&& (play.hour>=19.5||play.hour<5.5)}
+function darkness(){if(!play)return 0;var h=play.hour;
+ if(h>=8&&h<=17)return 0;if(h>17&&h<20)return(h-17)/3*0.46;if(h>=20||h<5)return 0.46;return(8-h)/3*0.46}
+function phaseName(h){return h<5?"Night":h<7.5?"Dawn":h<17.5?"Day":h<19.5?"Dusk":"Night"}
+var lastClock="";
+function updateClock(){if(!play)return;var h=Math.floor(play.hour),m=Math.floor((play.hour-h)*60);
+ var hh=((h+11)%12)+1,txt=play.day+"|"+hh+":"+m+"|"+phaseName(play.hour);
+ if(txt===lastClock)return;lastClock=txt;
+ $("clock").innerHTML="<b style='color:#ffd97a'>"+(isNight()?"☾":"☀")+" "+phaseName(play.hour)+"</b><br>Day "+play.day+" · "+hh+":"+(m<10?"0":"")+m+(h<12?" AM":" PM")}
+/* quest availability: done / active / available / waiting (previous
+   resolved, delay not yet up) / locked (previous not resolved yet) */
+function absHour(){return (play.day-1)*24+play.hour}
+function unlockAt(doneAt,unlock){
+ if(unlock==="hours3")return doneAt+3;
+ if(unlock==="hours6")return doneAt+6;
+ if(unlock==="nextMorning"){var c=Math.floor(doneAt/24)*24+7;return c>doneAt?c:c+24}
+ return doneAt;
+}
+function fmtAbsHour(a){var d=Math.floor(a/24)+1,h=Math.floor(a%24),hh=((h+11)%12)+1;
+ return "Day "+d+" at "+hh+(h<12?" AM":" PM")}
+function questRecord(q){return play.quests[q.id]||null}
+function ensureGenerated(n,presetEntries){
+ if(!n.generated||!n.generated.enabled)return null;
+ for(var i=0;i<presetEntries.length;i++)if(presetEntries[i].status!=="done")return null;
+ var g=play.gen[n.id];
+ if(g&&g.st==="done"){
+  g={index:g.index+1,quest:makeGeneratedQuest(n,g.index+1),st:"none",
+   availableAt:unlockAt(g.doneAt||0,n.generated.delay)};
+  play.gen[n.id]=g;
+ }
+ if(!g){
+  var lastDone=0;
+  presetEntries.forEach(function(e){var r=questRecord(e.q);
+   if(r&&r.doneAt!=null)lastDone=Math.max(lastDone,r.doneAt)});
+  g={index:1,quest:makeGeneratedQuest(n,1),st:"none",
+   availableAt:presetEntries.length?unlockAt(lastDone,n.generated.delay):0};
+  play.gen[n.id]=g;
+ }
+ if(!g.quest)return null;
+ return{n:n,q:g.quest,gen:g,until:g.availableAt,
+  status:g.st==="active"?"active":(absHour()>=g.availableAt?"available":"waiting")};
+}
+function questEntries(n){
+ var enabled=n.quests.filter(function(q){return q.enabled});
+ var entries=enabled.map(function(q,i){
+  var r=questRecord(q),status,until=null;
+  if(r&&r.st==="done")status="done";
+  else if(r&&r.st==="active")status="active";
+  else if(n.questOrder&&i>0){
+   var prev=questRecord(enabled[i-1]);
+   if(!prev||prev.st!=="done")status="locked";
+   else{until=unlockAt(prev.doneAt||0,q.unlock);
+    status=absHour()>=until?"available":"waiting"}
+  }
+  else status="available";
+  return{n:n,q:q,status:status,until:until,index:i};
+ });
+ var gen=ensureGenerated(n,entries);
+ if(gen)entries.push(gen);
+ return entries;
+}
+function allQuestEntries(){var out=[];
+ project.npcs.forEach(function(n){questEntries(n).forEach(function(e){out.push(e)})});
+ return out}
+function entryCompletable(e){return e.status==="active"&&(play.inventory[e.q.item]||0)>=e.q.count}
+function checkQuestPopups(){
+ if(!play)return;var popped=[];
+ allQuestEntries().forEach(function(e){
+  var key=e.n.id+":"+e.q.id;
+  if(e.status==="waiting")play.waitingSeen[key]=1;
+  else if(e.status==="available"&&play.waitingSeen[key]&&!play.announced[key]){
+   play.announced[key]=1;popped.push(e)}
+ });
+ if(popped.length){var e=popped[0];
+  toast("✦ New quest: "+e.q.title+" — talk to "+e.n.name);sfx("quest");updateTracker()}
+}
+function onNewDay(){
+ if(!play)return;
+ /* wheat and herbs regrow overnight, so quest chains never run dry */
+ project.objects.forEach(function(o){
+  if(o.type==="wheat"||o.type==="herb")delete play.taken[o.id]});
+ updateTracker();checkQuestPopups();
+}
+function updateTracker(){if(!play)return;
+ var entries=allQuestEntries(),line=null,i,e;
+ for(i=0;i<entries.length&&!line;i++){e=entries[i];
+  if(entryCompletable(e))line="<b>"+esc(e.q.title)+":</b> Bring the "+esc(e.q.item)+" back to "+esc(e.n.name)}
+ for(i=0;i<entries.length&&!line;i++){e=entries[i];
+  if(e.status==="active"){var have=play.inventory[e.q.item]||0;
+   line="<b>"+esc(e.q.title)+":</b> Gather "+esc(e.q.item)+" — "+have+" / "+e.q.count}}
+ for(i=0;i<entries.length&&!line;i++){e=entries[i];
+  if(e.status==="available")line="<b>Quest:</b> Talk to "+esc(e.n.name)+(e.n.role?" the "+esc(e.n.role):"")+" — "+esc(e.q.title)}
+ for(i=0;i<entries.length&&!line;i++){e=entries[i];
+  if(e.status==="waiting")line="<b>"+esc(e.q.title)+"</b> pops up "+fmtAbsHour(e.until)+" — see "+esc(e.n.name)+" then"}
+ for(i=entries.length-1;i>=0&&!line;i--){e=entries[i];
+  if(e.status==="done")line="<b>Quest complete:</b> "+esc(e.q.title)}
+ if(!line)line="Explore "+esc(project.place||project.name);
+ var inv=Object.keys(play.inventory).filter(function(k){return play.inventory[k]>0})
+  .map(function(k){return esc(k)+" "+play.inventory[k]}).join(" · ");
+ $("tracker").innerHTML=line+"<br>Coins "+play.coins+(inv?" · "+inv:"")}
+var placeTimer=null;
+function showPlace(name,sub){var el=$("place");el.querySelector(".name").textContent=name;
+ el.querySelector(".sub").textContent=sub||"";el.classList.add("show");
+ clearTimeout(placeTimer);placeTimer=setTimeout(function(){el.classList.remove("show")},2600)}
+
+/* dialogue */
+function say(lines,onDone){play.dlg={lines:lines,i:0,chars:0,onDone:onDone||null,sel:0};
+ $("dialogue").style.display="block";showLine();sfx("talk");updatePrompt()}
+function showLine(){var line=play.dlg.lines[play.dlg.i];play.dlg.chars=0;play.dlg.sel=0;
+ var who=$("dialogue").querySelector(".who");who.textContent=line.who||"";who.style.display=line.who?"block":"none";
+ $("dialogue").querySelector(".text").textContent="";$("choices").style.display="none";$("choices").innerHTML="";
+ $("dialogue").querySelector(".more").style.visibility="hidden"}
+function lineFull(){return play.dlg&&play.dlg.chars>=play.dlg.lines[play.dlg.i].text.length}
+function renderDlg(){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
+ $("dialogue").querySelector(".text").textContent=line.text.slice(0,Math.floor(play.dlg.chars));
+ if(lineFull()){
+  if(line.choice&&$("choices").style.display==="none"){
+   $("choices").style.display="flex";$("choices").innerHTML="";
+   line.choice.forEach(function(label,n){var b=document.createElement("button");b.textContent=label;
+    if(n===play.dlg.sel)b.className="sel";
+    b.onclick=function(ev){ev.stopPropagation();pickChoice(n)};$("choices").appendChild(b)});
+   $("dialogue").querySelector(".more").style.visibility="hidden";
+  }else if(!line.choice)$("dialogue").querySelector(".more").style.visibility="visible";
+ }}
+function advanceDlg(){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
+ if(!lineFull()){play.dlg.chars=line.text.length;renderDlg();return}
+ if(line.choice)return;sfx("advance");play.dlg.i++;
+ if(play.dlg.i>=play.dlg.lines.length)closeDlg();else showLine()}
+function pickChoice(n){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
+ if(!line.choice||!lineFull())return;sfx("advance");var cb=line.onPick;play.dlg.i++;
+ if(play.dlg.i>=play.dlg.lines.length)closeDlg();else showLine();if(cb)cb(n)}
+function closeDlg(){var cb=play.dlg?play.dlg.onDone:null;play.dlg=null;$("dialogue").style.display="none";updatePrompt();if(cb)cb()}
+$("dialogue").addEventListener("click",function(){if(play)advanceDlg()});
+function moveChoice(d){if(!play.dlg||!play.dlg.lines[play.dlg.i].choice||!lineFull())return;
+ var n=play.dlg.lines[play.dlg.i].choice.length;play.dlg.sel=(play.dlg.sel+d+n)%n;
+ var btns=$("choices").children;for(var i=0;i<btns.length;i++)btns[i].className=i===play.dlg.sel?"sel":"";sfx("advance")}
+
+function sparkle(x,y,col){for(var i=0;i<8;i++)play.particles.push({x:x,y:y,vx:(hash(i,x)-0.5)*34,vy:-18-hash(y,i)*26,life:0.55,col:col});
+ if(play.particles.length>60)play.particles.splice(0,play.particles.length-60)}
+function acceptEntry(e){
+ if(e.gen)e.gen.st="active";else play.quests[e.q.id]={st:"active"};
+ updateTracker();sfx("quest");
+}
+function completeEntry(e,npc){
+ var n=e.n,q=e.q;
+ play.inventory[q.item]=(play.inventory[q.item]||0)-q.count;
+ play.coins+=q.reward||0;
+ if(e.gen){e.gen.st="done";e.gen.doneAt=absHour()}
+ else play.quests[q.id]={st:"done",doneAt:absHour()};
+ sfx("quest");sparkle(npc.x,npc.y-14,"#ffd97a");markTest("completed");
+ var lines=[{who:n.name,text:q.done||"Thank you!"},
+  {who:"",text:"Quest complete: "+q.title+"! Received "+(q.reward||0)+" coins."}];
+ var next=questEntries(n),i;
+ var anotherReady=false;
+ for(i=0;i<next.length;i++)if(entryCompletable(next[i]))anotherReady=true;
+ if(anotherReady)lines.push({who:n.name,text:"And I can see you've brought more besides — talk to me again in a moment."});
+ else{
+  var avail=null,waiting=null;
+  for(i=0;i<next.length;i++){
+   if(next[i].status==="available"&&!avail)avail=next[i];
+   if(next[i].status==="waiting"&&!waiting)waiting=next[i];
+  }
+  if(avail)lines.push({who:n.name,text:"Actually, since you're here — I have another favour, if you've a moment. Talk to me again."});
+  else if(waiting)lines.push({who:n.name,text:"Come back "+fmtAbsHour(waiting.until)+" — I might have another job for you by then."});
+ }
+ updateTracker();checkQuestPopups();
+ say(lines);
+}
+function talkNpc(npc){
+ var n=npc.ref;markTest("talked");
+ var fdx=play.x-npc.x,fdy=play.y-npc.y;
+ npc.dir=dirFromVector(Math.abs(fdx)>6?Math.sign(fdx):0,Math.abs(fdy)>6?Math.sign(fdy):0)||"down";
+ var entries=questEntries(n);
+ if(!entries.length){say([{who:n.name,text:n.dialogue||"Hello!"}]);return}
+ var completable=entries.filter(entryCompletable);
+ if(completable.length){completeEntry(completable[0],npc);return}
+ var active=entries.filter(function(e){return e.status==="active"});
+ var avail=entries.filter(function(e){return e.status==="available"});
+ var waiting=entries.filter(function(e){return e.status==="waiting"});
+ var lines=[];
+ if(active.length){
+  var a=active[0],have=play.inventory[a.q.item]||0;
+  var reminder=(a.q.progress||"Still gathering?")+" ("+have+" / "+a.q.count+" "+a.q.item+")";
+  if(active.length>1)reminder+=" You're also helping with: "+
+   active.slice(1).map(function(e){return e.q.title}).join(", ")+".";
+  lines.push({who:n.name,text:reminder});
+ }
+ if(avail.length){
+  if(!active.length){
+   var anyDone=entries.some(function(e){return e.status==="done"});
+   lines.push({who:n.name,text:anyDone?
+    "Oh, good — you're back. I was hoping you'd stop by.":
+    (n.dialogue||"Hello!")});
+  }
+  if(avail.length===1){
+   var e=avail[0];
+   lines.push({who:n.name,text:e.q.offer||"Could you help me?",
+    choice:["I'll do it!","Not just now."],
+    onPick:function(pick){
+     if(pick===0){acceptEntry(e);say([{who:n.name,text:e.q.progress||"Thank you!"}])}
+     else say([{who:n.name,text:"No rush. I'll be here when you're ready."}])}});
+  }else{
+   lines.push({who:n.name,
+    text:"I have a few things I could use help with. Which suits you?",
+    choice:avail.map(function(x){return x.q.title}).concat(["Not just now"]),
+    onPick:function(pick){
+     if(pick>=avail.length)say([{who:n.name,text:"No rush. I'll be here when you're ready."}]);
+     else{var chosen=avail[pick];acceptEntry(chosen);
+      say([{who:n.name,text:(chosen.q.offer?chosen.q.offer+" ":"")+(chosen.q.progress||"Thank you!")}])}}});
+  }
+  say(lines);return;
+ }
+ if(active.length){say(lines);return}
+ if(waiting.length){
+  say([{who:n.name,text:"You've done plenty for now. Come back "+
+   fmtAbsHour(waiting[0].until)+" — I might have another job for you by then."}]);
+  return;
+ }
+ say([{who:n.name,text:isNight()?"Out late? Mind you sleep — a bed skips the night.":"Good to see you, neighbour. The village feels warmer with you in it."}]);
+}
+function interactObject(o){
+ var d=o.type==="custom"?{}:objDef(o.type);
+ if(o.type==="bed"){sleepUntilMorning();return}
+ if(o.type==="chest"){
+  if(!play.opened[o.id]){play.opened[o.id]=1;var amt=o.amount||15;play.coins+=amt;
+   sparkle(o.x*TILE+8,o.y*TILE+4,"#ffd97a");sfx("coin");updateTracker();
+   say([{who:"",text:"Opened the chest… found "+amt+" coins!"}])}
+  else say([{who:"",text:"The chest is empty, but the welcome still counts."}]);
+  return;
+ }
+ if(o.type==="custom"&&o.amount&&!o.yieldItem&&!o.text){
+  if(play.opened[o.id]){say([{who:"",text:"Nothing more here."}]);return}
+  play.opened[o.id]=1;play.coins+=o.amount;
+  sparkle(o.x*TILE+8,o.y*TILE+4,"#ffd97a");sfx("coin");updateTracker();
+  say([{who:"",text:"Found "+o.amount+" coins!"}]);return;
+ }
+ if(o.yieldItem){
+  if(d.repeat==="daily"){
+   if(play.appleDay[o.id]===play.day){say([{who:"",text:"No more ripe ones today — try again tomorrow."}]);return}
+   play.appleDay[o.id]=play.day;
+  }else{
+   if(play.taken[o.id])return;play.taken[o.id]=1;
+  }
+  var amt2=o.amount||1;play.inventory[o.yieldItem]=(play.inventory[o.yieldItem]||0)+amt2;
+  sparkle(o.x*TILE+8,o.y*TILE+6,"#f6d96a");sfx("harvest");updateTracker();markTest("gathered");
+  var msg="Gathered "+o.yieldItem+" ×"+amt2+" (have "+play.inventory[o.yieldItem]+").";
+  var ready=allQuestEntries().filter(function(e){
+   return e.status==="active"&&e.q.item===o.yieldItem&&play.inventory[o.yieldItem]>=e.q.count});
+  if(ready.length)msg+=" That's enough — take it back to "+ready[0].n.name+"!";
+  say([{who:"",text:msg}]);return;
+ }
+ say([{who:o.type==="sign"?"Sign":"",text:o.text||d.text||"Nothing happens."}]);
+}
+function sleepUntilMorning(){if(play.sleeping)return;play.sleeping=true;sfx("sleep");
+ $("fade").style.opacity="1";
+ setTimeout(function(){if(!play)return;play.day++;play.hour=7;updateClock();onNewDay();
+  setTimeout(function(){if(!play)return;$("fade").style.opacity="0";play.sleeping=false;
+   showPlace("Day "+play.day,"a new morning");say([{who:"",text:"You sleep soundly and wake at dawn. Day "+play.day+"."}])},650)},650)}
+function currentTarget(){
+ var i,npc,dx,dy;
+ for(i=0;i<play.npcs.length;i++){npc=play.npcs[i];dx=npc.x-play.x;dy=npc.y-(play.y-4);
+  if(dx*dx+dy*dy<26*26)return{kind:"npc",npc:npc,label:"Talk to "+npc.ref.name}}
+ var fx=Math.floor(play.x/TILE),fy=Math.floor((play.y-2)/TILE),fv=dirVector(play.dir);
+ var o=objAtCell(fx+fv[0],fy+fv[1]);
+ if(o&&o.label&&!play.taken[o.id])return{kind:"obj",obj:o,label:o.label};
+ var best=null,bestD=24*24;
+ project.objects.forEach(function(ob){if(!ob.label||play.taken[ob.id])return;
+  var ox=ob.x*TILE+8-play.x,oy=ob.y*TILE+10-(play.y-4),dd=ox*ox+oy*oy;
+  if(dd<bestD){bestD=dd;best=ob}});
+ return best?{kind:"obj",obj:best,label:best.label}:null;
+}
+var lastPrompt="";
+function updatePrompt(){if(!play)return;
+ var t=(!play.dlg&&!play.sleeping)?currentTarget():null,label=t?t.label:"";
+ if(label===lastPrompt)return;lastPrompt=label;
+ if(label){$("prompt").innerHTML="<span class='key'>A</span>"+esc(label);$("prompt").style.display="block"}
+ else $("prompt").style.display="none"}
+function pressAction(){if(!play||play.sleeping)return;
+ if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
+ var t=currentTarget();if(!t)return;
+ if(t.kind==="npc")talkNpc(t.npc);else interactObject(t.obj);
+ updatePrompt()}
+
+/* collision: 12×12 body box, doors/gates stay passable */
+var BODY_HALF_W=6,BODY_H=12;
+function solidAt(tx,ty){
+ if(tx<0||ty<0||tx>=project.mapW||ty>=project.mapH)return true;
+ if(isSolidTile(tileAt(tx,ty)))return true;
+ var o=objAtCell(tx,ty);
+ if(o&&objIsSolid(o)&&!play.taken[o.id])return true;
+ return false;
+}
+function collides(x,y,ignoreNpc){
+ var x0=Math.floor((x-BODY_HALF_W)/TILE),x1=Math.floor((x+BODY_HALF_W-0.01)/TILE);
+ var y0=Math.floor((y-BODY_H)/TILE),y1=Math.floor((y-0.01)/TILE);
+ for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++)if(solidAt(tx,ty))return true;
+ for(var i=0;i<play.npcs.length;i++){var n=play.npcs[i];if(n===ignoreNpc)continue;
+  if(Math.abs(x-n.x)<BODY_HALF_W*2&&Math.abs(y-n.y)<BODY_H)return true}
+ return false;
+}
+function pollGamepad(){
+ var pads=navigator.getGamepads?navigator.getGamepads():[],gp=null;
+ for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){gp=pads[i];break}
+ if(!gp)return{x:0,y:0,run:false};
+ var x=(gp.buttons[14]&&gp.buttons[14].pressed)?-1:(gp.buttons[15]&&gp.buttons[15].pressed)?1:0;
+ var y=(gp.buttons[12]&&gp.buttons[12].pressed)?-1:(gp.buttons[13]&&gp.buttons[13].pressed)?1:0;
+ var ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+ if(!x&&!y&&Math.sqrt(ax*ax+ay*ay)>0.4){var s=Math.round(Math.atan2(ay,ax)/(Math.PI/4));
+  x=Math.round(Math.cos(s*Math.PI/4));y=Math.round(Math.sin(s*Math.PI/4))}
+ var a=!!(gp.buttons[0]&&gp.buttons[0].pressed);
+ if(a&&!padPrev.a)pressAction();padPrev.a=a;
+ return{x:x,y:y,run:!!(gp.buttons[2]&&gp.buttons[2].pressed)};
+}
+function updatePlay(dt,t){
+ if(!play.dlg&&!play.sleeping){play.hour+=dt*24/DAY_SECONDS;
+  if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();
+  var minute=Math.floor(absHour()*60);
+  if(minute!==play.lastMinute){play.lastMinute=minute;updateTracker();checkQuestPopups()}}
+ if(play.dlg&&!lineFull()){play.dlg.chars+=dt*46;renderDlg()}
+ var pad=pollGamepad();
+ var mx=((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+pad.x;
+ var my=((keys.down||touchKeys.down)?1:0)-((keys.up||touchKeys.up)?1:0)+pad.y;
+ mx=Math.max(-1,Math.min(1,mx));my=Math.max(-1,Math.min(1,my));
+ play.moving=false;
+ if(!play.dlg&&!play.sleeping&&(mx||my)){
+  play.dir=dirFromVector(mx,my);
+  var speed=(keys.run||pad.run)?112:74,len=Math.sqrt(mx*mx+my*my);
+  var vx=mx/len*speed*dt,vy=my/len*speed*dt;
+  if(!collides(play.x+vx,play.y))play.x+=vx;
+  if(!collides(play.x,play.y+vy))play.y+=vy;
+  play.moving=true;play.walkT+=dt*(speed/74);
+ }
+ /* npc wander around home */
+ play.npcs.forEach(function(npc){
+  npc.moving=false;if(play.dlg||!npc.ref.wander)return;
+  if(npc.pause>0){npc.pause-=dt;return}
+  if(npc.tx==null){
+   var hx=(npc.ref.x+0.5)*TILE,hy=(npc.ref.y+0.85)*TILE;
+   npc.tx=hx+(hash(Math.floor(t*10),npc.ref.x)-0.5)*3*TILE;
+   npc.ty=hy+(hash(npc.ref.y,Math.floor(t*10))-0.5)*2*TILE;
+  }
+  var dx=npc.tx-npc.x,dy=npc.ty-npc.y,dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist<3){npc.tx=null;npc.pause=1.6+hash(npc.x,npc.y)*2;npc.dir="down";return}
+  var step=24*dt,nx=npc.x+dx/dist*step,ny=npc.y+dy/dist*step;
+  if(Math.abs(nx-play.x)<BODY_HALF_W*2&&Math.abs(ny-play.y)<BODY_H){npc.pause=0.6;npc.tx=null;return}
+  if(collides(nx,ny,npc)){npc.tx=null;npc.pause=0.8;return}
+  npc.dir=dirFromVector(Math.abs(dx)>4?Math.sign(dx):0,Math.abs(dy)>4?Math.sign(dy):0)||npc.dir;
+  npc.x=nx;npc.y=ny;npc.moving=true;npc.walkT+=dt*0.55;
+ });
+ var wantX=clampCam(play.x-canvas.width/2,project.mapW*TILE-canvas.width);
+ var wantY=clampCam(play.y-canvas.height/2,project.mapH*TILE-canvas.height);
+ var k=Math.min(1,dt*7);play.camX+=(wantX-play.camX)*k;play.camY+=(wantY-play.camY)*k;
+ if(Math.abs(wantX-play.camX)<0.4)play.camX=wantX;
+ if(Math.abs(wantY-play.camY)<0.4)play.camY=wantY;
+ for(var i=play.particles.length-1;i>=0;i--){var p=play.particles[i];
+  p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=55*dt;if(p.life<=0)play.particles.splice(i,1)}
+ updatePrompt();
+}
+function drawPerson(cx,feetY,dir,walkT,moving,color,isHero,spriteId,g){
+ g=g||ctx;
+ var vDir=dir.indexOf("up")===0?"up":dir.indexOf("down")===0?"down":"";
+ var hDir=dir.indexOf("left")>=0?"left":dir.indexOf("right")>=0?"right":"";
+ var diag=!!(vDir&&hDir),lean=diag?(hDir==="left"?-1:1):0;
+ var bob=moving?(Math.floor(walkT*7)%2):0;
+ var spr=spriteId?assetById(spriteId):null;
+ if(spr){
+  g.fillStyle="rgba(20,40,20,0.28)";g.beginPath();
+  g.ellipse(cx,feetY-1,Math.min(14,Math.max(5,spr.w*0.36)),2.2,0,0,Math.PI*2);g.fill();
+  var frame=(moving&&spr.frames.length>1&&frameHasPixels(spr,1))?
+   (Math.floor(walkT*7)%2):assetFrameIndex(spr,animT);
+  drawAssetImage(g,spr,frame,cx-spr.w/2,feetY-spr.h-bob,spr.w,spr.h,hDir==="left");
+  return;
+ }
+ var x=Math.round(cx-6),y=Math.round(feetY-17-bob);
+ function R(rx,ry,rw,rh,col){g.fillStyle=col;g.fillRect(rx,ry,rw,rh)}
+ g.fillStyle="rgba(20,40,20,0.28)";g.beginPath();g.ellipse(cx,feetY-1,6,2.2,0,0,Math.PI*2);g.fill();
+ var step=moving?(Math.floor(walkT*7)%2===0?2:-2):0;
+ var dark=isHero?"#226a5e":shade(color,-28);
+ if(isHero){R(x+3+step,y+12,3,4,"#5a4632");R(x+7-step,y+12,3,4,"#5a4632")}
+ else{R(x+2+lean,y+10,8,6,color);R(x+1+lean,y+14,10,2,dark)}
+ R(x+3+step,y+16,2,1,"#4a3220");R(x+7-step,y+16,2,1,"#4a3220");
+ R(x+2+lean,y+7,8,6,color);R(x+2+lean,y+11,8,1,dark);
+ if(isHero&&vDir!=="down")R(x+3+lean,y+7,6,5,"#a87c46");
+ if(!isHero&&vDir!=="up")R(x+4+lean,y+8,4,5,"#fdf6df");
+ var swing=moving?step:0;
+ R(x+lean,y+8+(swing>0?1:0),2,4,dark);R(x+10+lean,y+8+(swing<0?1:0),2,4,dark);
+ var hx=x+lean;
+ R(hx+2,y,8,7,"#f2c49b");
+ if(isHero){R(hx+1,y-1,10,3,color);R(hx+1,y,diag&&hDir==="right"?3:2,6,color);
+  R(hx+(diag&&hDir==="left"?8:9),y,diag&&hDir==="left"?3:2,6,color);
+  if(vDir==="up")R(hx+2,y+1,8,6,color)}
+ else{R(hx+2,y-1,8,3,"#6b4525");R(hx+(hDir==="left"?9:hDir==="right"?-1:8),y-3,4,4,"#6b4525");
+  if(vDir==="up")R(hx+2,y+1,8,6,"#6b4525");
+  if(hDir==="left")R(hx+8,y,2,6,"#6b4525");if(hDir==="right")R(hx+2,y,2,6,"#6b4525")}
+ if(vDir==="down"){R(hx+4+lean,y+4,1,2,"#2b1a05");R(hx+7+lean,y+4,1,2,"#2b1a05");R(hx+5+lean,y+6,2,1,"#c47a5a")}
+ if(!vDir&&hDir==="left")R(hx+3,y+4,1,2,"#2b1a05");
+ if(!vDir&&hDir==="right")R(hx+8,y+4,1,2,"#2b1a05");
+}
+function shade(hex,amt){var n=parseInt(hex.slice(1),16);
+ var r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));
+ return "#"+((r<<16)|(g<<8)|b).toString(16).padStart(6,"0")}
+var STARS=[];for(var si=0;si<70;si++)STARS.push([hash(si,7),hash(3,si),hash(si,si)>0.7?2:1]);
+function drawPlay(t){
+ animT=t;
+ var vw=canvas.width,vh=canvas.height,camX=Math.round(play.camX),camY=Math.round(play.camY);
+ ctx.fillStyle="#79b657";ctx.fillRect(0,0,vw,vh);
+ var tx0=Math.max(0,Math.floor(camX/TILE)),ty0=Math.max(0,Math.floor(camY/TILE));
+ var tx1=Math.min(project.mapW-1,Math.ceil((camX+vw)/TILE)),ty1=Math.min(project.mapH-1,Math.ceil((camY+vh)/TILE));
+ var waterFrame=Math.floor(t*1.6)%2;
+ for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){
+  drawTileShape(ctx,tileAt(tx,ty),tx*TILE-camX,ty*TILE-camY,TILE);
+  if(tileAt(tx,ty)===8&&waterFrame){ctx.fillStyle="#7ab8dd";ctx.fillRect(tx*TILE-camX+8,ty*TILE-camY+6,5,1)}
+ }
+ var list=[];
+ project.objects.forEach(function(o){if(play.taken[o.id])return;
+  if(o.x<tx0-1||o.x>tx1+1||o.y<ty0-1||o.y>ty1+1)return;list.push({y:(o.y+1)*TILE,obj:o})});
+ play.npcs.forEach(function(n){list.push({y:n.y,npc:n})});
+ list.push({y:play.y,hero:true});
+ list.sort(function(a,b){return a.y-b.y});
+ list.forEach(function(d){
+  if(d.obj)drawObjectShape(ctx,d.obj,d.obj.x*TILE-camX,d.obj.y*TILE-camY,TILE,t);
+  else if(d.npc){drawPerson(d.npc.x-camX,d.npc.y-camY,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,d.npc.ref.spriteId);
+   var n=d.npc.ref,marker="",entries=questEntries(n);
+   if(entries.some(function(e){return e.status==="available"}))marker="!";
+   else if(entries.some(entryCompletable))marker="?";
+   else if(entries.some(function(e){return e.status==="waiting"}))marker="◷";
+   else if(entries.length&&entries.every(function(e){return e.status==="done"}))marker="♥";
+   if(marker){var bounce=Math.sin(t*4)*1.5;ctx.font="bold 11px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
+    ctx.fillStyle="#2b1a05";ctx.fillText(marker,d.npc.x-camX+1,d.npc.y-camY-19+bounce);
+    ctx.fillStyle=marker==="♥"?"#e85a7a":marker==="◷"?"#bfe3ff":"#ffd97a";ctx.fillText(marker,d.npc.x-camX,d.npc.y-camY-20+bounce)}}
+  else drawPerson(play.x-camX,play.y-camY,play.dir,play.walkT,play.moving,"#2e8a7a",true,project.heroSpriteId);
+ });
+ play.particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life*1.8);
+  ctx.fillStyle=p.col;ctx.fillRect(p.x-camX-1,p.y-camY-1,2,2)});
+ ctx.globalAlpha=1;
+ var h=play.hour,warm=null;
+ if(h>=5&&h<8)warm="rgba(255,150,70,"+((8-h)/3*0.13)+")";
+ if(h>17&&h<20)warm="rgba(255,110,50,"+((h-17)/3*0.15)+")";
+ if(warm){ctx.fillStyle=warm;ctx.fillRect(0,0,vw,vh)}
+ var dark=darkness();
+ if(dark>0.01){ctx.fillStyle="rgba(18,26,64,"+dark+")";ctx.fillRect(0,0,vw,vh);
+  if(dark>0.3){ctx.fillStyle="rgba(255,250,220,"+((dark-0.3)*4)+")";
+   STARS.forEach(function(s){ctx.fillRect(s[0]*vw,s[1]*vh*0.7,s[2],s[2])})}
+  /* lamp + fireplace glows */
+  ctx.globalCompositeOperation="lighter";ctx.globalAlpha=Math.min(1,dark*1.9);
+  project.objects.forEach(function(o){if(o.type!=="lamp"&&o.type!=="fireplace")return;
+   var gx=o.x*TILE+8-camX,gy=o.y*TILE+4-camY;
+   var grad=ctx.createRadialGradient(gx,gy,2,gx,gy,28);
+   grad.addColorStop(0,"rgba(255,205,110,0.8)");grad.addColorStop(1,"rgba(255,170,60,0)");
+   ctx.fillStyle=grad;ctx.fillRect(gx-28,gy-28,56,56)});
+  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over"}
+}
+function playFrame(ts){if(!play)return;rafId=requestAnimationFrame(playFrame);
+ if(!lastTs)lastTs=ts;var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+ updatePlay(dt,ts/1000);drawPlay(ts/1000)}
+
+/* ---------- input ---------- */
+var KEYMAP={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",
+ ArrowRight:"right",KeyD:"right",Numpad8:"up",Numpad2:"down",Numpad4:"left",Numpad6:"right",
+ Numpad7:["up","left"],Numpad9:["up","right"],Numpad1:["down","left"],Numpad3:["down","right"],
+ ShiftLeft:"run",ShiftRight:"run"};
+function isTyping(ev){var t=ev.target;return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")}
+document.addEventListener("keydown",function(ev){
+ if(isTyping(ev))return;
+ if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"&&mode==="editor"){ev.preventDefault();doUndo();return}
+ if(mode!=="play")return;
+ if(KEYMAP[ev.code]){var m=KEYMAP[ev.code];(Array.isArray(m)?m:[m]).forEach(function(k){keys[k]=true});
+  if(play&&play.dlg&&(ev.code==="ArrowLeft"||ev.code==="KeyA"))moveChoice(-1);
+  if(play&&play.dlg&&(ev.code==="ArrowRight"||ev.code==="KeyD"))moveChoice(1);
+  ev.preventDefault();return}
+ if(ev.repeat)return;
+ if(ev.code==="KeyZ"||ev.code==="Enter"||ev.code==="Space"||ev.code==="KeyE"){pressAction();ev.preventDefault()}
+ else if(ev.code==="Digit1")setPlayView("gbc");
+ else if(ev.code==="Digit2")setPlayView("gba");
+ else if(ev.code==="Digit3")setPlayView("pc");
+ else if(ev.code==="KeyT")$("btnTime").click();
+ else if(ev.code==="Escape"&&!window.TILEHEARTH_AUTOPLAY){stopPlay();setMode("editor")}
+});
+document.addEventListener("keyup",function(ev){if(KEYMAP[ev.code]){var m=KEYMAP[ev.code];
+ (Array.isArray(m)?m:[m]).forEach(function(k){keys[k]=false})}});
+window.addEventListener("blur",function(){keys={}});
+function bindTouch(id,keyList){var el=$(id),active=false;
+ function on(ev){ev.preventDefault();if(active)return;active=true;
+  keyList.forEach(function(k){touchCount[k]=(touchCount[k]||0)+1;touchKeys[k]=true});el.classList.add("on")}
+ function off(ev){ev.preventDefault();if(!active)return;active=false;
+  keyList.forEach(function(k){touchCount[k]=Math.max(0,(touchCount[k]||0)-1);touchKeys[k]=touchCount[k]>0});
+  el.classList.remove("on")}
+ el.addEventListener("pointerdown",on);el.addEventListener("pointerup",off);
+ el.addEventListener("pointerleave",off);el.addEventListener("pointercancel",off);
+ el.addEventListener("contextmenu",function(ev){ev.preventDefault()})}
+bindTouch("btnUp",["up"]);bindTouch("btnDown",["down"]);bindTouch("btnLeft",["left"]);bindTouch("btnRight",["right"]);
+bindTouch("btnUpLeft",["up","left"]);bindTouch("btnUpRight",["up","right"]);
+bindTouch("btnDownLeft",["down","left"]);bindTouch("btnDownRight",["down","right"]);
+(function(){var el=$("btnA");
+ el.addEventListener("pointerdown",function(ev){ev.preventDefault();el.classList.add("on");pressAction()});
+ el.addEventListener("pointerup",function(){el.classList.remove("on")});
+ el.addEventListener("pointerleave",function(){el.classList.remove("on")})})();
+
+/* ================================================================
+   SPRITE STUDIO — draw tiles, things, characters and item icons.
+   Assets are pixel grids stored in the project, so they save, open
+   and export with the game. Palette mode is per sprite:
+   PC = full colour, any size · GBA / GBC = paint inside that
+   hardware palette, with colour-count guidance and one-tap
+   snap/reduce. Switching mode never destroys your pixels.
+   ================================================================ */
+var PALETTES={
+ pc:["#000000","#2b1a05","#5b3a12","#8a6236","#c49a5e","#f2c49b","#fdf6df","#ffffff",
+  "#7a1f1f","#b02a3a","#e84545","#f2762e","#e8a33d","#ffd97a","#f6e27a","#fff3b0",
+  "#1e4d2b","#2e6a3a","#549646","#7cc46a","#a8dc9a","#cfe8c0","#2e8a7a","#7ad0c8",
+  "#123a5e","#2e6a9e","#4a90c2","#7ab8dd","#bfe3ff","#3a2e6a","#7a5aa0","#b04a7a",
+  "#f2a7c3","#e85a7a","#8a4a2e","#b06a45","#d9b878","#ecd9a0","#6b7a6e","#9db3a4",
+  "#3a3a42","#6e6e7a","#a5a5ad","#d8d8de","#4a3220","#7a5230","#a87c46","#e8dcc0"],
+ gba:["#000000","#383838","#707070","#a8a8a8","#e0e0e0","#ffffff","#f8d8a8","#e8a868",
+  "#a80000","#e83838","#f87858","#f8b800","#f8e038","#f8f8a8","#006800","#38a838",
+  "#78d858","#b8f8a8","#005858","#00a8a8","#58d8d8","#0038a8","#3878f8","#78b8f8",
+  "#b8e0f8","#380878","#7838c8","#b878e8","#a80058","#e83888","#f8a8c8","#683800"],
+ gbc:["#081820","#346856","#88c070","#e0f8d0","#000000","#555555","#aaaaaa","#ffffff",
+  "#7a1f1f","#c25a52","#f2a7c3","#5b3a12","#a87c46","#e8c98a","#2e5e2e","#549646",
+  "#a8dc9a","#123a5e","#4a90c2","#bfe3ff","#e8a33d","#ffd97a","#7a5aa0","#f2c49b"]
+};
+var PALETTE_LIMIT={pc:0,gba:15,gbc:3};
+var PALETTE_LABEL={pc:"PC — full colour",gba:"GBA palette",gbc:"GBC palette"};
+function blankFrame(w,h){var a=[];for(var i=0;i<w*h;i++)a.push("");return a}
+function newAsset(name,kind,w,h){
+ return{id:uid("a"),name:name,kind:kind,w:w,h:h,frames:[blankFrame(w,h)],
+  animated:false,solid:kind==="object",paletteMode:(project&&project.paletteMode)||"pc",
+  label:"",yieldItem:"",amount:0,text:""};
+}
+function seedAssets(){
+ var a=newAsset("Hearth Heart","object",16,16);a.paletteMode="pc";
+ a.label="Touch the heart";a.text="A warm little heart, drawn in Sprite Studio. Edit me, place me, make me yours.";
+ a.solid=false;
+ var fr=a.frames[0];
+ for(var y=0;y<16;y++)for(var x=0;x<16;x++){
+  var nx=(x-7.5)/6.4,ny=(7.2-y)/6.4;
+  var v=Math.pow(nx*nx+ny*ny-1,3)-nx*nx*ny*ny*ny;
+  if(v<=0){
+   var edge=false;
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var mx=(x+d[0]-7.5)/6.4,my=(7.2-(y+d[1]))/6.4;
+    if(Math.pow(mx*mx+my*my-1,3)-mx*mx*my*my*my>0)edge=true});
+   fr[y*16+x]=edge?"#5b2430":(x<5&&y<6?"#f2768a":(x>10?"#b02a3a":"#e84545"));
+  }
+ }
+ fr[4*16+4]="#ffffff";fr[4*16+5]="#ffd9e0";
+ return[a];
+}
+function assetById(id){if(!project||!id)return null;
+ var list=project.assets||[];
+ for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];
+ return null}
+function frameHasPixels(a,fi){if(!a.frames[fi])return false;
+ return a.frames[fi].some(function(c){return !!c})}
+function assetFrameIndex(a,t){
+ if(a.animated&&a.frames.length>1&&frameHasPixels(a,1))
+  return Math.floor((t||0)*2.4)%2;
+ return 0}
+var assetCache={};
+function assetCanvas(a,fi){
+ var key=a.id+":"+fi+":"+(a._v||0);
+ if(assetCache[key])return assetCache[key];
+ var c=document.createElement("canvas");c.width=a.w;c.height=a.h;
+ var g=c.getContext("2d"),fr=a.frames[fi]||a.frames[0];
+ for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++){
+  var col=fr[y*a.w+x];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}
+ assetCache[key]=c;return c;
+}
+function drawAssetImage(g,a,fi,x,y,w,h,flip){
+ if(!a)return;
+ var c=assetCanvas(a,fi),prev=g.imageSmoothingEnabled;
+ g.imageSmoothingEnabled=false;
+ if(flip){g.save();g.translate(x+w,y);g.scale(-1,1);g.drawImage(c,0,0,w,h);g.restore()}
+ else g.drawImage(c,x,y,w,h);
+ g.imageSmoothingEnabled=prev;
+}
+function touchAsset(a){if(a)a._v=(a._v||0)+1}
+function spriteOptions(kind,selected,emptyLabel){
+ var html='<option value="">'+esc(emptyLabel)+"</option>";
+ (project.assets||[]).forEach(function(a){
+  if(a.kind!==kind&&a.id!==selected)return;
+  html+='<option value="'+esc(a.id)+'"'+(a.id===selected?" selected":"")+">✦ "+esc(a.name)+
+   " ("+a.w+"×"+a.h+", "+a.paletteMode.toUpperCase()+")</option>"});
+ return html;
+}
+function assetColors(a){var seen={},out=[];
+ a.frames.forEach(function(fr){fr.forEach(function(c){
+  if(c&&!seen[c]){seen[c]=1;out.push(c)}})});
+ return out}
+function hexRgb(hex){var n=parseInt(hex.slice(1),16);
+ return[n>>16,(n>>8)&255,n&255]}
+function nearestInPalette(hex,palette){
+ var rgb=hexRgb(hex),best=palette[0],bestD=1e12;
+ palette.forEach(function(p){var q=hexRgb(p);
+  var d=(rgb[0]-q[0])*(rgb[0]-q[0])+(rgb[1]-q[1])*(rgb[1]-q[1])+(rgb[2]-q[2])*(rgb[2]-q[2]);
+  if(d<bestD){bestD=d;best=p}});
+ return best;
+}
+function snapAssetToPalette(a){
+ if(a.paletteMode==="pc")return 0;
+ var pal=PALETTES[a.paletteMode],changed=0;
+ a.frames.forEach(function(fr){for(var i=0;i<fr.length;i++){
+  if(fr[i]){var s=nearestInPalette(fr[i],pal);
+   if(s!==fr[i]){fr[i]=s;changed++}}}});
+ touchAsset(a);return changed;
+}
+function reduceAssetColors(a){
+ var limit=PALETTE_LIMIT[a.paletteMode];
+ if(!limit)return 0;
+ snapAssetToPalette(a);
+ var counts={};
+ a.frames.forEach(function(fr){fr.forEach(function(c){
+  if(c)counts[c]=(counts[c]||0)+1})});
+ var ranked=Object.keys(counts).sort(function(x,y){return counts[y]-counts[x]});
+ if(ranked.length<=limit)return 0;
+ var keep=ranked.slice(0,limit),changed=0;
+ a.frames.forEach(function(fr){for(var i=0;i<fr.length;i++){
+  if(fr[i]&&keep.indexOf(fr[i])<0){fr[i]=nearestInPalette(fr[i],keep);changed++}}});
+ touchAsset(a);return changed;
+}
+
+/* ---------- sprite studio state ---------- */
+var selAssetId=null,spriteTool="pencil",spriteColor="#c25a52",spriteFrame=0;
+var spriteBrush=1,recentColors=[],spriteUndoStack=[],spriteRedoStack=[];
+var shapeStart=null,shapeCur=null,pixelDrawing=false,lastPixelCell=null;
+function selAsset(){return assetById(selAssetId)}
+function renderSpriteStudio(){
+ if(!project.assets)project.assets=[];
+ if(!selAsset()&&project.assets.length)selAssetId=project.assets[0].id;
+ populateStarters();renderAssetList();renderAssetProps();
+ renderPalette();drawPixelCanvas();drawSpritePreview();
+}
+function kindLabel(k){return{tile:"Tile",object:"Thing",character:"Character",item:"Item icon"}[k]||k}
+function renderAssetList(){
+ var el=$("assetList");if(!el)return;
+ var filter=$("assetFilter").value,q=($("assetSearch").value||"").toLowerCase();
+ el.innerHTML="";
+ var shown=0;
+ project.assets.forEach(function(a){
+  if(filter!=="all"&&a.kind!==filter)return;
+  if(q&&a.name.toLowerCase().indexOf(q)<0)return;
+  shown++;
+  var b=document.createElement("button");
+  b.className="assetitem"+(a.id===selAssetId?" active":"");
+  var c=document.createElement("canvas");c.width=36;c.height=36;
+  var sc=Math.min(34/a.w,34/a.h);
+  drawAssetImage(c.getContext("2d"),a,0,18-a.w*sc/2,35-a.h*sc,a.w*sc,a.h*sc,false);
+  b.appendChild(c);
+  var span=document.createElement("span");
+  span.innerHTML="<b>"+esc(a.name)+"</b><small>"+kindLabel(a.kind)+" · "+a.w+"×"+a.h+
+   " · "+PALETTE_LABEL[a.paletteMode]+(a.animated?" · animated":"")+"</small>";
+  b.appendChild(span);
+  b.onclick=function(){selAssetId=a.id;spriteFrame=0;
+   spriteUndoStack=[];spriteRedoStack=[];renderSpriteStudio()};
+  el.appendChild(b);
+ });
+ if(!shown)el.innerHTML='<p class="hint">No sprites here yet — create one below, start from a built-in, or import an image.</p>';
+}
+$("assetFilter").addEventListener("change",renderAssetList);
+$("assetSearch").addEventListener("input",renderAssetList);
+
+function sizeOptions(current){
+ return [8,12,16,20,24,32,40,48,64].map(function(n){
+  return '<option value="'+n+'"'+(n===current?" selected":"")+">"+n+"</option>"}).join("");
+}
+function paletteModeOptions(current){
+ return [["pc","PC full colour"],["gba","GBA palette"],["gbc","GBC palette"]]
+  .map(function(o){return '<option value="'+o[0]+'"'+(o[0]===current?" selected":"")+">"+o[1]+"</option>"}).join("");
+}
+function renderAssetProps(){
+ var el=$("assetProps"),a=selAsset();
+ if(!a){el.innerHTML='<p class="hint">Create or pick a sprite to edit its properties.</p>';return}
+ var colors=assetColors(a),limit=PALETTE_LIMIT[a.paletteMode];
+ var colorNote=a.paletteMode==="pc"
+  ?colors.length+" colours used — PC mode has no limit."
+  :colors.length+" colours used · "+a.paletteMode.toUpperCase()+" sprites hold "+
+   limit+" + transparent."+(colors.length>limit
+    ?" <b>Over by "+(colors.length-limit)+"</b> — reduce below, or switch to PC mode."
+    :" Fits the hardware.");
+ var useHtml="";
+ if(a.kind==="tile")useHtml='<button class="btn small primary" id="useAsset">🗺 Paint this tile in the map editor</button>';
+ else if(a.kind==="object")useHtml='<button class="btn small primary" id="useAsset">🗺 Place this thing in the map editor</button>';
+ else if(a.kind==="character")useHtml=
+  '<div class="row"><button class="btn small primary" id="useAsHero">Use as hero</button>'+
+  '<button class="btn small" id="useAsNpc">Give to selected person</button></div>'+
+  '<p class="hint">Selected person: <b>'+esc(selNpc()?selNpc().name:"none — pick one in the editor People tab")+"</b>. Frame 2 becomes the walk step; left-facing flips automatically.</p>";
+ else useHtml=
+  '<div class="row"><button class="btn small primary" id="useAsItem">Create item with this icon</button></div>'+
+  '<label class="f">Or give the icon to an existing item</label><select id="assignItemSelect">'+
+  project.items.map(function(it){return '<option value="'+esc(it.id)+'">'+esc(it.name)+"</option>"}).join("")+"</select>"+
+  '<button class="btn small" id="assignItemBtn" style="margin-top:8px">Assign icon</button>';
+ el.innerHTML=
+  '<h4>Use it in your world</h4>'+useHtml+
+  '<label class="f">Name</label><input type="text" id="assetName" value="'+esc(a.name)+'" maxlength="48">'+
+  '<div class="row"><div><label class="f">Kind</label><select id="assetKind">'+
+   ["tile","object","character","item"].map(function(k){
+    return '<option value="'+k+'"'+(k===a.kind?" selected":"")+">"+kindLabel(k)+"</option>"}).join("")+
+  '</select></div><div><label class="f">Palette mode</label><select id="assetPaletteMode">'+
+   paletteModeOptions(a.paletteMode)+"</select></div></div>"+
+  '<p class="hint" id="assetColorNote">'+colorNote+"</p>"+
+  (a.paletteMode!=="pc"
+   ?'<div class="row"><button class="btn small" id="btnSnapPalette">Snap colours to '+a.paletteMode.toUpperCase()+' palette</button>'+
+    '<button class="btn small" id="btnReduceColors">Reduce to '+limit+" colours</button></div>"
+   :'<p class="hint">Want the cartridge look instead? Switch palette mode above — your pixels stay untouched until you snap or reduce.</p>')+
+  '<div class="row"><div><label class="f">Width (px)</label><select id="assetW">'+sizeOptions(a.w)+"</select></div>"+
+  '<div><label class="f">Height (px)</label><select id="assetH">'+sizeOptions(a.h)+"</select></div></div>"+
+  '<p class="hint">PC sprites can go up to 64×64 here (imported art up to 128). Tiles are scaled into the 16×16 grid; characters and things draw at native size, anchored at the feet.</p>'+
+  '<h4>Animation</h4>'+
+  '<label class="checkline"><input type="checkbox" id="assetAnimated"'+(a.animated?" checked":"")+
+   '><span><b>Animate (2 frames)</b><small>Tiles &amp; things flip frames in game; characters use frame 2 as the walk step.</small></span></label>'+
+  '<div class="frametabs"><button class="btn small'+(spriteFrame===0?" active":"")+'" id="frameTab0">Frame 1</button>'+
+  '<button class="btn small'+(spriteFrame===1?" active":"")+'" id="frameTab1">Frame 2'+(a.frames.length<2?" (add)":"")+"</button></div>"+
+  '<div class="row" style="margin-top:8px"><button class="btn small" id="btnCopyFrame">Copy frame → other</button>'+
+  '<button class="btn small" id="btnSwapFrames">Swap frames</button></div>'+
+  ((a.kind==="tile"||a.kind==="object")
+   ?'<label class="checkline"><input type="checkbox" id="assetSolid"'+(a.solid?" checked":"")+
+    '><span><b>Solid</b><small>The hero and people bump into it instead of walking through.</small></span></label>':"")+
+  (a.kind==="object"
+   ?'<label class="f">Interaction label (blank = scenery)</label><input type="text" id="assetLabel" value="'+esc(a.label||"")+'" placeholder="e.g. Pick the moonpetal">'+
+    '<div class="row"><div><label class="f">Gives item</label><input type="text" id="assetYield" value="'+esc(a.yieldItem||"")+'" placeholder="e.g. Moonpetal"></div>'+
+    '<div><label class="f">Amount / coins</label><input type="number" id="assetAmount" min="0" max="999" value="'+(a.amount||0)+'"></div></div>'+
+    '<label class="f">Flavour text (if it gives nothing)</label><textarea id="assetText">'+esc(a.text||"")+"</textarea>"+
+    '<p class="hint">New placements copy these. Already-placed copies keep their own settings — edit those with Inspect.</p>':"")+
+  '<h4>Transform this frame</h4>'+
+  '<div class="toolgrid">'+
+   '<button class="tool" id="trFlipH">Flip left/right</button><button class="tool" id="trFlipV">Flip up/down</button>'+
+   '<button class="tool" id="trRotate">Rotate 90°</button><button class="tool" id="trOutline">Add outline</button>'+
+   '<button class="tool" id="trShiftL">Shift ←</button><button class="tool" id="trShiftR">Shift →</button>'+
+   '<button class="tool" id="trShiftU">Shift ↑</button><button class="tool" id="trShiftD">Shift ↓</button>'+
+  "</div>"+
+  '<div class="row" style="margin-top:10px"><button class="btn small" id="btnDuplicateAsset">Duplicate sprite</button>'+
+  '<button class="btn small danger" id="btnClearFrame">Clear frame</button></div>'+
+  '<button class="btn small danger" id="btnDeleteAsset" style="margin-top:8px;width:100%">Delete sprite</button>';
+ wireAssetProps(a);
+}
+function afterAssetEdit(rerenderProps){
+ var a=selAsset();touchAsset(a);autosave();
+ renderAssetList();drawPixelCanvas();drawSpritePreview();
+ if(rerenderProps)renderAssetProps();
+ else{var note=$("assetColorNote");
+  if(note&&a){var colors=assetColors(a),limit=PALETTE_LIMIT[a.paletteMode];
+   note.innerHTML=a.paletteMode==="pc"
+    ?colors.length+" colours used — PC mode has no limit."
+    :colors.length+" colours used · "+a.paletteMode.toUpperCase()+" sprites hold "+limit+
+     " + transparent."+(colors.length>limit?" <b>Over by "+(colors.length-limit)+"</b>.":" Fits the hardware.")}}
+}
+function pushSpriteUndo(){
+ var a=selAsset();if(!a)return;
+ spriteUndoStack.push(JSON.stringify(a));
+ if(spriteUndoStack.length>60)spriteUndoStack.shift();
+ spriteRedoStack=[];
+}
+function restoreSpriteSnapshot(json){
+ var a=selAsset();if(!a)return;
+ var d=JSON.parse(json);
+ ["name","kind","w","h","frames","animated","solid","paletteMode","label","yieldItem","amount","text"]
+  .forEach(function(k){a[k]=d[k]});
+ if(spriteFrame>=a.frames.length)spriteFrame=0;
+ touchAsset(a);autosave();renderSpriteStudio();
+}
+$("btnSpriteUndo").onclick=function(){
+ var a=selAsset();if(!a||!spriteUndoStack.length){toast("Nothing to undo");return}
+ spriteRedoStack.push(JSON.stringify(a));
+ restoreSpriteSnapshot(spriteUndoStack.pop())};
+$("btnSpriteRedo").onclick=function(){
+ var a=selAsset();if(!a||!spriteRedoStack.length){toast("Nothing to redo");return}
+ spriteUndoStack.push(JSON.stringify(a));
+ restoreSpriteSnapshot(spriteRedoStack.pop())};
+function resizeAsset(a,nw,nh){
+ a.frames=a.frames.map(function(fr){
+  var out=blankFrame(nw,nh);
+  for(var y=0;y<Math.min(nh,a.h);y++)for(var x=0;x<Math.min(nw,a.w);x++)
+   out[y*nw+x]=fr[y*a.w+x];
+  return out});
+ a.w=nw;a.h=nh;touchAsset(a);
+}
+function transformFrame(fn){
+ var a=selAsset();if(!a)return;
+ pushSpriteUndo();fn(a);touchAsset(a);autosave();renderSpriteStudio();
+}
+function wireAssetProps(a){
+ $("assetName").addEventListener("input",function(){
+  a.name=this.value.trim()||"Sprite";autosave();renderAssetList()});
+ $("assetKind").onchange=function(){
+  pushSpriteUndo();a.kind=this.value;
+  if(a.kind==="object"&&!a.label)a.label="";
+  autosave();renderSpriteStudio();
+  toast(a.name+" is now a "+kindLabel(a.kind).toLowerCase()+" — find it in the "+
+   (a.kind==="tile"?"tile palette":a.kind==="object"?"things palette":
+    a.kind==="character"?"hero/person sprite pickers":"item icon pickers"))};
+ $("assetPaletteMode").onchange=function(){
+  a.paletteMode=this.value;autosave();renderSpriteStudio();
+  toast(a.paletteMode==="pc"
+   ?a.name+": PC full-colour mode — any colour, no limit"
+   :a.name+": "+a.paletteMode.toUpperCase()+" palette mode — paint inside the palette, snap/reduce when ready")};
+ var snap=$("btnSnapPalette");
+ if(snap)snap.onclick=function(){pushSpriteUndo();
+  var n=snapAssetToPalette(a);autosave();renderSpriteStudio();
+  toast(n?"Snapped "+n+" pixels to the "+a.paletteMode.toUpperCase()+" palette":"Already on-palette")};
+ var red=$("btnReduceColors");
+ if(red)red.onclick=function(){pushSpriteUndo();
+  var n=reduceAssetColors(a);autosave();renderSpriteStudio();
+  toast(n?"Reduced to "+PALETTE_LIMIT[a.paletteMode]+" colours ("+n+" pixels remapped)":
+   "Already within "+PALETTE_LIMIT[a.paletteMode]+" colours")};
+ $("assetW").onchange=function(){pushSpriteUndo();
+  resizeAsset(a,parseInt(this.value,10),a.h);autosave();renderSpriteStudio()};
+ $("assetH").onchange=function(){pushSpriteUndo();
+  resizeAsset(a,a.w,parseInt(this.value,10));autosave();renderSpriteStudio()};
+ $("assetAnimated").onchange=function(){
+  a.animated=this.checked;
+  if(a.animated&&a.frames.length<2)a.frames.push(a.frames[0].slice());
+  autosave();renderSpriteStudio();
+  if(a.animated)toast("Animation on — draw frame 2 a little different and watch the preview")};
+ $("frameTab0").onclick=function(){spriteFrame=0;renderSpriteStudio()};
+ $("frameTab1").onclick=function(){
+  if(a.frames.length<2){pushSpriteUndo();a.frames.push(a.frames[0].slice());a.animated=true}
+  spriteFrame=1;autosave();renderSpriteStudio()};
+ $("btnCopyFrame").onclick=function(){
+  if(a.frames.length<2)a.frames.push(blankFrame(a.w,a.h));
+  pushSpriteUndo();
+  a.frames[1-spriteFrame]=a.frames[spriteFrame].slice();
+  autosave();renderSpriteStudio();toast("Frame "+(spriteFrame+1)+" copied to frame "+(2-spriteFrame))};
+ $("btnSwapFrames").onclick=function(){
+  if(a.frames.length<2){toast("Only one frame so far");return}
+  pushSpriteUndo();var t=a.frames[0];a.frames[0]=a.frames[1];a.frames[1]=t;
+  autosave();renderSpriteStudio()};
+ var solid=$("assetSolid");
+ if(solid)solid.onchange=function(){a.solid=this.checked;autosave();
+  toast(a.name+(a.solid?" is solid now":" can be walked through now"))};
+ if(a.kind==="object"){
+  $("assetLabel").addEventListener("change",function(){a.label=this.value;autosave()});
+  $("assetYield").addEventListener("change",function(){a.yieldItem=this.value.trim();autosave()});
+  $("assetAmount").addEventListener("change",function(){
+   a.amount=Math.max(0,parseInt(this.value,10)||0);autosave()});
+  $("assetText").addEventListener("change",function(){a.text=this.value;autosave()});
+ }
+ var use=$("useAsset");
+ if(use)use.onclick=function(){
+  if(a.kind==="tile"){selTile=a.id;setTool("paint");setMode("editor");
+   toast("Painting with ✦ "+a.name+" — click the map")}
+  else{selObject="asset:"+a.id;setTool("object");setMode("editor");
+   toast("Placing ✦ "+a.name+" — click the map")}};
+ var hero=$("useAsHero");
+ if(hero)hero.onclick=function(){project.heroSpriteId=a.id;markTest("sprite");autosave();
+  toast("You are now ✦ "+a.name+" — Playtest to walk around")};
+ var npcBtn=$("useAsNpc");
+ if(npcBtn)npcBtn.onclick=function(){var n=selNpc();
+  if(!n){toast("Pick a person first: Editor → People tab");return}
+  n.spriteId=a.id;markTest("sprite");autosave();renderAssetProps();
+  toast(n.name+" now looks like ✦ "+a.name)};
+ var itemBtn=$("useAsItem");
+ if(itemBtn)itemBtn.onclick=function(){
+  project.items.push({id:uid("i"),name:a.name,desc:"",spriteId:a.id});
+  markTest("sprite");autosave();renderAssetProps();
+  toast("Item created: "+a.name+" — set a thing to give it via Inspect")};
+ var assign=$("assignItemBtn");
+ if(assign)assign.onclick=function(){
+  var id=$("assignItemSelect").value;
+  var it=project.items.filter(function(x){return x.id===id})[0];
+  if(!it){toast("No item to assign yet");return}
+  it.spriteId=a.id;markTest("sprite");autosave();
+  toast(it.name+" now uses ✦ "+a.name+" as its icon")};
+ $("trFlipH").onclick=function(){transformFrame(function(a){
+  var fr=a.frames[spriteFrame],out=blankFrame(a.w,a.h);
+  for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++)out[y*a.w+(a.w-1-x)]=fr[y*a.w+x];
+  a.frames[spriteFrame]=out})};
+ $("trFlipV").onclick=function(){transformFrame(function(a){
+  var fr=a.frames[spriteFrame],out=blankFrame(a.w,a.h);
+  for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++)out[(a.h-1-y)*a.w+x]=fr[y*a.w+x];
+  a.frames[spriteFrame]=out})};
+ $("trRotate").onclick=function(){transformFrame(function(a){
+  a.frames=a.frames.map(function(fr){
+   var out=blankFrame(a.h,a.w);
+   for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++)
+    out[x*a.h+(a.h-1-y)]=fr[y*a.w+x];
+   return out});
+  var t=a.w;a.w=a.h;a.h=t})};
+ $("trOutline").onclick=function(){transformFrame(function(a){
+  var fr=a.frames[spriteFrame].slice(),col=spriteColor||"#2b1a05";
+  for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++){
+   if(fr[y*a.w+x])continue;
+   var near=[[1,0],[-1,0],[0,1],[0,-1]].some(function(d){
+    var nx=x+d[0],ny=y+d[1];
+    return nx>=0&&ny>=0&&nx<a.w&&ny<a.h&&!!fr[ny*a.w+nx]});
+   if(near)a.frames[spriteFrame][y*a.w+x]=col}})};
+ function shift(dx,dy){transformFrame(function(a){
+  var fr=a.frames[spriteFrame],out=blankFrame(a.w,a.h);
+  for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++)
+   out[((y+dy+a.h)%a.h)*a.w+((x+dx+a.w)%a.w)]=fr[y*a.w+x];
+  a.frames[spriteFrame]=out})}
+ $("trShiftL").onclick=function(){shift(-1,0)};
+ $("trShiftR").onclick=function(){shift(1,0)};
+ $("trShiftU").onclick=function(){shift(0,-1)};
+ $("trShiftD").onclick=function(){shift(0,1)};
+ $("btnClearFrame").onclick=function(){transformFrame(function(a){
+  a.frames[spriteFrame]=blankFrame(a.w,a.h)})};
+ $("btnDuplicateAsset").onclick=function(){
+  var copy=JSON.parse(JSON.stringify(a));
+  copy.id=uid("a");copy.name=a.name+" copy";delete copy._v;
+  project.assets.push(copy);selAssetId=copy.id;spriteFrame=0;
+  autosave();renderSpriteStudio();toast("Duplicated as "+copy.name)};
+ $("btnDeleteAsset").onclick=function(){
+  project.assets=project.assets.filter(function(x){return x!==a});
+  for(var i=0;i<project.tiles.length;i++)if(project.tiles[i]===a.id)project.tiles[i]=0;
+  project.objects=project.objects.filter(function(o){return o.assetId!==a.id});
+  project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId=""});
+  project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId=""});
+  if(project.heroSpriteId===a.id)project.heroSpriteId="";
+  selAssetId=project.assets.length?project.assets[0].id:null;spriteFrame=0;
+  autosave();renderSpriteStudio();
+  toast("Deleted "+a.name+" — places using it were cleaned up")};
+}
+document.querySelectorAll("[data-newasset]").forEach(function(b){
+ b.onclick=function(){
+  var kind=b.getAttribute("data-newasset");
+  var sizes={tile:[16,16],object:[16,16],character:[16,20],item:[16,16]};
+  var names={tile:"New tile",object:"New thing",character:"New character",item:"New icon"};
+  var a=newAsset(names[kind],kind,sizes[kind][0],sizes[kind][1]);
+  project.assets.push(a);selAssetId=a.id;spriteFrame=0;
+  spriteUndoStack=[];spriteRedoStack=[];
+  autosave();renderSpriteStudio();
+  var nameEl=$("assetName");if(nameEl){nameEl.focus();nameEl.select()}
+  toast("Blank "+kindLabel(kind).toLowerCase()+" ready — paint away ("+
+   PALETTE_LABEL[a.paletteMode]+" mode)")};
+});
+
+/* ---------- colour & palette ---------- */
+function setSpriteColor(c){
+ var a=selAsset();
+ if(c&&a&&a.paletteMode!=="pc")c=nearestInPalette(c,PALETTES[a.paletteMode]);
+ spriteColor=c;
+ if(c){$("spriteColorInput").value=c;$("spriteColorHex").value=c}
+ else $("spriteColorHex").value="transparent";
+ renderPalette();
+}
+function renderPalette(){
+ var a=selAsset(),mode=a?a.paletteMode:(project.paletteMode||"pc");
+ if(spriteColor&&mode!=="pc"){
+  spriteColor=nearestInPalette(spriteColor,PALETTES[mode]);
+  $("spriteColorInput").value=spriteColor;$("spriteColorHex").value=spriteColor;
+ }
+ var grid=$("paletteGrid");if(!grid)return;
+ grid.innerHTML="";
+ PALETTES[mode].forEach(function(c){
+  var b=document.createElement("button");
+  b.className="palcolor"+(spriteColor===c?" active":"");
+  b.style.background=c;b.title=c;b.setAttribute("aria-label","Colour "+c);
+  b.onclick=function(){setSpriteColor(c);
+   if(spriteTool==="erase"||spriteTool==="pick")setSpriteTool("pencil")};
+  grid.appendChild(b);
+ });
+ var hint=$("paletteHint");
+ if(hint)hint.textContent=mode==="pc"
+  ?"PC mode: full colour — palette, colour picker, or any hex. Larger sprites (up to 64×64, imports to 128) are welcome."
+  :mode.toUpperCase()+" mode: painting snaps to this palette ("+PALETTE_LIMIT[mode]+
+   " colours + transparent per sprite). Switch this sprite to PC mode anytime for full colour — nothing is locked.";
+ var rg=$("recentGrid");rg.innerHTML="";
+ recentColors.forEach(function(c){
+  var b=document.createElement("button");
+  b.className="palcolor"+(spriteColor===c?" active":"");
+  b.style.background=c;b.title=c;
+  b.onclick=function(){setSpriteColor(c)};rg.appendChild(b);
+ });
+ if(!recentColors.length)rg.innerHTML='<span class="hint">Colours you paint with land here.</span>';
+}
+function rememberColor(c){
+ if(!c)return;
+ recentColors=[c].concat(recentColors.filter(function(x){return x!==c})).slice(0,16);
+}
+$("spriteColorInput").addEventListener("input",function(){setSpriteColor(this.value)});
+$("spriteColorHex").addEventListener("change",function(){
+ var v=this.value.trim();
+ if(/^#[0-9a-f]{6}$/i.test(v))setSpriteColor(v.toLowerCase());
+ else if(/^[0-9a-f]{6}$/i.test(v))setSpriteColor("#"+v.toLowerCase());
+ else{toast("Hex colours look like #c25a52");this.value=spriteColor||"transparent"}});
+$("btnTransparent").onclick=function(){setSpriteColor("");
+ toast("Transparent — painting now erases to see-through")};
+function setSpriteTool(t){
+ spriteTool=t;
+ document.querySelectorAll("#spriteTools .tool").forEach(function(b){
+  b.classList.toggle("active",b.getAttribute("data-stool")===t)});
+}
+document.querySelectorAll("#spriteTools .tool").forEach(function(b){
+ b.onclick=function(){setSpriteTool(b.getAttribute("data-stool"))}});
+$("sbrush1").onclick=function(){spriteBrush=1;
+ $("sbrush1").classList.add("active");$("sbrush2").classList.remove("active")};
+$("sbrush2").onclick=function(){spriteBrush=2;
+ $("sbrush2").classList.add("active");$("sbrush1").classList.remove("active")};
+$("showGrid").addEventListener("change",drawPixelCanvas);
+$("onionSkin").addEventListener("change",drawPixelCanvas);
+$("mirrorX").addEventListener("change",function(){
+ if(this.checked)toast("Mirror left/right on — every stroke draws both sides")});
+$("mirrorY").addEventListener("change",function(){
+ if(this.checked)toast("Mirror up/down on — top and bottom together")});
+
+/* ---------- pixel canvas ---------- */
+var pixCanvas=$("pixelCanvas"),pixCtx=pixCanvas.getContext("2d");
+function pixelCellSize(a){
+ return Math.max(4,Math.floor(512/Math.max(a.w,a.h)))}
+function drawPixelCanvas(){
+ var a=selAsset();
+ if(!a){pixCtx.clearRect(0,0,pixCanvas.width,pixCanvas.height);
+  $("pixelInfo").textContent="Create a sprite to start drawing.";return}
+ var cell=pixelCellSize(a);
+ if(pixCanvas.width!==a.w*cell||pixCanvas.height!==a.h*cell){
+  pixCanvas.width=a.w*cell;pixCanvas.height=a.h*cell}
+ pixCtx.imageSmoothingEnabled=false;
+ pixCtx.clearRect(0,0,pixCanvas.width,pixCanvas.height);
+ if($("onionSkin").checked&&a.frames.length>1){
+  pixCtx.globalAlpha=0.32;
+  pixCtx.drawImage(assetCanvas(a,1-spriteFrame),0,0,a.w*cell,a.h*cell);
+  pixCtx.globalAlpha=1;
+ }
+ pixCtx.drawImage(assetCanvas(a,spriteFrame),0,0,a.w*cell,a.h*cell);
+ if(shapeStart&&shapeCur){
+  pixCtx.fillStyle=spriteTool==="erase"?"rgba(255,255,255,0.75)":(spriteColor||"rgba(255,255,255,0.75)");
+  shapeCells(a,shapeStart,shapeCur).forEach(function(p){
+   pixCtx.fillRect(p[0]*cell,p[1]*cell,cell,cell)});
+ }
+ if($("showGrid").checked&&cell>=6){
+  pixCtx.strokeStyle="rgba(10,19,13,0.35)";pixCtx.lineWidth=1;
+  pixCtx.beginPath();
+  for(var x=0;x<=a.w;x++){pixCtx.moveTo(x*cell+.5,0);pixCtx.lineTo(x*cell+.5,a.h*cell)}
+  for(var y=0;y<=a.h;y++){pixCtx.moveTo(0,y*cell+.5);pixCtx.lineTo(a.w*cell,y*cell+.5)}
+  pixCtx.stroke();
+  if(a.w%2===0){pixCtx.strokeStyle="rgba(255,217,122,0.5)";
+   pixCtx.beginPath();pixCtx.moveTo(a.w*cell/2,0);pixCtx.lineTo(a.w*cell/2,a.h*cell);pixCtx.stroke()}
+ }
+ $("pixelInfo").innerHTML="<b>"+esc(a.name)+"</b> · "+a.w+"×"+a.h+" · frame "+
+  (spriteFrame+1)+" of "+a.frames.length+" · "+PALETTE_LABEL[a.paletteMode]+
+  " · tool: "+spriteTool;
+}
+function pixelCellFromEvent(ev){
+ var a=selAsset(),r=pixCanvas.getBoundingClientRect();
+ return{x:Math.max(0,Math.min(a.w-1,Math.floor((ev.clientX-r.left)/r.width*a.w))),
+        y:Math.max(0,Math.min(a.h-1,Math.floor((ev.clientY-r.top)/r.height*a.h)))};
+}
+function plotPixel(a,x,y,color){
+ var fr=a.frames[spriteFrame];
+ var points=[[x,y]];
+ if($("mirrorX").checked)points.push([a.w-1-x,y]);
+ if($("mirrorY").checked)points.push([x,a.h-1-y]);
+ if($("mirrorX").checked&&$("mirrorY").checked)points.push([a.w-1-x,a.h-1-y]);
+ points.forEach(function(p){
+  for(var dy=0;dy<spriteBrush;dy++)for(var dx=0;dx<spriteBrush;dx++){
+   var px=p[0]+dx,py=p[1]+dy;
+   if(px>=0&&py>=0&&px<a.w&&py<a.h)fr[py*a.w+px]=color;
+  }});
+}
+function lineCells(x0,y0,x1,y1){
+ var cells=[],dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),
+  sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx+dy;
+ while(true){
+  cells.push([x0,y0]);
+  if(x0===x1&&y0===y1)break;
+  var e2=2*err;
+  if(e2>=dy){err+=dy;x0+=sx}
+  if(e2<=dx){err+=dx;y0+=sy}
+ }
+ return cells;
+}
+function shapeCells(a,s,c){
+ var cells=[],x,y;
+ if(spriteTool==="line")return lineCells(s.x,s.y,c.x,c.y);
+ var x0=Math.min(s.x,c.x),x1=Math.max(s.x,c.x),
+     y0=Math.min(s.y,c.y),y1=Math.max(s.y,c.y);
+ if(spriteTool==="rectfill"){
+  for(y=y0;y<=y1;y++)for(x=x0;x<=x1;x++)cells.push([x,y]);
+ }else if(spriteTool==="rect"){
+  for(x=x0;x<=x1;x++){cells.push([x,y0]);cells.push([x,y1])}
+  for(y=y0;y<=y1;y++){cells.push([x0,y]);cells.push([x1,y])}
+ }else if(spriteTool==="ellipse"){
+  var cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.max(0.5,(x1-x0)/2),ry=Math.max(0.5,(y1-y0)/2);
+  var steps=Math.max(12,Math.floor((rx+ry)*6)),seen={};
+  for(var i=0;i<steps;i++){
+   var t=i/steps*Math.PI*2;
+   x=Math.round(cx+Math.cos(t)*rx);y=Math.round(cy+Math.sin(t)*ry);
+   var k=x+","+y;if(!seen[k]){seen[k]=1;cells.push([x,y])}
+  }
+ }
+ return cells;
+}
+function floodFill(a,sx,sy,color){
+ var fr=a.frames[spriteFrame],target=fr[sy*a.w+sx];
+ if(target===color)return;
+ var seeds=[[sx,sy]];
+ if($("mirrorX").checked)seeds.push([a.w-1-sx,sy]);
+ if($("mirrorY").checked)seeds.push([sx,a.h-1-sy]);
+ seeds.forEach(function(seed){
+  var t2=fr[seed[1]*a.w+seed[0]];
+  if(t2===color)return;
+  var stack=[seed],seen={};
+  while(stack.length){
+   var p=stack.pop(),k=p[0]+","+p[1];
+   if(seen[k])continue;seen[k]=1;
+   if(p[0]<0||p[1]<0||p[0]>=a.w||p[1]>=a.h)continue;
+   if(fr[p[1]*a.w+p[0]]!==t2)continue;
+   fr[p[1]*a.w+p[0]]=color;
+   stack.push([p[0]+1,p[1]],[p[0]-1,p[1]],[p[0],p[1]+1],[p[0],p[1]-1]);
+  }});
+}
+pixCanvas.addEventListener("pointerdown",function(ev){
+ var a=selAsset();if(!a)return;
+ ev.preventDefault();pixCanvas.setPointerCapture(ev.pointerId);
+ var cell=pixelCellFromEvent(ev);
+ if(spriteTool==="pick"){
+  var c=a.frames[spriteFrame][cell.y*a.w+cell.x];
+  setSpriteColor(c||"");rememberColor(c);renderPalette();
+  toast(c?"Picked "+c:"Picked transparent");
+  setSpriteTool(c?"pencil":"erase");return;
+ }
+ pushSpriteUndo();pixelDrawing=true;lastPixelCell=cell;
+ var color=spriteTool==="erase"?"":spriteColor;
+ if(spriteTool==="fill"){floodFill(a,cell.x,cell.y,color);touchAsset(a);drawPixelCanvas()}
+ else if(spriteTool==="pencil"||spriteTool==="erase"){
+  plotPixel(a,cell.x,cell.y,color);touchAsset(a);drawPixelCanvas()}
+ else{shapeStart=cell;shapeCur=cell;drawPixelCanvas()}
+});
+pixCanvas.addEventListener("pointermove",function(ev){
+ var a=selAsset();if(!a)return;
+ var cell=pixelCellFromEvent(ev);
+ if(!pixelDrawing){
+  var c=a.frames[spriteFrame][cell.y*a.w+cell.x];
+  $("pixelInfo").innerHTML="<b>"+esc(a.name)+"</b> · pixel "+cell.x+", "+cell.y+
+   " · "+(c||"transparent")+" · frame "+(spriteFrame+1)+" · "+PALETTE_LABEL[a.paletteMode];
+  return;
+ }
+ var color=spriteTool==="erase"?"":spriteColor;
+ if(spriteTool==="pencil"||spriteTool==="erase"){
+  lineCells(lastPixelCell.x,lastPixelCell.y,cell.x,cell.y)
+   .forEach(function(p){plotPixel(a,p[0],p[1],color)});
+  lastPixelCell=cell;touchAsset(a);drawPixelCanvas();
+ }else if(shapeStart){shapeCur=cell;drawPixelCanvas()}
+});
+function endPixelStroke(){
+ if(!pixelDrawing)return;
+ pixelDrawing=false;
+ var a=selAsset();
+ if(a&&shapeStart&&shapeCur){
+  var color=spriteTool==="erase"?"":spriteColor;
+  shapeCells(a,shapeStart,shapeCur).forEach(function(p){
+   plotPixel(a,p[0],p[1],color)});
+  shapeStart=null;shapeCur=null;
+ }
+ if(spriteTool!=="erase")rememberColor(spriteColor);
+ afterAssetEdit(false);renderPalette();
+}
+pixCanvas.addEventListener("pointerup",endPixelStroke);
+pixCanvas.addEventListener("pointercancel",endPixelStroke);
+document.addEventListener("keydown",function(ev){
+ if(mode!=="sprites"||isTyping(ev))return;
+ if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"){ev.preventDefault();$("btnSpriteUndo").click();return}
+ if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyY"){ev.preventDefault();$("btnSpriteRedo").click();return}
+ var map={KeyB:"pencil",KeyE:"erase",KeyF:"fill",KeyI:"pick",KeyL:"line",KeyR:"rect",KeyO:"ellipse"};
+ if(map[ev.code])setSpriteTool(map[ev.code]);
+});
+
+/* ---------- preview ---------- */
+function drawSpritePreview(){
+ var a=selAsset(),c=$("spritePreview");if(!c)return;
+ var g=c.getContext("2d");g.imageSmoothingEnabled=false;
+ for(var ty=0;ty<8;ty++)for(var tx=0;tx<12;tx++)
+  drawTileShape(g,ty===5?4:(tx+ty)%5===0?1:0,tx*16,ty*16,16);
+ var actual=$("spriteActual");
+ if(!a){$("previewCaption").textContent="Pick a sprite to preview it.";return}
+ var t=performance.now()/1000;
+ var frame=assetFrameIndex(a,t);
+ if(a.kind==="tile"){
+  for(var yy=0;yy<3;yy++)for(var xx=0;xx<3;xx++)
+   drawAssetImage(g,a,frame,48+xx*32,16+yy*32,32,32,false);
+ }else if(a.kind==="item"){
+  g.fillStyle="#fdf6df";g.strokeStyle="#5b3a12";g.lineWidth=3;
+  g.fillRect(56,14,80,80);g.strokeRect(56,14,80,80);
+  var sc=Math.min(64/a.w,64/a.h);
+  drawAssetImage(g,a,frame,96-a.w*sc/2,54-a.h*sc/2,a.w*sc,a.h*sc,false);
+  g.fillStyle="#33240f";g.font="bold 12px Trebuchet MS";g.textAlign="center";
+  g.fillText(a.name,96,112);
+ }else{
+  var sc2=Math.min(88/a.w,88/a.h);
+  var dw=a.w*sc2,dh=a.h*sc2,groundY=104;
+  if(a.kind==="character"){
+   var phase=(t%4)/4,ping=phase<0.5?phase*2:2-phase*2;
+   var cx=36+ping*120,flip=phase>=0.5;
+   var walkFrame=(a.frames.length>1&&frameHasPixels(a,1))?
+    Math.floor(t*5)%2:frame;
+   g.fillStyle="rgba(20,40,20,0.28)";g.beginPath();
+   g.ellipse(cx,groundY-1,dw*0.36,4,0,0,Math.PI*2);g.fill();
+   drawAssetImage(g,a,walkFrame,cx-dw/2,groundY-dh-(Math.floor(t*5)%2),dw,dh,flip);
+  }else{
+   g.fillStyle="rgba(20,40,20,0.25)";g.beginPath();
+   g.ellipse(96,groundY-1,dw*0.42,4,0,0,Math.PI*2);g.fill();
+   drawAssetImage(g,a,frame,96-dw/2,groundY-dh,dw,dh,false);
+  }
+ }
+ actual.width=a.w;actual.height=a.h;
+ actual.style.width=Math.min(256,a.w*4)+"px";
+ actual.style.height="auto";
+ var ag=actual.getContext("2d");ag.imageSmoothingEnabled=false;
+ ag.clearRect(0,0,a.w,a.h);
+ ag.drawImage(assetCanvas(a,frame),0,0);
+ $("previewCaption").textContent=a.name+" · "+kindLabel(a.kind)+" · "+a.w+"×"+a.h+
+  " · "+PALETTE_LABEL[a.paletteMode]+(a.animated?" · animated":"")+
+  (a.kind==="character"?" · walking preview, flips when heading left":"");
+}
+setInterval(function(){if(mode==="sprites")drawSpritePreview()},280);
+
+/* ---------- starters from built-ins ---------- */
+var startersPopulated=false;
+function populateStarters(){
+ if(startersPopulated)return;startersPopulated=true;
+ var sel=$("starterSelect"),html="";
+ html+='<optgroup label="Characters"><option value="hero">Hero</option>'+
+  '<option value="villager">Villager (Marta-red)</option></optgroup>';
+ html+='<optgroup label="Tiles">'+TILES.map(function(t){
+  return '<option value="tile:'+t.id+'">'+esc(t.name)+"</option>"}).join("")+"</optgroup>";
+ html+='<optgroup label="Things">'+OBJECTS.map(function(d){
+  return '<option value="object:'+d.type+'">'+esc(d.name)+"</option>"}).join("")+"</optgroup>";
+ sel.innerHTML=html;
+}
+function assetFromCanvas(canvas,name,kind){
+ var a=newAsset(name,kind,canvas.width,canvas.height);
+ var data=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
+ var fr=a.frames[0];
+ for(var i=0;i<canvas.width*canvas.height;i++){
+  if(data[i*4+3]<128){fr[i]="";continue}
+  fr[i]="#"+[data[i*4],data[i*4+1],data[i*4+2]].map(function(v){
+   return v.toString(16).padStart(2,"0")}).join("");
+ }
+ if(a.paletteMode!=="pc")snapAssetToPalette(a);
+ return a;
+}
+$("btnStarter").onclick=function(){
+ var v=$("starterSelect").value,a=null,c=document.createElement("canvas"),g;
+ if(v==="hero"||v==="villager"){
+  c.width=16;c.height=20;g=c.getContext("2d");
+  drawPerson(8,19,"down",0,false,v==="hero"?"#2e8a7a":"#c25a52",v==="hero","",g);
+  a=assetFromCanvas(c,v==="hero"?"My Hero":"My Villager","character");
+ }else if(v.indexOf("tile:")===0){
+  var t=tileDef(parseInt(v.slice(5),10));
+  c.width=16;c.height=16;g=c.getContext("2d");
+  drawTileShape(g,t.id,0,0,16);
+  a=assetFromCanvas(c,t.name+" (mine)","tile");a.solid=!!t.solid;
+ }else{
+  var d=objDef(v.slice(7));
+  c.width=16;c.height=24;g=c.getContext("2d");
+  drawObjectShape(g,{type:d.type},0,8,16,0);
+  a=assetFromCanvas(c,d.name+" (mine)","object");
+  a.solid=!!d.solid;a.label=d.label||"";a.yieldItem=d.yieldItem||"";
+  a.amount=d.amount||0;a.text=d.text||"";
+ }
+ project.assets.push(a);selAssetId=a.id;spriteFrame=0;
+ spriteUndoStack=[];spriteRedoStack=[];
+ autosave();renderSpriteStudio();
+ toast("✦ "+a.name+" created from the built-in — repaint it however you like");
+};
+
+/* ---------- import & export ---------- */
+function downloadCanvas(canvas,name){
+ canvas.toBlob(function(blob){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+ },"image/png");
+}
+$("btnExportSpritePng").onclick=function(){
+ var a=selAsset();if(!a){toast("Pick a sprite first");return}
+ var scale=Math.max(1,Math.min(16,Math.floor(256/Math.max(a.w,a.h))));
+ var c=document.createElement("canvas");
+ c.width=a.w*scale*(a.frames.length>1&&a.animated?2:1);c.height=a.h*scale;
+ var g=c.getContext("2d");g.imageSmoothingEnabled=false;
+ g.drawImage(assetCanvas(a,0),0,0,a.w*scale,a.h*scale);
+ if(a.frames.length>1&&a.animated)
+  g.drawImage(assetCanvas(a,1),a.w*scale,0,a.w*scale,a.h*scale);
+ downloadCanvas(c,safeName(a.name)+".png");
+ toast("Exported "+a.name+" as PNG ("+scale+"×, transparent background)");
+};
+$("btnExportSheetPng").onclick=function(){
+ if(!project.assets.length){toast("Library is empty");return}
+ var cell=0;project.assets.forEach(function(a){cell=Math.max(cell,a.w,a.h)});
+ var cols=Math.min(8,project.assets.length),
+     rows=Math.ceil(project.assets.length/cols);
+ var scale=cell<=32?4:cell<=64?2:1;
+ var c=document.createElement("canvas");
+ c.width=cols*cell*scale;c.height=rows*cell*scale;
+ var g=c.getContext("2d");g.imageSmoothingEnabled=false;
+ project.assets.forEach(function(a,i){
+  var x=(i%cols)*cell*scale,y=Math.floor(i/cols)*cell*scale;
+  g.drawImage(assetCanvas(a,0),x+(cell-a.w)*scale/2,y+(cell-a.h)*scale,
+   a.w*scale,a.h*scale);
+ });
+ downloadCanvas(c,safeName(project.name)+"-sprites.png");
+ toast("Exported "+project.assets.length+" sprites as one sheet PNG");
+};
+function loadImageFile(file,cb){
+ var img=new Image(),url=URL.createObjectURL(file);
+ img.onload=function(){cb(img);URL.revokeObjectURL(url)};
+ img.onerror=function(){toast("Could not read that image");URL.revokeObjectURL(url)};
+ img.src=url;
+}
+$("btnImportImage").onclick=function(){$("fileSpriteImage").click()};
+$("fileSpriteImage").addEventListener("change",function(ev){
+ var f=ev.target.files[0];if(!f)return;
+ var kind=$("importKind").value,size=parseInt($("importSize").value,10);
+ loadImageFile(f,function(img){
+  var w=size,h=kind==="character"?Math.round(size*1.25):size;
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var g=c.getContext("2d");
+  var sc=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+  var dw=Math.max(1,Math.round(img.naturalWidth*sc)),
+      dh=Math.max(1,Math.round(img.naturalHeight*sc));
+  g.imageSmoothingEnabled=sc<1;
+  g.drawImage(img,Math.round((w-dw)/2),
+   kind==="tile"||kind==="item"?Math.round((h-dh)/2):h-dh,dw,dh);
+  var name=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")||"Imported sprite";
+  var a=assetFromCanvas(c,name,kind);
+  if(kind==="object")a.solid=true;
+  project.assets.push(a);selAssetId=a.id;spriteFrame=0;
+  autosave();renderSpriteStudio();
+  toast("Imported ✦ "+a.name+" at "+w+"×"+h+" ("+PALETTE_LABEL[a.paletteMode]+" mode)");
+ });
+ ev.target.value="";
+});
+$("btnImportSheet").onclick=function(){$("fileSpriteSheet").click()};
+$("fileSpriteSheet").addEventListener("change",function(ev){
+ var f=ev.target.files[0];if(!f)return;
+ var kind=$("importKind").value,cell=parseInt($("importSize").value,10);
+ loadImageFile(f,function(img){
+  var cols=Math.floor(img.naturalWidth/cell),
+      rows=Math.floor(img.naturalHeight/cell);
+  if(cols<1||rows<1){toast("Sheet is smaller than one "+cell+"×"+cell+" cell");return}
+  var base=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")||"Sheet";
+  var added=0,first=null;
+  for(var y=0;y<rows&&added<64;y++)for(var x=0;x<cols&&added<64;x++){
+   var c=document.createElement("canvas");c.width=cell;c.height=cell;
+   c.getContext("2d").drawImage(img,x*cell,y*cell,cell,cell,0,0,cell,cell);
+   var a=assetFromCanvas(c,base+" "+(added+1),kind);
+   if(!frameHasPixels(a,0))continue;
+   if(kind==="object")a.solid=true;
+   project.assets.push(a);if(!first)first=a;added++;
+  }
+  if(first){selAssetId=first.id;spriteFrame=0}
+  autosave();renderSpriteStudio();
+  toast(added?"Sliced "+added+" sprites from the sheet into your library":
+   "Every cell was transparent — nothing imported");
+ });
+ ev.target.value="";
+});
+
+/* ---------- boot ---------- */
+(function boot(){
+ if(window.TILEHEARTH_EXPORT&&window.TILEHEARTH_AUTOPLAY){
+  project=window.TILEHEARTH_EXPORT;
+  document.querySelector("header").style.display="none";
+  $("btnBackEditor").style.display="none";
+  startPlay();return;
+ }
+ var saved=loadAutosave();
+ project=normalizeProject((saved&&saved.tiles)?saved:sampleProject());
+ selNpcId=project.npcs.length?project.npcs[0].id:null;
+ selAssetId=project.assets.length?project.assets[0].id:null;
+ if(saved&&saved.name)$("continueText").textContent="Pick up “"+saved.name+"” where you left off — it autosaves in this browser as you build.";
+ renderChecklist();
+ setMode("home");
+})();
+</script>
+</body>
+</html>
