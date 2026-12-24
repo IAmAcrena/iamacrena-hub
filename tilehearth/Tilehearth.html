@@ -444,29 +444,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <h2>Make a little world<br>from scratch.</h2>
     <p>Paint a tile map, place your people, give them quests, then walk into your world and play it — no code. When it feels right, export it as one file anyone can play.</p>
   </div>
-  <div class="dlbanner">
-    <svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg>
-    <div class="dltext"><h3>Take Tilehearth with you</h3>
-    <p>Download the whole Studio as <b>one self-contained file</b> — save it to your PC, double-click, and build offline in your browser. No install. (The downloaded copy keeps its own autosave on that PC, separate from here.)</p></div>
-    <button class="btn primary big" id="btnDownloadStudio">⬇ Download Tilehearth</button>
-  </div>
   <div class="cards">
     <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view, cartridge mode and world size — you start on a blank canvas, ready to paint tile by tile. Starter templates are there only if you choose one.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
     <div class="card"><h3>Continue editing</h3><p id="continueText">Your work autosaves in this browser as you build.</p><button class="btn" id="btnContinue">Open the editor</button></div>
-    <div class="card"><h3>Play the sample — Hearthwick, the engine showcase</h3><p>Hearthwick Village, <b>Large (44×32)</b>, composed <b>entirely from the 🌾 hand-drawn pack</b> at true tile scale — a composed little tour of most of what the engine can do, with signs in-world pointing at each feature. You start on the plaza with <b>40 coins</b>, a stocked bag and hotbar, and the day clock running.</p>
-    <p style="text-align:left"><b>Showcase tour:</b></p>
-    <ul style="text-align:left;margin:0 0 10px;padding-left:20px;line-height:1.55">
-      <li><b>Village centre</b> — two pack-piece houses with <b>roof fade</b> (walk in, the roof lifts); <b>storage</b> everywhere: Bakery Fridge, Village Chest, Cottage Chest, Farm Crate (bag with <b>I</b>, hotbar along the bottom).</li>
-      <li><b>People, all 3 movement styles</b> — Poppy <b>stays put</b> at her stall; Marta, Wren, Bram and the pen animals <b>wander</b> their areas; Captain Willa <b>walks a path</b> along the plaza road, pausing at each end.</li>
-      <li><b>Quests</b> — Marta's hand-written <b>Wheat chain</b> (a second quest unlocks next morning), plus <b>generated jobs</b> switched on for Marta and Wren. Journal with <b>Q</b>; pin a quest to the tracker.</li>
-      <li><b>Farm (east, through the gate)</b> — labelled rows show <b>every crop growth stage</b> and a <b>withered dead patch</b>; plant your own Wheat/Tomato/Pumpkin on the empty Farmland, water with the can (soil draws <b>dark</b> while wet; the two columns nearest the well hold water <b>×2</b>). <i>Honest note: planted crops are play-state, so the stage rows are stage-sprite displays — real planting is yours to do in play.</i></li>
-      <li><b>Animal pen (south)</b> — a <b>gate you must toggle</b> (face it, press A) to reach the gem inside.</li>
-      <li><b>Wilds &amp; cave</b> — encounter-zone meadow SW (Sproutle &amp; Pebblit, both catchable); 🚪 <b>Bramble Cave</b> scene in the NW corner holds a gem, a stocked cache chest, and the cave-only <b>Thornwolf — Hostile, uncatchable</b>.</li>
-      <li><b>Trainer</b> — Ranger Sella watches the south road (sight 3): step into her line of sight for a battle, Thornwolf on her team; win once and she stays friendly.</li>
-      <li><b>Highs &amp; secrets</b> — the NE <b>lookout plateau</b>: stairs up, cliff edges block; a <b>secret passage</b> hides in the boulder ring in the north woods; the plaza oak is <b>draw-over</b> — walk behind its canopy. Pond with sand shore SW, flower-meadow scatter all over.</li>
-    </ul>
-    <p><b>Not included:</b> Tilehearth has <b>no crafting or in-play building</b> — this tour doesn't fake either. Everything else above is the real engine, live in play.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
-    <div class="card"><h3>🎨 Sprite Studio</h3><p>Start from the built-in <b>Tilehearth Core Pack</b> — tiles, things, characters and item icons, foldered by kind for general use — now joined by the 🌾 <b>hand-drawn pack</b>: 500+ redrawn sprites (tiles, house pieces, roofs, villagers, animals, monsters, items, crop stages) that always draw at their tile footprint, never their file size. Or draw your own pixel by pixel. Your creations file into your own folder automatically, ready in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
+    <div class="card"><h3>Play the sample — Hearthwick, the engine showcase</h3><p>Hearthwick Village, a Large (44×32) showcase town built entirely from the hand-drawn pack — a little tour of what the engine can do, with signs pointing at each feature.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
+    <div class="card"><h3>🎨 Sprite Studio</h3><p>Start from the built-in Core Pack — 500+ hand-drawn sprites foldered by kind — or draw your own pixel by pixel; your creations file into your own folder automatically, ready in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
     <div class="card"><h3>Open a project file</h3><p>Load a <b>.tilehearth.json</b> project you saved earlier and keep building where you left off.</p><button class="btn" id="btnOpen">Open project…</button>
     <input type="file" id="fileProject" accept=".json,application/json" class="hidden"></div>
   </div>
@@ -6867,7 +6849,7 @@ $("navPlay").onclick=function(){startPlay()};
 $("btnPlay2").onclick=function(){startPlay()};
 $("navSave").onclick=saveProjectFile;$("btnSave2").onclick=saveProjectFile;
 $("navExport").onclick=exportGame;$("btnExport2").onclick=exportGame;
-$("navDownload").onclick=downloadStudio;$("btnDownloadStudio").onclick=downloadStudio;$("btnDownloadStudio2").onclick=downloadStudio;
+$("navDownload").onclick=downloadStudio;$("btnDownloadStudio2").onclick=downloadStudio;
 $("btnBackEditor").onclick=function(){stopPlay();setMode("editor")};
 $("btnResetTest").onclick=function(){testState={};try{localStorage.removeItem(TEST_KEY)}catch(e){}renderChecklist()};
 
