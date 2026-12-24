@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Tilehearth Editor Tutorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  button, a, summary, input { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#1c2a27;
+    --bg2:#16211f;
+    --panel:#2a3d38;
+    --panel2:#23332f;
+    --panel3:#31463f;
+    --line:#435a53;
+    --line2:#5a7267;
+    --gold:#f2b824;
+    --gold2:#ffcf4d;
+    --gold-dim:#3d3520;
+    --text:#eceade;
+    --muted:#b9c4bb;
+    --muted2:#8fa39a;
+    --green:#7bc47f;
+    --teal:#6fd3b6;
+    --radius:14px;
+  }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none !important;} }
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:
+      radial-gradient(900px 400px at 85% -80px, rgba(242,184,36,.10), transparent 60%),
+      radial-gradient(700px 500px at -100px 30%, rgba(111,211,182,.06), transparent 60%);
+    color:var(--text);
+    font-family:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size:16.5px;
+    line-height:1.55;
+  }
+  a{ color:var(--gold2); }
+  .wrap{ max-width:920px; margin:0 auto; padding:0 18px 64px; }
+
+  /* Header */
+  .hero{ padding:34px 0 8px; }
+  .kicker{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:"Baloo 2", sans-serif; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    font-size:.72rem; color:var(--gold); border:1px solid var(--line2); border-radius:999px; padding:6px 12px;
+    background:rgba(0,0,0,.18);
+  }
+  .kicker i{ width:8px; height:8px; border-radius:2px; background:var(--gold); display:inline-block; }
+  h1{
+    font-family:"Baloo 2", sans-serif; font-weight:800; line-height:.98;
+    font-size:clamp(2.4rem, 7vw, 4rem); margin:16px 0 12px; letter-spacing:-.01em;
+  }
+  h1 span{ color:var(--gold); display:block; }
+  .lede{ font-size:1.08rem; color:var(--muted); max-width:62ch; margin:0 0 20px; }
+  .lede strong{ color:var(--text); }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+    font-family:"Baloo 2", sans-serif; font-weight:700; font-size:1rem;
+    padding:10px 18px; border-radius:10px; border:1px solid transparent;
+  }
+  .btn-gold{ background:var(--gold); color:#1c1a08; box-shadow:0 2px 0 #a67c0a; }
+  .btn-gold:hover{ background:var(--gold2); }
+  .btn-ghost{ background:var(--panel); color:var(--text); border-color:var(--line2); }
+  .btn-ghost:hover{ border-color:var(--gold); color:var(--gold2); }
+  .hero-note{ font-size:.9rem; color:var(--muted2); }
+
+  /* Mini map illustration */
+  .mapcard{
+    margin:26px 0 6px; background:var(--panel2); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; display:grid; grid-template-columns: 168px 1fr; gap:16px; align-items:center;
+  }
+  .mapgrid{ display:grid; grid-template-columns:repeat(7,1fr); gap:2px; border-radius:8px; overflow:hidden; border:1px solid var(--line2); }
+  .mapgrid div{ aspect-ratio:1; }
+  .g1{background:#79b34a}.g2{background:#6aa840}.g3{background:#8bc25e}.w1{background:#3f8ec9}.w2{background:#357fb8}
+  .p1{background:#d9c08a}.p2{background:#cbb37e}.t1{background:#4e7d3a}.h1{background:#b0623f}.r1{background:#8e3f2f}.r2{background:#a34a36}.d1{background:#7a4a2b}.f1{background:#e3d3a8}
+  .mapcard h2{ font-family:"Baloo 2",sans-serif; font-size:1.05rem; margin:0 0 6px; }
+  .mapcard p{ margin:0; color:var(--muted); font-size:.94rem; }
+  .mapcard p + p{ margin-top:6px; }
+  @media (max-width:560px){ .mapcard{ grid-template-columns:1fr; } .mapgrid{ max-width:220px; } }
+
+  /* Contents */
+  .toc{
+    position:sticky; top:0; z-index:20; margin:22px -18px 0; padding:10px 18px;
+    background:rgba(22,33,31,.94); backdrop-filter: blur(8px); border-bottom:1px solid var(--line);
+  }
+  .toc-inner{ max-width:920px; margin:0 auto; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .toc-label{ font-family:"Baloo 2",sans-serif; font-weight:700; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted2); margin-right:4px; }
+  .toc a{
+    display:inline-flex; align-items:center; min-height:2.25rem; padding:5px 11px; border-radius:999px;
+    background:var(--panel); border:1px solid var(--line); color:var(--text); text-decoration:none; font-size:.86rem; font-weight:700;
+  }
+  .toc a:hover{ border-color:var(--gold); color:var(--gold2); }
+  .toc a b{ color:var(--gold); margin-right:5px; font-family:"Baloo 2",sans-serif; }
+
+  /* Sections */
+  section{
+    margin-top:22px; background:var(--panel2); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 22px 8px; scroll-margin-top:76px;
+  }
+  .sec-head{ display:flex; gap:14px; align-items:flex-start; margin-bottom:6px; }
+  .num{
+    flex:0 0 auto; width:42px; height:42px; border-radius:11px; background:var(--gold); color:#1c1a08;
+    font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.25rem; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 0 #a67c0a;
+  }
+  .sec-head h2{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.55rem; line-height:1.1; margin:2px 0 2px; }
+  .sec-head .sub{ color:var(--muted); font-size:.95rem; margin:0; }
+  h3{ font-family:"Baloo 2",sans-serif; font-weight:700; font-size:1.08rem; margin:20px 0 6px; color:var(--gold2); }
+  h3:first-of-type{ margin-top:12px; }
+  p{ margin:0 0 12px; color:#e2e1d3; }
+  p.dim, li.dim{ color:var(--muted); }
+  ul, ol{ margin:0 0 14px; padding-left:1.25rem; }
+  li{ margin-bottom:5px; color:#e2e1d3; }
+  li::marker{ color:var(--gold); font-weight:800; }
+  strong{ color:#fff; }
+  kbd{
+    display:inline-block; font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:.82em; font-weight:700;
+    background:#101a17; border:1px solid var(--line2); border-bottom-width:2px; border-radius:6px; padding:1px 6px; color:var(--gold2); white-space:nowrap;
+  }
+  .tag{
+    display:inline-block; font-size:.78rem; font-weight:800; padding:1px 8px; border-radius:999px;
+    background:var(--gold-dim); color:var(--gold2); border:1px solid #6b5a1e; vertical-align:1px; white-space:nowrap;
+  }
+  .tag.teal{ background:#17352d; color:var(--teal); border-color:#2c5a4b; }
+  .callout{
+    background:var(--panel); border:1px solid var(--line2); border-radius:10px; padding:12px 14px; margin:0 0 14px;
+  }
+  .callout p:last-child, .callout ul:last-child{ margin-bottom:0; }
+  .callout .ct{ font-family:"Baloo 2",sans-serif; font-weight:700; color:var(--gold2); display:block; margin-bottom:3px; font-size:.95rem; }
+  .cols{ display:grid; grid-template-columns:1fr 1fr; gap:0 22px; }
+  @media (max-width:640px){ .cols{ grid-template-columns:1fr; } section{ padding:18px 16px 4px; } }
+  .steps{ counter-reset:step; list-style:none; padding-left:0; }
+  .steps li{ position:relative; padding-left:34px; margin-bottom:10px; }
+  .steps li::before{
+    counter-increment:step; content:counter(step);
+    position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%;
+    background:var(--panel3); border:1px solid var(--line2); color:var(--gold2);
+    font-family:"Baloo 2",sans-serif; font-weight:800; font-size:.85rem; display:flex; align-items:center; justify-content:center;
+  }
+  table.keys{ width:100%; border-collapse:collapse; margin:0 0 14px; font-size:.95rem; }
+  table.keys th, table.keys td{ text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.keys th{ font-family:"Baloo 2",sans-serif; color:var(--muted); font-size:.82rem; letter-spacing:.06em; text-transform:uppercase; }
+  table.keys td:first-child{ width:42%; white-space:nowrap; }
+  @media (max-width:560px){ table.keys td:first-child{ white-space:normal; } }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+  .chip{ background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:.87rem; font-weight:700; }
+  .chip b{ color:var(--gold2); font-weight:800; }
+
+  .finish{
+    margin-top:22px; text-align:center; background:var(--gold); color:#221d05; border-radius:var(--radius); padding:26px 20px;
+  }
+  .finish h2{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.5rem; margin:0 0 8px; }
+  .finish p{ color:#3a3208; max-width:56ch; margin:0 auto 16px; font-weight:600; }
+  .finish .btn{ background:#1c2a27; color:var(--gold2); box-shadow:none; }
+  .finish .btn:hover{ background:#0f1715; }
+  footer{ text-align:center; color:var(--muted2); font-size:.88rem; padding:22px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="kicker"><i></i> Tilehearth Studio · Editor guide</span>
+    <h1>Build a little world,<span>step by step.</span></h1>
+    <p class="lede">This is the tutorial for the <strong>current editor</strong> — the trimmed one. Top bar is only <strong>Home / Editor / Sprites / Download Studio</strong>. <strong>Playtest, Save project</strong> and <strong>Export game</strong> live in the editor toolbar. Short sections, in the order you actually build.</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold" href="https://iamacrena.com/tilehearth/studio/">▶ Open Tilehearth Studio</a>
+      <a class="btn btn-ghost" href="#start">Start with §1 — Start a game</a>
+      <span class="hero-note">Keep the Studio open in another tab and follow along.</span>
+    </div>
+
+    <div class="mapcard" aria-hidden="true">
+      <div class="mapgrid">
+        <div class="g1"></div><div class="g2"></div><div class="t1"></div><div class="g1"></div><div class="g3"></div><div class="g2"></div><div class="g1"></div>
+        <div class="g2"></div><div class="p1"></div><div class="p2"></div><div class="p1"></div><div class="g1"></div><div class="w1"></div><div class="w2"></div>
+        <div class="t1"></div><div class="p1"></div><div class="h1"></div><div class="h1"></div><div class="p2"></div><div class="g3"></div><div class="w1"></div>
+        <div class="g1"></div><div class="p2"></div><div class="r1"></div><div class="r2"></div><div class="p1"></div><div class="g2"></div><div class="g1"></div>
+        <div class="g3"></div><div class="p1"></div><div class="d1"></div><div class="p1"></div><div class="f1"></div><div class="f1"></div><div class="g2"></div>
+        <div class="g2"></div><div class="g1"></div><div class="p2"></div><div class="g1"></div><div class="f1"></div><div class="g1"></div><div class="t1"></div>
+        <div class="g1"></div><div class="g3"></div><div class="g2"></div><div class="t1"></div><div class="g2"></div><div class="g1"></div><div class="g3"></div>
+      </div>
+      <div>
+        <h2>How to use this page</h2>
+        <p>§1–§3 get a world on screen. §4–§8 add houses, people, quests, items and combat. §9 is playtesting, §10 is saving and sharing.</p>
+        <p>Stuck on one part? Jump straight to it from the contents bar — every section stands on its own.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Contents">
+    <div class="toc-inner">
+      <span class="toc-label">Contents</span>
+      <a href="#start"><b>1</b>Start</a>
+      <a href="#paint"><b>2</b>Paint</a>
+      <a href="#palettes"><b>3</b>Palettes</a>
+      <a href="#tools"><b>4</b>Other tools</a>
+      <a href="#houses"><b>5</b>Houses &amp; roofs</a>
+      <a href="#people"><b>6</b>People &amp; quests</a>
+      <a href="#items"><b>7</b>Items, crops &amp; combat</a>
+      <a href="#scenes"><b>8</b>Scenes &amp; warps</a>
+      <a href="#playtest"><b>9</b>Playtest</a>
+      <a href="#save"><b>10</b>Save &amp; export</a>
+    </div>
+  </nav>
+
+  <!-- 1 -->
+  <section id="start">
+    <div class="sec-head"><div class="num">1</div><div><h2>Start a game</h2><p class="sub">Home cards, the New Game wizard, and picking a project back up.</p></div></div>
+
+    <h3>From Home</h3>
+    <ul>
+      <li><strong>New game from scratch</strong> — opens the wizard below.</li>
+      <li><strong>Continue editing</strong> — reopens the project you were last working on.</li>
+      <li><strong>Play the sample — Hearthwick</strong> — the finished showcase village. Play it first if you never have (§9).</li>
+      <li><strong>Sprite Studio</strong> — draw or import art. Covered in §10.</li>
+    </ul>
+    <p>In the editor toolbar, <strong>Open…</strong> loads a project file you saved earlier. <strong>New</strong> starts the wizard again.</p>
+
+    <h3>The New Game wizard — 4 steps</h3>
+    <ol class="steps">
+      <li><strong>Kind.</strong> <em>Open</em> — one big world. <em>Scene</em> — separate maps linked by warps (interiors, caves). <em>Platform</em> — side-view jumping game. You can mix Open and Scene later; Platform is its own kind.</li>
+      <li><strong>Combat, size, view.</strong> Combat: <span class="tag">Off</span> <span class="tag">Creature Collector</span> <span class="tag">Solo Hero</span> <span class="tag">Party RPG</span>. Map size: Tiny up to <strong>Colossal 512×512</strong>, or custom up to <strong>1024×1024</strong>. View: <strong>GBC / GBA / PC</strong> — how big the play screen feels. You can switch view later.</li>
+      <li><strong>Starting canvas.</strong> Blank, a starter <strong>template</strong>, or <strong>Generate-a-world</strong> from a seed — type any word as the seed and the same word always makes the same world.</li>
+      <li><strong>Name it.</strong> That name is the start scene's name and shows when the player arrives.</li>
+    </ol>
+    <div class="callout"><span class="ct">Autosave</span><p>The editor autosaves in this browser as you build. It is a safety net, not a backup — use <strong>Save project</strong> (§10) for a file you keep.</p></div>
+  </section>
+
+  <!-- 2 -->
+  <section id="paint">
+    <div class="sec-head"><div class="num">2</div><div><h2>Paint the map</h2><p class="sub">Moving around the canvas, and the four painting tools.</p></div></div>
+
+    <h3>Get around</h3>
+    <ul>
+      <li><strong>Scroll</strong> to zoom — it zooms toward your cursor.</li>
+      <li><strong>Right-drag</strong> (or middle-drag, or the Pan tool) to move around.</li>
+      <li><strong>Minimap</strong> — click or drag on it to jump across a big world.</li>
+      <li><strong>Fit whole world</strong> — frames the entire map at once. Good before and after a big paint session.</li>
+    </ul>
+
+    <h3>Tools</h3>
+    <ul>
+      <li><strong>Paint</strong> — click and drag to lay the selected tile or thing.</li>
+      <li><strong>Fill</strong> — flood-fills a whole connected area with the selected tile.</li>
+      <li><strong>Scatter</strong> — sprays a mix (grass tufts, flowers, stones) with one drag. Pack scatter presets are in the brush too.</li>
+      <li><strong>Erase</strong> — removes what you click. On tiles it returns the ground to grass; on things it removes the thing.</li>
+    </ul>
+    <p><strong>Brush size:</strong> <span class="chip"><b>1</b></span> <span class="chip"><b>3×3</b></span> <span class="chip"><b>5×5</b></span> <span class="chip"><b>9×9</b></span> — big brushes are for forests, fields and water, not detail work.</p>
+
+    <h3>Rotate &amp; undo</h3>
+    <ul>
+      <li>Press <kbd>R</kbd> or tap <strong>Rotate</strong> to turn the <em>next</em> thing you paint: <strong>0° · 90° · 180° · 270°</strong>. Stairs facing sideways, a rug spun round, a roof tile re-laid.</li>
+      <li>Already placed it wrong? Pick the <strong>Inspect</strong> tool, click it, and re-spin it there.</li>
+      <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> — Undo. Use it freely; painting is cheap to redo.</li>
+    </ul>
+    <div class="callout"><span class="ct">No corner tiles needed</span><p>Paths, walls, water and fences <strong>corner themselves</strong> as you paint. Neighbours decide corners, edges and end caps automatically — just paint the run and let it join up.</p></div>
+  </section>
+
+  <!-- 3 -->
+  <section id="palettes">
+    <div class="sec-head"><div class="num">3</div><div><h2>The palettes</h2><p class="sub">Everything you paint or place, in two grouped palettes in the sidebar.</p></div></div>
+
+    <p>Both palettes work the same way: click a <strong>group header</strong> to fold it away, use <strong>Expand all / Collapse all</strong> at the top, and type in the <strong>search box</strong> to filter — try <em>farmland</em>, <em>oak</em> or <em>cliff</em>. Your open/closed choices stick while you edit.</p>
+
+    <h3>Tiles — what the ground is made of</h3>
+    <p>The 17 built-in classics, plus the whole hand-drawn pack:</p>
+    <div class="chips">
+      <span class="chip">Grass &amp; Ground</span><span class="chip">Paths</span><span class="chip">Water &amp; Shores</span><span class="chip">Cliffs &amp; Elevation</span><span class="chip">Floors &amp; Carpets</span><span class="chip">Sand &amp; Snow</span><span class="chip">Farm</span><span class="chip">Walls &amp; Fences</span><span class="chip">House Walls</span><span class="chip">Windows &amp; Doors</span><span class="chip">Roofs</span>
+    </div>
+    <p>Pack tiles keep their engine meaning, wherever they came from:</p>
+    <ul>
+      <li><strong>Farmland</strong> is soil — crops plant and grow on it.</li>
+      <li><strong>Pack water</strong> is a water source — it waters nearby crops (§7) and blocks walking like any water.</li>
+      <li><strong>Floors &amp; carpets</strong> count as <em>inside</em> — that's what makes a roof fade (§5).</li>
+    </ul>
+
+    <h3>Things — what sits on the map</h3>
+    <div class="chips">
+      <span class="chip">Built-in Things</span><span class="chip">Trees &amp; Foliage</span><span class="chip">Furniture &amp; Props</span><span class="chip">Walls / Fences &amp; Gates</span><span class="chip">House Pieces</span><span class="chip">Roof Pieces</span><span class="chip">Crop Stage displays</span>
+    </div>
+    <p><strong>Characters, Villagers, Animals</strong> and <strong>Monsters</strong> are in the Things palette too — placing one puts a real person on the map. Set their job, movement and quests afterwards in the <strong>People</strong> tab (§6).</p>
+    <p class="dim">The 60 item / inventory icons are not in the map palettes. Items get their icons in the Items tab (§7), where they belong.</p>
+
+    <h3>How placed things behave</h3>
+    <ul>
+      <li><strong>Walls</strong> are solid. <strong>Doors</strong> are walk-through.</li>
+      <li><strong>Gate</strong> toggles open / closed when the player uses it — and a closed gate is solid. Keep the tile in front of a gate clear, so the player can stand there to use it.</li>
+      <li><strong>Well</strong> counts as a well for the crop watering bonus. <strong>Apple Tree</strong> (pack) gives apples.</li>
+      <li><strong>Fences</strong> auto-connect to their neighbours. Paint the perimeter only — never fill the inside of a pen or field with fence.</li>
+      <li><strong>Roof pieces</strong> draw over the map. <strong>Bridges and ferns</strong> are walk-through.</li>
+    </ul>
+
+    <h3>Storage — chests, crates, fridges</h3>
+    <p>Place one, then click it with the <strong>Inspect</strong> tool to stock it:</p>
+    <ul>
+      <li><strong>Name</strong> — what the player sees when they open it.</li>
+      <li><strong>Slots</strong> — how much it holds.</li>
+      <li><strong>Contents</strong> — the items inside.</li>
+      <li><strong>First-open coins</strong> — a coin bonus the first time the player opens it.</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section id="tools">
+    <div class="sec-head"><div class="num">4</div><div><h2>The other tools</h2><p class="sub">Start point, Inspect, and the three paint-over layers: collision, elevation, encounters.</p></div></div>
+
+    <div class="cols">
+      <div>
+        <h3>Hero start</h3>
+        <p>Sets where the player appears. Put it somewhere open, facing the interesting part of town. The ★ Player entry in the People tab holds the rest of the hero's settings (§6).</p>
+        <h3>Inspect</h3>
+        <p>Click anything already placed to edit it: re-spin its rotation, stock storage, set a sign's text, fix a gate. When something behaves oddly in play, Inspect is how you check what it actually is.</p>
+      </div>
+      <div>
+        <h3>Collision paint</h3>
+        <ul>
+          <li><span class="tag">Solid</span> blocks walking.</li>
+          <li><span class="tag teal">Passable</span> forces walk-through, even over a solid-looking tile.</li>
+          <li><span class="tag">Secret ★</span> looks solid, walks through — hidden passages. Ring a cache with secret boulders and only someone who pushes on them finds it.</li>
+        </ul>
+        <p class="dim">Most tiles set their own collision. Paint by hand only to override it.</p>
+      </div>
+    </div>
+
+    <h3>Elevation 0–3</h3>
+    <p>Paint a height onto tiles to make plateaus and cliffs. Connect levels with <strong>stairs or ramps</strong> — without them, an edge is a wall. Cliff tiles from the palette give the look; elevation paint gives the height.</p>
+    <p>In a <strong>Platform</strong> game this tool also has <strong>Hazard paint</strong> — spikes and other tiles that hurt (§9).</p>
+
+    <h3>Encounters paint</h3>
+    <p>Only appears when combat is on. Paint the grass, cave floor or meadow where wild battlers can appear. No paint, no encounters — keep paths and the village centre clear unless you mean it.</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="houses">
+    <div class="sec-head"><div class="num">5</div><div><h2>Houses &amp; roofs</h2><p class="sub">Walls and a floor make a room. The Roof tool makes it a house.</p></div></div>
+
+    <ol class="steps">
+      <li><strong>Build the shell.</strong> House Walls or wall tiles for the walls, a floor tile inside, a door where the player enters. Doors are walk-through; walls are solid.</li>
+      <li><strong>Pick the Roof tool.</strong> It paints a separate <strong>roof layer</strong> over the building — with <em>any</em> tile, not just roof tiles.</li>
+      <li><strong>Cover the whole footprint,</strong> walls included. An uncovered corner will show as a hole from outside.</li>
+    </ol>
+    <h3>What the player sees</h3>
+    <ul>
+      <li>Outside: the full roof.</li>
+      <li>The hero steps <strong>inside</strong> (onto floor tiles) and the <strong>whole roof fades</strong>, so the room is visible.</li>
+      <li>The <strong>front row</strong> of the roof still draws as a shallow <strong>eave</strong>, so the doorway stays readable and doors are never hidden.</li>
+    </ul>
+    <div class="callout"><span class="ct">Editing under a roof</span><p>Turn on the <strong>see-through editing toggle</strong> to make roofs transparent in the editor, so you can furnish the inside without removing the roof first.</p></div>
+  </section>
+
+  <!-- 6 -->
+  <section id="people">
+    <div class="sec-head"><div class="num">6</div><div><h2>People &amp; quests</h2><p class="sub">The People tab. Every person is a collapsible card — fold the ones you are done with.</p></div></div>
+
+    <h3>★ Player — pinned at the top</h3>
+    <p>The hero's card never moves and is never placed or pathed. Set: <strong>name, sprite, start tile, starting coins, starting bag</strong>, and the <strong>combat dial</strong> for how the hero fights in your chosen combat mode.</p>
+
+    <h3>Add a person</h3>
+    <ul>
+      <li><strong>+ Add a person</strong> in the People tab, then place them — or place a Character / Villager / Animal / Monster straight from the Things palette (§3) and edit them here.</li>
+      <li><strong>Role / Job</strong> is a dropdown — pick one, or use <strong>add-new-role</strong> to make your own (Baker, Ranger, Innkeeper…).</li>
+    </ul>
+
+    <h3>Movement — pick one</h3>
+    <ul>
+      <li><span class="tag">Stay put</span> Stands at their spot. Shopkeepers, stallholders.</li>
+      <li><span class="tag">Wander area</span> Wanders inside an area you set. Villagers, pen animals.</li>
+      <li><span class="tag">Walk path</span> Follows a path you draw, tile by tile. Choose <strong>loop</strong> or <strong>back-and-forth</strong>, and set a <strong>pause</strong> at each end. Guards, patrols.</li>
+    </ul>
+
+    <h3>Quests</h3>
+    <ul>
+      <li>One person can carry <strong>multiple quests</strong> — a chain, or several unrelated jobs.</li>
+      <li><strong>Keep quests in order</strong> — tick it and quest 2 only offers after quest 1 is done.</li>
+      <li><strong>Pop-up timing</strong> — when the next step appears: <em>right away</em>, <em>hours later</em>, or <em>next morning</em>.</li>
+      <li><strong>Generated job quests</strong> — let the game generate fetch / deliver jobs for that person, so they never run out of work to give.</li>
+    </ul>
+
+    <h3>Trainers <span class="tag">Combat on</span></h3>
+    <ul>
+      <li>Give them a <strong>team</strong>, a <strong>sight range</strong> (they challenge the hero who walks into it), and <strong>pre-battle</strong> and <strong>post-battle</strong> dialogue.</li>
+      <li>Face them along a road the player has to use, with clear ground in front — same rule as gates.</li>
+    </ul>
+  </section>
+
+  <!-- 7 -->
+  <section id="items">
+    <div class="sec-head"><div class="num">7</div><div><h2>Items, crops &amp; combat</h2><p class="sub">Three tabs: Items, Crops, and Combat (when combat is on).</p></div></div>
+
+    <h3>Items</h3>
+    <ul>
+      <li><strong>Category</strong> — dropdown, with <strong>add new</strong> for your own. Categories sort the bag.</li>
+      <li><strong>Price</strong> and <strong>use effect</strong> — what happens when the player uses it.</li>
+    </ul>
+    <div class="callout"><span class="ct">Inventory / HUD icon picker</span>
+      <p>Every item — in the new-item form and in each existing item's editor — has an icon picker: a <strong>searchable visual grid</strong> of the pack's item icons, seed &amp; produce icons, Core Pack icons, and every sprite in your project, with a <strong>live preview</strong> next to the item's name.</p>
+      <ul>
+        <li>The picked icon is what shows in the <strong>bag, hotbar, storage and rewards</strong>.</li>
+        <li>It is <strong>separate from world appearance</strong> — a Lucky Apple can wear an emerald in your bag and still be an apple on the ground.</li>
+        <li>Leave it on <span class="tag">Auto</span> and the item uses the pack icon matching its name (Wheat → the wheat sheaf), else its old sprite, else its initial.</li>
+      </ul>
+    </div>
+
+    <h3>Crops</h3>
+    <ul>
+      <li>Each crop links a <strong>seed item</strong> to a <strong>produce item</strong>.</li>
+      <li>Set the <strong>stage count</strong>, <strong>hours per stage</strong>, a <strong>sprite for each stage slot</strong>, and which stage is <strong>ripe</strong>.</li>
+      <li>The pack's <strong>20 crops</strong> come preset at <strong>5 stages</strong> — copy one instead of starting blank.</li>
+    </ul>
+    <p><strong>Watering rules</strong> — crops only grow while watered:</p>
+    <ul>
+      <li>Water with the <strong>Watering Can</strong>; watered soil turns <strong>dark</strong>.</li>
+      <li>Dry for <strong>24 hours</strong> and the crop <strong>withers</strong>.</li>
+      <li>Within <strong>4 tiles of water or a well</strong>, water lasts <strong>×2</strong> as long.</li>
+      <li><strong>Sleeping</strong> grows crops only while their water lasts — sleep is not free growth.</li>
+    </ul>
+
+    <h3>Combat</h3>
+    <ul>
+      <li><strong>Battlers</strong> — set types, pick an <strong>archetype</strong> then edit the stats, build the <strong>learnset</strong>, set <strong>drops</strong>, and flag a <strong>boss</strong>.</li>
+      <li><strong>Disposition</strong> — <span class="tag">Hostile</span> <span class="tag">Friendly</span> <span class="tag">Both</span> <span class="tag">Trainable</span>. Hostile battlers can't be caught; Trainable ones can join you. A hostile type loose in a catching meadow will ruin someone's day — check the zone.</li>
+      <li><strong>Moves</strong> and the <strong>type chart</strong> are both editable — change a matchup and it changes everywhere.</li>
+      <li><strong>Test battle</strong> — fight it in the tab before you ship it to a meadow.</li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section id="scenes">
+    <div class="sec-head"><div class="num">8</div><div><h2>Scenes &amp; warps</h2><p class="sub">More than one map: house interiors, caves, dungeons.</p></div></div>
+
+    <h3>The Scenes bar</h3>
+    <ul>
+      <li><strong>Add</strong> a scene — pick its <strong>size</strong> and a <strong>template</strong> (or blank).</li>
+      <li><strong>Rename</strong> it — that name pops up when the player arrives.</li>
+      <li><strong>Duplicate</strong> it — fastest way to make a row of similar houses.</li>
+      <li><strong>Delete</strong> is guarded — it asks first, and a scene other warps point at won't vanish quietly.</li>
+    </ul>
+    <p>Scenes <strong>share</strong> everything that matters: items, the bag, coins, quests and the clock. Only the map changes.</p>
+
+    <h3>Warp / Door tool</h3>
+    <ol class="steps">
+      <li>Pick the tool and click the tile that triggers the warp — a doorway, a cave mouth, a stair.</li>
+      <li>Choose the <strong>target scene</strong>.</li>
+      <li><strong>Click to pick the arrival tile</strong> in that scene, and set the <strong>facing</strong> the player arrives with.</li>
+      <li>Make the <strong>return warp</strong> the same way, from the other side. One-way warps strand players.</li>
+    </ol>
+    <p>In play, a warp plays a short <strong>fade</strong> and pops the <strong>place name</strong> on arrival.</p>
+  </section>
+
+  <!-- 9 -->
+  <section id="playtest">
+    <div class="sec-head"><div class="num">9</div><div><h2>Playtest</h2><p class="sub">Playtest is in the editor toolbar. Walk your world before anyone else does.</p></div></div>
+
+    <table class="keys">
+      <tr><th>Control</th><th>Does</th></tr>
+      <tr><td><kbd>←↑↓→</kbd> / <kbd>W A S D</kbd> / D-pad / gamepad</td><td>Move — diagonals work, and you slide along walls instead of sticking</td></tr>
+      <tr><td>Action button</td><td>Talk · open storage · gather · toggle a gate · water a crop — whatever you are facing</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Use a hotbar slot</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Bag</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>Quest journal — pin a quest to keep it on the tracker</td></tr>
+      <tr><td><kbd>T</kbd></td><td>Skip an hour</td></tr>
+    </table>
+    <ul>
+      <li><strong>Clock</strong> — a full day is about <strong>6 real minutes</strong>. Sleep to wake at <strong>7 AM</strong>.</li>
+      <li><strong>View switching</strong> — flip between <strong>GBC / GBA / PC</strong> in play to check the world reads at every size.</li>
+    </ul>
+
+    <h3>Platform games</h3>
+    <ul>
+      <li><strong>Jump</strong> — hold to jump higher.</li>
+      <li><kbd>↓</kbd> + jump — drop through a one-way platform.</li>
+      <li><strong>Spikes</strong> hurt and respawn you at the last safe ground.</li>
+      <li><strong>Goal flag</strong> ends the level — place it, then test you can actually reach it.</li>
+    </ul>
+
+    <div class="callout"><span class="ct">The Test tab</span><p>The editor's <strong>Test ✓ tab</strong> has a guided checklist that walks the features in your game one by one. The <strong>Hearthwick</strong> sample has a matching tour: play the sample from Home, follow its in-world signs, and tick the tour off as you go.</p></div>
+  </section>
+
+  <!-- 10 -->
+  <section id="save">
+    <div class="sec-head"><div class="num">10</div><div><h2>Save, export, download</h2><p class="sub">Four different things. They are not interchangeable.</p></div></div>
+
+    <ul>
+      <li><strong>Autosave</strong> — automatic, in this browser, as you build. If it ever fails, a <strong>banner</strong> tells you — save a project file straight away when you see it.</li>
+      <li><strong>Save project</strong> <span class="tag">Editor toolbar</span> — writes your editable project file. <strong>Open…</strong> loads one back. This is your backup and how you move a game between PCs.</li>
+      <li><strong>Export game</strong> <span class="tag">Editor toolbar</span> — one single HTML file anyone can play. Only the pack art your game actually <strong>uses</strong> is baked in, so it stays small.</li>
+      <li><strong>Download Studio</strong> <span class="tag">Top bar</span> — the <em>whole Studio</em> as one file. Save it to a PC, double-click, and build offline in the browser. No install. The downloaded copy keeps its <strong>own autosave on that PC</strong>, separate from here.</li>
+    </ul>
+
+    <h3>Sprite Studio, in short</h3>
+    <ul>
+      <li><strong>Draw</strong> pixel by pixel, or <strong>import</strong> an image / sheet — smart slicing cuts a sheet into sprites for you.</li>
+      <li>Start from the built-in <strong>Core Pack</strong>, or your own art — your creations file into <strong>your own folders automatically</strong>.</li>
+      <li>Anything you make is <strong>usable in the editor instantly</strong> — tiles, things, people, item icons.</li>
+    </ul>
+    <p class="dim">Remember the split: Sprite Studio is where you <em>edit</em> sprites. The world editor (§3) is where you <em>use</em> them.</p>
+  </section>
+
+  <div class="finish">
+    <h2>The fastest way to learn</h2>
+    <p>Play Hearthwick first — then open it in the editor and pull it apart. Every feature in this tutorial is in that village somewhere, placed the way you would place it.</p>
+    <a class="btn" href="https://iamacrena.com/tilehearth/studio/">Open Tilehearth Studio →</a>
+  </div>
+
+  <footer>Tilehearth Studio — build little worlds. Tutorial for the current editor.</footer>
+</div>
+</body>
+</html>
