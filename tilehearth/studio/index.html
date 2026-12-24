@@ -127,40 +127,76 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 #autosaveBanner .btn{flex:none}
 body.autosave-warn{padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.autosave-warn .toast{bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-/* modal */
-.modal{position:fixed;inset:0;z-index:80;background:rgba(6,11,8,.78);display:none;align-items:center;justify-content:center;padding:14px}
+/* modal — every popup scrolls ITSELF, never the page behind it:
+   the sheet is capped at the viewport, its middle (.sheet-scroll)
+   is the only scrolling part, and its footer (.sheet-footer) is
+   pinned so Back / Continue / Done are always reachable, even on
+   a short Chromebook-height screen. While any modal is open the
+   background page is locked (body.modal-open, set from JS). */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(6,11,8,.78);display:none;align-items:center;justify-content:center;padding:10px;overscroll-behavior:contain}
 .modal.open{display:flex}
-.modal .sheet{background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:15px;max-width:560px;width:100%;max-height:92dvh;overflow-y:auto;padding:22px 24px}
+body.modal-open,html.modal-open{overflow:hidden!important}
+.modal .sheet{background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:15px;max-width:560px;width:100%;max-height:calc(100dvh - 20px);display:flex;flex-direction:column;overflow:hidden;padding:0}
+.sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px 24px 14px}
+.sheet-footer{flex:none;background:var(--cream);border-top:2px solid #e3d1a4;padding:12px 24px 16px;box-shadow:0 -6px 14px rgba(91,58,18,.12)}
+.sheet-footer .row{align-items:stretch}
+.sheet-footer .btn{margin-top:0}
 .sheet h2{margin:0 0 4px;color:var(--brown)}
 .sheet p{line-height:1.5}
 .sheet label.f{color:#6b4d22}
 .sheet input,.sheet select{background:#fff;color:#33240f;border-color:#c9a86a}
 .sheet .btn{margin-top:14px}
-/* play */
-#playWrap{max-width:980px;margin:0 auto}
+.sheet-footer .btn,.foldbody .btn{margin-top:0}
+/* collapsible (minimize) sections — same fold pattern as the
+   palette / NPC sections: a header row with a chevron; collapsing
+   hides the body so a long popup can be made short */
+.foldsect{border:2px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden;background:#16261b}
+.foldhead{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:#1f3527;color:var(--amber2);border:0;padding:8px 10px;min-height:40px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.foldhead:hover{background:#274231}
+.foldhead:focus-visible{outline:3px solid var(--amber2);outline-offset:-3px}
+.foldhead .chev{flex:none;font-weight:900}
+.foldhead .ftitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foldhead .fcount{flex:none;color:var(--mut);font-weight:700;font-size:11.5px}
+.foldbody{padding:6px 8px 8px;color:var(--ink)}
+.foldbody .bindtable{margin:2px 0}
+.foldsect.closed .foldbody{display:none}
+@media(max-height:640px){.sheet-scroll{padding:14px 18px 10px}.sheet-footer{padding:10px 18px 12px}}
+/* play — the game canvas scales UP to fill the play pane (fitPlay
+   in JS picks the largest integer-ish scale that fits the window;
+   the internal GBC/GBA/PC view size never changes). --ps is the
+   HUD scale factor fitPlay sets from that scale, so pills, hotbar
+   and dialogue grow proportionally with the picture; --psp is the
+   deliberately smaller factor for the compact platform top-HUD. */
+#playWrap{max-width:100%;margin:0 auto}
 .playbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .playbar .title{font-size:19px;font-weight:800;color:var(--amber2);margin-right:auto}
-#frame{position:relative;margin:0 auto;border:4px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 0 0 2px #3a5a40;background:#79b657;line-height:0;width:fit-content;max-width:100%}
+#frame{--ps:1;--psp:1;position:relative;margin:0 auto;border:4px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 0 0 2px #3a5a40;background:#79b657;line-height:0;width:fit-content;max-width:100%}
+#frame:fullscreen{background:#060b08;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;box-shadow:none;width:100%;height:100%}
+/* #stage shrink-wraps the game canvas (fitPlay sets its size) and
+   is the positioning parent for every overlay — HUD, hotbar,
+   dialogue, battle — so they always hug the picture itself, even
+   when #frame goes fullscreen and letterboxes the stage. */
+#stage{position:relative;line-height:0;margin:0 auto}
 #game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;max-width:100%}
-.hud{position:absolute;z-index:5;line-height:1.3;pointer-events:none;background:rgba(16,29,22,.88);border:2px solid var(--line);border-radius:20px;padding:3px 9px;font-size:12.5px;font-weight:700;color:var(--ink)}
-#coins{top:8px;left:8px}
-#coins .coin{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--amber2);border:2px solid var(--brown);vertical-align:-1px;margin-right:5px}
-#tracker{top:42px;left:8px;max-width:60%;pointer-events:auto;cursor:pointer;text-align:left;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud{position:absolute;z-index:5;line-height:1.3;pointer-events:none;background:rgba(16,29,22,.88);border:2px solid var(--line);border-radius:20px;padding:calc(3px*var(--ps)) calc(9px*var(--ps));font-size:calc(12.5px*var(--ps));font-weight:700;color:var(--ink)}
+#coins{top:calc(8px*var(--ps));left:calc(8px*var(--ps))}
+#coins .coin{display:inline-block;width:calc(11px*var(--ps));height:calc(11px*var(--ps));border-radius:50%;background:var(--amber2);border:2px solid var(--brown);vertical-align:-1px;margin-right:5px}
+#tracker{top:calc(42px*var(--ps));left:calc(8px*var(--ps));max-width:60%;pointer-events:auto;cursor:pointer;text-align:left;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tracker b{color:var(--amber2)}
-#clock{top:8px;right:8px;text-align:right;white-space:nowrap}
+#clock{top:calc(8px*var(--ps));right:calc(8px*var(--ps));text-align:right;white-space:nowrap}
 #clock b{color:#ffd97a}
-#prompt{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;font-weight:700;display:none;border-radius:8px;font-size:11px;padding:2px 8px}
-#hotbar{position:absolute;z-index:6;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;width:min(94%,452px)}
-.slot{position:relative;background:rgba(16,29,22,.88);border:2px solid rgba(243,229,195,.45);border-radius:8px;color:var(--ink);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;cursor:pointer;font-family:inherit}
+#prompt{left:50%;bottom:calc(64px*var(--ps));transform:translateX(-50%);white-space:nowrap;font-weight:700;display:none;border-radius:8px;font-size:calc(11px*var(--ps));padding:2px 8px}
+#hotbar{position:absolute;z-index:6;left:50%;bottom:calc(8px*var(--ps));transform:translateX(-50%);display:flex;gap:4px;width:min(94%,calc(452px*var(--ps)))}
+.slot{position:relative;background:rgba(16,29,22,.88);border:2px solid rgba(243,229,195,.45);border-radius:8px;color:var(--ink);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(52px*var(--ps));cursor:pointer;font-family:inherit}
 .slot.sel{border-color:var(--amber2);background:rgba(74,58,20,.94);box-shadow:0 0 0 2px var(--brown)}
 .slot:focus-visible{outline:3px solid var(--amber2);outline-offset:1px}
-.slot canvas{width:26px;height:26px;image-rendering:pixelated}
-.slot .ini{font-weight:900;font-size:16px;width:26px;height:26px;line-height:26px;border-radius:6px;color:#10231a;text-align:center}
-.slot .cnt{position:absolute;right:4px;bottom:1px;font-size:12.5px;font-weight:900;text-shadow:1px 1px 0 #000}
-.slot .nm{font-size:8.5px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-weight:700}
-.slot .num{position:absolute;left:4px;top:1px;font-size:9px;color:var(--mut);font-weight:800}
-#hotbar .slot{flex:1;aspect-ratio:1;max-height:50px;min-height:0}
-#panel{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96%,540px);max-height:calc(100% - 14px);overflow-y:auto;background:rgba(20,36,26,.97);border:3px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.55);padding:12px 14px;display:none;line-height:1.4;color:var(--ink)}
+.slot canvas{width:calc(26px*var(--ps));height:calc(26px*var(--ps));image-rendering:pixelated}
+.slot .ini{font-weight:900;font-size:calc(16px*var(--ps));width:calc(26px*var(--ps));height:calc(26px*var(--ps));line-height:calc(26px*var(--ps));border-radius:6px;color:#10231a;text-align:center}
+.slot .cnt{position:absolute;right:4px;bottom:1px;font-size:calc(12.5px*var(--ps));font-weight:900;text-shadow:1px 1px 0 #000}
+.slot .nm{font-size:calc(8.5px*var(--ps));line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-weight:700}
+.slot .num{position:absolute;left:4px;top:1px;font-size:calc(9px*var(--ps));color:var(--mut);font-weight:800}
+#hotbar .slot{flex:1;aspect-ratio:1;max-height:calc(50px*var(--ps));min-height:0}
+#panel{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96%,calc(540px*var(--ps)));max-height:calc(100% - 14px);overflow-y:auto;background:rgba(20,36,26,.97);border:3px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.55);padding:12px 14px;display:none;line-height:1.4;color:var(--ink)}
 #panel.open{display:block}
 .panelhead{display:flex;align-items:center;gap:8px}
 .panelhead .ptitle{flex:1;font-size:17px;font-weight:800;color:var(--amber2)}
@@ -183,11 +219,11 @@ button.qrow{cursor:pointer}
 .qbar i{display:block;height:100%;background:var(--amber)}
 #prompt .key{background:var(--amber);color:#2b1a05;border-radius:4px;padding:0 4px;margin-right:4px}
 /* ❤ overworld health pill + damage/heal feedback */
-#health{top:42px;right:8px;text-align:right;white-space:nowrap;color:#ffb3ab}
+#health{top:calc(42px*var(--ps));right:calc(8px*var(--ps));text-align:right;white-space:nowrap;color:#ffb3ab}
 #health.num{color:var(--ink)}
 #health.low{color:#ff7a6e;animation:thpulse 1s infinite}
 @keyframes thpulse{50%{transform:scale(1.07)}}
-#frame.plat #health{top:32px;right:6px;font-size:10.5px;padding:2px 8px;border-radius:14px}
+#frame.plat #health{top:calc(32px*var(--psp));right:6px;font-size:calc(10.5px*var(--psp));padding:2px 8px;border-radius:14px}
 #dmgflash{position:absolute;inset:0;z-index:11;pointer-events:none;border-radius:6px;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 46px 18px rgba(200,30,20,.55)}
 #dmgflash.show{opacity:1;transition:opacity .05s}
 #dmgflash.heal{box-shadow:inset 0 0 46px 18px rgba(40,190,90,.5)}
@@ -210,31 +246,31 @@ button.qrow{cursor:pointer}
 #place.show{opacity:1}
 #place .name{font-size:clamp(17px,4vw,26px);font-weight:800;letter-spacing:1.5px;color:#fff7dd;text-shadow:2px 2px 0 rgba(10,19,13,.85)}
 #place .sub{font-size:12px;color:#ffe9b0;text-shadow:1px 1px 0 #000;letter-spacing:2px;text-transform:uppercase}
-#dialogue{position:absolute;z-index:8;left:50%;bottom:64px;transform:translateX(-50%);width:min(94%,560px);display:none;line-height:1.45;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(10,19,13,.55);padding:10px 14px 8px;cursor:pointer}
-#dialogue .who{position:absolute;top:-13px;left:14px;background:var(--amber);color:#2b1a05;border:2px solid var(--brown);border-radius:7px;padding:1px 10px;font-weight:800;font-size:13px}
-#dialogue .text{font-size:16px;margin-top:2px;max-height:7.25em;overflow-y:auto}
+#dialogue{position:absolute;z-index:8;left:50%;bottom:calc(64px*var(--ps));transform:translateX(-50%);width:min(94%,calc(560px*var(--ps)));display:none;line-height:1.45;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(10,19,13,.55);padding:10px 14px 8px;cursor:pointer}
+#dialogue .who{position:absolute;top:-13px;left:14px;background:var(--amber);color:#2b1a05;border:2px solid var(--brown);border-radius:7px;padding:1px 10px;font-weight:800;font-size:calc(13px*var(--ps))}
+#dialogue .text{font-size:calc(16px*var(--ps));margin-top:2px;max-height:7.25em;overflow-y:auto}
 #dialogue .more{text-align:right;font-size:10.5px;line-height:1.2;margin-top:2px;color:#8a6a35;font-weight:700}
 #choices{display:none;gap:8px;margin-top:8px;flex-wrap:wrap}
 #choices button{flex:1 1 42%;background:#fff;border:2px solid var(--brown);border-radius:9px;padding:8px;font-weight:800;color:#33240f;min-height:42px}
 /* walk-over text pop-up: a small cream pill that hugs its text,
    shown while the hero stands on a tile whose thing (or the item
    that thing gives) carries "Text pop up" text */
-#tilepop{position:absolute;z-index:7;left:50%;bottom:124px;transform:translateX(-50%) translateY(6px);width:max-content;max-width:88%;background:var(--cream);color:#33240f;border:2px solid var(--brown);border-radius:10px;box-shadow:0 4px 0 rgba(10,19,13,.5);padding:4px 12px;font-size:13.5px;font-weight:700;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#tilepop{position:absolute;z-index:7;left:50%;bottom:calc(124px*var(--ps));transform:translateX(-50%) translateY(6px);width:max-content;max-width:88%;background:var(--cream);color:#33240f;border:2px solid var(--brown);border-radius:10px;box-shadow:0 4px 0 rgba(10,19,13,.5);padding:4px 12px;font-size:calc(13.5px*var(--ps));font-weight:700;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #tilepop.show{opacity:1;transform:translateX(-50%) translateY(0)}
 /* 🕹 platform games: the HUD (coins, clock, tracker, hotbar) rides
    at the TOP of the screen in a compact scale, clear of the ground;
    the dialogue box and prompts stay at the bottom as usual */
-#frame.plat .hud{font-size:10.5px;padding:2px 8px;border-radius:14px}
+#frame.plat .hud{font-size:calc(10.5px*var(--psp));padding:2px 8px;border-radius:14px}
 #frame.plat #coins{top:6px;left:6px}
 #frame.plat #clock{top:6px;right:6px}
-#frame.plat #hotbar{top:34px;bottom:auto;width:auto;gap:3px}
-#frame.plat #hotbar .slot{flex:none;width:30px;height:30px;min-height:0;max-height:30px;padding:1px}
-#frame.plat #hotbar .slot canvas{width:17px;height:17px}
-#frame.plat #hotbar .slot .ini{width:17px;height:17px;line-height:17px;font-size:11px}
-#frame.plat #hotbar .slot .nm{font-size:7px}
-#frame.plat #hotbar .slot .cnt{font-size:10px;right:2px;bottom:0}
-#frame.plat #hotbar .slot .num{font-size:8px;left:2px;top:0}
-#frame.plat #tracker{top:68px;left:6px;max-width:46%}
+#frame.plat #hotbar{top:calc(34px*var(--psp));bottom:auto;width:auto;gap:3px}
+#frame.plat #hotbar .slot{flex:none;width:calc(30px*var(--psp));height:calc(30px*var(--psp));min-height:0;max-height:calc(30px*var(--psp));padding:1px}
+#frame.plat #hotbar .slot canvas{width:calc(17px*var(--psp));height:calc(17px*var(--psp))}
+#frame.plat #hotbar .slot .ini{width:calc(17px*var(--psp));height:calc(17px*var(--psp));line-height:calc(17px*var(--psp));font-size:calc(11px*var(--psp))}
+#frame.plat #hotbar .slot .nm{font-size:calc(7px*var(--psp))}
+#frame.plat #hotbar .slot .cnt{font-size:calc(10px*var(--psp));right:2px;bottom:0}
+#frame.plat #hotbar .slot .num{font-size:calc(8px*var(--psp));left:2px;top:0}
+#frame.plat #tracker{top:calc(68px*var(--psp));left:6px;max-width:46%}
 /* sprite studio */
 .spritegrid{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:12px;align-items:start}
 .assetitem{display:flex;align-items:center;gap:9px;background:#24392a;border:2px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:7px;width:100%;text-align:left;color:var(--ink)}
@@ -301,7 +337,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .smartcontrols>div{flex:1 1 140px}
 .smartcontrols .btn{margin-top:0}
 #smartCount{font-weight:800;color:var(--brown);align-self:center}
-.smartactions{position:sticky;bottom:-22px;background:var(--cream);padding:8px 0 22px;margin-top:4px}
+.smartactions{background:transparent;padding:0;margin:0}
+.smartactions .smartsize{margin-bottom:10px}
 .smartsize{margin:0 0 8px;padding:9px 12px;border:2px solid #c9a86a;border-radius:9px;background:#fff8e6;color:#5b3a12;font-size:13.5px;line-height:1.45}
 .smartsize.warn{border-color:var(--amber);background:#fdf0d2}
 .smartsize.danger{border-color:var(--red);background:#fbe3df;color:#6e211b}
@@ -422,9 +459,49 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
  #btnA{position:fixed;z-index:30;right:22px;bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;border-radius:50%;background:rgba(232,163,61,.95);color:#2b1a05;font-size:24px;border-color:var(--brown)}
  #btnBag{position:fixed;z-index:30;right:106px;bottom:calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:54px;height:54px;border-radius:50%;font-size:22px}
  #btnQuests{position:fixed;z-index:30;right:106px;bottom:calc(134px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:54px;height:54px;border-radius:50%;font-size:22px}
- .hud{font-size:11px}
+ .hud{font-size:calc(11px*var(--ps,1))}
 }
 @media(prefers-reduced-motion:reduce){#place,#fade,.toast{transition:none}.hero .logo{animation:none}}
+/* ===== scroll isolation: Editor & Sprite Studio are fixed panes =====
+   In pane mode (body.pane-mode, set by setMode for editor/sprites)
+   the app shell is exactly 100dvh tall and the page itself never
+   scrolls. LEFT (tools / asset library) and RIGHT (People/Items/
+   Project settings / sprite props) panes each scroll inside
+   themselves with overscroll-behavior:contain, so a wheel or drag
+   in one pane can never move another pane or the page. The CENTER
+   (map canvas / sprite canvas) does not scroll at all: it is a
+   pinned flex column — the canvas area flexes, and the one long
+   block under it (Inspect / Colour) scrolls inside its own box.
+   Home and Play keep the normal page flow. */
+body.pane-mode{height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+body.pane-mode header{flex:none;position:relative}
+body.pane-mode main{flex:1 1 auto;min-height:0;width:100%;overflow:hidden;padding:12px 16px}
+body.pane-mode #editorView:not(.hidden),body.pane-mode #spriteView:not(.hidden){display:flex;flex-direction:column;height:100%;min-height:0}
+body.pane-mode .edbar,body.pane-mode .spritebar,body.pane-mode .scenebar{flex:none}
+body.pane-mode .edgrid{flex:1 1 auto;min-height:0;align-items:stretch}
+body.pane-mode .edgrid>.panel{overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}
+body.pane-mode .mapcol{display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0}
+body.pane-mode .maptools{flex:none}
+body.pane-mode .canvaswrap{flex:1 1 auto;min-height:110px;overflow:hidden}
+body.pane-mode .statusbar{flex:none}
+body.pane-mode #inspectorPanel{flex:0 1 auto;min-height:54px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.pane-mode .spritegrid{flex:1 1 auto;min-height:0;align-items:stretch}
+body.pane-mode .spritegrid>.panel{overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}
+body.pane-mode .spriteedit{display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0}
+body.pane-mode .spriteedit>.panel{flex:none;margin-bottom:12px}
+body.pane-mode .spriteedit>.panel:last-child{flex:0 1 auto;min-height:58px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-bottom:0}
+body.pane-mode .pixwrap{flex:1 1 auto;min-height:130px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.pane-mode #pixelCanvas{width:auto;height:auto;max-width:100%;max-height:calc(100% - 28px);flex:none}
+body.pane-mode .pixwrap .statusbar{flex:none}
+@media(max-width:1080px){
+ body.pane-mode .edgrid{grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
+ body.pane-mode .spritegrid{grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
+}
+@media(hover:none),(max-width:760px){
+ body.pane-mode main{padding:10px 9px}
+ body.pane-mode .edgrid{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
+ body.pane-mode .spritegrid{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -981,9 +1058,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <button class="btn small" id="btnTime">+1h</button>
       <button class="btn small" id="btnSound">Sound: on</button>
       <button class="btn small" id="btnRestartPlay">Restart</button>
+      <button class="btn small" id="btnFullscreen">⛶ Fullscreen</button>
       <button class="btn small primary" id="btnBackEditor">← Back to editor</button>
     </div>
     <div id="frame">
+     <div id="stage">
       <canvas id="game" width="240" height="160" aria-label="Playtest of your Tilehearth game. Walk in 8 directions with arrow keys or WASD, talk with Z."></canvas>
       <div class="hud" id="coins"><span class="coin"></span><span id="coinsN">0</span></div>
       <button class="hud" id="tracker" title="Quest tracker — tap to shrink or expand"></button>
@@ -1025,6 +1104,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="touchbtn" id="btnQuests" aria-label="Open the quest journal">📜</button>
         <button class="touchbtn" id="btnA" aria-label="Talk or interact">A</button>
       </div>
+     </div>
     </div>
     <p class="keysline" id="keysLine"><b>Arrows/WASD</b> walk · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use selected item · <b>I</b> bag · <b>Q</b> quest journal · <b>T</b> +1 hour · gamepad works too</p>
   </div>
@@ -1039,6 +1119,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 <!-- new project modal -->
 <div class="modal" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newTitle">
   <div class="sheet">
+   <div class="sheet-scroll">
     <h2 id="newTitle">New game</h2>
     <p id="newStepLabel" style="font-weight:800;color:#8a6a35;margin:2px 0 0">Step 1 of 5 — What kind of game is it?</p>
     <div class="wizbar"><i id="wizBarFill" style="width:20%"></i></div>
@@ -1101,7 +1182,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     </div>
 
     <div id="wizStep4" class="hidden">
-      <p>How will people <i>play</i> it? Pick a preset, or click any binding and press the key / controller button you want. These become the game's own default controls, saved in the project — players can rebind them on their own machine later.</p>
+      <p>How will people <i>play</i> it? Pick a preset, or click any binding and press the key / controller button you want. These become the game's own default controls, saved in the project — players can rebind them on their own machine later. Tap a section header to minimize it; this box scrolls on its own and Continue stays pinned below.</p>
       <div id="wizControls"></div>
     </div>
 
@@ -1111,19 +1192,22 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <label class="f">Your name (author)</label><input type="text" id="newAuthor" value="" maxlength="40" placeholder="e.g. David">
       <p class="sizehint" id="wizSummary"></p>
     </div>
-
+   </div>
+   <div class="sheet-footer">
     <div class="row">
       <button class="btn hidden" id="btnWizBack">← Back</button>
-      <button class="btn primary" id="btnWizNext">Next →</button>
+      <button class="btn primary" id="btnWizNext">Continue →</button>
       <button class="btn primary hidden" id="btnCreate">Create &amp; open editor</button>
       <button class="btn" id="btnCancelNew">Cancel</button>
     </div>
+   </div>
   </div>
 </div>
 
 <!-- scene add / rename modal -->
 <div class="modal" id="sceneModal" role="dialog" aria-modal="true" aria-labelledby="sceneModalTitle">
   <div class="sheet">
+   <div class="sheet-scroll">
     <h2 id="sceneModalTitle">Add a scene</h2>
     <p id="sceneModalHint">A scene is its own little map — an interior, a cave, a dungeon floor — linked to the rest of your game with 🚪 Warps. Everything else (items, the Player, battlers, your sprites) is shared across all scenes.</p>
     <label class="f">Scene name</label><input type="text" id="sceneName" maxlength="48" placeholder="e.g. Marta's House — Inside">
@@ -1148,16 +1232,20 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <option value="cave">Cave — stone floor, rock walls, a few boulders</option>
       </select>
     </div>
+   </div>
+   <div class="sheet-footer">
     <div class="row">
       <button class="btn primary" id="btnSceneModalOk">Add scene</button>
       <button class="btn" id="btnSceneModalCancel">Cancel</button>
     </div>
+   </div>
   </div>
 </div>
 
 <!-- smart sheet import modal -->
 <div class="modal" id="smartModal" role="dialog" aria-modal="true" aria-labelledby="smartTitle">
   <div class="sheet wide">
+   <div class="sheet-scroll">
     <h2 id="smartTitle">✨ Smart sheet import</h2>
     <p id="smartSummary">Looking for sprites…</p>
     <div class="smartcontrols">
@@ -1175,6 +1263,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     <p class="hint" style="color:#6b4d22">A typical sprite comes in about that tall; bigger sprites (bosses!) stay bigger, up to 128px, and smaller ones stay smaller. Tiles and item icons fit inside a square of that size. Sprites arrive in full colour with transparent backgrounds — rename, repaint or resize any of them afterwards, just like a hand-drawn sprite.</p>
     <div class="smartgrid" id="smartGrid"></div>
     <p class="hint" id="smartNote" style="color:#6b4d22"></p>
+   </div>
+   <div class="sheet-footer">
     <div class="smartactions">
       <p class="smartsize hidden" id="smartSizeInfo" role="status"></p>
       <div class="row">
@@ -1182,18 +1272,23 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <button class="btn" id="btnSmartCancel">Cancel</button>
       </div>
     </div>
+   </div>
   </div>
 </div>
 
 <div class="modal" id="controlsModal" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
   <div class="sheet" style="max-width:640px">
+   <div class="sheet-scroll">
     <h2 id="controlsTitle">🎮 Controls</h2>
-    <p style="margin-top:2px">Your bindings, on this machine. Click a binding, then press a key or a controller button. <b>Esc</b> cancels. If the key or button is already used elsewhere, the two swap. The left stick always moves; hotbar <b>1–9</b> and <b>T</b> (+1 hour) stay fixed.</p>
+    <p style="margin-top:2px">Your bindings, on this machine. Click a binding, then press a key or a controller button. <b>Esc</b> cancels. If the key or button is already used elsewhere, the two swap. The left stick always moves; hotbar <b>1–9</b> and <b>T</b> (+1 hour) stay fixed. Tap a section header to minimize it.</p>
     <div id="controlsBody"></div>
+   </div>
+   <div class="sheet-footer">
     <div class="row">
       <button class="btn primary" id="btnControlsResetGame">Reset to game defaults</button>
       <button class="btn" id="btnControlsClose">Done</button>
     </div>
+   </div>
   </div>
 </div>
 
@@ -1226,6 +1321,25 @@ function uid(p){return p+Math.random().toString(36).slice(2,9)}
 function hash(x,y){var n=(x*374761393+y*668265263)^((x*374761393+y*668265263)>>13);return((n*1274126177)>>>0)/4294967295}
 var toastTimer=null;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800)}
+/* ---------- modal scroll lock ----------
+   While any .modal is open, the background page must not scroll:
+   body/html get .modal-open (overflow:hidden in CSS), wheel and
+   touch drags that land on the dimmed backdrop are swallowed, and
+   the sheet's own .sheet-scroll area (overscroll-behavior:contain)
+   is the only thing that moves. A MutationObserver watches every
+   modal's class, so all the existing open/close call sites (which
+   just toggle .open) get the lock for free. */
+function syncModalLock(){
+ var any=false;
+ document.querySelectorAll(".modal").forEach(function(m){if(m.classList.contains("open"))any=true});
+ document.body.classList.toggle("modal-open",any);
+ document.documentElement.classList.toggle("modal-open",any)}
+document.querySelectorAll(".modal").forEach(function(m){
+ if(window.MutationObserver)new MutationObserver(syncModalLock).observe(m,{attributes:true,attributeFilter:["class"]});
+ m.addEventListener("wheel",function(ev){if(ev.target===m)ev.preventDefault()},{passive:false});
+ m.addEventListener("touchmove",function(ev){if(ev.target===m)ev.preventDefault()},{passive:false});
+});
+syncModalLock();
 /* ================================================================
    🎮 KEY BINDS — keyboard + gamepad, three layers:
    1) Built-in defaults (exactly the controls the engine always had:
@@ -1364,21 +1478,50 @@ setInterval(function(){
     setBinding(cap.target,cap.action,"pad",b);rerenderBindSurface2(cap.target);return}}}
 },60);
 window.addEventListener("gamepadconnected",function(){padInUse=true;lastPadSeen=Date.now()});
+/* Collapsible (minimize) sections for controls — same fold pattern
+   as the palette / NPC sections. State lives in bindFoldState so a
+   re-render (every rebind re-renders) keeps the user's folds, and
+   collapsing Presets + Keyboard + Gamepad makes the Controls popup
+   short enough for any screen. */
+var bindFoldState={presets:true,kb:true,pad:true};
+function foldSectHtml(id,title,count,inner){
+ var open=bindFoldState[id]!==false;
+ return '<div class="foldsect'+(open?"":" closed")+'" data-foldsect="'+esc(id)+'">'+
+  '<button type="button" class="foldhead" data-foldhead="'+esc(id)+'" aria-expanded="'+open+'">'+
+  '<span class="chev">'+(open?"▾":"▸")+'</span><span class="ftitle">'+esc(title)+'</span>'+
+  '<span class="fcount">'+esc(count)+'</span></button>'+
+  '<div class="foldbody" data-foldbody="'+esc(id)+'">'+inner+"</div></div>"}
+function wireFoldButtons(root){
+ if(!root)return;
+ root.querySelectorAll("[data-foldhead]").forEach(function(h){
+  h.onclick=function(){
+   var id=h.getAttribute("data-foldhead"),sect=h.parentNode;
+   var willOpen=sect.classList.contains("closed");
+   sect.classList.toggle("closed",!willOpen);
+   h.setAttribute("aria-expanded",willOpen?"true":"false");
+   var ch=h.querySelector(".chev");if(ch)ch.textContent=willOpen?"▾":"▸";
+   bindFoldState[id]=willOpen}})}
 function controlsTableHtml(set,target,gameSet){
- var h='<table class="bindtable"><tr><th>Action</th><th>Keyboard</th><th>Gamepad</th></tr>';
+ var kbRows="",padRows="";
  CONTROL_ACTIONS.forEach(function(a){
   var b=set[a.id],gd=gameSet?gameSet[a.id]:null;
   var diffKb=gd&&b.kb!==gd.kb,diffPad=gd&&b.pad!==gd.pad;
   var listening=bindCapture&&bindCapture.target===target&&bindCapture.action===a.id;
-  h+='<tr><td class="bact">'+esc(a.label)+
-   (gd&&(diffKb||diffPad)?'<span class="bdef">Game default: '+esc(keyName(gd.kb))+" · "+esc(padName(gd.pad))+"</span>":"")+
+  kbRows+='<tr><td class="bact">'+esc(a.label)+
+   (gd&&diffKb?'<span class="bdef">Game default: '+esc(keyName(gd.kb))+"</span>":"")+
    '</td><td><button type="button" class="bindbtn'+(diffKb?" diff":"")+(listening&&bindCapture.kind!=="pad"?" listening":"")+'" data-bindkb="'+esc(a.id)+'">'+
-   (listening&&bindCapture.kind!=="pad"?"press a key…":esc(keyName(b.kb)))+'</button></td>'+
-   '<td><button type="button" class="bindbtn'+(diffPad?" diff":"")+(listening&&bindCapture.kind==="pad"?" listening":"")+'" data-bindpad="'+esc(a.id)+'">'+
+   (listening&&bindCapture.kind!=="pad"?"press a key…":esc(keyName(b.kb)))+"</button></td></tr>";
+  padRows+='<tr><td class="bact">'+esc(a.label)+
+   (gd&&diffPad?'<span class="bdef">Game default: '+esc(padName(gd.pad))+"</span>":"")+
+   '</td><td><button type="button" class="bindbtn'+(diffPad?" diff":"")+(listening&&bindCapture.kind==="pad"?" listening":"")+'" data-bindpad="'+esc(a.id)+'">'+
    (listening&&bindCapture.kind==="pad"?"press a button…":esc(padName(b.pad)))+"</button></td></tr>"});
- return h+"</table>"}
+ return foldSectHtml("kb","⌨ Keyboard bindings",CONTROL_ACTIONS.length+" actions",
+   '<table class="bindtable"><tr><th>Action</th><th>Keyboard</th></tr>'+kbRows+"</table>")+
+  foldSectHtml("pad","🎮 Gamepad bindings",CONTROL_ACTIONS.length+" actions",
+   '<table class="bindtable"><tr><th>Action</th><th>Gamepad</th></tr>'+padRows+"</table>")}
 function wireBindButtons(root,target){
  if(!root)return;
+ wireFoldButtons(root);
  root.querySelectorAll("[data-bindkb]").forEach(function(b){
   b.onclick=function(){startBindCapture(target,b.getAttribute("data-bindkb"),"kb")}});
  root.querySelectorAll("[data-bindpad]").forEach(function(b){
@@ -1386,8 +1529,10 @@ function wireBindButtons(root,target){
  root.querySelectorAll("[data-preset]").forEach(function(b){
   b.onclick=function(){applyControlsPreset(target,b.getAttribute("data-preset"))}})}
 function presetButtonsHtml(){
- return '<div class="bindpresets">'+Object.keys(CONTROL_PRESETS).map(function(k){
-  return '<button type="button" class="btn small" data-preset="'+k+'">'+esc(CONTROL_PRESETS[k].label)+"</button>"}).join("")+"</div>"}
+ var inner='<div class="bindpresets">'+Object.keys(CONTROL_PRESETS).map(function(k){
+  return '<button type="button" class="btn small" data-preset="'+k+'">'+esc(CONTROL_PRESETS[k].label)+"</button>"}).join("")+"</div>"+
+  '<p class="hint" style="margin:2px 2px 4px">Tap a preset to fill in every binding at once — you can still tweak any binding below.</p>';
+ return foldSectHtml("presets","🎛 Presets",Object.keys(CONTROL_PRESETS).length+" presets",inner)}
 function applyControlsPreset(target,key){
  var p=CONTROL_PRESETS[key];if(!p)return;
  var set=p.binds?sanitizeControls(p.binds):sanitizeControls(null);
@@ -3925,6 +4070,9 @@ function renderChecklist(){var ul=$("checkList");if(!ul)return;ul.innerHTML=CHEC
 
 /* ---------- mode switching ---------- */
 function setMode(m){mode=m;
+ /* Editor & Sprite Studio run as a fixed 100dvh pane shell (no
+    page scroll, each pane scrolls itself); Home & Play flow. */
+ document.body.classList.toggle("pane-mode",m==="editor"||m==="sprites");
  $("homeView").classList.toggle("hidden",m!=="home");
  $("editorView").classList.toggle("hidden",m!=="editor");
  $("spriteView").classList.toggle("hidden",m!=="sprites");
@@ -4282,6 +4430,14 @@ function editorCanvasSize(){
  var wrapW=(edCanvas.parentElement?edCanvas.parentElement.clientWidth:720)-16;
  var w=Math.max(280,wrapW||704);
  var h=Math.max(300,Math.min(600,Math.round(w*0.68)));
+ /* Pane mode: the center column is a fixed slice of 100dvh, so
+    the canvas must also fit the height its wrap was allocated —
+    otherwise its lower tiles would sit below the fold of a pane
+    that (by design) never scrolls. */
+ if(document.body.classList.contains("pane-mode")&&edCanvas.parentElement){
+  var wrapH=edCanvas.parentElement.clientHeight-16;
+  if(wrapH>=140)h=Math.min(h,wrapH);
+ }
  if(edCanvas.width!==w)edCanvas.width=w;
  if(edCanvas.height!==h)edCanvas.height=h;
  edCanvas.style.height=h+"px";
@@ -7198,8 +7354,9 @@ function saveProjectFile(){
 function cleanCloneBanner(clone){
  var banner=clone.querySelector("#autosaveBanner");
  if(banner)banner.classList.add("hidden");
+ clone.classList.remove("modal-open");
  var body=clone.querySelector("body");
- if(body)body.classList.remove("autosave-warn");
+ if(body){body.classList.remove("autosave-warn");body.classList.remove("modal-open")}
  var sizeInfo=clone.querySelector("#smartSizeInfo");
  if(sizeInfo){sizeInfo.classList.add("hidden");sizeInfo.textContent=""}
 }
@@ -7622,11 +7779,51 @@ function setPlayView(v){if(!VIEWS[v]||!play)return;play.view=v;canvas.width=VIEW
  ctx.imageSmoothingEnabled=false;
  document.querySelectorAll(".viewbtn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-view")===v)});
  fitPlay();snapCam()}
-function fitPlay(){if(!play)return;var availW=Math.min(window.innerWidth-24,940);
- var scale=Math.min(availW/canvas.width,(window.innerHeight*0.62)/canvas.height);
- if(window.innerWidth>760)scale=Math.max(1,Math.floor(scale));
+function fitPlay(){if(!play)return;
+ var frame=$("frame"),fs=document.fullscreenElement===frame;
+ var availW,availH;
+ if(fs){availW=window.innerWidth;availH=window.innerHeight}
+ else{
+  /* Use the whole play pane: main is capped at 1440px, so the wrap
+     is far wider than the old 940px ceiling, and vertically use
+     everything from the frame's top down to ~46px above the
+     viewport bottom (keys line + breathing room) instead of the
+     old 62%-of-height cap that left big empty margins. */
+  var wrap=$("playWrap");
+  availW=Math.min(wrap?wrap.clientWidth:window.innerWidth-24,window.innerWidth-16);
+  var top=frame.getBoundingClientRect().top;
+  availH=window.innerHeight-top-46;
+  if(availH<200)availH=Math.max(200,window.innerHeight*0.62);
+ }
+ var raw=Math.min(availW/canvas.width,availH/canvas.height);
+ /* Integer scaling keeps pixels perfectly crisp (with
+    image-rendering:pixelated doing nearest-neighbour). Only when
+    even 2x will not fit (small windows, PC view) fall back to the
+    exact fractional fit rather than shrinking to a postage stamp. */
+ var intScale=Math.floor(raw);
+ var scale=intScale>=2?intScale:raw;
  scale=Math.max(0.6,scale);
- canvas.style.width=Math.floor(canvas.width*scale)+"px";canvas.style.height=Math.floor(canvas.height*scale)+"px"}
+ canvas.style.width=Math.floor(canvas.width*scale)+"px";
+ canvas.style.height=Math.floor(canvas.height*scale)+"px";
+ var stage=$("stage");
+ if(stage){stage.style.width=canvas.style.width;stage.style.height=canvas.style.height}
+ /* HUD grows with the picture, but capped so pills never swamp a
+    small GBC view; the platform top-HUD gets a smaller cap so it
+    stays compact relative to the bigger view. */
+ var ps=Math.max(0.9,Math.min(1.55,scale/3));
+ var psp=Math.max(0.85,Math.min(1.2,scale/3));
+ frame.style.setProperty("--ps",ps.toFixed(2));
+ frame.style.setProperty("--psp",psp.toFixed(2));
+ frame.dataset.scale=scale}
+$("btnFullscreen").onclick=function(){
+ var frame=$("frame");
+ if(document.fullscreenElement){document.exitFullscreen();return}
+ if(frame.requestFullscreen)frame.requestFullscreen();
+ else if($("playWrap").requestFullscreen)$("playWrap").requestFullscreen()};
+document.addEventListener("fullscreenchange",function(){
+ var b=$("btnFullscreen");
+ if(b)b.textContent=document.fullscreenElement?"⛶ Exit fullscreen":"⛶ Fullscreen";
+ setTimeout(fitPlay,60)});
 document.querySelectorAll(".viewbtn").forEach(function(b){b.onclick=function(){setPlayView(b.getAttribute("data-view"));sfx("advance")}});
 $("btnTime").onclick=function(){if(!play)return;play.hour+=1;if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();updateTracker();checkQuestPopups();sfx("advance")};
 $("btnSound").onclick=function(){soundOn=!soundOn;$("btnSound").textContent="Sound: "+(soundOn?"on":"off");if(soundOn)sfx("advance")};
@@ -10916,6 +11113,9 @@ function rasterizeIfImage(a){
  touchAsset(a);
  toast("🌾 Baked “"+a.name+"” into editable pixels — the pack original is untouched");
  return true}
+/* The sprite canvas is a pinned center pane: a wheel over it must
+   never scroll it, another pane, or the page. */
+pixCanvas.addEventListener("wheel",function(ev){ev.preventDefault()},{passive:false});
 pixCanvas.addEventListener("pointerdown",function(ev){
  var a=selAsset();if(!a)return;
  if(a.imgSrc){pushSpriteUndo();rasterizeIfImage(a);autosave();renderSpriteStudio();return}
