@@ -1548,8 +1548,9 @@ function makeProject(name,author,template,w,h,view,cart){
   var fx=Math.min(w-11,cx+6),fy=Math.min(h-9,cy+1);
   rect(fx+1,fy+1,fx+8,fy+6,6);for(var yy=fy+1;yy<=fy+6;yy++)for(var xx=fx+1;xx<=fx+8;xx++)if((xx+yy)%3===0)set(xx,yy,7);
   for(var i=fx;i<=fx+9;i++){add("fence",i,fy);add("fence",i,fy+7)}
-  for(var j=fy+1;j<=fy+6;j++){if(j!==fy+3)add("fence",fx,j);add("fence",fx+9,j)}
+  for(var j=fy+1;j<=fy+6;j++){if(j!==fy+2&&j!==fy+3&&j!==fy+4)add("fence",fx,j);add("fence",fx+9,j)}
   add("gatepost",fx,fy+2);add("gatepost",fx,fy+4);
+  add("gate",fx,fy+3,{label:"Open the gate"});
   [[2,2],[5,2],[7,3],[3,5],[6,5],[4,4]].forEach(function(s){add("wheat",fx+s[0],fy+s[1])});
   add("sign",fx-2,fy+3,{text:"The farm — mind the gate, mind the crows."});
   add("crate",fx-1,fy+7,{storeName:"Farm Crate",storeSize:6,contents:[{item:"Wheat",count:3}]});
@@ -1807,6 +1808,9 @@ function sampleProject(){
  rectT(26,19,35,26,tFarm);
  function fenceRun(x0,y0,x1,y1,skip){
   for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
+   if(x!==x0&&x!==x1&&y!==y0&&y!==y1)continue; /* the PERIMETER only —
+      filling the whole rectangle would wall the inside in solid fence
+      colliders and silently crowd out everything placed there later */
    if(skip&&skip[x+","+y])continue;
    var corner=(x===x0||x===x1)&&(y===y0||y===y1);
    var vert=(x===x0||x===x1)&&y!==y0&&y!==y1;
@@ -1817,7 +1821,7 @@ function sampleProject(){
  addO("gate",25,22,{label:"Open the gate"});
  addO("well",23,20,{label:"Look in the well",text:"Cold, clear water. Crops planted near the well hold their water twice as long."});
  addO("crate",24,17,{storeName:"Farm Crate",storeSize:6,contents:[{item:"Wheat",count:3}]});
- addO("sign",24,22,{text:"🚪 The farm gate opens and closes — face it and press A. 🌱 The Farmland inside is for crops: you have Wheat, Tomato and Pumpkin seeds in your bag. Face a Farmland tile, press A to plant — then 💧 water it with the Watering Can. Crops only grow while their soil is wet (it draws dark), and dry ones wither. The two columns nearest the well hold their water twice as long. The labelled rows inside show every growth stage; the grey patch is a crop that was left dry and died."});
+ addO("sign",24,21,{text:"🚪 The farm gate opens and closes — face it and press A. 🌱 The Farmland inside is for crops: you have Wheat, Tomato and Pumpkin seeds in your bag. Face a Farmland tile, press A to plant — then 💧 water it with the Watering Can. Crops only grow while their soil is wet (it draws dark), and dry ones wither. The two columns nearest the well hold their water twice as long. The labelled rows inside show every growth stage; the grey patch is a crop that was left dry and died."});
  addC(thScare,30,19,{label:"Look at the scarecrow",text:"It waves at the crows. The crows wave back."});
  addC(thHay,34,26);
  [[27,20],[29,21],[32,20],[28,24],[33,23]].forEach(function(s){
@@ -1850,7 +1854,7 @@ function sampleProject(){
  addC(thHay,14,28);addC(thBarrel,19,28,{label:"Look at the trough",text:"Fresh water, changed every morning."});
  /* something worth opening the pen gate for */
  addO("gem",14,25);
- addO("sign",16,23,{text:"🚪 Showcase: the pen gate is on your way — face it and press A to open it, slip in, and take the gem in the corner. Gates are solid closed and walkable open. The animals wander their pen; they can't work the gate. Yet."});
+ addO("sign",15,23,{text:"🚪 Showcase: the pen gate is on your way — face it and press A to open it, slip in, and take the gem in the corner. Gates are solid closed and walkable open. The animals wander their pen; they can't work the gate. Yet."});
  /* --- the village plaza dressing --- */
  addC(thFountain,22,13,{label:"Look at the fountain",text:"Coins glitter under the water. Someone wished for rain."});
  addC(thStall,19,13,{label:"Look at the stall",text:"Poppy's flower stall — bunches tied with twine, priced in smiles and small coins."});
@@ -2172,6 +2176,7 @@ function generateWorldProject(name,author,w,h,view,cart,seedStr){
  for(var fj=fy0+1;fj<=fy0+6;fj++){
   if(fj!==fy0+3&&fj!==fy0+2&&fj!==fy0+4)addO("fence",fx0,fj);addO("fence",fx0+9,fj)}
  addO("gatepost",fx0,fy0+2);addO("gatepost",fx0,fy0+4);
+ addO("gate",fx0,fy0+3,{label:"Open the gate"});
  [[2,2],[5,2],[7,3],[3,5],[6,5],[4,4]].forEach(function(s){addO("wheat",fx0+s[0],fy0+s[1])});
  addO("crate",fx0-1,fy0+7,{storeName:"Farm Crate",storeSize:6,contents:[{item:"Wheat",count:3}]});
  addO("well",vx+2,vy-1);addO("lamp",vx-2,vy-2);addO("lamp",vx+2,vy+2);
@@ -6959,6 +6964,18 @@ function currentTarget(){
   }
  }
  var o=objAtCell(fx+fv[0],fy+fv[1]);
+ if(o&&o.type==="gate"&&targetLabel(o)&&!play.taken[o.id])return{kind:"obj",obj:o,label:targetLabel(o)};
+ /* 🚪 a gate within reach outranks every other thing nearby. Gates
+    are how you get anywhere, and the hero's 12px body box can leave
+    them standing a full cell short of one — or a sign or chest can
+    sit in the very cell you'd face it from — so a nearer labelled
+    thing must never shadow a gate: if one is close (34px ≈ its own
+    cell plus the cell in front of it), it is the target. */
+ var gBest=null,gBestD=34*34;
+ project.objects.forEach(function(ob){if(ob.type!=="gate"||play.taken[ob.id]||!targetLabel(ob))return;
+  var ox=ob.x*TILE+8-play.x,oy=ob.y*TILE+10-(play.y-4),dd=ox*ox+oy*oy;
+  if(dd<gBestD){gBestD=dd;gBest=ob}});
+ if(gBest)return{kind:"obj",obj:gBest,label:targetLabel(gBest)};
  if(o&&targetLabel(o)&&!play.taken[o.id])return{kind:"obj",obj:o,label:targetLabel(o)};
  var best=null,bestD=24*24;
  project.objects.forEach(function(ob){if(!targetLabel(ob)||play.taken[ob.id])return;
