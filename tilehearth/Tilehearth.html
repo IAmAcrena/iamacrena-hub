@@ -425,7 +425,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <div class="cards">
     <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view, cartridge mode and world size — you start on a blank canvas, ready to paint tile by tile. Starter templates are there only if you choose one.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
     <div class="card"><h3>Continue editing</h3><p id="continueText">Your work autosaves in this browser as you build.</p><button class="btn" id="btnContinue">Open the editor</button></div>
-    <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house, and a labelled <b>combat demo</b>: the sample's ★ Player has Creature Collector on, with a starter battler and wild Sproutles in the south-west meadow. The house is <b>roofed</b> now — walk in through its door and the whole roof fades away, revealing the furniture inside; step back out and it fades back. The farm fences and paths corner and connect themselves as you look. And at the wood's edge, a 🚪 <b>cave mouth</b> warps you into <b>Bramble Cave</b> — a separate little scene with a gem and wild Pebblits — and back again. <b>New:</b> Hearthwick now wears the 🌾 <b>hand-drawn pack</b> — pack hero, baker, trees and battler sprites at true tile scale — the farm fence has a <b>working gate</b> (face it, press A), and your bag holds <b>Wheat and Tomato seeds</b>: face the farm's soil, plant them, and let the clock grow your first crops. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
+    <div class="card"><h3>Play the sample</h3><p>Hearthwick Village — Marta, her wheat quest, the farm, the house, and a labelled <b>combat demo</b>: the sample's ★ Player has Creature Collector on, with a starter battler and wild Sproutles in the south-west meadow. The house is <b>roofed</b> now — walk in through its door and the whole roof fades away, revealing the furniture inside; step back out and it fades back. The farm fences and paths corner and connect themselves as you look. And at the wood's edge, a 🚪 <b>cave mouth</b> warps you into <b>Bramble Cave</b> — a separate little scene with a gem and wild Pebblits — and back again. <b>New:</b> Hearthwick now wears the 🌾 <b>hand-drawn pack</b> — pack hero, baker, trees and battler sprites at true tile scale — the farm fence has a <b>working gate</b> (face it, press A), and your bag holds <b>Wheat and Tomato seeds</b> and a <b>Watering Can</b>: face the farm's soil, plant, then water — crops only grow while their soil is wet, and the rows near the farm well stay watered twice as long. A finished example of everything the editor can make.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
     <div class="card"><h3>🎨 Sprite Studio</h3><p>Start from the built-in <b>Tilehearth Core Pack</b> — tiles, things, characters and item icons, foldered by kind for general use — now joined by the 🌾 <b>hand-drawn pack</b>: 500+ redrawn sprites (tiles, house pieces, roofs, villagers, animals, monsters, items, crop stages) that always draw at their tile footprint, never their file size. Or draw your own pixel by pixel. Your creations file into your own folder automatically, ready in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
     <div class="card"><h3>Open a project file</h3><p>Load a <b>.tilehearth.json</b> project you saved earlier and keep building where you left off.</p><button class="btn" id="btnOpen">Open project…</button>
     <input type="file" id="fileProject" accept=".json,application/json" class="hidden"></div>
@@ -681,6 +681,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 
       <div id="tab-crops" class="hidden">
         <p class="hint">A <b>crop</b> is yours to design: pick its seed item and produce item, choose <b>how many growth stages</b> it has and the <b>hours between stages</b>, then drop a sprite into each stage slot, in order. In playtest, face a <b>Soil</b> tile with the seeds in your bag and press A to plant — the game clock (and sleeping) grows it stage by stage, and the <b>ripe stage</b> harvests for the produce item. The hand-drawn pack's crops use 5 slots (seeds · sprouts · grown · produce · dead) with the ripe stage on “produce”, leaving “dead” as an overripe stage you clear for nothing — your own crops can use any count you like.</p>
+        <p class="hint">💧 <b>Watering:</b> most crops only grow while their soil is <b>wet</b> — watered soil draws dark. Face a planted crop with a <b>Watering Can</b> item in the bag and press A to water it; one watering lasts the crop's <b>Water lasts</b> hours, growth pauses while the soil is dry, and a crop left dry past its <b>Withers after</b> limit dies. Crops planted within <b>4 tiles</b> of a <b>Water tile</b> or a <b>Well</b> (diagonals count) hold their water longer — see the near-water bonus below. Turn <b>Needs water</b> off for crops that just grow on the clock.</p>
+        <div class="row" style="margin:6px 0 12px"><div><label class="f">💧 Near-water bonus (×)</label><input type="number" id="cropWaterBonus" min="1" max="10" step="0.5" value="2"></div><p class="hint" style="flex:2 1 260px">Within 4 tiles of water or a well, each watering lasts this many times as long, and crops dry out that much more slowly. Applies to every crop in the game.</p></div>
         <div id="cropList"></div>
         <div class="row" style="margin-top:10px"><button class="btn small primary" id="btnAddCrop">+ Add a crop</button><button class="btn small" id="btnPackCrops">🌾 Add the 20 pack crops</button></div>
       </div>
@@ -1672,10 +1674,24 @@ function sampleProject(){var p=makeProject("Hearthwick Village","Tilehearth","sa
     p.objects.push({id:uid("o"),type:"gate",assetId:"",x:gx,y:gy,label:"Open the gate",yieldItem:"",amount:0,text:""});
     if(!p.objects.some(function(o){return o.x===gx-1&&o.y===gy}))
      p.objects.push({id:uid("o"),type:"sign",assetId:"",x:gx-1,y:gy,label:"Read the sign",yieldItem:"",amount:0,
-      text:"🚪 The farm gate opens and closes — face it and press A. 🌱 The soil inside is for crops now: you have Wheat and Tomato seeds in your bag. Face a soil tile, press A to plant, and let the clock (or a good sleep) grow them."});
+      text:"🚪 The farm gate opens and closes — face it and press A. 🌱 The soil inside is for crops now: you have Wheat and Tomato seeds in your bag. Face a soil tile, press A to plant — then 💧 water it with the Watering Can in your bag. Crops only grow while their soil is wet (it draws dark), and dry ones wither. The rows near the farm well hold their water twice as long."});
     gatePlaced=true}}}
  ensurePackCrops(p,["wheat","tomato","pumpkin"]);
- p.player.startItems.push({item:"Wheat Seeds",count:6},{item:"Tomato Seeds",count:4});
+ p.player.startItems.push({item:"Wheat Seeds",count:6},{item:"Tomato Seeds",count:4},{item:"Watering Can",count:1});
+ /* 💧 a farm well just north-west of the field, so the near soil
+    rows (within 4 tiles) demo the near-water bonus: their
+    waterings last ×2 and they dry out half as fast. Placed from
+    the gateposts so it tracks the farm wherever the template
+    puts it; skipped if the spot is taken. */
+ var fPosts=p.objects.filter(function(o){return o.type==="gatepost"});
+ if(fPosts.length){
+  var fFx=Math.min.apply(null,fPosts.map(function(o){return o.x})),
+      fFy=Math.min.apply(null,fPosts.map(function(o){return o.y}))-2,
+      wX=fFx-1,wY=fFy-2;
+  if(!p.objects.some(function(o){return o.x===wX&&o.y===wY})){
+   var wTile=(wY>=0&&wY<p.mapH&&wX>=0&&wX<p.mapW)?p.tiles[wY*p.mapW+wX]:-1;
+   if(wTile===0||wTile===3||wTile===4||wTile===5)
+    p.objects.push({id:uid("o"),type:"well",assetId:"",x:wX,y:wY,label:"Look in the well",yieldItem:"",amount:0,text:"Cold, clear water. Crops planted near the well hold their water twice as long."})}}
  p.gameKind="scene";p.worldStyle="scenes";
  var cells={};for(var zy=19;zy<=22;zy++)for(var zx=2;zx<=8;zx++)cells[zx+","+zy]=1;
  p.encounters=[{id:uid("z"),name:"South-west meadow (combat demo)",chance:0.18,cells:cells,
@@ -2740,7 +2756,16 @@ function makeGeneratedQuest(n,index){
    session state (play.planted, keyed by scene + cell, stamped with
    the absolute hour), so the normal clock — walking around,
    pressing T, sleeping in a bed — grows every crop, in every
-   scene, with no extra bookkeeping. */
+   scene, with no extra bookkeeping.
+   💧 Watering: a crop with needsWater only grows while its soil
+   is wet. A planted record carries grown (watered hours banked),
+   waterUntil (absolute hour the current watering runs out),
+   dryFor (hours spent dry) and lastTick; cropState() settles the
+   record against the clock on every read, so growth pauses while
+   dry, resumes when watered, and a crop left dry past its
+   witherHours dies (shown at its final stage sprite, cleared for
+   nothing). Watering is done with a "Watering Can" item in the
+   bag: face a planted crop and press A. Wet soil draws dark. */
 function sanitizeCrop(c,assetIds){
  if(!c||typeof c!=="object")return null;
  var stages=(Array.isArray(c.stageIds)?c.stageIds:[]).slice(0,12)
@@ -2751,11 +2776,56 @@ function sanitizeCrop(c,assetIds){
  return{id:String(c.id||uid("c")),name:String(c.name||"Crop").slice(0,48)||"Crop",
   seedItem:String(c.seedItem||"").slice(0,48),produceItem:String(c.produceItem||"").slice(0,48),
   hoursPerStage:clampInt(c.hoursPerStage,1,168,4),
+  needsWater:c.needsWater!==false,
+  waterHours:clampInt(c.waterHours,1,336,clampInt(c.hoursPerStage,1,168,4)),
+  witherHours:clampInt(c.witherHours,1,720,24),
   harvestStage:harvest,stageIds:stages}}
 function cropById(id){
  if(!project||!Array.isArray(project.crops))return null;
  for(var i=0;i<project.crops.length;i++)if(project.crops[i].id===id)return project.crops[i];
  return null}
+/* Settle a planted record against the clock and report its
+   state: {stage, watered, dead}. Growth time only accrues while
+   the soil is wet (or always, for crops that need no water);
+   dry time accrues toward withering. Old records ({cropId, at}
+   only) initialise dry and ungrown on first read. */
+/* 💧 Near-water bonus: a crop planted within 4 tiles of a water
+   source — a Water tile (8) or a Well thing, Chebyshev distance,
+   so diagonals count — holds its water longer. Each watering
+   lasts project.waterBonus times as long (×2 by default, set in
+   the Crops tab), and dry time accrues that much more slowly. */
+var NEAR_WATER_RADIUS=4;
+function waterBonus(){var b=parseFloat(project&&project.waterBonus);
+ return (b&&b>=1)?Math.min(b,10):2}
+function nearWaterSource(x,y){
+ var r=NEAR_WATER_RADIUS;
+ for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++)
+  if(tileAt(x+dx,y+dy)===8)return true;
+ for(var i=0;i<project.objects.length;i++){var o=project.objects[i];
+  if(o.type==="well"&&Math.max(Math.abs(o.x-x),Math.abs(o.y-y))<=r)return true}
+ return false}
+function cropState(pl,now,nearWater){
+ var c=cropById(pl.cropId);if(!c||!c.stageIds.length)return null;
+ if(pl.grown==null){pl.grown=0;pl.lastTick=pl.at;pl.waterUntil=pl.at;pl.dryFor=0}
+ if(pl.dead)return{stage:c.stageIds.length-1,watered:false,dead:true};
+ if(now>pl.lastTick){
+  var from=pl.lastTick;
+  if(!c.needsWater){pl.grown+=now-from;pl.dryFor=0}
+  else{
+   var wetEnd=Math.min(now,pl.waterUntil);
+   if(wetEnd>from){pl.grown+=wetEnd-from;pl.dryFor=0}
+   if(now>pl.waterUntil)
+    pl.dryFor+=(now-Math.max(from,pl.waterUntil))/(nearWater?waterBonus():1);
+  }
+  pl.lastTick=now;
+  var cap=c.stageIds.length*c.hoursPerStage;
+  if(pl.grown>cap)pl.grown=cap;
+  if(c.needsWater&&pl.dryFor>=c.witherHours){pl.dead=true;
+   return{stage:c.stageIds.length-1,watered:false,dead:true}}
+ }
+ return{stage:Math.max(0,Math.min(c.stageIds.length-1,
+   Math.floor(pl.grown/Math.max(1,c.hoursPerStage)))),
+  watered:!c.needsWater||now<pl.waterUntil,dead:false}}
 function cropStageIndex(crop,plantedAt,now){
  if(!crop||!crop.stageIds.length)return 0;
  var idx=Math.floor((now-plantedAt)/Math.max(1,crop.hoursPerStage));
@@ -2800,11 +2870,19 @@ function ensurePackCrops(p,onlySlugs){
     p.items.push(it)}
    else if(icon&&!it.spriteId)it.spriteId=icon.id;
    return it}
-  ensureItem(seedName,slug+"-seed-gba","Material","Plant on Soil in playtest — grows on the game clock.");
+  ensureItem(seedName,slug+"-seed-gba","Material","Plant on Soil in playtest, then water it — it grows while its soil stays moist.");
   ensureItem(produceName,slug+"-produce-gba","Food","Fresh from the field.");
   p.crops.push({id:uid("c"),name:cropName,seedItem:seedName,produceItem:produceName,
-   hoursPerStage:hours,harvestStage:3,stageIds:stageIds});
+   hoursPerStage:hours,harvestStage:3,stageIds:stageIds,
+   needsWater:true,waterHours:hours,witherHours:24});
   added++});
+ /* 💧 every farming project gets a Watering Can (no pack icon
+    exists for it, so it ships as a simple icon-less Tool item) */
+ if(!(p.items||[]).some(function(x){return x.name==="Watering Can"})){
+  if(!Array.isArray(p.items))p.items=[];
+  p.items.push({id:uid("i"),name:"Watering Can",
+   desc:"Face a planted crop and press A to water it. Crops only grow while their soil is moist — the can never runs dry.",
+   spriteId:"",category:"Tool",useCoins:0,useText:"",heal:0})}
  return added}
 
 /* ---------- 🌱 crops editor (tab) ---------- */
@@ -2828,6 +2906,12 @@ function renderCropsTab(){
    '<div class="row"><div><label class="f">Hours between stages</label><input type="number" data-crophours="'+ci+'" min="1" max="168" value="'+crop.hoursPerStage+'"></div>'+
    '<div><label class="f">Ripe stage</label><select data-cropharv="'+ci+'">'+
     crop.stageIds.map(function(_,si){return '<option value="'+si+'"'+(si===crop.harvestStage?" selected":"")+">Stage "+(si+1)+"</option>"}).join("")+'</select></div></div>'+
+   '<div class="row"><div><label class="f">💧 Needs water</label><select data-cropneeds="'+ci+'">'+
+    '<option value="1"'+(crop.needsWater!==false?" selected":"")+'>Yes — grows only while watered</option>'+
+    '<option value="0"'+(crop.needsWater===false?" selected":"")+'>No — grows on the clock alone</option></select></div>'+
+   (crop.needsWater!==false?
+    '<div><label class="f">Water lasts (hours)</label><input type="number" data-cropwaterh="'+ci+'" min="1" max="336" value="'+(crop.waterHours||crop.hoursPerStage)+'"></div>'+
+    '<div><label class="f">Withers after dry (hours)</label><input type="number" data-cropwither="'+ci+'" min="1" max="720" value="'+(crop.witherHours||24)+'"></div>':"")+'</div>'+
    stageRows+
    '<div class="row" style="margin-top:8px">'+
    (crop.stageIds.length<12?'<button class="btn small" data-addstage="'+ci+'" type="button">+ Add stage slot</button>':"")+
@@ -2839,6 +2923,13 @@ function renderCropsTab(){
  wire("[data-cropprod]",function(n){project.crops[+n.getAttribute("data-cropprod")].produceItem=n.value;autosave()});
  wire("[data-crophours]",function(n){var c=project.crops[+n.getAttribute("data-crophours")];c.hoursPerStage=Math.max(1,Math.min(168,parseInt(n.value,10)||4));autosave()});
  wire("[data-cropharv]",function(n){project.crops[+n.getAttribute("data-cropharv")].harvestStage=parseInt(n.value,10)||0;autosave();renderCropsTab()});
+ wire("[data-cropneeds]",function(n){var c=project.crops[+n.getAttribute("data-cropneeds")];c.needsWater=n.value!=="0";autosave();renderCropsTab()});
+ wire("[data-cropwaterh]",function(n){var c=project.crops[+n.getAttribute("data-cropwaterh")];c.waterHours=Math.max(1,Math.min(336,parseInt(n.value,10)||c.hoursPerStage));autosave()});
+ wire("[data-cropwither]",function(n){var c=project.crops[+n.getAttribute("data-cropwither")];c.witherHours=Math.max(1,Math.min(720,parseInt(n.value,10)||24));autosave()});
+ var wb=$("cropWaterBonus");
+ if(wb){wb.value=waterBonus();wb.onchange=function(){
+  project.waterBonus=Math.max(1,Math.min(10,parseFloat(wb.value)||2));
+  wb.value=waterBonus();autosave()}}
  wire(".cropStageSel",function(n){project.crops[+n.getAttribute("data-crop")].stageIds[+n.getAttribute("data-stage")]=n.value;autosave()});
  el.querySelectorAll("[data-addstage]").forEach(function(b){b.onclick=function(){
   project.crops[+b.getAttribute("data-addstage")].stageIds.push("");autosave();renderCropsTab()}});
@@ -2856,7 +2947,7 @@ $("btnAddCrop").onclick=function(){
  if(!Array.isArray(project.crops))project.crops=[];
  var firstItem=(project.items[0]||{}).name||"";
  project.crops.push({id:uid("c"),name:"New crop",seedItem:firstItem,produceItem:firstItem,
-  hoursPerStage:4,harvestStage:0,stageIds:[""]});
+  hoursPerStage:4,harvestStage:0,stageIds:[""],needsWater:true,waterHours:4,witherHours:24});
  autosave();renderCropsTab();toast("Crop added — give it stage sprites, a seed and a produce item")};
 $("btnPackCrops").onclick=function(){
  var n=ensurePackCrops(project);
@@ -2923,7 +3014,7 @@ var CHECKS=[
  ["combat","Optional: turn Combat on for the ★ Player, make a battler, and try a Test battle"],
  ["pack","🌾 In Sprite Studio, copy a hand-drawn New Pack sprite into your folder and use it — it draws at its tile footprint, never its file size"],
  ["gate","Place a 🚪 Gate (opens) thing in a fence run, then open and close it in playtest with A"],
- ["crops","🌱 Crops: define a crop in the Crops tab (stages, hours, sprites), plant its seeds on a Soil tile in playtest, advance the clock (T or sleep) and harvest the produce"],
+ ["crops","🌱 Crops: define a crop in the Crops tab (stages, hours, sprites, watering), plant its seeds on a Soil tile in playtest, water it with the Watering Can (dry crops don't grow and eventually wither), advance the clock (T or sleep) and harvest the produce"],
  ["saved","Save the project file"],
  ["exported","Export the standalone game file"]
 ];
@@ -6461,10 +6552,12 @@ function currentTarget(){
  if(play.planted){
   var pk=play.sceneId+"|"+cx2+","+cy2,pl=play.planted[pk];
   if(pl){var cc=cropById(pl.cropId);
-   if(cc){var st=cropStageIndex(cc,pl.at,absHour());
-    return{kind:"crop",key:pk,x:cx2,y:cy2,crop:cc,stage:st,
-     label:st<cc.harvestStage?cc.name+" — growing (stage "+(st+1)+" of "+cc.stageIds.length+")":
-      st===cc.harvestStage?"Harvest "+cc.name:"Clear the dead "+cc.name}}}
+   if(cc){var st=cropState(pl,absHour(),nearWaterSource(cx2,cy2));
+    if(st)return{kind:"crop",key:pk,x:cx2,y:cy2,crop:cc,stage:st.stage,state:st,
+     label:st.dead||st.stage>cc.harvestStage?"Clear the dead "+cc.name:
+      st.stage===cc.harvestStage?"Harvest "+cc.name:
+      cc.needsWater&&!st.watered?(invCount("Watering Can")>0?"Water the "+cc.name:cc.name+" — thirsty (needs water)"):
+      cc.name+" — growing"+(cc.needsWater?" 💧":"")+" (stage "+(st.stage+1)+" of "+cc.stageIds.length+")"}}}
   if(tileAt(cx2,cy2)===6&&!objAtCell(cx2,cy2)){
    var plantable=null;
    (project.crops||[]).forEach(function(c){
@@ -6499,15 +6592,38 @@ function plantCrop(t){
  var c=t.crop;
  if(slotsRemove(play.bag,c.seedItem,1)<1){
   say([{who:"",text:"You have no "+c.seedItem+" left to plant."}]);return}
- play.planted[t.key||(play.sceneId+"|"+t.x+","+t.y)]={cropId:c.id,at:absHour()};
+ var now0=absHour();
+ play.planted[t.key||(play.sceneId+"|"+t.x+","+t.y)]={cropId:c.id,at:now0,
+  grown:0,lastTick:now0,waterUntil:now0,dryFor:0};
  sparkle(t.x*TILE+8,t.y*TILE+10,"#7cc46a");sfx("harvest");markTest("crops");
- say([{who:"",text:"Planted "+c.seedItem+". It grows a stage every "+c.hoursPerStage+" game hour"+(c.hoursPerStage===1?"":"s")+" — sleeping counts. Come back at stage "+(c.harvestStage+1)+" ("+(c.stageIds.length)+" stages in all) to harvest "+c.produceItem+"."}]);
+ say([{who:"",text:"Planted "+c.seedItem+". "+
+  (c.needsWater?"💧 It only grows while its soil is wet — face it with your Watering Can and press A to water it"+(nearWaterSource(t.x,t.y)?" (this spot is near water, so each watering lasts ×"+waterBonus()+" as long)":"")+". Left dry for "+c.witherHours+" hours, it withers.":
+   "It grows a stage every "+c.hoursPerStage+" game hour"+(c.hoursPerStage===1?"":"s")+" — sleeping counts.")+
+  " Come back at stage "+(c.harvestStage+1)+" ("+(c.stageIds.length)+" stages in all) to harvest "+c.produceItem+"."}]);
  updateTracker()}
 function interactPlanted(t){
- var c=t.crop;
- if(t.stage<c.harvestStage){
-  var toNext=Math.max(1,Math.ceil((t.stage+1)*c.hoursPerStage-(absHour()-play.planted[t.key].at)));
-  say([{who:"",text:"The "+c.name+" is still growing — stage "+(t.stage+1)+" of "+c.stageIds.length+", next stage in about "+toNext+" game hour"+(toNext===1?"":"s")+", ripe at stage "+(c.harvestStage+1)+". The clock grows it even while you sleep."}]);return}
+ var c=t.crop,pl=play.planted[t.key];if(!pl)return;
+ var now=absHour(),nearW=nearWaterSource(t.x,t.y),
+     st=t.state||cropState(pl,now,nearW);if(!st)return;
+ if(st.dead){
+  delete play.planted[t.key];sfx("advance");
+  say([{who:"",text:"The "+c.name+" dried out and died. You clear the dead plant — the soil is ready again."}]);return}
+ if(st.stage<c.harvestStage){
+  if(c.needsWater&&!st.watered){
+   if(invCount("Watering Can")>0){
+    var bonus=nearW?waterBonus():1,lasts=Math.round(c.waterHours*bonus);
+    pl.waterUntil=now+lasts;pl.dryFor=0;pl.lastTick=now;
+    sparkle(t.x*TILE+8,t.y*TILE+8,"#6ab4e8");sparkle(t.x*TILE+4,t.y*TILE+12,"#6ab4e8");
+    sfx("advance");markTest("crops");
+    say([{who:"",text:"You water the "+c.name+". The soil darkens — it will grow for the next "+lasts+" game hour"+(lasts===1?"":"s")+(bonus>1?" (near water: ×"+bonus+" watering).":".")+" Sleeping counts, as long as the water lasts."}]);
+   }else{
+    say([{who:"",text:"The "+c.name+" looks thirsty — its soil is dry, so it isn't growing. Water it with a Watering Can (face it and press A) to get it growing again. Left dry for "+c.witherHours+" hours in all, it will wither and die."}]);
+   }
+   return}
+  var toNext=Math.max(1,Math.ceil((t.stage+1)*c.hoursPerStage-pl.grown));
+  say([{who:"",text:"The "+c.name+" is still growing — stage "+(t.stage+1)+" of "+c.stageIds.length+", next stage in about "+toNext+" game hour"+(toNext===1?"":"s")+", ripe at stage "+(c.harvestStage+1)+"."+
+   (c.needsWater?" Its soil is moist"+(nearW?" (near water, so it dries slowly)":"")+" — it keeps growing while the water lasts, even while you sleep.":
+    " The clock grows it even while you sleep.")}]);return}
  if(t.stage>c.harvestStage){
   delete play.planted[t.key];sfx("advance");
   say([{who:"",text:"The "+c.name+" went past ripe and died back. You clear the dead plant — the soil is ready again."}]);return}
@@ -7054,7 +7170,16 @@ function drawPlay(t){
    var cell=parts[1].split(","),px2=parseInt(cell[0],10),py2=parseInt(cell[1],10);
    if(px2<tx0-1||px2>tx1+1||py2<ty0-1||py2>ty1+1)return;
    var pl2=play.planted[pk],cc2=cropById(pl2.cropId);if(!cc2)return;
-   var sa=assetById(cc2.stageIds[cropStageIndex(cc2,pl2.at,absHour())]);if(!sa)return;
+   var st2=cropState(pl2,absHour(),nearWaterSource(px2,py2));if(!st2)return;
+   /* 💧 wet soil draws dark under the crop, so a watered plant
+      reads at a glance */
+   if(st2.watered&&cc2.needsWater){
+    ctx.fillStyle="rgba(43,28,14,0.5)";
+    ctx.fillRect(px2*TILE-camX,py2*TILE-camY-elevOffset(levelAt(px2,py2)),TILE,TILE);
+    ctx.fillStyle="rgba(90,140,190,0.25)";
+    ctx.fillRect(px2*TILE-camX+2,py2*TILE-camY-elevOffset(levelAt(px2,py2))+3,3,2);
+    ctx.fillRect(px2*TILE-camX+10,py2*TILE-camY-elevOffset(levelAt(px2,py2))+10,3,2)}
+   var sa=assetById(cc2.stageIds[st2.stage]);if(!sa)return;
    var base2=sa.base||16,dw2=sa.w/base2*TILE,dh2=sa.h/base2*TILE;
    drawAssetImage(ctx,sa,0,px2*TILE-camX+(TILE-dw2)/2,
     py2*TILE-camY-elevOffset(levelAt(px2,py2))+TILE-dh2,dw2,dh2,false)});
