@@ -117,7 +117,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .check li::before{content:"○";position:absolute;left:4px;color:var(--mut);font-size:17px}
 .check li.done{color:var(--mut)}
 .check li.done::before{content:"✓";color:#7cc46a;font-weight:900}
-.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:11px;padding:11px 18px;font-weight:800;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:11px;padding:7px 13px;font-weight:800;font-size:13.5px;z-index:90;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 /* autosave failure banner: fixed and unmissable, because a silent
    quota failure would otherwise lose work on reload */
@@ -142,14 +142,14 @@ body.autosave-warn .toast{bottom:calc(160px + max(env(safe-area-inset-bottom,0px
 .playbar .title{font-size:19px;font-weight:800;color:var(--amber2);margin-right:auto}
 #frame{position:relative;margin:0 auto;border:4px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 0 0 2px #3a5a40;background:#79b657;line-height:0;width:fit-content;max-width:100%}
 #game{display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;max-width:100%}
-.hud{position:absolute;z-index:5;line-height:1.3;pointer-events:none;background:rgba(16,29,22,.88);border:2px solid var(--line);border-radius:20px;padding:4px 11px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.hud{position:absolute;z-index:5;line-height:1.3;pointer-events:none;background:rgba(16,29,22,.88);border:2px solid var(--line);border-radius:20px;padding:3px 9px;font-size:12.5px;font-weight:700;color:var(--ink)}
 #coins{top:8px;left:8px}
 #coins .coin{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--amber2);border:2px solid var(--brown);vertical-align:-1px;margin-right:5px}
 #tracker{top:42px;left:8px;max-width:60%;pointer-events:auto;cursor:pointer;text-align:left;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tracker b{color:var(--amber2)}
 #clock{top:8px;right:8px;text-align:right;white-space:nowrap}
 #clock b{color:#ffd97a}
-#prompt{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;font-weight:700;display:none;border-radius:8px}
+#prompt{left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;font-weight:700;display:none;border-radius:8px;font-size:11px;padding:2px 8px}
 #hotbar{position:absolute;z-index:6;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;width:min(94%,452px)}
 .slot{position:relative;background:rgba(16,29,22,.88);border:2px solid rgba(243,229,195,.45);border-radius:8px;color:var(--ink);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;cursor:pointer;font-family:inherit}
 .slot.sel{border-color:var(--amber2);background:rgba(74,58,20,.94);box-shadow:0 0 0 2px var(--brown)}
@@ -181,17 +181,36 @@ button.qrow{cursor:pointer}
 .qrow .qpin{float:right;font-size:15px}
 .qbar{height:8px;background:#0f1f15;border:1px solid #35503d;border-radius:5px;overflow:hidden;margin-top:6px}
 .qbar i{display:block;height:100%;background:var(--amber)}
-#prompt .key{background:var(--amber);color:#2b1a05;border-radius:4px;padding:0 6px;margin-right:5px}
+#prompt .key{background:var(--amber);color:#2b1a05;border-radius:4px;padding:0 4px;margin-right:4px}
 #place{position:absolute;z-index:6;top:21%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;width:max-content;max-width:92%;line-height:1.25}
 #place.show{opacity:1}
-#place .name{font-size:clamp(19px,4.5vw,30px);font-weight:800;letter-spacing:1.5px;color:#fff7dd;text-shadow:2px 2px 0 rgba(10,19,13,.85)}
+#place .name{font-size:clamp(17px,4vw,26px);font-weight:800;letter-spacing:1.5px;color:#fff7dd;text-shadow:2px 2px 0 rgba(10,19,13,.85)}
 #place .sub{font-size:12px;color:#ffe9b0;text-shadow:1px 1px 0 #000;letter-spacing:2px;text-transform:uppercase}
-#dialogue{position:absolute;z-index:8;left:50%;bottom:64px;transform:translateX(-50%);width:min(94%,560px);display:none;line-height:1.45;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(10,19,13,.55);padding:12px 16px 10px;cursor:pointer}
+#dialogue{position:absolute;z-index:8;left:50%;bottom:64px;transform:translateX(-50%);width:min(94%,560px);display:none;line-height:1.45;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:12px;box-shadow:0 6px 0 rgba(10,19,13,.55);padding:10px 14px 8px;cursor:pointer}
 #dialogue .who{position:absolute;top:-13px;left:14px;background:var(--amber);color:#2b1a05;border:2px solid var(--brown);border-radius:7px;padding:1px 10px;font-weight:800;font-size:13px}
-#dialogue .text{min-height:44px;font-size:16px;margin-top:4px}
-#dialogue .more{text-align:right;font-size:12px;color:#8a6a35;font-weight:700}
+#dialogue .text{font-size:16px;margin-top:2px;max-height:7.25em;overflow-y:auto}
+#dialogue .more{text-align:right;font-size:10.5px;line-height:1.2;margin-top:2px;color:#8a6a35;font-weight:700}
 #choices{display:none;gap:8px;margin-top:8px;flex-wrap:wrap}
 #choices button{flex:1 1 42%;background:#fff;border:2px solid var(--brown);border-radius:9px;padding:8px;font-weight:800;color:#33240f;min-height:42px}
+/* walk-over text pop-up: a small cream pill that hugs its text,
+   shown while the hero stands on a tile whose thing (or the item
+   that thing gives) carries "Text pop up" text */
+#tilepop{position:absolute;z-index:7;left:50%;bottom:124px;transform:translateX(-50%) translateY(6px);width:max-content;max-width:88%;background:var(--cream);color:#33240f;border:2px solid var(--brown);border-radius:10px;box-shadow:0 4px 0 rgba(10,19,13,.5);padding:4px 12px;font-size:13.5px;font-weight:700;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#tilepop.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 🕹 platform games: the HUD (coins, clock, tracker, hotbar) rides
+   at the TOP of the screen in a compact scale, clear of the ground;
+   the dialogue box and prompts stay at the bottom as usual */
+#frame.plat .hud{font-size:10.5px;padding:2px 8px;border-radius:14px}
+#frame.plat #coins{top:6px;left:6px}
+#frame.plat #clock{top:6px;right:6px}
+#frame.plat #hotbar{top:34px;bottom:auto;width:auto;gap:3px}
+#frame.plat #hotbar .slot{flex:none;width:30px;height:30px;min-height:0;max-height:30px;padding:1px}
+#frame.plat #hotbar .slot canvas{width:17px;height:17px}
+#frame.plat #hotbar .slot .ini{width:17px;height:17px;line-height:17px;font-size:11px}
+#frame.plat #hotbar .slot .nm{font-size:7px}
+#frame.plat #hotbar .slot .cnt{font-size:10px;right:2px;bottom:0}
+#frame.plat #hotbar .slot .num{font-size:8px;left:2px;top:0}
+#frame.plat #tracker{top:68px;left:6px;max-width:46%}
 /* sprite studio */
 .spritegrid{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:12px;align-items:start}
 .assetitem{display:flex;align-items:center;gap:9px;background:#24392a;border:2px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:7px;width:100%;text-align:left;color:var(--ink)}
@@ -308,7 +327,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .binfo .bstatus{font-weight:800;color:#7a3a8f}
 #bEnemyInfo{top:5%;left:4%}
 #bMineInfo{bottom:6%;right:4%}
-#battle .blog{background:rgba(253,246,223,.97);border-top:3px solid var(--brown);padding:9px 12px;min-height:52px;font-size:14.5px;font-weight:700}
+#battle .blog{background:rgba(253,246,223,.97);border-top:3px solid var(--brown);padding:7px 12px;min-height:24px;font-size:14.5px;font-weight:700}
 #battle .bmenu{display:flex;gap:6px;flex-wrap:wrap;background:#20301c;padding:8px}
 #battle .bmenu .btn{flex:1 1 30%;min-height:44px}
 #battle .bmenu .btn small{display:block;font-weight:600;opacity:.8;font-size:11px}
@@ -643,6 +662,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <div class="row"><div><label class="f">Gives item</label><input type="text" id="inspYield" placeholder="e.g. Wheat"></div>
           <div><label class="f">Amount / coins</label><input type="number" id="inspAmount" min="0" max="999"></div></div>
           <label class="f">Sign / flavour text</label><textarea id="inspText"></textarea>
+          <label class="f">Text pop up (walk-over)</label><input type="text" id="inspPopup" placeholder="Pops up when the player steps onto this tile — no button press needed">
           </div>
           <div id="inspStorage" class="hidden">
           <label class="f">Storage name</label><input type="text" id="inspStoreName" placeholder="e.g. Marta's Pantry Chest">
@@ -699,6 +719,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
         <div class="roleaddrow" style="margin-top:0"><select id="newItemCategory" aria-label="Category for the new item"></select><button class="btn small" id="btnNewItemCat" type="button" title="Add a new category — it will be available for every item">＋ Add new category</button></div>
         <div class="roleaddrow hidden" id="newItemCatAddRow"><input type="text" id="newItemCatName" maxlength="48" placeholder="New category — e.g. Quest Item" aria-label="Name of the new category"><button class="btn small primary" id="newItemCatAdd" type="button">Add category</button><button class="btn small" id="newItemCatCancel" type="button">Cancel</button></div>
         <label class="f">Inventory / HUD icon</label><div id="newItemIconPicker"></div>
+        <label class="f">Text pop up</label><input type="text" id="newItemPopup" placeholder="Pops up when the player walks over a thing that gives this item — blank = none">
         <button class="btn small primary" id="btnAddItem" style="margin-top:10px">+ Add item</button>
       </div>
 
@@ -943,6 +964,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div id="place"><svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg><div class="name"></div><div class="sub"></div></div>
       <div class="hud" id="prompt"></div>
       <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more">▼ A / Z</div></div>
+      <div id="tilepop" aria-live="polite"></div>
       <div id="fade"></div>
       <div id="touch">
         <div class="dpad">
@@ -2709,7 +2731,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
    assetId:o.type==="custom"?String(o.assetId):"",
    x:clampInt(o.x,0,w-1,0),y:clampInt(o.y,0,h-1,0),
    label:String(o.label||""),yieldItem:String(o.yieldItem||""),
-   amount:clampInt(o.amount,0,9999,0),text:String(o.text||"")};
+   amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200)};
   if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
   var d=objDef(o.type);
   if(d.storage&&o.type!=="custom"){
@@ -2845,7 +2867,7 @@ function normalizeProject(p){
    assetId:o.type==="custom"?String(o.assetId):"",
    x:clampInt(o.x,0,p.mapW-1,0),y:clampInt(o.y,0,p.mapH-1,0),
    label:String(o.label||""),yieldItem:String(o.yieldItem||""),
-   amount:clampInt(o.amount,0,9999,0),text:String(o.text||"")};
+   amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200)};
   if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
   var d=objDef(o.type);
   if(d.storage&&o.type!=="custom"){
@@ -2863,7 +2885,7 @@ function normalizeProject(p){
    spriteId:assetIds[it.spriteId]?String(it.spriteId):"",
    iconId:assetIds[it.iconId]?String(it.iconId):"",
    category:migratedItemCategory(it),
-   useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),heal:clampInt(it.heal,0,999,0)}});
+   useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),popupText:String(it.popupText||"").slice(0,200),heal:clampInt(it.heal,0,999,0)}});
  /* 🌱 crops: designer-defined growth data, shared across scenes */
  p.crops=(Array.isArray(p.crops)?p.crops:[]).slice(0,100)
   .map(function(c){return sanitizeCrop(c,assetIds)}).filter(function(c){return !!c});
@@ -4958,7 +4980,7 @@ function showInspector(x,y){
   (collisionAt(x,y)?" Note: Collision paint also overrides this spot ("+collisionAt(x,y)+"), and that wins.":"")+
   (levelAt(x,y)?" It stands at elevation level "+levelAt(x,y)+".":"");
  $("inspLabel").value=o.label||"";$("inspYield").value=o.yieldItem||"";
- $("inspAmount").value=o.amount||0;$("inspText").value=o.text||"";
+ $("inspAmount").value=o.amount||0;$("inspText").value=o.text||"";$("inspPopup").value=o.popupText||"";
  $("inspNormal").classList.toggle("hidden",isStorage(o));
  $("inspStorage").classList.toggle("hidden",!isStorage(o));
  if(isStorage(o)){
@@ -5022,6 +5044,7 @@ $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
  }else{
   inspected.label=$("inspLabel").value;inspected.yieldItem=$("inspYield").value.trim();
   inspected.amount=Math.max(0,parseInt($("inspAmount").value,10)||0);inspected.text=$("inspText").value;
+  inspected.popupText=$("inspPopup").value.trim();
  }
  drawEditor();autosave();
  toast("Updated "+objDisplayName(inspected)+" — collider: "+
@@ -6192,6 +6215,16 @@ function renderItems(){
    toast(it.heal?it.name+" now heals "+it.heal+" HP in battle":it.name+" no longer heals in battle")};
   useRow.appendChild(useLab);useRow.appendChild(useCoins);useRow.appendChild(useText);useRow.appendChild(useHeal);
   d.appendChild(useRow);
+  var popRow=document.createElement("div");popRow.className="row";popRow.style.flex="1 1 100%";
+  var popLab=document.createElement("span");popLab.className="hint";popLab.style.alignSelf="center";
+  popLab.textContent="Text pop up";
+  var popText=document.createElement("input");popText.type="text";popText.value=it.popupText||"";
+  popText.placeholder="Pops up when the player walks over a thing that gives this item — blank = none";
+  popText.style.flex="2";popText.maxLength=200;
+  popText.setAttribute("aria-label","Walk-over pop-up text for "+it.name);
+  popText.onchange=function(){it.popupText=popText.value.trim();autosave()};
+  popRow.appendChild(popLab);popRow.appendChild(popText);
+  d.appendChild(popRow);
   el.appendChild(d);
  });
  if(newItemPicker)newItemPicker.refresh();
@@ -6241,10 +6274,10 @@ if($("newItemIconPicker")){
 $("btnAddItem").onclick=function(){var name=$("newItemName").value.trim();if(!name){toast("Give the item a name first");return}
  var iconId=newItemIconId||"";
  var cat=$("newItemCategory")?($("newItemCategory").value||"Material"):"Material";
- project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:"",iconId:iconId,category:cat,useCoins:0,useText:"",heal:0});
+ project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:"",iconId:iconId,category:cat,useCoins:0,useText:"",popupText:$("newItemPopup").value.trim(),heal:0});
  if(iconId)markTest("sprite");
  newItemIconId="";if(newItemPicker)newItemPicker.reset();
- $("newItemName").value="";$("newItemDesc").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" ("+cat+") — set a thing to give it via Inspect")};
+ $("newItemName").value="";$("newItemDesc").value="";$("newItemPopup").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" ("+cat+") — set a thing to give it via Inspect")};
 
 /* ---------- project settings & budget ---------- */
 function syncSettings(){
@@ -6999,6 +7032,7 @@ function startPlay(){
   var ptb=window.__pendingTestBattle;window.__pendingTestBattle=null;
   setTimeout(function(){if(play)startTestBattle(ptb)},400);
  }
+ $("frame").classList.toggle("plat",isPlatform());
  setMode("play");markTest("playtest");
  $("playTitle").textContent="▶ "+project.name;
  setPlayView(play.view);updateTracker();updateClock();showPlace(project.place||project.name,project.author?"by "+project.author:"a Tilehearth game");
@@ -7012,6 +7046,7 @@ function stopPlay(){
  editorSceneBeforePlay=null;
  if(rafId)cancelAnimationFrame(rafId);rafId=null;play=null;keys={};touchKeys={};touchCount={};
  $("dialogue").style.display="none";$("prompt").style.display="none";
+ $("tilepop").classList.remove("show");
  $("panel").classList.remove("open")}
 $("btnRestartPlay").onclick=function(){startPlay();toast("Playtest restarted from the hero start")};
 /* ---------- 🎬 travelling between scenes in play ----------
@@ -7265,18 +7300,18 @@ function say(lines,onDone){play.dlg={lines:lines,i:0,chars:0,onDone:onDone||null
 function showLine(){var line=play.dlg.lines[play.dlg.i];play.dlg.chars=0;play.dlg.sel=0;
  var who=$("dialogue").querySelector(".who");who.textContent=line.who||"";who.style.display=line.who?"block":"none";
  $("dialogue").querySelector(".text").textContent="";$("choices").style.display="none";$("choices").innerHTML="";
- $("dialogue").querySelector(".more").style.visibility="hidden"}
+ $("dialogue").querySelector(".more").style.display="none"}
 function lineFull(){return play.dlg&&play.dlg.chars>=play.dlg.lines[play.dlg.i].text.length}
 function renderDlg(){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
- $("dialogue").querySelector(".text").textContent=line.text.slice(0,Math.floor(play.dlg.chars));
+ var dt=$("dialogue").querySelector(".text");dt.textContent=line.text.slice(0,Math.floor(play.dlg.chars));dt.scrollTop=dt.scrollHeight;
  if(lineFull()){
   if(line.choice&&$("choices").style.display==="none"){
    $("choices").style.display="flex";$("choices").innerHTML="";
    line.choice.forEach(function(label,n){var b=document.createElement("button");b.textContent=label;
     if(n===play.dlg.sel)b.className="sel";
     b.onclick=function(ev){ev.stopPropagation();pickChoice(n)};$("choices").appendChild(b)});
-   $("dialogue").querySelector(".more").style.visibility="hidden";
-  }else if(!line.choice)$("dialogue").querySelector(".more").style.visibility="visible";
+   $("dialogue").querySelector(".more").style.display="none";
+  }else if(!line.choice)$("dialogue").querySelector(".more").style.display="block";
  }}
 function advanceDlg(){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
  if(!lineFull()){play.dlg.chars=line.text.length;renderDlg();return}
@@ -7287,6 +7322,34 @@ function pickChoice(n){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
  if(play.dlg.i>=play.dlg.lines.length)closeDlg();else showLine();if(cb)cb(n)}
 function closeDlg(){var cb=play.dlg?play.dlg.onDone:null;play.dlg=null;$("dialogue").style.display="none";updatePrompt();if(cb)cb()}
 $("dialogue").addEventListener("click",function(){if(play)advanceDlg()});
+/* walk-over text pop-ups: a thing's own "Text pop up" (set in
+   Inspect) wins; otherwise the pop-up text of the item the thing
+   gives. Shows when the hero steps onto the tile, hides when they
+   step off (and fades after a few seconds regardless), never
+   re-fires while standing still, and fires again on re-entry. */
+var tilePopTimer=null;
+function hideTilePop(){var el=$("tilepop");if(el)el.classList.remove("show");
+ if(tilePopTimer){clearTimeout(tilePopTimer);tilePopTimer=null}}
+function showTilePop(text){var el=$("tilepop");el.textContent=text;el.classList.add("show");
+ if(tilePopTimer)clearTimeout(tilePopTimer);
+ tilePopTimer=setTimeout(hideTilePop,5000)}
+function tilePopTextAt(tx,ty){
+ var o=null;
+ (project.objects||[]).forEach(function(q){if(!o&&q.x===tx&&q.y===ty)o=q});
+ if(!o)return "";
+ if(o.popupText&&o.popupText.trim())return o.popupText.trim();
+ if(o.yieldItem){var d=itemDef(o.yieldItem);
+  if(d&&d.popupText&&d.popupText.trim())return d.popupText.trim()}
+ return ""}
+function checkTilePop(){
+ if(!play)return;
+ if(play.dlg||play.battle||play.ui||play.sleeping){
+  if(play._popKey){play._popKey="";hideTilePop()}return}
+ var tx=Math.floor(play.x/TILE),ty=Math.floor((play.y-2)/TILE),key=tx+","+ty;
+ if(key===play._popKey)return;
+ play._popKey=key;
+ var text=tilePopTextAt(tx,ty);
+ if(text)showTilePop(text);else hideTilePop()}
 function moveChoice(d){if(!play.dlg||!play.dlg.lines[play.dlg.i].choice||!lineFull())return;
  var n=play.dlg.lines[play.dlg.i].choice.length;play.dlg.sel=(play.dlg.sel+d+n)%n;
  var btns=$("choices").children;for(var i=0;i<btns.length;i++)btns[i].className=i===play.dlg.sel?"sel":"";sfx("advance")}
@@ -7929,6 +7992,7 @@ function updatePlay(dt,t){
   var minute=Math.floor(absHour()*60);
   if(minute!==play.lastMinute){play.lastMinute=minute;updateTracker();checkQuestPopups()}}
  if(play.dlg&&!lineFull()){play.dlg.chars+=dt*46;renderDlg()}
+ checkTilePop();
  var pad=pollGamepad();
  var plat=isPlatform();
  play.moving=false;
