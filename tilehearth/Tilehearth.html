@@ -1158,8 +1158,8 @@ var OBJECTS=[
  {type:"tree",name:"Tree",solid:true},{type:"appletree",name:"Apple tree",solid:true,label:"Shake the apple tree",yieldItem:"Apple",amount:1,repeat:"daily"},
  {type:"rock",name:"Rock",solid:true},{type:"fence",name:"Fence",solid:true},{type:"gatepost",name:"Gate post",solid:true},
  {type:"gate",name:"Gate (opens)",solid:true,label:"Open the gate",gate:true},
- {type:"wheat",name:"Wheat",solid:true,label:"Gather wheat",yieldItem:"Wheat",amount:1},
- {type:"herb",name:"Herb",solid:true,label:"Pick the herb",yieldItem:"Herb",amount:1},
+ {type:"wheat",name:"Wheat",solid:false,label:"Gather wheat",yieldItem:"Wheat",amount:1},
+ {type:"herb",name:"Herb",solid:false,label:"Pick the herb",yieldItem:"Herb",amount:1},
  {type:"gem",name:"Gem",solid:true,label:"Take the gem",yieldItem:"Gem",amount:1},
  {type:"collect",name:"Collectible",solid:true,label:"Pick it up",yieldItem:"Keepsake",amount:1},
  {type:"chest",name:"Chest",solid:true,label:"Open the chest",amount:15,storage:true,slots:12},
@@ -1235,7 +1235,9 @@ function packAssetFromEntry(e){
   animated:!!e.strip,solid:false,collider:"pass",paletteMode:"pc",
   folderId:"",label:"",yieldItem:"",amount:0,text:"",connector:false,
   imgSrc:e.src,base:e.base,strip:e.strip||0,packId:e.id};
- if(e.kind==="object")setAssetCollider(a,e.folder==="Things (New Pack)"?packThingPass(e.name):"solid");
+ if(e.kind==="object")setAssetCollider(a,
+  (e.folder==="Crop Stages"||e.folder==="Crop Stages — Fantasy")?"pass":
+  e.folder==="Things (New Pack)"?packThingPass(e.name):"solid");
  if(e.kind==="tile")setAssetCollider(a,packTileSolid(e.name));
  return a}
 function ensurePackAsset(p,packId){
@@ -1298,7 +1300,35 @@ function inlinePackImages(html,neededOnly){
 var COLLIDERS=["solid","pass","over","oneway"];
 function colliderLabel(c){return c==="solid"?"Solid":c==="over"?"Draw over player":c==="oneway"?"One-way platform":"Walk-through"}
 function isPlatform(){return !!(project&&project.gameKind==="platform")}
+/* 🌱 Crops never block: a sprite that is a crop — a hand-drawn
+   pack crop-stage sprite (Crop Stages / Crop Stages — Fantasy),
+   or any sprite slotted as a growth stage of one of the game's
+   crops in the Crops tab — is walk-over with no collider, and so
+   is any thing placed from it. The rule lives HERE, in the kind
+   default, not in a stored per-instance value: a crop thing saved
+   by an older build (whose sprite still says "solid", or which
+   carries a stored solid) walks through all the same, because
+   objCollider/assetCollider ask the kind first. Facing the crop
+   and pressing A still waters / harvests it. */
+function isCropStageAsset(a){
+ if(!a||a.kind!=="object")return false;
+ var src=a.packId||a.imgSrc||"";
+ if(/(^|\/)crops(-fantasy)?\//.test(src))return true;
+ if(a.packId&&typeof PACK_BY_ID!=="undefined"){
+  var pe=PACK_BY_ID[a.packId];
+  if(pe&&(pe.folder==="Crop Stages"||pe.folder==="Crop Stages — Fantasy"))return true}
+ if(typeof project!=="undefined"&&project&&Array.isArray(project.crops)){
+  for(var ci=0;ci<project.crops.length;ci++){
+   var cc=project.crops[ci];
+   if(cc&&Array.isArray(cc.stageIds)&&cc.stageIds.indexOf(a.id)>=0)return true}}
+ return false}
+function isCropThing(o){
+ if(!o)return false;
+ if(o.type==="wheat"||o.type==="herb")return true; /* built-in field crops */
+ if(o.type==="custom")return isCropStageAsset(assetById(o.assetId));
+ return false}
 function assetCollider(a){
+ if(isCropStageAsset(a))return "pass"; /* 🌱 crops: no collider, ever */
  return a&&COLLIDERS.indexOf(a.collider)>=0?a.collider:(a&&a.solid?"solid":"pass")}
 function setAssetCollider(a,mode){
  a.collider=COLLIDERS.indexOf(mode)>=0?mode:"pass";
@@ -1308,6 +1338,7 @@ function tileCollider(t){
  if(typeof t==="string"){var a=assetById(t);return a?assetCollider(a):"pass"}
  var d=tileDef(t);return d&&d.solid?"solid":"pass"}
 function objCollider(o){
+ if(isCropThing(o))return "pass"; /* 🌱 crops walk over — kind default beats any stored solid */
  if(o&&COLLIDERS.indexOf(o.collider)>=0)return o.collider;
  if(o&&o.type==="custom"){var a=assetById(o.assetId);return a?assetCollider(a):"solid"}
  if(o&&objDef(o.type).defCollider)return objDef(o.type).defCollider;
@@ -3325,7 +3356,11 @@ function renderCropsTab(){
  if(wb){wb.value=waterBonus();wb.onchange=function(){
   project.waterBonus=Math.max(1,Math.min(10,parseFloat(wb.value)||2));
   wb.value=waterBonus();autosave()}}
- wire(".cropStageSel",function(n){project.crops[+n.getAttribute("data-crop")].stageIds[+n.getAttribute("data-stage")]=n.value;autosave()});
+ wire(".cropStageSel",function(n){project.crops[+n.getAttribute("data-crop")].stageIds[+n.getAttribute("data-stage")]=n.value;
+  /* 🌱 a sprite slotted as a crop stage is a crop: walk-over, no collider */
+  var sa=n.value?assetById(n.value):null;
+  if(sa&&assetCollider(sa)!=="pass")setAssetCollider(sa,"pass");
+  autosave()});
  el.querySelectorAll("[data-addstage]").forEach(function(b){b.onclick=function(){
   project.crops[+b.getAttribute("data-addstage")].stageIds.push("");autosave();renderCropsTab()}});
  el.querySelectorAll("[data-delstage]").forEach(function(b){b.onclick=function(){
@@ -7519,6 +7554,13 @@ function solidAt(tx,ty,actor){
  var ov=collisionAt(tx,ty);
  if(ov==="solid")return true;
  if(ov==="pass"||ov==="secret")return false;
+ /* 🌱 a planted crop growing on this cell never blocks anyone —
+    hero and NPCs walk right over the field. Watering and harvest
+    still work the usual way: face the crop and press A (see
+    currentTarget, which checks the faced tile's planted crop
+    before anything else there). */
+ if(typeof play!=="undefined"&&play&&play.planted&&
+    play.planted[play.sceneId+"|"+tx+","+ty])return false;
  /* a roof overhead is solid from outside; over Floor/Rug (inside)
     or beside it (the doorway) it lets you through — see roofPassable */
  if(roofAt(tx,ty)!=null&&!roofPassable(tx,ty))return true;
@@ -7590,6 +7632,9 @@ function platCellKind(tx,ty){
  if(ov==="pass"||ov==="secret")return null;
  if(ov==="oneway")return "oneway";
  if(ov==="hazard")return "hazard";
+ /* 🌱 a planted crop is never ground and never a wall, even in a
+    platform game — the hero passes over the field */
+ if(play&&play.planted&&play.planted[play.sceneId+"|"+tx+","+ty])return null;
  var o=objAtCell(tx,ty);
  if(o&&play&&play.taken[o.id])o=null;
  if(o){
