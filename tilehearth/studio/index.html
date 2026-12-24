@@ -80,6 +80,15 @@ label.f{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:1
 input[type=text],input[type=number],select,textarea{width:100%;background:#0f1f15;color:var(--ink);border:2px solid #35503d;border-radius:8px;padding:8px 10px;font-size:14px}
 textarea{min-height:64px;resize:vertical;line-height:1.45}
 .row{display:flex;gap:8px}.row>*{flex:1}
+#npcAddRoleBtn{width:100%;margin-top:6px}
+.roleaddrow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:stretch}
+.roleaddrow input{flex:1 1 130px;width:auto}
+.roleaddrow select{flex:1 1 auto;width:auto}
+.roleaddrow .btn{flex:none}
+.bagchips{flex-wrap:wrap}
+.bagchips .btn{flex:none}
+.roleremove{margin-top:8px}
+.roleremove .btn{width:100%}
 .canvaswrap{background:#0a130d;border:3px solid var(--line);border-radius:12px;padding:8px;box-shadow:inset 0 0 0 2px #3a5a40}
 #editorCanvas{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;touch-action:none;cursor:crosshair;background:#79b657}
 .statusbar{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}
@@ -658,10 +667,13 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       </div>
 
       <div id="tab-items" class="hidden">
-        <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
+        <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. Every item also has a <b>category</b> (Food, Weapon, Tool…) picked from the dropdown — add your own category and it joins the list for every item, and when a player's bag holds more than one category, the bag shows filter chips for them. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
         <div id="itemList"></div>
         <label class="f">New item name</label><input type="text" id="newItemName" placeholder="e.g. Moonpetal">
         <label class="f">Description</label><input type="text" id="newItemDesc" placeholder="Glows faintly at dusk.">
+        <label class="f">Category</label>
+        <div class="roleaddrow" style="margin-top:0"><select id="newItemCategory" aria-label="Category for the new item"></select><button class="btn small" id="btnNewItemCat" type="button" title="Add a new category — it will be available for every item">＋ Add new category</button></div>
+        <div class="roleaddrow hidden" id="newItemCatAddRow"><input type="text" id="newItemCatName" maxlength="48" placeholder="New category — e.g. Quest Item" aria-label="Name of the new category"><button class="btn small primary" id="newItemCatAdd" type="button">Add category</button><button class="btn small" id="newItemCatCancel" type="button">Cancel</button></div>
         <label class="f">Icon (from Sprite Studio)</label><select id="newItemSprite"></select>
         <button class="btn small primary" id="btnAddItem" style="margin-top:10px">+ Add item</button>
       </div>
@@ -1333,7 +1345,7 @@ function makeProject(name,author,template,w,h,view,cart){
      no penalty, ever. */
   p.tiles=new Array(w*h).fill(0);
   if(!p.items.some(function(i){return i.name==="Keepsake"}))
-   p.items.push({id:uid("i"),name:"Keepsake",desc:"A shiny platform treasure.",useCoins:25,useText:"The keepsake sparkles and turns into coins."});
+   p.items.push({id:uid("i"),name:"Keepsake",desc:"A shiny platform treasure.",category:"Treasure",useCoins:25,useText:"The keepsake sparkles and turns into coins."});
   function pset(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
   function psolid(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="solid"}
   function poneway(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="oneway"}
@@ -1496,7 +1508,7 @@ function sampleProject(){var p=makeProject("Hearthwick Village","Tilehearth","sa
  var pebb=(p.battlers||[]).filter(function(b){return b.name==="Pebblit"})[0];
  if(sprout)p.player.starterIds=[sprout.id];
  if(!p.items.some(function(i){return i.name==="Tonic"}))
-  p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle.",spriteId:"",useCoins:0,useText:"",heal:30});
+  p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle.",spriteId:"",category:"Food",useCoins:0,useText:"",heal:30});
  p.player.startItems=[{item:"Tonic",count:2},{item:"Friend Ball",count:5}];
  /* 🎬 Scene demo: Bramble Cave — a tiny second scene linked two
     ways by warps. The cave mouth sits at (2,2), north-west of the
@@ -1875,6 +1887,35 @@ function defaultMove(part){part=part||{};return{
  statStages:clampInt(part.statStages,-2,2,1)}}
 function statsForArchetype(key){var a=ARCHETYPES[key]||ARCHETYPES.balanced;
  return{hp:a.hp,atk:a.atk,def:a.def,spd:a.spd}}
+/* Disposition: how a creature relates to the player.
+   hostile — appears in wild encounter zones; must be fought, can
+   never be caught. friendly — never appears as a wild battle.
+   both — appears wild AND can be caught. trainable — appears
+   wild AND can be caught (the Creature Collector default).
+   Catching (Collector, wild battles only) is allowed only for
+   trainable / both, and never for bosses or battlers whose
+   “can be caught” flag is off. Battlers saved before disposition
+   existed get a sensible default in normalizeProject: trainable
+   in Collector games, hostile in every other combat game. */
+var DISPOSITIONS=["hostile","friendly","both","trainable"];
+var DISPOSITION_LABEL={hostile:"Hostile",friendly:"Friendly",both:"Both",trainable:"Trainable"};
+function dispositionOf(b){
+ if(b&&DISPOSITIONS.indexOf(b.disposition)>=0)return b.disposition;
+ return (typeof combatMode==="function"&&combatMode()==="collector")?"trainable":"hostile"}
+function dispositionOptions(selected){
+ return DISPOSITIONS.map(function(d){
+  return '<option value="'+d+'"'+(d===selected?" selected":"")+">"+DISPOSITION_LABEL[d]+"</option>"}).join("")}
+function canCatchBattler(def){
+ if(!def||def.isBoss||def.catchable===false)return false;
+ var d=dispositionOf(def);return d==="trainable"||d==="both"}
+function catchBlockReason(def,foe){
+ if(!def)return "can't be caught";
+ if(def.isBoss)return "boss — can't be caught";
+ var d=dispositionOf(def);
+ if(d==="hostile")return "Hostile — must be fought, can't be caught";
+ if(d==="friendly")return "Friendly — can't be caught";
+ if(def.catchable===false)return "marked “can be caught” off";
+ return ""}
 function defaultBattler(part){part=part||{};
  var arch=ARCHETYPES[part.archetype]?part.archetype:"balanced";
  var base=statsForArchetype(arch),st=(part.stats&&typeof part.stats==="object")?part.stats:{};
@@ -1891,7 +1932,9 @@ function defaultBattler(part){part=part||{};
    .filter(function(l){return l&&typeof l==="object"})
    .map(function(l){return{level:clampInt(l.level,1,100,1),moveId:String(l.moveId||"")}}),
   dropItem:String(part.dropItem||"").slice(0,48),dropChance:clampInt(part.dropChance,0,100,25),
-  catchable:part.catchable!==false,isBoss:!!part.isBoss}}
+  catchable:part.catchable!==false,isBoss:!!part.isBoss,
+  disposition:DISPOSITIONS.indexOf(part.disposition)>=0?part.disposition:
+   ((typeof combatMode==="function"&&combatMode()==="collector")?"trainable":"hostile")}}
 function defaultPlayer(part){
  part=(part&&typeof part==="object")?part:{};
  return{name:String(part.name||"Hero").slice(0,32)||"Hero",
@@ -1957,17 +2000,17 @@ function ensureCombatSeeds(p){
   var mv={};p.moves.forEach(function(m){mv[m.name]=m.id});
   function ls(){var out=[];for(var i=0;i<arguments.length;i+=2)out.push({level:arguments[i],moveId:mv[arguments[i+1]]||""});return out}
   p.battlers.push(
-   defaultBattler({name:"Sproutle",types:["Leaf"],archetype:"balanced",color:"#549646",level:5,dropItem:"Herb",dropChance:30,learnset:ls(1,"Tackle",1,"Vine Lash",6,"Sleepy Spores",8,"Soothe")}),
-   defaultBattler({name:"Embercub",types:["Flame"],archetype:"glass",color:"#e8763a",level:5,dropItem:"Gem",dropChance:15,learnset:ls(1,"Tackle",1,"Ember Nip",7,"Vine Lash")}),
-   defaultBattler({name:"Pebblit",types:["Stone"],archetype:"tank",color:"#8d8d94",level:4,dropItem:"Gem",dropChance:20,learnset:ls(1,"Tackle",1,"Pebble Toss",5,"Harden")}),
-   defaultBattler({name:"Driplet",types:["Aqua"],archetype:"speedy",color:"#4a90c2",level:4,dropItem:"Apple",dropChance:25,learnset:ls(1,"Tackle",1,"Splash Jet",6,"Soothe")}));
+   defaultBattler({name:"Sproutle",disposition:"trainable",types:["Leaf"],archetype:"balanced",color:"#549646",level:5,dropItem:"Herb",dropChance:30,learnset:ls(1,"Tackle",1,"Vine Lash",6,"Sleepy Spores",8,"Soothe")}),
+   defaultBattler({name:"Embercub",disposition:"trainable",types:["Flame"],archetype:"glass",color:"#e8763a",level:5,dropItem:"Gem",dropChance:15,learnset:ls(1,"Tackle",1,"Ember Nip",7,"Vine Lash")}),
+   defaultBattler({name:"Pebblit",disposition:"trainable",types:["Stone"],archetype:"tank",color:"#8d8d94",level:4,dropItem:"Gem",dropChance:20,learnset:ls(1,"Tackle",1,"Pebble Toss",5,"Harden")}),
+   defaultBattler({name:"Driplet",disposition:"trainable",types:["Aqua"],archetype:"speedy",color:"#4a90c2",level:4,dropItem:"Apple",dropChance:25,learnset:ls(1,"Tackle",1,"Splash Jet",6,"Soothe")}));
  }
  if(!p.typeChart||typeof p.typeChart!=="object")p.typeChart=defaultTypeChart();
  if(!Array.isArray(p.encounters))p.encounters=[];
  if(combatMode.call(null)==="collector"||(p.player&&p.player.combat==="collector")){
   var names={};(p.items||[]).forEach(function(i){names[i.name]=1});
   if(p.player&&!p.player.catchItem){
-   if(!names["Friend Ball"])p.items.push({id:uid("i"),name:"Friend Ball",desc:"Throw it at a wild battler to befriend it.",spriteId:"",useCoins:0,useText:"",heal:0});
+   if(!names["Friend Ball"])p.items.push({id:uid("i"),name:"Friend Ball",desc:"Throw it at a wild battler to befriend it.",spriteId:"",category:"Tool",useCoins:0,useText:"",heal:0});
    p.player.catchItem="Friend Ball";
   }
   if(p.player&&!p.player.startItems.some(function(c){return c.item===p.player.catchItem}))
@@ -2240,6 +2283,7 @@ function normalizeProject(p){
  p.items=(Array.isArray(p.items)?p.items:[]).filter(function(it){return it&&it.name})
   .map(function(it){return{id:String(it.id||uid("i")),name:String(it.name),desc:String(it.desc||""),
    spriteId:assetIds[it.spriteId]?String(it.spriteId):"",
+   category:migratedItemCategory(it),
    useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),heal:clampInt(it.heal,0,999,0)}});
  p.spawn=p.spawn&&typeof p.spawn==="object"?p.spawn:{};
  p.spawn={x:clampInt(p.spawn.x,0,p.mapW-1,1),y:clampInt(p.spawn.y,0,p.mapH-1,1)};
@@ -2257,7 +2301,10 @@ function normalizeProject(p){
  /* combat data (all optional: peaceful projects carry empty lists) */
  p.moves=(Array.isArray(p.moves)?p.moves:[]).filter(function(m){return m&&typeof m==="object"}).slice(0,200).map(defaultMove);
  var moveIds={};p.moves.forEach(function(m){moveIds[m.id]=1});
- p.battlers=(Array.isArray(p.battlers)?p.battlers:[]).filter(function(b){return b&&typeof b==="object"}).slice(0,200).map(defaultBattler);
+ p.battlers=(Array.isArray(p.battlers)?p.battlers:[]).filter(function(b){return b&&typeof b==="object"}).slice(0,200)
+  .map(function(rb){var nb=defaultBattler(rb);
+   if(DISPOSITIONS.indexOf(rb.disposition)<0)nb._dispMissing=1;
+   return nb});
  var battlerIds={};p.battlers.forEach(function(b){battlerIds[b.id]=b});
  p.battlers.forEach(function(b){
   if(!assetIds[b.spriteId])b.spriteId="";
@@ -2276,6 +2323,12 @@ function normalizeProject(p){
  p.encounters.forEach(function(z){
   z.entries=z.entries.filter(function(e){return battlerIds[e.battlerId]})});
  p.player=defaultPlayer(p.player);
+ /* Battlers saved before disposition existed: Collector games
+    default them to Trainable (so catching keeps working exactly
+    as it did), every other game to Hostile. Battlers with an
+    explicit disposition are never overwritten. */
+ var defDisp=p.player.combat==="collector"?"trainable":"hostile";
+ p.battlers.forEach(function(b){if(b._dispMissing)b.disposition=defDisp;delete b._dispMissing});
  if(!assetIds[p.heroSpriteId])p.heroSpriteId=p.heroSpriteId; /* hero sprite stays the Player's sprite */
  p.player.starterIds=p.player.starterIds.filter(function(id){return battlerIds[id]});
  p.player.heroMoveIds=p.player.heroMoveIds.filter(function(id){return moveIds[id]});
@@ -2317,8 +2370,120 @@ function normalizeProject(p){
    targetY:clampInt(wp.targetY,0,to.mapH-1,0),
    facing:["down","up","left","right"].indexOf(wp.facing)>=0?wp.facing:""};
  });
+ /* Roles list for the People editor's dropdown: defaults + any
+    roles saved on the project + any role a person in any scene
+    already uses, so custom roles from older projects survive. */
+ p.roles=buildRolesList(p);
+ /* Item categories list, same pattern: defaults + saved list +
+    any category an item already uses. */
+ p.itemCategories=buildItemCategoriesList(p);
  return p;
 }
+/* ---------- roles / jobs (shared dropdown list) ----------
+   The People editor's Role / job field is a dropdown, not free
+   text. The project owns the list (project.roles): it is seeded
+   with the defaults below, plus every role already used by a
+   person in the project — so old projects keep their custom
+   roles — plus any role added with “＋ Add new role” in the
+   editor. The list is rebuilt/sanitised in normalizeProject, so
+   it saves, exports and re-opens with the project, and a role
+   added for one person appears in the dropdown for everyone. */
+var DEFAULT_ROLES=["Villager","Baker","Farmer","Herbalist","Fisher","Guard",
+ "Innkeep","Miner","Merchant","Elder","Child","Hermit","Ranger","Greeter",
+ "Cook","Chef","Gardener","Florist","Blacksmith","Smith","Healer","Trader",
+ "Shepherd","Rancher"];
+function cleanRoleName(v){return String(v==null?"":v).trim().replace(/\s+/g," ").slice(0,48)}
+function roleIndexIn(list,name){
+ var k=cleanRoleName(name).toLowerCase();if(!k)return -1;
+ for(var i=0;i<(list||[]).length;i++)
+  if(cleanRoleName(list[i]).toLowerCase()===k)return i;
+ return -1}
+function isDefaultRole(name){return roleIndexIn(DEFAULT_ROLES,name)>=0}
+function buildRolesList(p){
+ var out=[],seen={};
+ function add(r){var c=cleanRoleName(r);if(!c)return;
+  var k=c.toLowerCase();if(seen[k])return;seen[k]=1;out.push(c)}
+ DEFAULT_ROLES.forEach(add);
+ if(p&&Array.isArray(p.roles))p.roles.forEach(add);
+ if(p&&Array.isArray(p.npcs))p.npcs.forEach(function(n){if(n)add(n.role)});
+ if(p&&Array.isArray(p.scenes))p.scenes.forEach(function(sc){
+  if(sc&&Array.isArray(sc.npcs))sc.npcs.forEach(function(n){if(n)add(n.role)})});
+ return out.slice(0,200)}
+function ensureProjectRoles(p){
+ if(!p)return DEFAULT_ROLES.slice();
+ p.roles=buildRolesList(p);return p.roles}
+function projectRoles(){return project?ensureProjectRoles(project):DEFAULT_ROLES.slice()}
+function addProjectRole(name){
+ var c=cleanRoleName(name);if(!c||!project)return c;
+ var roles=ensureProjectRoles(project);
+ var i=roleIndexIn(roles,c);
+ if(i>=0)return roles[i];
+ roles.push(c);project.roles=roles;return c}
+function roleOptions(selected){
+ var roles=projectRoles(),sel=cleanRoleName(selected)||"Villager";
+ if(roleIndexIn(roles,sel)<0)roles=roles.concat([sel]);
+ return roles.map(function(r){
+  return '<option value="'+esc(r)+'"'+(r===sel?" selected":"")+">"+esc(r)+"</option>"}).join("")}
+function roleUsedByOtherNpc(name,excludeId){
+ if(!project)return false;
+ var k=cleanRoleName(name).toLowerCase();if(!k)return false;
+ var lists=[];
+ if(Array.isArray(project.scenes)&&project.scenes.length)
+  project.scenes.forEach(function(sc){if(sc&&Array.isArray(sc.npcs))lists.push(sc.npcs)});
+ else if(Array.isArray(project.npcs))lists.push(project.npcs);
+ for(var li=0;li<lists.length;li++)for(var i=0;i<lists[li].length;i++){
+  var n=lists[li][i];
+  if(n&&n.id!==excludeId&&cleanRoleName(n.role).toLowerCase()===k)return true}
+ return false}
+/* ---------- item categories (shared dropdown list) ----------
+   Same pattern as roles: every item has a category picked from a
+   dropdown, and the project owns the list (project.itemCategories)
+   — defaults below, plus categories saved on the project, plus
+   any category an item already uses. “＋ Add new category” in the
+   Items editor adds to the list for every item. Items saved
+   before categories existed migrate by name: Apple → Food,
+   Wheat → Material (a raw ingredient, not a meal), Herb →
+   Material (a remedy ingredient), Gem → Treasure, Tonic → Food
+   (a drinkable consumable), Keepsake → Treasure, Friend Ball →
+   Tool; anything that heals in battle → Food; everything else →
+   Material. Categories only organise: the in-game bag shows
+   filter chips by category when the bag holds more than one. */
+var DEFAULT_ITEM_CATEGORIES=["Food","Weapon","Tool","Wearable","Material","Treasure","Key Item"];
+var ITEM_CATEGORY_BY_NAME={wheat:"Material",apple:"Food",herb:"Material",
+ gem:"Treasure",tonic:"Food",keepsake:"Treasure","friend ball":"Tool"};
+function migratedItemCategory(it){
+ var c=cleanRoleName(it&&it.category);if(c)return c;
+ var nm=String((it&&it.name)||"").trim().toLowerCase();
+ if(ITEM_CATEGORY_BY_NAME[nm])return ITEM_CATEGORY_BY_NAME[nm];
+ if(it&&clampInt(it.heal,0,999,0)>0)return "Food";
+ return "Material"}
+function buildItemCategoriesList(p){
+ var out=[],seen={};
+ function add(r){var c=cleanRoleName(r);if(!c)return;
+  var k=c.toLowerCase();if(seen[k])return;seen[k]=1;out.push(c)}
+ DEFAULT_ITEM_CATEGORIES.forEach(add);
+ if(p&&Array.isArray(p.itemCategories))p.itemCategories.forEach(add);
+ if(p&&Array.isArray(p.items))p.items.forEach(function(it){if(it)add(it.category)});
+ return out.slice(0,200)}
+function ensureProjectItemCategories(p){
+ if(!p)return DEFAULT_ITEM_CATEGORIES.slice();
+ p.itemCategories=buildItemCategoriesList(p);return p.itemCategories}
+function projectItemCategories(){return project?ensureProjectItemCategories(project):DEFAULT_ITEM_CATEGORIES.slice()}
+function addProjectItemCategory(name){
+ var c=cleanRoleName(name);if(!c||!project)return c;
+ var cats=ensureProjectItemCategories(project);
+ var i=roleIndexIn(cats,c);
+ if(i>=0)return cats[i];
+ cats.push(c);project.itemCategories=cats;return c}
+function itemCategoryOptions(selected){
+ var cats=projectItemCategories(),sel=cleanRoleName(selected)||"Material";
+ if(roleIndexIn(cats,sel)<0)cats=cats.concat([sel]);
+ return cats.map(function(r){
+  return '<option value="'+esc(r)+'"'+(r===sel?" selected":"")+">"+esc(r)+"</option>"}).join("")}
+function itemCategoryOfName(name){
+ var d=(typeof itemDef==="function")?itemDef(name):null;
+ if(d&&cleanRoleName(d.category))return cleanRoleName(d.category);
+ return migratedItemCategory({name:name,heal:d?d.heal:0})}
 function roleCategory(role){var r=(role||"").toLowerCase();
  if(/baker|cook|chef|innkeep/.test(r))return"baker";
  if(/herbal|healer|apothec|witch|alchem/.test(r))return"herbalist";
@@ -3874,7 +4039,7 @@ function renderPlayerEditor(ed){
     '<option value="none"'+(pl.losePenalty==="none"?" selected":"")+">Stay where you fell, healed (no penalty)</option></select>"+
    (combatMode()==="collector"?
     '<label class="f">Catching item</label><select id="plCatchItem">'+itemNameOptions(pl.catchItem,true)+"</select>"+
-    '<p class="hint">In a wild battle, “Catch” throws one of these from the bag. Weaker battlers are easier to catch; bosses can never be caught.</p>':"")+
+    '<p class="hint">In a wild battle, “Catch” throws one of these from the bag. Weaker battlers are easier to catch; bosses can never be caught, and neither can Hostile creatures — only Trainable and Both dispositions can be caught (set on each battler in the ⚔ Combat tab).</p>':"")+
    starterRows+
    (combatMode()==="solo"?'<p class="hint">Solo Hero: the hero fights personally (stats above) — party slots are ignored.</p>':"")+
    '<div class="btnrow"><button class="btn small primary" id="plOpenCombat">⚔ Open the Combat tab</button></div>'
@@ -4010,7 +4175,7 @@ function renderCombatTab(){
  /* battlers */
  h+="<h4>Battlers ("+(project.battlers||[]).length+")</h4>";
  (project.battlers||[]).forEach(function(b){
-  h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
+  h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+" · "+esc(DISPOSITION_LABEL[dispositionOf(b)]||"Hostile")+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
  h+='<button class="btn small primary" id="btnAddBattler">+ Add a battler</button>';
  var b=selBattler();
  if(b){
@@ -4027,7 +4192,9 @@ function renderCombatTab(){
     return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="bStat" data-stat="'+k+'" min="5" max="250" value="'+b.stats[k]+'"></div>'}).join("")+"</div>"+
    '<div class="row"><div><label class="f">Drops item on defeat</label><select id="bDrop">'+itemNameOptions(b.dropItem,true)+'</select></div>'+
    '<div><label class="f">Drop chance %</label><input type="number" id="bDropChance" min="0" max="100" value="'+b.dropChance+'"></div></div>'+
-   '<label class="checkline"><input type="checkbox" id="bCatch"'+(b.catchable?" checked":"")+'><span><b>Can be caught</b> (Creature Collector)</span></label>'+
+   '<label class="f">Disposition</label><select id="bDisposition">'+dispositionOptions(dispositionOf(b))+"</select>"+
+   '<p class="hint"><b>Hostile</b> appears in wild zones and must be fought — it can\'t be caught. <b>Friendly</b> never appears as a wild battle. <b>Both</b> and <b>Trainable</b> appear in wild zones and can be caught in Creature Collector games.</p>'+
+   '<label class="checkline"><input type="checkbox" id="bCatch"'+(b.catchable?" checked":"")+'><span><b>Can be caught</b> (Creature Collector) — turning this off blocks catching even for Trainable / Both creatures</span></label>'+
    '<label class="checkline"><input type="checkbox" id="bBoss"'+(b.isBoss?" checked":"")+'><span><b>Boss</b> — can never be caught or run from</span></label>'+
    '<label class="f">Learnset — moves learned at level</label><div id="bLearnRows">'+
     b.learnset.map(function(l,i){
@@ -4093,7 +4260,7 @@ function renderCombatTab(){
       '<input type="number" class="zEntryMin" data-i="'+i+'" min="1" max="100" value="'+e.minLvl+'" aria-label="Min level" title="Min level">'+
       '<input type="number" class="zEntryMax" data-i="'+i+'" min="1" max="100" value="'+e.maxLvl+'" aria-label="Max level" title="Max level">'+
       '<button class="btn small danger zEntryDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("")+
-   '</div><p class="hint">Columns: battler · odds weight · min level · max level.</p>'+
+   '</div><p class="hint">Columns: battler · odds weight · min level · max level. <b>Friendly</b> creatures listed here will never actually appear — Friendly disposition means no wild battles.</p>'+
    '<button class="btn small" id="zEntryAdd">+ Add battler</button>'+
    '<div class="row" style="margin-top:10px"><button class="btn small primary" id="zSave">Save zone</button>'+
    '<button class="btn small" id="zPaint">🖌 Paint on map</button>'+
@@ -4118,7 +4285,8 @@ function renderCombatTab(){
   toast("Test battle! Your party vs "+(battlerById(eid)||{}).name)};
  var ab=$("btnAddBattler");
  if(ab)ab.onclick=function(){collectBattlerForm();
-  var nb=defaultBattler({name:"Battler "+((project.battlers||[]).length+1)});
+  var nb=defaultBattler({name:"Battler "+((project.battlers||[]).length+1),
+   disposition:combatMode()==="collector"?"trainable":"hostile"});
   project.battlers.push(nb);selBattlerId=nb.id;markTest("combat");
   renderCombatTab();autosave();toast("Battler added — give it a sprite, types and moves")};
  var am=$("btnAddMove");
@@ -4208,6 +4376,8 @@ function collectBattlerForm(){
  b.dropChance=Math.max(0,Math.min(100,parseInt($("bDropChance").value,10)||0));
  b.catchable=$("bCatch")?$("bCatch").checked:true;
  b.isBoss=$("bBoss")?$("bBoss").checked:false;
+ b.disposition=$("bDisposition")&&DISPOSITIONS.indexOf($("bDisposition").value)>=0?
+  $("bDisposition").value:dispositionOf(b);
  var ls=[];
  document.querySelectorAll("#combatRoot .bLearnMove").forEach(function(sel,i){
   var lvl=document.querySelectorAll("#combatRoot .bLearnLvl")[i];
@@ -4277,8 +4447,12 @@ function renderNpcs(){
   npcSection(n,"basics","Basics",
    (n.role||"Villager")+" · tile "+n.x+", "+n.y,
    '<label class="f">Name</label><input type="text" id="npcName" value="'+esc(n.name)+'">'+
-   '<div class="row"><div><label class="f">Role / job</label><input type="text" id="npcRole" value="'+esc(n.role||"")+'" placeholder="Baker, Farmer, Herbalist…"></div>'+
+   '<div class="row"><div><label class="f">Role / job</label><select id="npcRole" aria-label="Role or job">'+roleOptions(n.role||"Villager")+'</select>'+
+   '<button class="btn small" id="npcAddRoleBtn" type="button" title="Add a new role to the dropdown — it will be available for every person">＋ Add new role</button></div>'+
    '<div><label class="f">Colour</label><select id="npcColor">'+NPC_COLORS.map(function(c){return '<option value="'+c+'"'+(n.color===c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div></div>"+
+   '<div class="roleaddrow hidden" id="npcNewRoleRow"><input type="text" id="npcNewRoleName" maxlength="48" placeholder="New role — e.g. Lighthouse Keeper" aria-label="Name of the new role"><button class="btn small primary" id="npcNewRoleAdd" type="button">Add role</button><button class="btn small" id="npcNewRoleCancel" type="button">Cancel</button></div>'+
+   '<p class="hint">Pick a role from the list, or add a new one — a new role joins the dropdown for every other person too, and saves with the project.</p>'+
+   '<div class="roleremove" id="npcRoleTools"></div>'+
    '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
    '<div class="btnrow"><button class="btn small" id="npcPlace">📍 Move: click map</button></div>')+
   npcSection(n,"dialogue","Greeting dialogue",
@@ -4369,9 +4543,56 @@ function renderNpcs(){
     el.addEventListener("change",refresh)});
  });
  function refreshGenPreview(){$("genPreview").textContent=genPreviewText($("npcName").value.trim()||n.name,$("npcRole").value);
-  setSummary("basics",($("npcRole").value.trim()||"Villager")+" · tile "+n.x+", "+n.y)}
- $("npcRole").addEventListener("input",refreshGenPreview);
+  setSummary("basics",($("npcRole").value||"Villager")+" · tile "+n.x+", "+n.y)}
+ /* A custom role nobody else uses can be taken back out of the
+    dropdown again; defaults and roles in use elsewhere stay. */
+ function refreshRoleTools(){
+  var wrap=$("npcRoleTools"),sel=$("npcRole");if(!wrap||!sel)return;
+  var v=sel.value;
+  if(v&&!isDefaultRole(v)&&!roleUsedByOtherNpc(v,n.id)){
+   wrap.innerHTML='<button class="btn small danger" id="npcRemoveRole" type="button">Remove “'+esc(v)+'” from the role list</button>'+
+    '<p class="hint">This custom role isn\'t used by anyone else. Removing it takes it out of every dropdown and makes '+esc(n.name)+' a Villager.</p>';
+   $("npcRemoveRole").onclick=function(){
+    collectNpcForm(n);
+    var gone=n.role;
+    project.roles=ensureProjectRoles(project).filter(function(r){
+     return cleanRoleName(r).toLowerCase()!==cleanRoleName(gone).toLowerCase()});
+    n.role="Villager";
+    renderNpcs();drawEditor();autosave();
+    toast("Removed role “"+gone+"” — "+n.name+" is a Villager now")};
+  }else wrap.innerHTML=""}
+ function refreshRoleUi(){refreshGenPreview();refreshRoleTools()}
+ $("npcRole").addEventListener("input",refreshRoleUi);
+ $("npcRole").addEventListener("change",refreshRoleUi);
  $("npcName").addEventListener("input",refreshGenPreview);
+ refreshRoleTools();
+ /* ＋ Add new role: inline name field (no browser prompt — those
+    don't work in the app shell). Adding selects the new role for
+    this person and puts it in the shared project list, so it
+    shows in the dropdown for every other person from now on,
+    without re-rendering the editor and losing unsaved typing. */
+ var addRoleBtn=$("npcAddRoleBtn"),newRoleRow=$("npcNewRoleRow"),newRoleName=$("npcNewRoleName");
+ if(addRoleBtn&&newRoleRow&&newRoleName){
+  addRoleBtn.onclick=function(){
+   newRoleRow.classList.remove("hidden");newRoleName.focus()};
+  $("npcNewRoleCancel").onclick=function(){
+   newRoleRow.classList.add("hidden");newRoleName.value=""};
+  var doAddRole=function(){
+   var nm=cleanRoleName(newRoleName.value);
+   if(!nm){toast("Type a name for the new role first");newRoleName.focus();return}
+   var existed=roleIndexIn(projectRoles(),nm)>=0;
+   var canonical=addProjectRole(nm);
+   var sel=$("npcRole");
+   sel.innerHTML=roleOptions(canonical);sel.value=canonical;
+   newRoleRow.classList.add("hidden");newRoleName.value="";
+   refreshRoleUi();autosave();
+   toast(existed?("“"+canonical+"” is already in the role list — selected it for "+n.name):
+    ("Role “"+canonical+"” added — it's now in the dropdown for every person"))};
+  $("npcNewRoleAdd").onclick=doAddRole;
+  newRoleName.addEventListener("keydown",function(ev){
+   if(ev.key==="Enter"){ev.preventDefault();doAddRole()}
+   else if(ev.key==="Escape"){newRoleRow.classList.add("hidden");newRoleName.value=""}});
+ }
  $("npcPlace").onclick=function(){collectNpcForm(n);npcMapMode=null;areaDrag=null;cancelNpcPlace();
   toast("Click a tile on the map to move "+n.name);
   npcPlaceHandler=function(ev){cancelNpcPlace();
@@ -4608,7 +4829,7 @@ function renderItems(){
   else{var g=icon.getContext("2d");g.fillStyle="#35503d";g.font="bold 18px Trebuchet MS";g.textAlign="center";g.fillText("?",16,22)}
   d.appendChild(icon);
   var span=document.createElement("span");span.style.flex="1";
-  span.innerHTML="<b>"+esc(it.name)+"</b><small>"+esc(it.desc||"")+"</small>";
+  span.innerHTML="<b>"+esc(it.name)+"</b><small>"+esc(it.desc||"")+(it.category?" · "+esc(it.category):"")+"</small>";
   d.appendChild(span);
   var del=document.createElement("button");del.className="btn small danger";del.textContent="🗑 Delete";
   del.title="Delete item "+it.name+" — Undo brings it back";
@@ -4622,6 +4843,48 @@ function renderItems(){
   sel.innerHTML=spriteOptions("item",it.spriteId,"No icon");
   sel.onchange=function(){it.spriteId=sel.value;if(sel.value)markTest("sprite");renderItems();autosave()};
   d.appendChild(sel);
+  /* Category: a dropdown fed by the project's shared category
+     list, plus an inline “add new category” that joins the list
+     for every item (items save on change, so re-rendering the
+     list here loses nothing). */
+  var catWrap=document.createElement("div");catWrap.style.flex="1 1 100%";
+  var catLab=document.createElement("label");catLab.className="f";catLab.style.marginTop="2px";
+  catLab.textContent="Category";catWrap.appendChild(catLab);
+  var catRow=document.createElement("div");catRow.className="roleaddrow";catRow.style.marginTop="0";
+  var catSel=document.createElement("select");
+  catSel.innerHTML=itemCategoryOptions(it.category||migratedItemCategory(it));
+  catSel.setAttribute("aria-label","Category for "+it.name);
+  catSel.onchange=function(){it.category=catSel.value;autosave();
+   toast(it.name+" is now in “"+it.category+"”")};
+  var catAddBtn=document.createElement("button");catAddBtn.className="btn small";catAddBtn.type="button";
+  catAddBtn.textContent="＋ Add new category";
+  catAddBtn.title="Add a new category to the dropdown — available for every item";
+  catRow.appendChild(catSel);catRow.appendChild(catAddBtn);catWrap.appendChild(catRow);
+  var catNewRow=document.createElement("div");catNewRow.className="roleaddrow hidden";
+  var catNewInput=document.createElement("input");catNewInput.type="text";catNewInput.maxLength=48;
+  catNewInput.placeholder="New category — e.g. Quest Item";
+  catNewInput.setAttribute("aria-label","Name of the new category for "+it.name);
+  var catConfirm=document.createElement("button");catConfirm.className="btn small primary";catConfirm.type="button";
+  catConfirm.textContent="Add category";
+  var catCancel=document.createElement("button");catCancel.className="btn small";catCancel.type="button";
+  catCancel.textContent="Cancel";
+  catNewRow.appendChild(catNewInput);catNewRow.appendChild(catConfirm);catNewRow.appendChild(catCancel);
+  catWrap.appendChild(catNewRow);
+  catAddBtn.onclick=function(){catNewRow.classList.remove("hidden");catNewInput.focus()};
+  catCancel.onclick=function(){catNewRow.classList.add("hidden");catNewInput.value=""};
+  var doAddCat=function(){
+   var nm=cleanRoleName(catNewInput.value);
+   if(!nm){toast("Type a name for the new category first");catNewInput.focus();return}
+   var existed=roleIndexIn(projectItemCategories(),nm)>=0;
+   var canonical=addProjectItemCategory(nm);
+   it.category=canonical;autosave();renderItems();
+   toast(existed?("“"+canonical+"” is already a category — "+it.name+" is in it now"):
+    ("Category “"+canonical+"” added — it's now in the dropdown for every item"))};
+  catConfirm.onclick=doAddCat;
+  catNewInput.addEventListener("keydown",function(ev){
+   if(ev.key==="Enter"){ev.preventDefault();doAddCat()}
+   else if(ev.key==="Escape"){catNewRow.classList.add("hidden");catNewInput.value=""}});
+  d.appendChild(catWrap);
   var useRow=document.createElement("div");useRow.className="row";useRow.style.flex="1 1 100%";
   var useCoins=document.createElement("input");useCoins.type="number";useCoins.min="0";useCoins.max="9999";
   useCoins.value=it.useCoins||0;useCoins.title="Coins gained when used (0 = not usable for coins)";
@@ -4646,12 +4909,39 @@ function renderItems(){
  });
  var ns=$("newItemSprite");
  if(ns){var cur=ns.value;ns.innerHTML=spriteOptions("item",cur,"No icon");ns.value=cur||""}
+ var nc=$("newItemCategory");
+ if(nc){var curC=nc.value;nc.innerHTML=itemCategoryOptions(curC||"Material");
+  if(curC&&roleIndexIn(projectItemCategories(),curC)>=0)nc.value=projectItemCategories()[roleIndexIn(projectItemCategories(),curC)]}
+}
+/* New-item form: “＋ Add new category” — same shared-list pattern
+   as the per-item dropdowns above. */
+if($("btnNewItemCat")){
+ $("btnNewItemCat").onclick=function(){
+  $("newItemCatAddRow").classList.remove("hidden");$("newItemCatName").focus()};
+ $("newItemCatCancel").onclick=function(){
+  $("newItemCatAddRow").classList.add("hidden");$("newItemCatName").value=""};
+ var doNewItemCat=function(){
+  var nm=cleanRoleName($("newItemCatName").value);
+  if(!nm){toast("Type a name for the new category first");$("newItemCatName").focus();return}
+  var existed=roleIndexIn(projectItemCategories(),nm)>=0;
+  var canonical=addProjectItemCategory(nm);
+  var nc2=$("newItemCategory");nc2.innerHTML=itemCategoryOptions(canonical);nc2.value=canonical;
+  $("newItemCatAddRow").classList.add("hidden");$("newItemCatName").value="";
+  autosave();renderItems();
+  var nc3=$("newItemCategory");if(nc3){nc3.innerHTML=itemCategoryOptions(canonical);nc3.value=canonical}
+  toast(existed?("“"+canonical+"” is already a category — selected it"):
+   ("Category “"+canonical+"” added — it's now in the dropdown for every item"))};
+ $("newItemCatAdd").onclick=doNewItemCat;
+ $("newItemCatName").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){ev.preventDefault();doNewItemCat()}
+  else if(ev.key==="Escape"){$("newItemCatAddRow").classList.add("hidden");$("newItemCatName").value=""}});
 }
 $("btnAddItem").onclick=function(){var name=$("newItemName").value.trim();if(!name){toast("Give the item a name first");return}
  var sprId=$("newItemSprite")?$("newItemSprite").value:"";
- project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId,useCoins:0,useText:"",heal:0});
+ var cat=$("newItemCategory")?($("newItemCategory").value||"Material"):"Material";
+ project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId,category:cat,useCoins:0,useText:"",heal:0});
  if(sprId)markTest("sprite");
- $("newItemName").value="";$("newItemDesc").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" — set a thing to give it via Inspect")};
+ $("newItemName").value="";$("newItemDesc").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" ("+cat+") — set a thing to give it via Inspect")};
 
 /* ---------- project settings & budget ---------- */
 function syncSettings(){
@@ -5368,7 +5658,7 @@ function startPlay(){
   loadScene(project.startSceneId);
  play={x:(project.spawn.x+0.5)*TILE,y:(project.spawn.y+0.85)*TILE,level:levelAt(project.spawn.x,project.spawn.y),dir:"down",moving:false,walkT:0,
   camX:0,camY:0,hour:project.startHour||9,day:1,coins:0,quests:{},gen:{},
-  bag:emptySlots(project.bagSize||12),storage:{},ui:null,held:null,hotSel:0,
+  bag:emptySlots(project.bagSize||12),storage:{},ui:null,held:null,hotSel:0,bagFilter:"All",
   pinned:null,trackerCollapsed:false,doneLog:[],journalTab:"active",
   waitingSeen:{},announced:{},lastMinute:-1,
   taken:{},opened:{},appleDay:{},particles:[],dlg:null,sleeping:false,view:project.view||"gba",
@@ -6656,10 +6946,17 @@ function renderBattleMenu(){
  menu.appendChild(bBtn("🎒 Item","healing items",function(){B.menu="item";renderBattleMenu()}));
  if(play.party.length>1)
   menu.appendChild(bBtn("🔁 Swap","party",function(){B.menu="swap";renderBattleMenu()}));
- if(B.kind==="wild"&&combatMode()==="collector")
-  menu.appendChild(bBtn("● Catch",project.player.catchItem||"needs a catch item",
+ if(B.kind==="wild"&&combatMode()==="collector"){
+  var foeDef=foe?battlerById(foe.defId):null;
+  var block=foeDef?catchBlockReason(foeDef,foe):"can't be caught";
+  var catchSub=block||project.player.catchItem||"needs a catch item";
+  if(!block&&project.player.catchItem&&invCount(project.player.catchItem)<=0){
+   block="none left";catchSub="no "+project.player.catchItem+" left"}
+  if(!block&&!project.player.catchItem){block="needs a catch item";catchSub=block}
+  menu.appendChild(bBtn("● Catch",catchSub,
    function(){doPlayerAction({type:"catch"})},
-   !project.player.catchItem||invCount(project.player.catchItem)<=0||(foe&&foeIsBoss(foe))));
+   !!block));
+ }
  if(B.canRun)
   menu.appendChild(bBtn("🏃 Run","",function(){doPlayerAction({type:"run"})}));
 }
@@ -6707,14 +7004,19 @@ function checkEncounterStep(){
  play._lastTile=key;
  if(play.encCooldown>0){play.encCooldown--;return}
  if(!play.party.some(function(i){return i.hp>0}))return;
- var zone=null;
+ var zone=null,eligible=null;
  (project.encounters||[]).forEach(function(z){
-  if(!zone&&z.cells[key]&&z.entries.length)zone=z});
+  if(zone||!z.cells[key]||!z.entries.length)return;
+  /* Friendly creatures never appear as wild battles — a zone
+     whose entries are all Friendly (or gone) starts nothing. */
+  var el=z.entries.filter(function(e){
+   var d=battlerById(e.battlerId);return d&&dispositionOf(d)!=="friendly"});
+  if(el.length){zone=z;eligible=el}});
  if(!zone||Math.random()>zone.chance)return;
- var total=0;zone.entries.forEach(function(e){total+=e.weight});
- var roll=Math.random()*total,pick=zone.entries[zone.entries.length-1];
- for(var i=0;i<zone.entries.length;i++){roll-=zone.entries[i].weight;
-  if(roll<=0){pick=zone.entries[i];break}}
+ var total=0;eligible.forEach(function(e){total+=e.weight});
+ var roll=Math.random()*total,pick=eligible[eligible.length-1];
+ for(var i=0;i<eligible.length;i++){roll-=eligible[i].weight;
+  if(roll<=0){pick=eligible[i];break}}
  var def=battlerById(pick.battlerId);if(!def)return;
  var lvl=pick.minLvl+Math.floor(Math.random()*(pick.maxLvl-pick.minLvl+1));
  startWildBattle(def,lvl,zone);
@@ -6862,6 +7164,11 @@ function doPlayerAction(act){
   renderBattle();return;
  }
  if(act.type==="catch"){
+  var foeDef2=battlerById(foe.defId);
+  var block2=foeDef2?catchBlockReason(foeDef2,foe):"can't be caught";
+  if(block2){
+   battleLog(foe.name+" can't be caught — "+block2+".");
+   renderBattle();return}
   B.busy=true;renderBattle();
   var item=project.player.catchItem;
   slotsRemove(play.bag,item,1);updateTracker();
@@ -7066,9 +7373,14 @@ function slotClick(kind,idx,shift){
  }
  renderPanel({kind:kind,idx:idx});updateTracker();
 }
-function slotGrid(kind,slots){
+function slotGrid(kind,slots,filterCat){
  var grid=document.createElement("div");grid.className="slotgrid";
  slots.forEach(function(sl,i){
+  /* Bag category filter: when a chip is picked, only stacks in
+     that category are shown (slot indices stay the real ones, so
+     picking up / placing keeps working exactly as unfiltered). */
+  if(kind==="bag"&&filterCat&&filterCat!=="All"&&
+     (!sl||itemCategoryOfName(sl.item)!==filterCat))return;
   var opts={};
   if(kind==="bag"&&i<9){opts.num=i+1;opts.sel=i===play.hotSel}
   var b=slotButton(sl,opts);
@@ -7137,7 +7449,28 @@ function renderPanel(focus){
   $("panelTitle").textContent="🎒 Your Bag";
   var used=play.bag.filter(function(sl){return !!sl}).length;
   body.appendChild(sectLabel("Bag · "+used+"/"+play.bag.length+" slots used"));
-  body.appendChild(slotGrid("bag",play.bag));
+  /* Category filter chips — only when the bag actually holds
+     items from more than one category. */
+  var bagCats=[];
+  play.bag.forEach(function(sl){if(!sl)return;
+   var c=itemCategoryOfName(sl.item);
+   if(bagCats.indexOf(c)<0)bagCats.push(c)});
+  var catOrder=projectItemCategories();
+  bagCats.sort(function(a,b){return catOrder.indexOf(a)-catOrder.indexOf(b)});
+  if(play.bagFilter==null)play.bagFilter="All";
+  if(play.bagFilter!=="All"&&bagCats.indexOf(play.bagFilter)<0)play.bagFilter="All";
+  if(bagCats.length>1){
+   var chips=document.createElement("div");chips.className="ptabs bagchips";
+   ["All"].concat(bagCats).forEach(function(c){
+    var chip=document.createElement("button");
+    chip.className="btn small"+(play.bagFilter===c?" active":"");
+    chip.textContent=c;chip.type="button";
+    chip.setAttribute("aria-label",c==="All"?"Show all items in the bag":"Show only "+c+" items in the bag");
+    chip.onclick=function(){play.bagFilter=c;renderPanel()};
+    chips.appendChild(chip)});
+   body.appendChild(chips);
+  }else play.bagFilter="All";
+  body.appendChild(slotGrid("bag",play.bag,play.bagFilter));
   body.appendChild(detailStrip());
  }
  if(focus){
@@ -8131,7 +8464,7 @@ function wireAssetProps(a){
   toast(n.name+" now looks like ✦ "+a.name)};
  var itemBtn=$("useAsItem");
  if(itemBtn)itemBtn.onclick=function(){
-  project.items.push({id:uid("i"),name:a.name,desc:"",spriteId:a.id});
+  project.items.push({id:uid("i"),name:a.name,desc:"",spriteId:a.id,category:migratedItemCategory({name:a.name}),useCoins:0,useText:"",heal:0});
   markTest("sprite");autosave();renderAssetProps();
   toast("Item created: "+a.name+" — set a thing to give it via Inspect")};
  var assign=$("assignItemBtn");
