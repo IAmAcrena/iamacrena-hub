@@ -182,6 +182,30 @@ button.qrow{cursor:pointer}
 .qbar{height:8px;background:#0f1f15;border:1px solid #35503d;border-radius:5px;overflow:hidden;margin-top:6px}
 .qbar i{display:block;height:100%;background:var(--amber)}
 #prompt .key{background:var(--amber);color:#2b1a05;border-radius:4px;padding:0 4px;margin-right:4px}
+/* ❤ overworld health pill + damage/heal feedback */
+#health{top:42px;right:8px;text-align:right;white-space:nowrap;color:#ffb3ab}
+#health.num{color:var(--ink)}
+#health.low{color:#ff7a6e;animation:thpulse 1s infinite}
+@keyframes thpulse{50%{transform:scale(1.07)}}
+#frame.plat #health{top:32px;right:6px;font-size:10.5px;padding:2px 8px;border-radius:14px}
+#dmgflash{position:absolute;inset:0;z-index:11;pointer-events:none;border-radius:6px;opacity:0;transition:opacity .35s;box-shadow:inset 0 0 46px 18px rgba(200,30,20,.55)}
+#dmgflash.show{opacity:1;transition:opacity .05s}
+#dmgflash.heal{box-shadow:inset 0 0 46px 18px rgba(40,190,90,.5)}
+#heropop{position:absolute;z-index:10;left:50%;top:34%;transform:translateX(-50%);pointer-events:none;font-weight:900;font-size:15px;color:#ff8a7e;text-shadow:1px 1px 0 #000,0 0 8px rgba(0,0,0,.5);opacity:0;transition:opacity .3s;line-height:1.2}
+#heropop.show{opacity:1}
+#heropop.heal{color:#8ce99a}#heropop.miss{color:#e8e4da;font-size:13px}
+/* 🎮 controls / key binds */
+.bindtable{width:100%;border-collapse:collapse;margin:8px 0}
+.bindtable th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);text-align:left;padding:4px 6px}
+.bindtable td{padding:4px 6px;border-top:1px solid #2a4232;vertical-align:middle}
+.bindtable .bact{font-weight:800;font-size:13.5px}
+.bindtable .bdef{display:block;color:var(--mut);font-size:11px;font-weight:600}
+.bindbtn{min-width:86px;background:#0f1f15;color:var(--ink);border:2px solid #35503d;border-radius:8px;padding:6px 8px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+.bindbtn:hover{border-color:var(--amber)}
+.bindbtn.diff{border-color:var(--amber2);background:#3d3418}
+.bindbtn.listening{border-color:var(--amber2);background:var(--amber);color:#2b1a05;animation:thpulse .7s infinite}
+.bindpresets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+@media(prefers-reduced-motion:reduce){#health.low,.bindbtn.listening{animation:none}}
 #place{position:absolute;z-index:6;top:21%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .4s;width:max-content;max-width:92%;line-height:1.25}
 #place.show{opacity:1}
 #place .name{font-size:clamp(17px,4vw,26px);font-weight:800;letter-spacing:1.5px;color:#fff7dd;text-shadow:2px 2px 0 rgba(10,19,13,.85)}
@@ -442,6 +466,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <button class="btn" id="navHome">Home</button>
   <button class="btn" id="navEditor">Editor</button>
   <button class="btn" id="navSprites">🎨 Sprites</button>
+  <button class="btn" id="navControls">🎮 Controls</button>
   <button class="btn primary" id="navDownload">⬇ Download Studio</button>
 </header>
 
@@ -463,7 +488,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <div class="cards">
     <div class="card"><h3>✦ New game from scratch</h3><p>Name it, pick your view, cartridge mode and world size — you start on a blank canvas, ready to paint tile by tile. Starter templates are there only if you choose one.</p><button class="btn primary" id="btnNew">Start a new game</button></div>
     <div class="card"><h3>Continue editing</h3><p id="continueText">Your work autosaves in this browser as you build.</p><button class="btn" id="btnContinue">Open the editor</button></div>
-    <div class="card"><h3>Play the sample — Hearthwick, the engine showcase</h3><p>Hearthwick Village, a Large (44×32) showcase town built entirely from the hand-drawn pack — a little tour of what the engine can do, with signs pointing at each feature.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
+    <div class="card"><h3>Play the sample — Hearthwick, the engine showcase</h3><p>Hearthwick Village, a Large (44×32) showcase town built entirely from the hand-drawn pack — a little tour of what the engine can do, with signs pointing at each feature. By the cave mouth, a <b>bramble patch</b> chips your hearts (−1/sec) — the <b>spring flowers</b> by the bakery heal them back (+1/sec), and a Tonic from your bag heals too.</p><button class="btn" id="btnSample">Play Hearthwick</button></div>
     <div class="card"><h3>🎨 Sprite Studio</h3><p>Start from the built-in Core Pack — 500+ hand-drawn sprites foldered by kind — or draw your own pixel by pixel; your creations file into your own folder automatically, ready in the editor instantly.</p><button class="btn" id="btnSpritesHome">Open Sprite Studio</button></div>
     <div class="card"><h3>Open a project file</h3><p>Load a <b>.tilehearth.json</b> project you saved earlier and keep building where you left off.</p><button class="btn" id="btnOpen">Open project…</button>
     <input type="file" id="fileProject" accept=".json,application/json" class="hidden"></div>
@@ -559,6 +584,9 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool" data-collision="erase">Erase override</button>
         </div>
         <p class="hint">Paint to override colliders. Secret = hidden passage.</p>
+        <label class="f">Health change on Hazard ▲ tiles (per second)</label>
+        <input type="number" id="hazardHealthVal" min="-10" max="10" step="1" value="-1">
+        <p class="hint">− damages (spikes), + heals. Applies to Hazard paint and Spikes things; in Platform games a hazard touch also pops the hero back to the start. 0 = no health effect.</p>
       </div>
       <div class="toolpanel hidden" id="elevationPanel">
         <h4>Elevation paint</h4>
@@ -648,6 +676,12 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           </div>
           <p class="hint">Turns the tile here — and any thing or roof on the same tile — in place. Saved with the project; Undo brings the old angle back.</p>
         </div>
+        <div id="inspTileHealth" class="hidden">
+          <label class="f">Health change when stepped on (per second)</label>
+          <input type="number" id="inspTileHealthVal" min="-10" max="10" step="1" value="0">
+          <p class="hint">One signed setting for this <b>tile type</b>, everywhere it appears: − damages (Lava and Bramble start at −1), + heals (a hot spring, heal pad or fountain tile), 0 = off. Ticks about once a second with a brief invulnerability flash — stepping off stops it. No knockback.</p>
+          <div class="row" style="margin-top:8px"><button class="btn small primary" id="inspTileHealthApply">Apply to this tile type</button></div>
+        </div>
         <div id="warpInspector" class="hidden">
           <label class="f">Warp goes to scene</label><select id="warpTargetScene"></select>
           <div class="row"><div><label class="f">Arrival tile X</label><input type="number" id="warpTargetX" min="0" max="1023"></div>
@@ -663,6 +697,9 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <div><label class="f">Amount / coins</label><input type="number" id="inspAmount" min="0" max="999"></div></div>
           <label class="f">Sign / flavour text</label><textarea id="inspText"></textarea>
           <label class="f">Text pop up (walk-over)</label><input type="text" id="inspPopup" placeholder="Pops up when the player steps onto this tile — no button press needed">
+          <div class="row"><div><label class="f">Health change when stepped on (/sec)</label><input type="number" id="inspStepHealth" min="-10" max="10" step="1" value="0"></div>
+          <div><label class="f">Heals on interact (HP)</label><input type="number" id="inspHealInteract" min="0" max="99" step="1" value="0"></div></div>
+          <p class="hint">Step health: standing on this thing's tile heals (+) or hurts (−) about once a second — a hot-spring or fountain spot. Heals on interact: talking to / using this thing (a healer, a fountain) restores that many HP at once. 0 = off. Beds always heal fully.</p>
           </div>
           <div id="inspStorage" class="hidden">
           <label class="f">Storage name</label><input type="text" id="inspStoreName" placeholder="e.g. Marta's Pantry Chest">
@@ -753,6 +790,9 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <option value="gba">GBA palette</option>
           <option value="gbc">GBC palette</option></select>
         <p class="hint">New sprites start in this mode. Each sprite can switch modes on its own in Sprite Studio.</p>
+        <h4>🎮 Controls — this game's defaults</h4>
+        <p class="hint">The bindings every player of <b>this game</b> starts with. They save in the project and ship inside exported games. A player's own rebinds (🎮 Controls in play) live on their machine and override these locally — they never change your project.</p>
+        <div id="projectControls"></div>
         <h4>Cartridge budget</h4>
         <div class="meter"><i id="budgetBar" style="width:0%"></i></div>
         <p class="hint" id="budgetText"></p>
@@ -795,6 +835,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <li><b>South road</b> — step into <b>Ranger Sella's sight line</b> for a trainer battle; her <b>Thornwolf is Hostile</b> (Catch greyed out)</li>
           <li><b>SW meadow</b> — walk the tall grass for wild encounters (Sproutle &amp; Pebblit, both catchable)</li>
           <li><b>Bramble Cave (NW corner warp)</b> — gem, stocked cache chest, and the cave-only Thornwolf zone</li>
+          <li><b>❤ Health demo</b> — the <b>bramble patch</b> by the cave mouth chips a heart a second; the <b>spring flowers</b> by the bakery mend them back; a Tonic heals out of battle too</li>
           <li><b>North woods</b> — find the <b>secret passage</b> in the boulder ring and slip through to the cache</li>
           <li><b>Lookout (NE)</b> — climb the stone step to the plateau; the cliff edge blocks every other way</li>
           <li><b>Not on the tour:</b> crafting and in-play building — the engine doesn't have them, so the sample doesn't fake them</li>
@@ -936,6 +977,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <button class="btn small viewbtn" data-view="pc">PC</button>
       <button class="btn small" id="btnOpenBag">🎒 Bag (I)</button>
       <button class="btn small" id="btnOpenQuests">📜 Quests (Q)</button>
+      <button class="btn small" id="btnControlsPlay">🎮 Controls</button>
       <button class="btn small" id="btnTime">+1h</button>
       <button class="btn small" id="btnSound">Sound: on</button>
       <button class="btn small" id="btnRestartPlay">Restart</button>
@@ -946,6 +988,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div class="hud" id="coins"><span class="coin"></span><span id="coinsN">0</span></div>
       <button class="hud" id="tracker" title="Quest tracker — tap to shrink or expand"></button>
       <div class="hud" id="clock"></div>
+      <div class="hud" id="health" title="Overworld health — damage tiles, hazards and hostile creatures (Party/Solo/Platform) chip it; beds, springs and healing items restore it">♥♥♥♥♥</div>
+      <div id="dmgflash"></div><div id="heropop"></div>
       <div id="hotbar" aria-label="Hotbar. Number keys or tap to select; X uses the selected item."></div>
       <div id="panel" role="dialog" aria-label="Bag, storage and quest journal">
         <div class="panelhead"><div class="ptitle" id="panelTitle">Bag</div><span class="pcoins" id="panelCoins"></span><button class="btn small" id="panelClose">✕ Close</button></div>
@@ -963,7 +1007,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       </div>
       <div id="place"><svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg><div class="name"></div><div class="sub"></div></div>
       <div class="hud" id="prompt"></div>
-      <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more">▼ A / Z</div></div>
+      <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more" id="dlgMore">▼ A / Z</div></div>
       <div id="tilepop" aria-live="polite"></div>
       <div id="fade"></div>
       <div id="touch">
@@ -996,8 +1040,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 <div class="modal" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newTitle">
   <div class="sheet">
     <h2 id="newTitle">New game</h2>
-    <p id="newStepLabel" style="font-weight:800;color:#8a6a35;margin:2px 0 0">Step 1 of 4 — What kind of game is it?</p>
-    <div class="wizbar"><i id="wizBarFill" style="width:25%"></i></div>
+    <p id="newStepLabel" style="font-weight:800;color:#8a6a35;margin:2px 0 0">Step 1 of 5 — What kind of game is it?</p>
+    <div class="wizbar"><i id="wizBarFill" style="width:20%"></i></div>
 
     <div id="wizStep1">
       <p>Pick the shape of your world. You can mix later — warps work in every kind, and an open world can still have interior scenes.</p>
@@ -1057,6 +1101,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
     </div>
 
     <div id="wizStep4" class="hidden">
+      <p>How will people <i>play</i> it? Pick a preset, or click any binding and press the key / controller button you want. These become the game's own default controls, saved in the project — players can rebind them on their own machine later.</p>
+      <div id="wizControls"></div>
+    </div>
+
+    <div id="wizStep5" class="hidden">
       <p>Last step — give it a name, and you're into the Studio.</p>
       <label class="f">Game title</label><input type="text" id="newName" value="My Little World" maxlength="48">
       <label class="f">Your name (author)</label><input type="text" id="newAuthor" value="" maxlength="40" placeholder="e.g. David">
@@ -1136,6 +1185,18 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   </div>
 </div>
 
+<div class="modal" id="controlsModal" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
+  <div class="sheet" style="max-width:640px">
+    <h2 id="controlsTitle">🎮 Controls</h2>
+    <p style="margin-top:2px">Your bindings, on this machine. Click a binding, then press a key or a controller button. <b>Esc</b> cancels. If the key or button is already used elsewhere, the two swap. The left stick always moves; hotbar <b>1–9</b> and <b>T</b> (+1 hour) stay fixed.</p>
+    <div id="controlsBody"></div>
+    <div class="row">
+      <button class="btn primary" id="btnControlsResetGame">Reset to game defaults</button>
+      <button class="btn" id="btnControlsClose">Done</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script id="appScript">
@@ -1165,6 +1226,333 @@ function uid(p){return p+Math.random().toString(36).slice(2,9)}
 function hash(x,y){var n=(x*374761393+y*668265263)^((x*374761393+y*668265263)>>13);return((n*1274126177)>>>0)/4294967295}
 var toastTimer=null;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800)}
+/* ================================================================
+   🎮 KEY BINDS — keyboard + gamepad, three layers:
+   1) Built-in defaults (exactly the controls the engine always had:
+      Arrows/WASD move, Z interact, Shift run, X use, I bag, Q journal,
+      Esc menu; gamepad D-pad/stick move, A interact, X run, Y use,
+      Start bag, Select journal).
+   2) Game defaults — the designer sets them in the New Game wizard
+      or the Project tab; they live in project.controls and ship
+      inside exported games as that game's out-of-box controls.
+   3) Player bindings — a player's own rebinds, saved in localStorage
+      on their machine only (tilehearth-controls-v1), overriding the
+      game defaults locally. They never touch the project.
+   Rebind flow: click a binding → press a key / controller button →
+   it becomes the binding; Esc cancels; a key/button already used by
+   another action SWAPS with it (with a toast), never a dead end.
+   ================================================================ */
+var CONTROL_ACTIONS=[
+ {id:"up",label:"Move Up"},{id:"down",label:"Move Down"},
+ {id:"left",label:"Move Left"},{id:"right",label:"Move Right"},
+ {id:"interact",label:"Interact / Talk (A)"},
+ {id:"run",label:"Run / Cancel (B)"},
+ {id:"use",label:"Use Item (X)"},
+ {id:"bag",label:"Bag"},{id:"journal",label:"Quest Journal"},
+ {id:"menu",label:"Menu / Pause"}];
+var BUILTIN_CONTROLS={
+ up:{kb:"ArrowUp",pad:12},down:{kb:"ArrowDown",pad:13},
+ left:{kb:"ArrowLeft",pad:14},right:{kb:"ArrowRight",pad:15},
+ interact:{kb:"KeyZ",pad:0},run:{kb:"ShiftLeft",pad:2},
+ use:{kb:"KeyX",pad:3},bag:{kb:"KeyI",pad:9},
+ journal:{kb:"KeyQ",pad:8},menu:{kb:"Escape",pad:-1}};
+var CONTROL_PRESETS={
+ classic:{label:"Classic handheld — Z/X style",binds:null},
+ modern:{label:"Modern — WASD + E style",binds:{
+  up:{kb:"KeyW",pad:12},down:{kb:"KeyS",pad:13},left:{kb:"KeyA",pad:14},right:{kb:"KeyD",pad:15},
+  interact:{kb:"KeyE",pad:0},run:{kb:"ShiftLeft",pad:2},use:{kb:"KeyF",pad:3},
+  bag:{kb:"Tab",pad:9},journal:{kb:"KeyJ",pad:8},menu:{kb:"Escape",pad:-1}}},
+ controller:{label:"Controller first — B runs, X uses",binds:{
+  up:{kb:"ArrowUp",pad:12},down:{kb:"ArrowDown",pad:13},left:{kb:"ArrowLeft",pad:14},right:{kb:"ArrowRight",pad:15},
+  interact:{kb:"KeyZ",pad:0},run:{kb:"ShiftLeft",pad:1},use:{kb:"KeyX",pad:2},
+  bag:{kb:"KeyI",pad:9},journal:{kb:"KeyQ",pad:8},menu:{kb:"Escape",pad:-1}}}};
+function cloneControls(c){var o={};CONTROL_ACTIONS.forEach(function(a){
+ o[a.id]={kb:c&&c[a.id]?String(c[a.id].kb||""):"",pad:c&&c[a.id]&&c[a.id].pad!=null?c[a.id].pad:-1}});return o}
+function sanitizeControls(src){
+ var out=cloneControls(BUILTIN_CONTROLS);
+ if(src&&typeof src==="object")CONTROL_ACTIONS.forEach(function(a){
+  var b=src[a.id];if(!b||typeof b!=="object")return;
+  if(typeof b.kb==="string"&&/^[A-Za-z0-9]{1,24}$/.test(b.kb))out[a.id].kb=b.kb;
+  else if(b.kb==="")out[a.id].kb="";
+  var pd=parseInt(b.pad,10);if(!isNaN(pd)&&pd>=-1&&pd<=17)out[a.id].pad=pd});
+ return out}
+function gameDefaultControls(){
+ return sanitizeControls(typeof project!=="undefined"&&project?project.controls:null)}
+var PLAYER_CONTROLS_KEY="tilehearth-controls-v1";
+function playerOverrideControls(){
+ try{var r=localStorage.getItem(PLAYER_CONTROLS_KEY);
+  if(r){var p=JSON.parse(r);if(p&&typeof p==="object")return sanitizeControls(p)}}catch(e){}
+ return null}
+function effectiveControls(){return playerOverrideControls()||gameDefaultControls()}
+function keyName(code){
+ if(!code)return "—";
+ var m={ArrowUp:"↑",ArrowDown:"↓",ArrowLeft:"←",ArrowRight:"→",ShiftLeft:"Shift",ShiftRight:"Shift",
+  Space:"Space",Escape:"Esc",Enter:"Enter",Tab:"Tab",Backquote:"`"};if(m[code])return m[code];
+ if(/^Key[A-Z]$/.test(code))return code.slice(3);
+ if(/^Digit\d$/.test(code))return code.slice(5);
+ if(/^Numpad/.test(code))return "Num "+code.slice(6);
+ return code}
+function padName(i){
+ var n=["A / Cross","B / Circle","X / Square","Y / Triangle","LB","RB","LT","RT",
+  "Select / Back","Start","L3","R3","D-pad ↑","D-pad ↓","D-pad ←","D-pad →","Home","—"];
+ return i==null||i<0||i>16?"—":n[i]}
+var padInUse=false,lastPadSeen=0;
+function promptKeyLabel(){
+ var e=effectiveControls();
+ return padInUse?padName(e.interact.pad):keyName(e.interact.kb)}
+/* --- capture (shared by the player modal, Project tab and wizard) --- */
+var bindCapture=null; /* {target:"player"|"project"|"wizard",action,kind} */
+var wizControls=null;
+function controlsTargetSet(target){
+ if(target==="player"){
+  var cur=playerOverrideControls();
+  if(!cur){cur=effectiveControls();
+   try{localStorage.setItem(PLAYER_CONTROLS_KEY,JSON.stringify(cur))}catch(e){}}
+  return cur}
+ if(target==="wizard"){if(!wizControls)wizControls=sanitizeControls(null);return wizControls}
+ if(typeof project!=="undefined"&&project){
+  if(!project.controls)project.controls=sanitizeControls(null);
+  return project.controls}
+ return sanitizeControls(null)}
+function saveControlsTarget(target,set){
+ if(target==="player"){try{localStorage.setItem(PLAYER_CONTROLS_KEY,JSON.stringify(set))}catch(e){}}
+ else if(target==="project"){if(typeof project!=="undefined"&&project){project.controls=set;
+  if(typeof autosave==="function")autosave()}}
+ refreshControlSurfaces()}
+function setBinding(target,actionId,kind,value){
+ var set=controlsTargetSet(target),old=set[actionId][kind],note="";
+ CONTROL_ACTIONS.forEach(function(a){
+  if(a.id!==actionId&&set[a.id][kind]===value&&value!==""&&value!==-1){
+   set[a.id][kind]=old;note=a.label}});
+ set[actionId][kind]=value;saveControlsTarget(target,set);
+ var lbl=(CONTROL_ACTIONS.filter(function(a){return a.id===actionId})[0]||{}).label||actionId;
+ toast(lbl+" → "+(kind==="kb"?keyName(value):padName(value))+
+  (note?" (swapped with "+note+")":""))}
+function rerenderBindSurface(){
+ if(!bindCapture)return;
+ if(bindCapture.target==="player")renderControlsModal();
+ else if(bindCapture.target==="project")renderProjectControls();
+ else renderWizardControls()}
+function startBindCapture(target,actionId,kind){
+ bindCapture={target:target,action:actionId,kind:kind};
+ rerenderBindSurface();
+ toast("Press a "+(kind==="pad"?"controller button":"key / controller button")+"… Esc cancels")}
+document.addEventListener("keydown",function(ev){
+ if(!bindCapture)return;
+ ev.preventDefault();ev.stopPropagation();
+ if(ev.code==="Escape"){bindCapture=null;rerenderBindSurfaceAfterCancel();toast("Rebind cancelled");return}
+ if(bindCapture.kind==="pad")return; /* keyboard ignored while listening for a button */
+ var cap=bindCapture;bindCapture=null;
+ setBinding(cap.target,cap.action,"kb",ev.code);rerenderBindSurface2(cap.target);
+},true);
+function rerenderBindSurfaceAfterCancel(){
+ var t=bindCapture?bindCapture.target:null;
+ if(t==="player"||!t)renderControlsModal();
+ if(t==="project")renderProjectControls();
+ if(t==="wizard")renderWizardControls()}
+function rerenderBindSurface2(target){
+ if(target==="player")renderControlsModal();
+ else if(target==="project")renderProjectControls();
+ else renderWizardControls()}
+setInterval(function(){
+ if(!bindCapture||bindCapture.kind==="kb")return;
+ var pads=navigator.getGamepads?navigator.getGamepads():[];
+ for(var i=0;i<pads.length;i++){var gp=pads[i];if(!gp||!gp.connected)continue;
+  for(var b=0;b<gp.buttons.length;b++){
+   if(gp.buttons[b]&&gp.buttons[b].pressed){
+    var cap=bindCapture;bindCapture=null;
+    setBinding(cap.target,cap.action,"pad",b);rerenderBindSurface2(cap.target);return}}}
+},60);
+window.addEventListener("gamepadconnected",function(){padInUse=true;lastPadSeen=Date.now()});
+function controlsTableHtml(set,target,gameSet){
+ var h='<table class="bindtable"><tr><th>Action</th><th>Keyboard</th><th>Gamepad</th></tr>';
+ CONTROL_ACTIONS.forEach(function(a){
+  var b=set[a.id],gd=gameSet?gameSet[a.id]:null;
+  var diffKb=gd&&b.kb!==gd.kb,diffPad=gd&&b.pad!==gd.pad;
+  var listening=bindCapture&&bindCapture.target===target&&bindCapture.action===a.id;
+  h+='<tr><td class="bact">'+esc(a.label)+
+   (gd&&(diffKb||diffPad)?'<span class="bdef">Game default: '+esc(keyName(gd.kb))+" · "+esc(padName(gd.pad))+"</span>":"")+
+   '</td><td><button type="button" class="bindbtn'+(diffKb?" diff":"")+(listening&&bindCapture.kind!=="pad"?" listening":"")+'" data-bindkb="'+esc(a.id)+'">'+
+   (listening&&bindCapture.kind!=="pad"?"press a key…":esc(keyName(b.kb)))+'</button></td>'+
+   '<td><button type="button" class="bindbtn'+(diffPad?" diff":"")+(listening&&bindCapture.kind==="pad"?" listening":"")+'" data-bindpad="'+esc(a.id)+'">'+
+   (listening&&bindCapture.kind==="pad"?"press a button…":esc(padName(b.pad)))+"</button></td></tr>"});
+ return h+"</table>"}
+function wireBindButtons(root,target){
+ if(!root)return;
+ root.querySelectorAll("[data-bindkb]").forEach(function(b){
+  b.onclick=function(){startBindCapture(target,b.getAttribute("data-bindkb"),"kb")}});
+ root.querySelectorAll("[data-bindpad]").forEach(function(b){
+  b.onclick=function(){startBindCapture(target,b.getAttribute("data-bindpad"),"pad")}});
+ root.querySelectorAll("[data-preset]").forEach(function(b){
+  b.onclick=function(){applyControlsPreset(target,b.getAttribute("data-preset"))}})}
+function presetButtonsHtml(){
+ return '<div class="bindpresets">'+Object.keys(CONTROL_PRESETS).map(function(k){
+  return '<button type="button" class="btn small" data-preset="'+k+'">'+esc(CONTROL_PRESETS[k].label)+"</button>"}).join("")+"</div>"}
+function applyControlsPreset(target,key){
+ var p=CONTROL_PRESETS[key];if(!p)return;
+ var set=p.binds?sanitizeControls(p.binds):sanitizeControls(null);
+ if(target==="player"){try{localStorage.setItem(PLAYER_CONTROLS_KEY,JSON.stringify(set))}catch(e){}}
+ else if(target==="wizard")wizControls=set;
+ else if(typeof project!=="undefined"&&project){project.controls=set;if(typeof autosave==="function")autosave()}
+ refreshControlSurfaces();
+ toast("Preset applied: "+p.label)}
+function renderControlsModal(){
+ var body=$("controlsBody");if(!body)return;
+ var eff=effectiveControls(),gd=gameDefaultControls();
+ body.innerHTML=controlsTableHtml(eff,"player",gd)+
+  '<p class="hint">“Yours” (highlighted) is what you play with here; “Game default” is what this game\'s designer shipped. Reset below clears your bindings back to the game defaults.</p>';
+ wireBindButtons(body,"player")}
+function openControls(){$("controlsModal").classList.add("open");renderControlsModal()}
+function closeControls(){bindCapture=null;$("controlsModal").classList.remove("open")}
+function renderProjectControls(){
+ var el=$("projectControls");if(!el||typeof project==="undefined"||!project)return;
+ el.innerHTML=presetButtonsHtml()+controlsTableHtml(gameDefaultControls(),"project",null)+
+  '<div class="row"><button type="button" class="btn small" id="projControlsBuiltin">Restore built-in defaults</button></div>';
+ wireBindButtons(el,"project");
+ var rb=$("projControlsBuiltin");
+ if(rb)rb.onclick=function(){project.controls=sanitizeControls(null);autosave();
+  renderProjectControls();toast("Game default controls restored to the built-ins")}}
+function renderWizardControls(){
+ var el=$("wizControls");if(!el)return;
+ if(!wizControls)wizControls=sanitizeControls(null);
+ el.innerHTML=presetButtonsHtml()+controlsTableHtml(wizControls,"wizard",null);
+ wireBindButtons(el,"wizard")}
+function refreshControlSurfaces(){
+ if($("controlsModal")&&$("controlsModal").classList.contains("open"))renderControlsModal();
+ renderProjectControls();
+ if(typeof play!=="undefined"&&play){refreshKeysLine();refreshPlaybarLabels();lastPrompt="\u0001";if(typeof updatePrompt==="function")updatePrompt();
+  var dm=$("dlgMore");if(dm)dm.textContent="▼ "+promptKeyLabel()}}
+function refreshPlaybarLabels(){
+ var e=effectiveControls();
+ var b=$("btnOpenBag");if(b)b.textContent="🎒 Bag ("+keyName(e.bag.kb)+")";
+ var q=$("btnOpenQuests");if(q)q.textContent="📜 Quests ("+keyName(e.journal.kb)+")"}
+function controlsHelpLine(){
+ var e=effectiveControls();
+ var move=keyName(e.up.kb)+keyName(e.down.kb)+keyName(e.left.kb)+keyName(e.right.kb);
+ if(isPlatform())
+  return "<b>"+esc(keyName(e.left.kb))+" "+esc(keyName(e.right.kb))+"</b> run · <b>"+esc(keyName(e.run.kb))+"</b> run faster · <b>Space / "+esc(keyName(e.up.kb))+"</b> jump — hold for higher, ↓+jump drops through one-way ledges · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact · <b>1–9</b> hotbar · <b>"+esc(keyName(e.use.kb))+"</b> use item · <b>"+esc(keyName(e.bag.kb))+"</b> bag · <b>"+esc(keyName(e.journal.kb))+"</b> journal · gamepad: stick/D-pad run, "+esc(padName(e.interact.pad))+" jump, "+esc(padName(e.run.pad))+" talk";
+ return "<b>"+esc(move)+" / Arrows/WASD</b> walk · <b>"+esc(keyName(e.run.kb))+"</b> hurry · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact · <b>1–9</b> hotbar · <b>"+esc(keyName(e.use.kb))+"</b> use selected item · <b>"+esc(keyName(e.bag.kb))+"</b> bag · <b>"+esc(keyName(e.journal.kb))+"</b> quest journal · <b>T</b> +1 hour · gamepad works too"}
+function refreshKeysLine(){var kl=$("keysLine");if(kl&&typeof play!=="undefined"&&play)kl.innerHTML=controlsHelpLine()}
+window.TilehearthControls={actions:CONTROL_ACTIONS,builtin:BUILTIN_CONTROLS,presets:CONTROL_PRESETS,
+ effective:effectiveControls,gameDefaults:gameDefaultControls,playerOverrides:playerOverrideControls,
+ setPlayerBinding:function(a,k,v){setBinding("player",a,k,v)},keyName:keyName,padName:padName};
+
+/* ================================================================
+   ❤ OVERWORLD HEALTH — universal (peaceful, Collector, RPG, Solo,
+   Platform alike; separate from turn-battle HP). HP points, 1 per
+   heart. Max health + display (Hearts / Number) + faint coin
+   penalty live on the ★ Player entry. Sources: the signed
+   per-tile-type "Health change when stepped on" (project.tileHealth,
+   − damages, + heals, ~1 tick/sec, brief invulnerability, no
+   knockback), Hazard paint / Spikes (project.hazardHealth), things
+   with step health or "Heals on interact", healing items out of
+   battle (every 10 battle-heal HP ≈ 1 heart, min 1), beds (full),
+   and — only in Party/Solo/Platform games — hostile creatures.
+   At 0 the hero faints: back to the hero start tile, full health,
+   optional coin penalty. No game-over screen, no lives.
+   ================================================================ */
+function maxHealth(){var pl=typeof project!=="undefined"&&project?project.player:null;
+ return Math.max(1,Math.min(20,(pl&&pl.maxHealth)||5))}
+function tileHealthFor(t){
+ if(typeof project==="undefined"||!project)return 0;
+ var key=String(t);
+ if(project.tileHealth&&project.tileHealth[key]!=null)return project.tileHealth[key]|0;
+ if(t===18||t===19)return -1; /* Lava / Bramble */
+ if(typeof t==="string"){var a=typeof assetById==="function"?assetById(t):null;
+  if(a&&/lava|bramble|spikes/i.test(a.name))return -1}
+ return 0}
+function healthChangeAt(tx,ty){
+ if(collisionAt(tx,ty)==="hazard")return (project.hazardHealth!=null?project.hazardHealth:-1)|0;
+ var o=objAtCell(tx,ty);
+ if(o&&o.stepHealth)return o.stepHealth|0;
+ return tileHealthFor(tileAt(tx,ty))}
+function updateHealthHud(){
+ var el=$("health");if(!el||typeof play==="undefined"||!play)return;
+ var mx=maxHealth(),hp=Math.max(0,Math.min(mx,play.health==null?mx:play.health));
+ play.health=hp;
+ var disp=(project.player&&project.player.healthDisplay)||"hearts";
+ el.classList.toggle("num",disp==="number");
+ el.classList.toggle("low",hp<=Math.max(1,Math.floor(mx/3)));
+ el.textContent=disp==="number"?("❤ "+hp+" / "+mx):("♥".repeat(hp)+"♡".repeat(Math.max(0,mx-hp)))}
+var heroPopTimer=null;
+function showHeroPop(text,kind){
+ var el=$("heropop");if(!el)return;
+ el.textContent=text;el.className=kind||"";el.classList.add("show");
+ if(heroPopTimer)clearTimeout(heroPopTimer);
+ heroPopTimer=setTimeout(function(){el.classList.remove("show")},900)}
+function flashFrame(kind){
+ var f=$("dmgflash");if(!f)return;
+ f.className=kind==="heal"?"heal":"";f.classList.add("show");
+ setTimeout(function(){f.classList.remove("show")},kind==="heal"?260:180)}
+function healHero(amount){
+ if(!play||amount<=0||play.health>=maxHealth())return 0;
+ var got=Math.min(amount,maxHealth()-play.health);
+ play.health+=got;updateHealthHud();flashFrame("heal");
+ showHeroPop("+"+got+" ♥","heal");sfx("harvest");return got}
+function damageHero(amount){
+ if(!play||amount<=0||play.fainting)return false;
+ if((play.hurtCd||0)>0)return false;
+ play.health=Math.max(0,play.health-amount);
+ play.hurtCd=1;play.hurtFlash=0.6;
+ updateHealthHud();flashFrame("hurt");showHeroPop("−"+amount+" ♥","");sfx("talk");
+ if(play.health<=0)faintHero();
+ return true}
+function faintHero(){
+ if(!play||play.fainting)return;play.fainting=true;
+ closePanelSilent();play.dlg=null;$("dialogue").style.display="none";
+ $("fade").style.opacity="1";sfx("sleep");
+ setTimeout(function(){if(!play)return;
+  var pl=project.player,pen=Math.min(play.coins,(pl&&pl.faintCoinPenalty)||0);
+  if(pen>0){play.coins-=pen}
+  if(project.startSceneId&&play.sceneId!==project.startSceneId){
+   loadPlayScene(project.startSceneId,project.spawn.x,project.spawn.y,"down");
+  }else{
+   play.x=(project.spawn.x+0.5)*TILE;play.y=(project.spawn.y+0.85)*TILE;
+   play.level=levelAt(project.spawn.x,project.spawn.y);
+   if(play.vx!=null){play.vx=0;play.vy=0}
+   snapCam()}
+  play.health=maxHealth();play.hurtCd=1.5;play.healthTick=0;
+  updateHealthHud();updateTracker();
+  $("fade").style.opacity="0";play.fainting=false;
+  showPlace(project.place||project.name,"you wake up at the start");
+  toast("You fainted… back at the start with full health"+(pen>0?(", −"+pen+" coins"):"")+". No game over — the adventure goes on.");
+ },700)}
+function closePanelSilent(){if(play&&play.ui){play.ui=null;$("panel").classList.remove("open")}}
+function checkHealthTile(dt){
+ if(!play||play.dlg||play.ui||play.battle||play.sleeping||play.fainting)return;
+ var tx=Math.floor(play.x/TILE),ty=Math.floor((play.y-2)/TILE);
+ var ch=isPlatform()?0:healthChangeAt(tx,ty);
+ var key=tx+","+ty+":"+ch;
+ if(key!==play._healthKey){play._healthKey=key;play.healthTick=0}
+ if(!ch){play.healthTick=0;return}
+ play.healthTick=(play.healthTick||0)+dt;
+ if(play.healthTick>=1){
+  play.healthTick=0;
+  if(ch<0)damageHero(-ch);else healHero(ch)}}
+/* attack-stats gate: Party RPG, Solo Hero and Platform games only.
+   Creature Collector keeps today's behaviour exactly, and with
+   turn combat Off (top-down) there are no overworld attacks. */
+function attackStatsActive(){
+ if(typeof project==="undefined"||!project)return false;
+ var m=typeof combatMode==="function"?combatMode():"off";
+ if(m==="collector")return false;
+ return m==="party"||m==="solo"||(typeof isPlatform==="function"&&isPlatform())}
+function attackStatsVisible(){return attackStatsActive()}
+var ATTACK_DEFAULTS={balanced:{hit:85,range:3,dmg:8},tank:{hit:80,range:2,dmg:11},
+ speedy:{hit:92,range:4,dmg:6},glass:{hit:88,range:3,dmg:13}};
+function attackDefaultsFor(arch){return ATTACK_DEFAULTS[arch]||ATTACK_DEFAULTS.balanced}
+function hostileDefForNpc(ref){
+ if(!ref||!attackStatsActive())return null;
+ if(ref.trainer&&ref.trainer.enabled)return null;
+ var def=ref.battlerId?battlerById(ref.battlerId):null;
+ if(!def&&(project.battlers||[]).length){
+  var nm=String(ref.name||"").toLowerCase();
+  (project.battlers||[]).forEach(function(b){if(!def&&b.name.toLowerCase()===nm)def=b})}
+ if(def&&dispositionOf(def)==="hostile")return def;
+ return null}
+window.TilehearthHealth={maxHealth:maxHealth,tileHealthFor:tileHealthFor,
+ healthChangeAt:healthChangeAt,damageHero:damageHero,healHero:healHero};
+
 
 /* ---------- tiles & things catalogue ---------- */
 var TILES=[
@@ -1173,7 +1561,8 @@ var TILES=[
  {id:6,name:"Soil",solid:false},{id:7,name:"Sprouts",solid:false},{id:8,name:"Water",solid:true},
  {id:9,name:"Sand",solid:false},{id:10,name:"Floor",solid:false},{id:11,name:"Rug",solid:false},
  {id:12,name:"Wall",solid:true},{id:13,name:"Roof",solid:true},{id:14,name:"Bridge",solid:false},{id:15,name:"Snow",solid:false},
- {id:16,name:"Stairs",solid:false,connector:true},{id:17,name:"Ramp",solid:false,connector:true}
+ {id:16,name:"Stairs",solid:false,connector:true},{id:17,name:"Ramp",solid:false,connector:true},
+ {id:18,name:"Lava",solid:false},{id:19,name:"Bramble",solid:false}
 ];
 function tileDef(id){for(var i=0;i<TILES.length;i++)if(TILES[i].id===id)return TILES[i];return null}
 var OBJECTS=[
@@ -1577,7 +1966,7 @@ function makeProject(name,author,template,w,h,view,cart){
   ledge(Math.min(w-5,Math.floor(w*0.8)),gy-5,3);
   var occP={};
   function padd(type,x,y,extra){if(x<0||y<0||x>=w||y>=h)return;var k=x+","+y;if(occP[k])return;occP[k]=1;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var kk in extra)o[kk]=extra[k];p.objects.push(o)}
-  padd("sign",2,gy-1,{text:"🕹 Platform starter level — run with ← → (or A/D), jump with Space / ↑ / W. Hold jump for a higher leap, tap it for a short hop. ↓ + jump drops through a one-way ledge. Touch treasure to collect it, mind the spikes, and reach the Goal flag!"});
+  padd("sign",2,gy-1,{text:"🕹 Platform starter level — run with ← → (or A/D), jump with Space / ↑ / W. Hold jump for a higher leap, tap it for a short hop. ↓ + jump drops through a one-way ledge. Touch treasure to collect it, mind the spikes (they cost a heart now), and reach the Goal flag! Past the low step, a Thorn Crab hunts heroes who wander into its range — watch your ❤ hearts up top."});
   padd("collect",l1x+1,gy-3);
   padd("gem",l2x+1,gy-5);
   padd("collect",l3x+1,gy-4);
@@ -1585,9 +1974,25 @@ function makeProject(name,author,template,w,h,view,cart){
   for(var spx=pitX;spx<pitX+pitW;spx++)padd("spikes",spx,gy+1);
   padd("goalflag",w-2,gy-1);
   p.spawn={x:1,y:gy-1};
+  /* 🦀 attack-stats demo: a Hostile battler + a placed creature
+     linked to it. In Platform games a hostile creature notices the
+     hero inside its Targeting Range, sidles toward them and strikes
+     ~1/sec for its Damage at its Hit Rate (the hero's ❤ health).
+     Harmless stats in any other mode — and Platform only here. */
+  var crab=defaultBattler({name:"Thorn Crab",disposition:"hostile",types:["Water"],
+   archetype:"balanced",color:"#c25a52",level:3,atkHit:75,atkRange:3,atkDmg:1,
+   learnset:[]});
+  p.battlers.push(crab);
+  var crabA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAAlCAYAAADr98PUAAAED0lEQVR4nO2cP0scQRjGnxMDdnoXOOQKvUtjqnC1pEoRQj6BXJ/iGj9AQEQCfgCLWKSXfIIUAVOJpAqSSpvzYnGIEP9ACJJmUnjvZnac/TM7Ozv7mvk15929u/vcs+/MvDs7KxAIBAKBQCAQCAQqZ3N1SbiIdQlHzRyp2udZm41JwLDfAQABAFuHZw3bWJdw1CzryXt8k1gX+PJ5pshGMsN+By8+jUlMabEu4aZ5c3VJbK4uiWG/E/1dRqxrfPhcOKHJNAD48robidIZaBLrEo6aCU6N0KfPVkOSLAYAdo8mqcNK3liXcNOsakjTYhLrGl8+W5ccu0eTSrYpE06atw7PGuqxk064SWwV+PDZ6qJQMiqzkJ9+5/3CiqNm4O5Em5YQPjsOXz5bJXSgGrg2Qh9oS4615Sa7eVeOmjlSd59jPTSJfdWZB6at/OOPq8KtvIq5UI6aibXlprDRWiVcfL5XckwFR6/tuUcCAHZOLlIPLk+KJ30m1YCl/hhumrkkhwoHn6MN15abgoSqPJ2fw97p5T3hyh0eI+iCxUY8R82AXve3y98A0pODprfUiz31M/ptZc1wcPK5AQDrK20x6LVwfHOrFUyQcBuxKkXFc9QM8EoOgJ/PRrMcg14Lzcdz2sn7omQNNesrbZE1pKVRJ815kmPQawGAKCs5ZK2Au5mPuvgcS2gy9fjmNtb6iO6TBQyxUJLcOFRTkfD1lbYA/p1gQD8cc9ScRV2SQ4aLz7PUa+jEq4JdQ8Kvft5C1iT9LXZOLhocNcvbcEkOjj7PTsXfE+6LYb+D8eg6NYajZo7JwdFnVncK5frSt5a8KJpZJQcnyOdci5Oq6DXyHE83A2C6D1eUobkuDHqtqBTJom4+zwB3Q/je6WXiTqpuydv7o8wYjpqzqFtyAPx8jkoOGhLp/aDXgvxD3uYw+/P4KjPmZbeZ+v3u0SSmRdah9nTcNGeVHePRdaVJvb0/Qp4SiJPPsRpaSZhYrZpnGilLkAnSsVNrZm6aOSWHRjdRW5+NarukJyLKwsVi9DfPFgUAvHveLXO3Ebaa1flf1x4Tqm7bG1i6p06A4jeF1PXfGwdjAMCH7+epGo1mOWitrQvDfT5ZUZQyNKtJ5NJjQqfb9sJV1S2vJ0l6r3sAYdjvYONgHOuATB5UMJ62kxeQ+14XUeQ4HDRz7Th0uUGv1MNSoiY9gUNxFEP7pZE2C6OEpp2qT1DYDCuyubT/rGGlCNw0c+s41NzYOjzTfr/4/mt0fDUmKc6EUp8pNB1WXCRuFhw0c+44fFPKnUIya/Lrj2qUdiEMxfmEk2YOjbAuOL31ze0iD6i3Zk6N0BfW/5cj4J86N8KqYbU4qQj/03BbZ/Keh6S4vNuHHjrwoAgJHXhQ/AVbY4K+jDvtFgAAAABJRU5ErkJggg==");
+  if(crabA)crab.spriteId=crabA.id;
+  p.npcs.push({id:uid("n"),name:"Thorn Crab",role:"Creature",x:stepX+3,y:gy-1,color:"#c25a52",wander:false,
+   spriteId:crabA?crabA.id:"",battlerId:crab.id,
+   move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
+   dialogue:"The Thorn Crab snaps its claws — it guards this stretch of ground. (A Hostile creature: it hunts heroes who wander into its range. Its stats live on its battler in the Combat tab.)",
+   questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]});
   p.npcs.push({id:uid("n"),name:"Pip",role:"Greeter",x:4,y:gy-1,color:"#4a7a9e",wander:false,
    move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
-   dialogue:"Welcome to your first platform level! The pale ledges are one-way — jump up through them and land on top. The flag at the far end finishes the level. Falling or spikes just pop you back to the start, no penalty.",
+   dialogue:"Welcome to your first platform level! The pale ledges are one-way — jump up through them and land on top. The flag at the far end finishes the level. Falling just pops you back to the start — but spikes and the Thorn Crab cost hearts (watch the ❤ pill). A bed, a tonic or a healing spot mends you.",
    questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]});
   return normalizeProject(p);
  }
@@ -1937,6 +2342,19 @@ function sampleProject(){
  /* --- cave mouth (north-west corner) --- */
  addC(thBoulder,1,2);addC(thBoulder,3,2);
  addO("sign",3,3,{text:"🕳 Bramble Cave — step on the cave mouth to slip inside. A separate scene: your bag, coins and quests come with you."});
+ /* ❤ health demo: a bramble patch by the cave mouth. Bramble tiles
+    carry the signed per-tile health change (−1/sec by default, set
+    in Inspect → "Health change when stepped on"). Hearthwick is a
+    Creature Collector game, so nothing here attacks the hero —
+    health + damage/heal tiles are the whole demo, by design. */
+ setT(5,2,19);setT(6,2,19);setT(5,3,19);
+ p.tileHealth={"19":-1};
+ addO("sign",6,3,{text:"❤ Showcase: the BRAMBLE patch bites — standing in it costs 1 heart about once a second (watch the ❤ pill, top right). Step off and it stops. Too scratched? The spring flowers by the bakery mend you, a Tonic from your bag heals too, and any bed restores you fully. (Tile health lives in Inspect: one signed number per tile type — negative hurts, positive heals.)"});
+ /* 💧 the healing spot: spring flowers by the bakery with a
+    heal-on-step thing (+1/sec) */
+ addO("flowers",28,19,{stepHealth:1,label:"Stand in the spring flowers"});
+ addO("flowers",29,19,{stepHealth:1,label:"Stand in the spring flowers"});
+ addO("sign",27,19,{text:"💧 Showcase: the SPRING FLOWERS — stand among them and mend, +1 heart about once a second. A thing can carry the same heal-on-step as a tile (Inspect → “Health change when stepped on”), and a healer or fountain can restore a set amount on interact."});
  /* --- the combat-demo meadow (south-west): tall grass --- */
  [[4,20],[6,19],[8,21],[5,22],[9,20],[7,23],[4,23],[10,22],[6,21],[9,19]].forEach(function(s){
   addC(thTall,s[0],s[1])});
@@ -2004,11 +2422,15 @@ function sampleProject(){
    color:"#5a7a4a",level:5,dropItem:"Gem",dropChance:20,
    learnset:[{level:1,moveId:mvByName["Tackle"]||""},{level:1,moveId:mvByName["Vine Lash"]||""},{level:6,moveId:mvByName["Sleepy Spores"]||""}]});
   p.battlers.push(thorn)}
+ /* attack stats ride along on the Thornwolf (range 3, modest bite) —
+    dormant in this Collector game by design; they take effect if
+    Hearthwick is ever switched to Solo Hero / Party RPG. */
+ thorn.atkHit=80;thorn.atkRange=3;thorn.atkDmg=2;
  var wolfA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALgAAAArCAYAAADLwUIqAAAE+klEQVR4nO2cP2gcRxjF34rrjAjGkMNJ8BFIEUjjVGqcwq1Qr0h3aQUq7lzsQjqf5S5wF4hSiCSlFdkGV+ZwDClSKATcGKlwUGFkIgxGhQlGuN4U0mxm52b3Znf2zzxpf9Xu6Gbm7bdvZ2ZnZgU0NDQ0NDQ0NDQ0NDhJp98N69aQB1bdrLgW71baH2WxH68uAUB0/s+Pv3rlybKDVbdMp98NmbSKY9finWjwTr8bnomNUM6dvAGsugG3jZKE6/HWGrw3GIaHK58nZhp4N/EtJqWJygurbsB9o+hgiPecmtAbDMOl1XUMvJvaDCL9u+7YqfEWq27gVLtqbpmka6oTlnhPGVyH7iImO1vOdpsCBt0sRjHBxXjHKhbBNmWys4XtzY3azcKqG4hr3wz/AHBqFPkYcFezCXVqj43Bd8OXSO4o47gUcFbdqlHkFlBtDc9+F7qgnSnesSHKV95nxhmXVtfRGwyd6DJZde+GL41/W7dRZJjiHRm80+9m6naqZjQaaYPEqhvgMoqALd7RECVLsAVp3WZvMCykOxWCfd8HzuaFgyCIymXVzWAUWa+ALd6pK5kmCPGm6YJZF9UbDMPr1+aFYACQj7XBz0LdutmMYltuXfG2NjgQiTROF5UD+gsQL1/LC+0i5CXCqLvuB9OGOuLdkn8oc/fr67j9YG8qQ1J6VqT6YheQxSSsugvUYJR+hvWDyRjvlpQpyvDw2bG1MFPUCxDnD58dzxTPqpvRKFIeqni3gNMXnns/3IkSlxfaWH71RnsBRQRbR54XLlbdjEYBOOM9BwD9zpf44tOrU3+sortNI+nG7x2dAODVLYwidC4vtPHi1RttnjKNktUsjPGeG41Goe/7iQF2Qby4APmYVTfAaRTWeM8FQeCNx+PUjKaUeZGqDlbdrEZhjXcLiOY5o/nP8XgM3/dnitYJ1aWVNcZk1C00y9Nxeessc/yuK5cx3tE8uDTPGQZB4O0dnSSutGV9Asu8EYy6GY0iYIv31EJPEARe0nZIm65F5C3T6Ey62YyiwhJv7QcP25sb3mRnS1uxLWWOvxh1zzJK3npt8prCEG+jL3oayoXBKKw0Bm841yQaXG5Vim4FqhqmMOlmxfV4G7XgRb+wVLU0zaTbdaOY4GK8U7fLynsmdBWWFbjDg338/fyv6HxpdR3yGHXW1k9V9ze37sSWpV3VLTDZF5KFshuUIn2i5p3sbE1tKTg82AcA7D59hCsffhSl6+I9cz+4EP/6z3l8cqNnLDQvhwf72H36CL89+EU2Q+bN/LLuKihCN2uDIv0m0SfyKqiY+1ePxV4dGaElaQpV0TYVb6MPHrY3N7xtAL1B8lytKWmtiXgydfXnqet/3fFvGRdX1vDk/s+ZyqpKN2uDAqT7RF65FQtbwGnvKu9QFOTpdXSaC/mixwSTrsdF6tDN2qCk4XlerMwgCOT6UvPafGxtbfC8XY/aHVcNq25TWBuUorEy+OLK2lTXJpag945OnPgnNUko3xjS6GZ8MBdX1iqvU1DoEEU2jcsmUWHRzdyg1EVlY/A6+f3e93j++Kfo/O279zWqKQ6WB9MW9f4JTO7jhTA4cH5MfVHJe/8uhMGP/z05t63bRcDm/mUyeNFdvU3XUyesuqvCpSFhpiejfXl+aj7S5unSlVdEuWVTle725fnwygeXovO3795bx1sur6hydfWoaXXdz/8A/6Xgklk/ZLYAAAAASUVORK5CYII=");
  if(wolfA)thorn.spriteId=wolfA.id;
  if(sprout)p.player.starterIds=[sprout.id];
  if(!p.items.some(function(i){return i.name==="Tonic"}))
-  p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle.",spriteId:"",category:"Food",useCoins:0,useText:"",heal:30});
+  p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle — and about 3 hearts out in the world.",spriteId:"",category:"Food",useCoins:0,useText:"",heal:30});
  var heroA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAEcElEQVR4nO2dT2gTQRTGX6QHIwXbRrSIWKgWKvSUQ3sRA0WCKAXBQiVY6MFDchER6aGXkmsRkV6CFylEBMGeiiBBApFerKUnlUJbwUqLLU3angJCu166IUnzZ//MzJuXeb9bMrszX76Zb2c2u5sAMAzDMAzDMAzDMAzDMAzDMAzDMEwLEhBZ2c3rnZaT7RbX94W2Kwrq+qmD4X+bqIpswlfPNyxf2TwU3aRQKOtvhQCr9t93AMpNbya+bJvSPtidQV1/NdQCjO2/kBnAifBa2+vSGZT1Yw8gEWD6L3wJxKiHcoCxOYMtgGEw4QAwRiNkCTQVf+hpv9Gp1yKa9w11/dTB9J/PAVoADrB3eAnEGI3vACyu7wdSC0uu90stLGnxFRx1/dTB9t93AKbHh63EyGDp9fDkXN1ty8sSI4MwPT7s6MqlTKjrxx5AfsH2n5dAxMEeQNQRHoDszISnMl2grp86qv3nGaDF4AC7w3cAkuls3TXoxnYBNrYLNctSC0uQTGfR16DU9VMH23+p1wGuXe7yXceTp88tAIDZVy+UDzYK+k8GQcV5gI09eGp9DgoBVuG/tAB8mvtS8frOxC1ZTUmBun4AGgGuhyr/hQXg1DQWOtu43AEqzaeuvxpqAcbyX0gAdJ9Km0FdPwDtAGP6r+29QJhHTxGo1N8KARaNU/99BeDS6D0hF1J2PnxE6UDq+mWiIsA6+O8qAOWC7UZD0YjXtgEAIJ/Jnap77MoNABBvPnX91egwgNygo/+uZ4BQNFJqVDS2GbHwXXj3dk5aG1T16ziA3KKb/9pdCX5zIp7q2l+2fr8DvlndoWgEYo8mpLUhG7f+axcABhfqByC3aBUA6uZT108dL/5rFQAGFxMDjH4dIBSNwJj1zYrd3gBYHoVYPwA8uGjNzu+S6ATq+qnj13/0ADC4mB5g9ADkMzmYnd8NrPw4tsK9XfD+XB/szK+SMZ+6fur49R89AAwupgeYT4IZo+EAMEbDAWCMhgPAGI02AVgbGILP9x9jy/AMdf3U8eq/Ud8CxYNFSHQUIBUsQrLs/a6XMxDurXx+duVXAQrPJtUKRGRtYAgK0QiApDs1/eCkf+r1bTNczQDxYBGyHQWIB4ul9xrd2prP5JqWN6pbBtWPBlLTTxmZ4wfA22OfvmYA+570vu9frVoJ/bm656hcJYmRwZJRJf39F2o+WOL086mi1lEun8nVvUXaHiDNyuvVLRvH46dJ/9iU961TjFoCJdPZQDKdxZYhDIoHIFl47VvXJ8Fephkd6lYBdf0q0M0jVzOAzF8foP7LBqr0Uz4A6djHRi2BqMMHIPFocx2AYTDgADBGY/wSqKe70zpua4flzX8V728dHCEpYqr5c3AEx1X9A23t0NN9ZP3+6+9vnngGYIyGA8AYje8lkJMlhMwpTAXU9esM9hLU+HMAAICtvUNsCZ4x4QAEIK+PjA8AlQFgMjL7iM8BGKMRMgM4mZ4oLzMA6OvXGUxvefonTk93Z93/CLCXDk62MZX/caIxj2JC8rYAAAAASUVORK5CYII=");
  if(heroA)p.heroSpriteId=heroA.id;
  var deerA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALgAAAAsCAYAAADWxHKSAAAEn0lEQVR4nO2cv0scQRTHvyf+EYIGmyONzXUGMRAQrK6yCoediFxjrYVKkiJXp4hIsMphkYAkYAhEDIGIYCcBm2CU/IIkIDEkIeWm8Gadm5vZH7Ozu+/pfEDwZt3d77797ps3M3sCHo/H4/F4PB6PhxzDE0NB2Rps4KqbKxTj3Ve2AE8vFI3Clf6ojSLQg6MDABAAwMedL5X8ZWWDq26uUI630eDDE0NBRzCAUDwABFTE6+CqG6BtFBPU4601+Nj0SLDXPqygE+TB0QF83f8G4Dzg0nZScNUN0DeKDg7x7jH42PRIUKtXAUAWFwbZsL10uOoGeBhFhUu8I2twAdUMEgcH3VyMkgSK8e6aRZGCiVq9irHpkUC0R20vG666TVA0igyneHdlcNFNyuKkz2E7ABxsHYFKRuGqWzUCOllalCSm7WXpFXCKd2yJolwEGzjo5mSUOKjG2y/0EIOqUbhirMHjKLu2kuGqmyuc4p1bBs/rovIOVpG6ORklL/KOd6JpQhOiVky7zbaWdDVlxlV33DnyOLaL45YZ735NIwDgzcI+brVGe3ZW26MyUMS28IKyBo+rbhsoPJjc4h0aXIzoN1vruLt73+ZYiVEuKFGGMHXnXHVzM4qyP5t4hzX4ytJ8sNlaBwAsjy/i9e4z7QF0NyELoraMq8X22oeVg62jnnauukX78viiU106avVq+JO05jU9mNzi3Qeci376+EnPHxcRfMB+SoyrboCfUQCe8e5bWZoPmnMNY4CLFJ8ku4gFD666AZ5G4RrvMODNuYb2D/Ous0zC1HbdaJ6j7ijNgqK0x62OCiPJDya3ePcDwJ17D8JXNZtzDayubQAAtk92Uj3ty+OLhV4oR91CMwWjRE1d6hIKx3iHsygd8QAQSL8DyjsRMrpuSW1zcSFRc7EcdXM0ioBbvCOnXUwjaZt6K80FqN1P2sUGTrpXlua7jBK1uplEf1qj6Lr6yxTv1POKWQYTScRnNbe8HzfdlI0SB9V4p3oXJetIuaiRtuvzFqVbNzVne+6k+7lKKDbnzmt/GfKvy1J+BzoKF7opGYU6pnjHGtz1ilvUcVy+1M9Vd9nYXgfVeKcaSIiVtyyY6qu8TCLmcm3rw7h6MA/drmItKDLmLn0iyjV1XPLj+AwA8P7tZ7x7eRypP9XrsmqgXHaBtXoVf07/hStUccKzIqbmgO6pOvH79smOVqOuzbXuvfZhZQozLBOK7py2PhHxPtg6sn4tIrHB1e8P2hCXDa/fvAbg/Ml0hfjyrtw2OdvAq0cXBl9d24BYeJlamMFmax1NXCzElKFbd14OCaUIn6Qh0xce0iCLNnU9RTIwdENdpbvY1r6h3UdX7uQF14SSFVnzw9vPw3fQbY+X2eA2Xb38D244fbmWk25qCcXGJy7IZPDJ2YbatYWrctsnOyT+h8dlg2NCKdMnTksUecnZm9s9lyWhFOkT8gs9HjM+ocRT2CCzTD68+ISz3dPw8+mvvyWq8aRFvX+CJPfxShgc8Kbmju39uxIG//7zt+++GZPl/qUyuOuuPkvXUyZcdRcFpZIwdQZ3LZarKYrQzTmhULmv/wG+LgL+IXDckAAAAABJRU5ErkJggg==");
@@ -2361,6 +2783,7 @@ function normalizeNpc(n){
  if(!n.generated||typeof n.generated!=="object")n.generated={enabled:false,delay:"nextMorning"};
  n.generated={enabled:!!n.generated.enabled,
   delay:["immediate","hours3","hours6","nextMorning"].indexOf(n.generated.delay)>=0?n.generated.delay:"nextMorning"};
+ n.battlerId=String(n.battlerId||"").slice(0,64);
  delete n.quest;return n;
 }
 /* Movement: every person either stays put, wanders (around home, or
@@ -2532,6 +2955,9 @@ function defaultBattler(part){part=part||{};
    .filter(function(l){return l&&typeof l==="object"})
    .map(function(l){return{level:clampInt(l.level,1,100,1),moveId:String(l.moveId||"")}}),
   dropItem:String(part.dropItem||"").slice(0,48),dropChance:clampInt(part.dropChance,0,100,25),
+  atkHit:clampInt(part.atkHit,1,100,attackDefaultsFor(arch).hit),
+  atkRange:clampInt(part.atkRange,1,12,attackDefaultsFor(arch).range),
+  atkDmg:clampInt(part.atkDmg,1,250,attackDefaultsFor(arch).dmg),
   catchable:part.catchable!==false,isBoss:!!part.isBoss,
   disposition:DISPOSITIONS.indexOf(part.disposition)>=0?part.disposition:
    ((typeof combatMode==="function"&&combatMode()==="collector")?"trainable":"hostile")}}
@@ -2552,7 +2978,13 @@ function defaultPlayer(part){
   heroLevel:clampInt(part.heroLevel,1,100,5),
   heroStats:(function(){var b=statsForArchetype(part.heroArchetype),st=(part.heroStats&&typeof part.heroStats==="object")?part.heroStats:{};
    return{hp:clampInt(st.hp,5,250,b.hp),atk:clampInt(st.atk,5,250,b.atk),def:clampInt(st.def,5,250,b.def),spd:clampInt(st.spd,5,250,b.spd)}})(),
-  heroMoveIds:(Array.isArray(part.heroMoveIds)?part.heroMoveIds:[]).slice(0,4).map(function(x){return String(x)})};
+  heroMoveIds:(Array.isArray(part.heroMoveIds)?part.heroMoveIds:[]).slice(0,4).map(function(x){return String(x)}),
+  maxHealth:clampInt(part.maxHealth,1,20,5),
+  healthDisplay:part.healthDisplay==="number"?"number":"hearts",
+  faintCoinPenalty:clampInt(part.faintCoinPenalty,0,9999,0),
+  heroAtkHit:clampInt(part.heroAtkHit,1,100,attackDefaultsFor(part.heroArchetype).hit),
+  heroAtkRange:clampInt(part.heroAtkRange,1,12,attackDefaultsFor(part.heroArchetype).range),
+  heroAtkDmg:clampInt(part.heroAtkDmg,1,250,attackDefaultsFor(part.heroArchetype).dmg)};
 }
 function sanitizeTrainer(tr,battlerIds){
  if(!tr||typeof tr!=="object")return{enabled:false,team:[],pre:"",post:"",reward:0,sight:0};
@@ -2710,7 +3142,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
  var tiles=[],srcTiles=Array.isArray(raw.tiles)?raw.tiles:[];
  for(var i=0;i<w*h;i++){
   var t=srcTiles[i];
-  tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,17,0));
+  tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,19,0));
  }
  var roofs={};
  var roofSrc=(raw.roofs&&typeof raw.roofs==="object"&&!Array.isArray(raw.roofs))?raw.roofs:{};
@@ -2721,7 +3153,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
   var v=roofSrc[k];
   if(typeof v==="string"&&(customIds[v]||assetIds[v]))roofs[cx+","+cy]=v;
   else if(typeof v==="number"||/^\d+$/.test(String(v))){
-   var nv=clampInt(v,0,17,-1);if(nv>=0)roofs[cx+","+cy]=nv}
+   var nv=clampInt(v,0,19,-1);if(nv>=0)roofs[cx+","+cy]=nv}
  });
  var objects=(Array.isArray(raw.objects)?raw.objects:[]).filter(function(o){
   return o&&(OBJECTS.some(function(d){return d.type===o.type})||
@@ -2731,7 +3163,8 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
    assetId:o.type==="custom"?String(o.assetId):"",
    x:clampInt(o.x,0,w-1,0),y:clampInt(o.y,0,h-1,0),
    label:String(o.label||""),yieldItem:String(o.yieldItem||""),
-   amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200)};
+   amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200),
+   stepHealth:clampInt(o.stepHealth,-10,10,0),healInteract:clampInt(o.healInteract,0,99,0)};
   if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
   var d=objDef(o.type);
   if(d.storage&&o.type!=="custom"){
@@ -2799,6 +3232,13 @@ function normalizeProject(p){
  p.startHour=clampInt(p.startHour,0,23,9);
  p.bagSize=clampInt(p.bagSize,4,36,12);
  p.allowFall=!!p.allowFall;
+ p.controls=sanitizeControls(p.controls);
+ p.hazardHealth=clampInt(p.hazardHealth,-10,10,-1);
+ var thSrc=(p.tileHealth&&typeof p.tileHealth==="object"&&!Array.isArray(p.tileHealth))?p.tileHealth:{};
+ p.tileHealth={};
+ Object.keys(thSrc).slice(0,500).forEach(function(k){
+  var v=parseInt(thSrc[k],10);
+  if(v&&v>=-10&&v<=10)p.tileHealth[String(k).slice(0,64)]=v});
  /* sparse per-spot maps, validated key by key (untrusted files) */
  function sanitizeCellMap(src,valid){
   var out={};
@@ -2844,7 +3284,7 @@ function normalizeProject(p){
  p.tiles=[];
  for(var i=0;i<p.mapW*p.mapH;i++){
   var t=tiles[i];
-  p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,17,0));
+  p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,19,0));
  }
  /* roof layer: sparse "x,y" -> built-in tile number, custom-tile id
     or tile-sprite id, validated exactly like the ground tiles */
@@ -2857,7 +3297,7 @@ function normalizeProject(p){
   var v=roofSrc[k];
   if(typeof v==="string"&&(customIds[v]||assetIds[v]))p.roofs[cx+","+cy]=v;
   else if(typeof v==="number"||/^\d+$/.test(String(v))){
-   var nv=clampInt(v,0,17,-1);if(nv>=0)p.roofs[cx+","+cy]=nv}
+   var nv=clampInt(v,0,19,-1);if(nv>=0)p.roofs[cx+","+cy]=nv}
  });
  p.objects=(Array.isArray(p.objects)?p.objects:[]).filter(function(o){
   return o&&(OBJECTS.some(function(d){return d.type===o.type})||
@@ -2867,7 +3307,8 @@ function normalizeProject(p){
    assetId:o.type==="custom"?String(o.assetId):"",
    x:clampInt(o.x,0,p.mapW-1,0),y:clampInt(o.y,0,p.mapH-1,0),
    label:String(o.label||""),yieldItem:String(o.yieldItem||""),
-   amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200)};
+   amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200),
+   stepHealth:clampInt(o.stepHealth,-10,10,0),healInteract:clampInt(o.healInteract,0,99,0)};
   if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
   var d=objDef(o.type);
   if(d.storage&&o.type!=="custom"){
@@ -3461,7 +3902,11 @@ var CHECKS=[
  ["scenes","Scenes: add a second scene (🎬 Scenes bar), link it with a 🚪 Warp, then walk through the warp in playtest — bag and quests come with you"],
  ["platform","Platform: start a 🕹 Platform game (starter level), run & jump (Space/↑), land on a one-way ledge from above, drop through with ↓+jump, and touch the Goal flag"],
  ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
+ ["controls","Rebound a key in 🎮 Controls and saw the in-play prompt change"],
+ ["health","Took damage from a damage tile / hazard, healed, and fainted back to the start"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
+ ["controls","Rebind a key in 🎮 Controls (in play or the Project tab) and watch the in-play prompt follow it"],
+ ["health","Stand on a damage tile or hazard until your hearts drop, heal up (bed, tonic or a healing spot), and faint once to wake at the start"],
  ["completed","Complete a quest in playtest"],
  ["combat","Optional: turn Combat on for the ★ Player, make a battler, and try a Test battle"],
  ["pack","🌾 In Sprite Studio, copy a hand-drawn New Pack sprite into your folder and use it — it draws at its tile footprint, never its file size"],
@@ -3684,6 +4129,10 @@ function drawTileShape(g,t,x,y,s,rot,mask){
    R(0,0,16,16,"#8a6236");R(2,0,12,16,"#b8b2a4");
    R(2,12,12,4,"#9d9688");R(2,8,12,4,"#a8a294");R(2,4,12,4,"#b8b2a4");R(2,0,12,4,"#c8c2b4");
    R(2,12,12,1,"#6e685c");R(2,8,12,1,"#6e685c");R(2,4,12,1,"#6e685c");R(2,0,12,1,"#8d8778");break;
+  case 18:/* lava: molten rock — walkable, and it burns (−1/sec by default) */
+   R(0,0,16,16,"#8f2f1d");R(0,0,16,16,"#b03a1e");R(2,3,5,3,"#e8763a");R(9,8,6,3,"#f2762e");R(4,11,4,2,"#ffd97a");R(11,2,3,2,"#e8763a");R(6,6,2,2,"#5d1d10");break;
+  case 19:/* bramble: thorny tangle — walkable, scratches (−1/sec by default) */
+   grass("#6aa84e","#55873c","#7cb95c");R(1,8,14,2,"#5d3a1e");R(3,4,2,9,"#6b4525");R(11,3,2,10,"#6b4525");R(2,5,4,1,"#e8e4da");R(9,10,4,1,"#e8e4da");R(6,12,4,1,"#e8e4da");break;
   case 17:/* ramp: a dirt slope with plank edges */
    R(0,0,16,16,"#7a5230");R(2,0,12,16,"#c49a5e");
    R(2,13,12,3,"#a87c46");R(2,9,12,3,"#b8895a");R(2,5,12,3,"#c49a5e");R(2,1,12,3,"#d9b878");
@@ -4954,6 +5403,8 @@ function showInspector(x,y){
   var t=tileAt(x,y),td=tileDef(t);
   var tname=td?td.name:(assetById(t)?assetById(t).name:"Custom tile");
   var ov=collisionAt(x,y),lvl=levelAt(x,y);
+  var thEl=$("inspTileHealth");if(thEl){thEl.classList.remove("hidden");
+   $("inspTileHealthVal").value=tileHealthFor(t)}
   $("inspectorText").innerHTML="<b>"+esc(tname)+"</b> tile at "+x+", "+y+
    " · collider by default: <b>"+colliderLabel(tileCollider(t))+"</b>"+
    (ov?" · Collision paint override here: <b>"+
@@ -4966,6 +5417,7 @@ function showInspector(x,y){
    ". Use the 🧱 Collision tool to override this spot, ⛰ Elevation to raise it, or Inspect a placed thing to set its own collider.";
   $("inspectorFields").classList.add("hidden");
   $("inspRotate").classList.remove("hidden");syncInspRotate(x,y);return}
+ var thEl2=$("inspTileHealth");if(thEl2)thEl2.classList.add("hidden");
  $("inspectorText").innerHTML="<b>"+esc(objDisplayName(o))+"</b> at "+x+", "+y+
   (isStorage(o)?" · storage, "+(o.storeSize||12)+" slots":"")+
   (roofAt(x,y)!=null?" · 🏠 under a roof ("+esc(tileDisplayName(roofAt(x,y)))+")":"");
@@ -4980,6 +5432,7 @@ function showInspector(x,y){
   (collisionAt(x,y)?" Note: Collision paint also overrides this spot ("+collisionAt(x,y)+"), and that wins.":"")+
   (levelAt(x,y)?" It stands at elevation level "+levelAt(x,y)+".":"");
  $("inspLabel").value=o.label||"";$("inspYield").value=o.yieldItem||"";
+ $("inspStepHealth").value=o.stepHealth||0;$("inspHealInteract").value=o.healInteract||0;
  $("inspAmount").value=o.amount||0;$("inspText").value=o.text||"";$("inspPopup").value=o.popupText||"";
  $("inspNormal").classList.toggle("hidden",isStorage(o));
  $("inspStorage").classList.toggle("hidden",!isStorage(o));
@@ -5032,6 +5485,15 @@ document.querySelectorAll("#inspRotBtns .tool").forEach(function(b){
   if(deg)markTest("rotate");
   syncInspRotate(inspected.x,inspected.y);drawEditor();autosave();
   toast("Rotated to "+deg+"° — the tile, and anything on it, turned in place")}});
+var thApply=$("inspTileHealthApply");
+if(thApply)thApply.onclick=function(){
+ if(!inspected||!inspected.tileOnly)return;
+ var t=tileAt(inspected.x,inspected.y),v=Math.max(-10,Math.min(10,parseInt($("inspTileHealthVal").value,10)||0));
+ if(!project.tileHealth)project.tileHealth={};
+ if(v===0)delete project.tileHealth[String(t)];else project.tileHealth[String(t)]=v;
+ autosave();
+ toast(v===0?("Health change off for "+tileDisplayName(t)):
+  (tileDisplayName(t)+" now changes health by "+(v>0?"+":"")+v+" per second when stepped on"))};
 $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
  var colSel=$("inspCollider").value;
  if(COLLIDERS.indexOf(colSel)>=0)inspected.collider=colSel;
@@ -5042,6 +5504,8 @@ $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
   inspected.amount=Math.max(0,parseInt($("inspStoreCoins").value,10)||0);
   showInspector(inspected.x,inspected.y);
  }else{
+  inspected.stepHealth=Math.max(-10,Math.min(10,parseInt($("inspStepHealth").value,10)||0));
+  inspected.healInteract=Math.max(0,Math.min(99,parseInt($("inspHealInteract").value,10)||0));
   inspected.label=$("inspLabel").value;inspected.yieldItem=$("inspYield").value.trim();
   inspected.amount=Math.max(0,parseInt($("inspAmount").value,10)||0);inspected.text=$("inspText").value;
   inspected.popupText=$("inspPopup").value.trim();
@@ -5096,7 +5560,7 @@ function npcSection(n,id,title,summary,bodyHtml){
 var PLAYER_UI={id:"__player"};
 function playerUiInit(){
  if(!npcUiState[PLAYER_UI.id])
-  npcUiState[PLAYER_UI.id]={sections:{pbasics:true,pstart:true,pcombat:true,pparty:true},quests:{}};
+  npcUiState[PLAYER_UI.id]={sections:{pbasics:true,pstart:true,phealth:true,pcombat:true,pparty:true},quests:{}};
  return npcUiState[PLAYER_UI.id];
 }
 function combatSummary(){
@@ -5127,6 +5591,11 @@ function renderPlayerEditor(ed){
    '<label class="f">Hero level</label><input type="number" id="plHeroLevel" min="1" max="100" value="'+pl.heroLevel+'">'+
    '<div class="statgrid">'+["hp","atk","def","spd"].map(function(k){
     return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="plHeroStat" data-stat="'+k+'" min="5" max="250" value="'+pl.heroStats[k]+'"></div>'}).join("")+"</div>"+
+   (attackStatsVisible()?'<label class="f">Hero basic Attack — Hit Rate % · Targeting Range (tiles) · Damage per hit</label>'+
+   '<div class="row"><div><input type="number" id="plAtkHit" min="1" max="100" value="'+pl.heroAtkHit+'" aria-label="Hero attack hit rate percent"></div>'+
+   '<div><input type="number" id="plAtkRange" min="1" max="12" value="'+pl.heroAtkRange+'" aria-label="Hero targeting range in tiles"></div>'+
+   '<div><input type="number" id="plAtkDmg" min="1" max="250" value="'+pl.heroAtkDmg+'" aria-label="Hero damage per hit"></div></div>'+
+   '<p class="hint">The basic “Attack” in turn battles: Damage is its power, Hit Rate its accuracy. (Solo Hero / Party RPG only — Creature Collector creatures use their moves, as always.)</p>':"")+
    '<label class="f">Hero moves (up to 4)</label>'+
    [0,1,2,3].map(function(i){
     return '<select class="plHeroMove" data-i="'+i+'" style="margin-bottom:5px">'+moveOptions(pl.heroMoveIds[i]||"","— no move —")+"</select>"}).join("");
@@ -5147,6 +5616,14 @@ function renderPlayerEditor(ed){
    '<div><label class="f">How many</label><input type="number" id="plNewCount" min="1" max="99" value="1"></div>'+
    '<button class="btn small" id="plAddItem" style="flex:none">Add</button></div>'+
    '<p class="hint">Bag size ('+(project.bagSize||12)+' slots) is set in the Project tab. These items are in the bag from the first step of the game.</p>')+
+  npcSection(PLAYER_UI,"phealth","❤ Health (overworld)",
+   "max "+pl.maxHealth+" HP · "+(pl.healthDisplay==="number"?"number display":"hearts")+" · faint penalty "+(pl.faintCoinPenalty||0)+" coins",
+   '<label class="f">Max health (HP points — 1 point = 1 heart)</label><input type="number" id="plMaxHealth" min="1" max="20" value="'+pl.maxHealth+'">'+
+   '<label class="f">Health display in the HUD</label><select id="plHealthDisplay">'+
+    '<option value="hearts"'+(pl.healthDisplay!=="number"?" selected":"")+">Hearts ♥♥♥♥♥</option>"+
+    '<option value="number"'+(pl.healthDisplay==="number"?" selected":"")+">Number ❤ 4 / 5</option></select>"+
+   '<label class="f">Coin penalty when the hero faints (0 = none)</label><input type="number" id="plFaintPenalty" min="0" max="9999" value="'+(pl.faintCoinPenalty||0)+'">'+
+   '<p class="hint">Overworld health is its own system, separate from battle HP: damage tiles, hazards and (in Party / Solo / Platform games) hostile creatures chip it; beds restore it fully, healing items and healing tiles/things top it up. At 0 the hero faints and wakes at the hero start tile with full health — no game-over screen.</p>')+
   npcSection(PLAYER_UI,"pcombat","⚔ Combat",
    combatSummary(),
    '<label class="f">Combat in this game</label><select id="plCombat">'+
@@ -5185,9 +5662,9 @@ function renderPlayerEditor(ed){
   head.onclick=function(){var id=head.getAttribute("data-secthead");
    setPSectionOpen(id,!playerUiInit().sections[id])}});
  $("plCollapseAll").onclick=function(){
-  ["pbasics","pstart","pcombat","pparty"].forEach(function(id){setPSectionOpen(id,false)})};
+  ["pbasics","pstart","phealth","pcombat","pparty"].forEach(function(id){setPSectionOpen(id,false)})};
  $("plExpandAll").onclick=function(){
-  ["pbasics","pstart","pcombat","pparty"].forEach(function(id){setPSectionOpen(id,true)})};
+  ["pbasics","pstart","phealth","pcombat","pparty"].forEach(function(id){setPSectionOpen(id,true)})};
  var archSel=$("plHeroArch");
  if(archSel)archSel.onchange=function(){
   var st=statsForArchetype(archSel.value);
@@ -5225,6 +5702,12 @@ function collectPlayerForm(){
  if($("plSprite")){project.heroSpriteId=$("plSprite").value;
   if(project.heroSpriteId)markTest("sprite")}
  if($("plCoins"))pl.startCoins=Math.max(0,Math.min(99999,parseInt($("plCoins").value,10)||0));
+ if($("plMaxHealth"))pl.maxHealth=Math.max(1,Math.min(20,parseInt($("plMaxHealth").value,10)||5));
+ if($("plHealthDisplay"))pl.healthDisplay=$("plHealthDisplay").value==="number"?"number":"hearts";
+ if($("plFaintPenalty"))pl.faintCoinPenalty=Math.max(0,Math.min(9999,parseInt($("plFaintPenalty").value,10)||0));
+ if($("plAtkHit"))pl.heroAtkHit=Math.max(1,Math.min(100,parseInt($("plAtkHit").value,10)||85));
+ if($("plAtkRange"))pl.heroAtkRange=Math.max(1,Math.min(12,parseInt($("plAtkRange").value,10)||3));
+ if($("plAtkDmg"))pl.heroAtkDmg=Math.max(1,Math.min(250,parseInt($("plAtkDmg").value,10)||8));
  var items=[];
  document.querySelectorAll("#npcEditor .plStartItem").forEach(function(sel,i){
   var cnt=document.querySelectorAll("#npcEditor .plStartCount")[i];
@@ -5303,7 +5786,7 @@ function renderCombatTab(){
  /* battlers */
  h+="<h4>Battlers ("+(project.battlers||[]).length+")</h4>";
  (project.battlers||[]).forEach(function(b){
-  h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+" · "+esc(DISPOSITION_LABEL[dispositionOf(b)]||"Hostile")+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
+  h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+" · "+esc(DISPOSITION_LABEL[dispositionOf(b)]||"Hostile")+(attackStatsVisible()?" · ⚔ "+b.atkHit+"% · rng "+b.atkRange+" · dmg "+b.atkDmg:"")+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
  h+='<button class="btn small primary" id="btnAddBattler">+ Add a battler</button>';
  var b=selBattler();
  if(b){
@@ -5318,6 +5801,12 @@ function renderCombatTab(){
     Object.keys(ARCHETYPES).map(function(k){return '<option value="'+k+'"'+(b.archetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
    '<div class="statgrid">'+["hp","atk","def","spd"].map(function(k){
     return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="bStat" data-stat="'+k+'" min="5" max="250" value="'+b.stats[k]+'"></div>'}).join("")+"</div>"+
+   (attackStatsVisible()?'<label class="f">Basic Attack — Hit Rate % · Targeting Range (tiles) · Damage per hit</label>'+
+   '<div class="row"><div><input type="number" id="bAtkHit" min="1" max="100" value="'+b.atkHit+'" aria-label="Attack hit rate percent"></div>'+
+   '<div><input type="number" id="bAtkRange" min="1" max="12" value="'+b.atkRange+'" aria-label="Targeting range in tiles"></div>'+
+   '<div><input type="number" id="bAtkDmg" min="1" max="250" value="'+b.atkDmg+'" aria-label="Damage per hit"></div></div>'+
+   '<p class="hint">Turn battles: the basic “Attack” hits with this Damage (as its power) and Hit Rate (as its accuracy); moves keep their own numbers. Overworld: a <b>Hostile</b> creature placed in the world notices the hero inside its Targeting Range, gives chase (leash ≈ 2× range from home), and strikes about once a second. Applies in Party RPG, Solo Hero and Platform games only — never in Creature Collector.</p>':
+   '<p class="hint">Basic-attack stats (Hit Rate / Range / Damage) and overworld attacks apply only in Party RPG, Solo Hero and Platform games — this game is '+(combatMode()==="collector"?"a Creature Collector game, so its creatures use their moves exactly as always. The stats are kept on the battler and take effect if the game type changes.":"peaceful (combat Off), so they stay dormant until combat is switched to Solo Hero or Party RPG.")+'</p>')+
    '<div class="row"><div><label class="f">Drops item on defeat</label><select id="bDrop">'+itemNameOptions(b.dropItem,true)+'</select></div>'+
    '<div><label class="f">Drop chance %</label><input type="number" id="bDropChance" min="0" max="100" value="'+b.dropChance+'"></div></div>'+
    '<label class="f">Disposition</label><select id="bDisposition">'+dispositionOptions(dispositionOf(b))+"</select>"+
@@ -5500,6 +5989,9 @@ function collectBattlerForm(){
  document.querySelectorAll("#combatRoot .bStat").forEach(function(inp){
   stats[inp.getAttribute("data-stat")]=Math.max(5,Math.min(250,parseInt(inp.value,10)||50))});
  if(Object.keys(stats).length)b.stats=stats;
+ if($("bAtkHit"))b.atkHit=Math.max(1,Math.min(100,parseInt($("bAtkHit").value,10)||85));
+ if($("bAtkRange"))b.atkRange=Math.max(1,Math.min(12,parseInt($("bAtkRange").value,10)||3));
+ if($("bAtkDmg"))b.atkDmg=Math.max(1,Math.min(250,parseInt($("bAtkDmg").value,10)||8));
  b.dropItem=$("bDrop")?$("bDrop").value:"";
  b.dropChance=Math.max(0,Math.min(100,parseInt($("bDropChance").value,10)||0));
  b.catchable=$("bCatch")?$("bCatch").checked:true;
@@ -5582,6 +6074,8 @@ function renderNpcs(){
    '<p class="hint">Pick a role from the list, or add a new one — a new role joins the dropdown for every other person too, and saves with the project.</p>'+
    '<div class="roleremove" id="npcRoleTools"></div>'+
    '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
+   (attackStatsVisible()?'<label class="f">Overworld enemy — battler whose attack stats this creature uses</label><select id="npcBattler">'+battlerOptions(n.battlerId||"","— none (a normal person) —")+"</select>"+
+   '<p class="hint">Link a <b>Hostile</b> battler and this placed creature hunts the hero in the overworld (Party / Solo / Platform games): it notices them inside its Targeting Range, chases, and strikes ~1/sec for its Damage at its Hit Rate, giving up beyond ~2× range from here. Trainable / Friendly creatures never attack. Leave unlinked for ordinary neighbours.</p>':"")+
    '<div class="btnrow"><button class="btn small" id="npcPlace">📍 Move: click map</button></div>')+
   npcSection(n,"dialogue","Greeting dialogue",
    dlgSum?("“"+dlgSum.slice(0,42)+(dlgSum.length>42?"…”":"”")):"nothing yet",
@@ -5905,6 +6399,7 @@ function genPreviewText(name,role){
   ", in amounts the world can regrow — wheat and herbs return overnight, apple trees bear daily.";
 }
 function collectNpcForm(n){
+ var nb=$("npcBattler");if(nb)n.battlerId=nb.value||"";
  if(!$("npcName"))return;
  collectTrainerForm(n);
  n.name=$("npcName").value.trim()||"Villager";n.role=$("npcRole").value.trim();
@@ -6208,7 +6703,7 @@ function renderItems(){
   var useLab=document.createElement("span");useLab.className="hint";useLab.style.alignSelf="center";
   useLab.textContent="When used: +coins";
   var useHeal=document.createElement("input");useHeal.type="number";useHeal.min="0";useHeal.max="999";
-  useHeal.value=it.heal||0;useHeal.title="HP restored when used in a battle (combat games)";
+  useHeal.value=it.heal||0;useHeal.title="HP restored in a battle; out of battle it also heals overworld health (every 10 HP ≈ 1 heart, min 1)";
   useHeal.setAttribute("aria-label","HP restored when "+it.name+" is used in battle");
   useHeal.style.flex="0 0 74px";
   useHeal.onchange=function(){it.heal=Math.max(0,Math.min(999,parseInt(useHeal.value,10)||0));autosave();
@@ -6294,10 +6789,16 @@ function syncSettings(){
   (tilesTotal>=262144?" — a truly massive world. Save project files regularly; browser autosave may not hold it.":"");
  if(document.activeElement!==$("resizeW"))$("resizeW").value=project.mapW;
  if(document.activeElement!==$("resizeH"))$("resizeH").value=project.mapH;
+ var hz=$("hazardHealthVal");if(hz&&document.activeElement!==hz)hz.value=project.hazardHealth!=null?project.hazardHealth:-1;
+ renderProjectControls();
  var hs=$("heroSpriteSelect");
  hs.innerHTML=spriteOptions("character",project.heroSpriteId,"Built-in hero");
  hs.value=project.heroSpriteId||"";
 }
+var hzEl=$("hazardHealthVal");
+if(hzEl)hzEl.addEventListener("change",function(){
+ project.hazardHealth=Math.max(-10,Math.min(10,parseInt(this.value,10)||0));this.value=project.hazardHealth;autosave();
+ toast("Hazard tiles now change health by "+project.hazardHealth+" per second in play")});
 $("setGameKind").addEventListener("change",function(){
  project.gameKind=this.value;
  project.worldStyle=this.value==="scene"?"scenes":"open";
@@ -6598,6 +7099,7 @@ function renderWarpList(){
 function showWarpInspector(w){
  $("inspectorFields").classList.add("hidden");
  var ir=$("inspRotate");if(ir)ir.classList.add("hidden");
+ var thW=$("inspTileHealth");if(thW)thW.classList.add("hidden");
  $("warpInspector").classList.remove("hidden");
  $("inspectorText").innerHTML="<b>🚪 Warp</b> at "+w.x+", "+w.y+" in “"+esc(sceneDisplayName(w.sceneId))+
   "” → <b>"+esc(sceneDisplayName(w.targetSceneId))+"</b> at "+w.targetX+", "+w.targetY+
@@ -6708,6 +7210,7 @@ function exportGame(){
  var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
  var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
  var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
+ var cmodal2=clone.querySelector("#controlsModal");if(cmodal2)cmodal2.classList.remove("open");
  var smodal2=clone.querySelector("#smartModal");
  if(smodal2){smodal2.classList.remove("open");var sg2=smodal2.querySelector("#smartGrid");if(sg2)sg2.innerHTML=""}
  cleanCloneBanner(clone);
@@ -6730,6 +7233,7 @@ function downloadStudio(){
  var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
  var toastEl=clone.querySelector("#toast");if(toastEl)toastEl.classList.remove("show");
  var modal=clone.querySelector("#newModal");if(modal)modal.classList.remove("open");
+ var cmodal=clone.querySelector("#controlsModal");if(cmodal)cmodal.classList.remove("open");
  var smodal=clone.querySelector("#smartModal");
  if(smodal){smodal.classList.remove("open");var sg=smodal.querySelector("#smartGrid");if(sg)sg.innerHTML=""}
  cleanCloneBanner(clone);
@@ -6806,7 +7310,7 @@ $("newSeed").addEventListener("input",updateNewSizeHint);
    wizard had is still here (cartridge + palette ride in Advanced
    on the view step). */
 var wizStep=1,wizKind="open";
-var WIZ_TITLES=["What kind of game is it?","What is your game? — combat, size & screen","Your starting canvas","Name it — then into the Studio"];
+var WIZ_TITLES=["What kind of game is it?","What is your game? — combat, size & screen","Your starting canvas","Controls — how people play it","Name it — then into the Studio"];
 function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view platformer":"🌍 Open — seamless open world"}
 function updateWizSummary(){
  var wh=wizardSize();
@@ -6815,19 +7319,21 @@ function updateWizSummary(){
   esc(($("newCombat").selectedOptions&&$("newCombat").selectedOptions[0])?$("newCombat").selectedOptions[0].textContent.split(" —")[0]:cmb)+
   "</b> · Map: <b>"+wh[0]+"×"+wh[1]+"</b> · View: <b>"+esc($("newView").value.toUpperCase())+
   "</b> · Starts: <b>"+esc(($("newTemplate").selectedOptions&&$("newTemplate").selectedOptions[0])?$("newTemplate").selectedOptions[0].textContent.split(" —")[0]:"Blank")+"</b>"+
+  " · Controls: <b>Interact = "+esc(keyName(sanitizeControls(wizControls).interact.kb))+" / "+esc(padName(sanitizeControls(wizControls).interact.pad))+"</b> (players can rebind on their own machine)"+
   (wizKind==="platform"?'<br><b>Platform note:</b> side-view physics — gravity, variable-height jumps, one-way ledges, hazards (back to start, no penalty) and a goal flag. Grass tiles are the sky backdrop; the starter level template is playable the moment it opens.':"")+
   (wizKind==="scene"?'<br><b>Scene tip:</b> your first scene is below — add more with <b>+ Add scene</b> above the map and link them with the 🚪 Warp tool.':"");
 }
 function showWizStep(n){
- wizStep=Math.max(1,Math.min(4,n));
- for(var i=1;i<=4;i++)$("wizStep"+i).classList.toggle("hidden",i!==wizStep);
- $("newStepLabel").textContent="Step "+wizStep+" of 4 — "+WIZ_TITLES[wizStep-1];
- $("wizBarFill").style.width=(wizStep*25)+"%";
+ wizStep=Math.max(1,Math.min(5,n));
+ for(var i=1;i<=5;i++)$("wizStep"+i).classList.toggle("hidden",i!==wizStep);
+ $("newStepLabel").textContent="Step "+wizStep+" of 5 — "+WIZ_TITLES[wizStep-1];
+ $("wizBarFill").style.width=(wizStep*20)+"%";
  $("btnWizBack").classList.toggle("hidden",wizStep===1);
- $("btnWizNext").classList.toggle("hidden",wizStep===4);
- $("btnCreate").classList.toggle("hidden",wizStep!==4);
+ $("btnWizNext").classList.toggle("hidden",wizStep===5);
+ $("btnCreate").classList.toggle("hidden",wizStep!==5);
  if(wizStep===3)updateNewSizeHint();
- if(wizStep===4){updateWizSummary();$("newName").focus();$("newName").select()}
+ if(wizStep===4)renderWizardControls();
+ if(wizStep===5){updateWizSummary();$("newName").focus();$("newName").select()}
 }
 document.querySelectorAll(".kindcard").forEach(function(c){
  c.onclick=function(){
@@ -6842,7 +7348,7 @@ document.querySelectorAll(".kindcard").forEach(function(c){
  }});
 $("btnWizNext").onclick=function(){showWizStep(wizStep+1)};
 $("btnWizBack").onclick=function(){showWizStep(wizStep-1)};
-function openNew(){if(!$("newSeed").value)$("newSeed").value=randomSeedWord();
+function openNew(){wizControls=sanitizeControls(null);if(!$("newSeed").value)$("newSeed").value=randomSeedWord();
  wizKind="open";
  document.querySelectorAll(".kindcard").forEach(function(q){
   q.classList.toggle("active",q.getAttribute("data-kind")==="open")});
@@ -6864,6 +7370,7 @@ $("btnCreate").onclick=function(){
   project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
    tmpl,wh[0],wh[1],$("newView").value,$("newCart").value);
  }
+ project.controls=sanitizeControls(wizControls);
  project.gameKind=wizKind;
  project.worldStyle=wizKind==="scene"?"scenes":"open";
  if($("newPalette")&&$("newPalette").value)project.paletteMode=$("newPalette").value;
@@ -6967,12 +7474,19 @@ function itemDef(name){
  (project.items||[]).forEach(function(it){if(it.name===name)found=it});
  return found;
 }
-function itemUsable(name){var d=itemDef(name);return !!(d&&(d.useCoins||d.useText))}
+function itemUsable(name){var d=itemDef(name);return !!(d&&(d.useCoins||d.useText||(d.heal||0)>0))}
 function invCount(item){return play?slotsCount(play.bag,item):0}
 function applyUse(name){
  var d=itemDef(name);
- if(!d||(!d.useCoins&&!d.useText))return false;
- if(d.useCoins)play.coins+=d.useCoins;
+ if(!d||(!d.useCoins&&!d.useText&&!(d.heal>0)))return false;
+ var did=false;
+ if(d.heal>0){
+  if(play.health>=maxHealth()&&!d.useCoins&&!d.useText){toast("Health is already full");return false}
+  /* out of battle, every 10 battle-heal HP ≈ 1 heart (min 1) */
+  if(healHero(Math.max(1,Math.round(d.heal/10))))did=true;
+ }
+ if(d.useCoins){play.coins+=d.useCoins;did=true}
+ if(!did&&!d.useText)return false;
  toast((d.useText||("Used "+name))+(d.useCoins?"  +"+d.useCoins+" coins":""));
  sfx(d.useCoins?"coin":"advance");updateTracker();
  return true;
@@ -7016,14 +7530,12 @@ function startPlay(){
   (project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
  }
  play.sceneId=project.activeSceneId;play.warpArmed=true;play.warpBusy=false;
+ play.health=maxHealth();play.hurtCd=0;play.hurtFlash=0;play.healthTick=0;play._healthKey="";play.fainting=false;
  /* 🕹 platform physics state (unused by top-down kinds) */
  play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
  play.dropT=0;play.hazardCd=0;play._jumpHeld=false;play._jumpCutDone=true;play._groundIsOneway=false;
  if(isPlatform())play.npcs.forEach(function(npc){platSettleNpc(npc)});
- var kl=$("keysLine");
- if(kl)kl.innerHTML=isPlatform()?
-  "<b>← → / A D</b> run · <b>Shift</b> run faster · <b>Space / ↑ / W</b> jump — hold for higher, tap for a short hop · <b>↓ + jump</b> drop through one-way ledges · <b>Z / E</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use item · <b>I</b> bag · <b>Q</b> journal · gamepad: stick/D-pad run, <b>A</b> jump, <b>B</b> talk":
-  "<b>Arrows/WASD</b> walk · <b>Shift</b> hurry · <b>Z</b> talk &amp; interact · <b>1–9</b> hotbar · <b>X</b> use selected item · <b>I</b> bag · <b>Q</b> quest journal · <b>T</b> +1 hour · gamepad works too";
+ refreshKeysLine();refreshPlaybarLabels();updateHealthHud();
  play.party=buildPartyInstances();
  play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
  play._lastTile=project.spawn.x+","+project.spawn.y;
@@ -7311,7 +7823,8 @@ function renderDlg(){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
     if(n===play.dlg.sel)b.className="sel";
     b.onclick=function(ev){ev.stopPropagation();pickChoice(n)};$("choices").appendChild(b)});
    $("dialogue").querySelector(".more").style.display="none";
-  }else if(!line.choice)$("dialogue").querySelector(".more").style.display="block";
+  }else if(!line.choice){var dm2=$("dlgMore");if(dm2)dm2.textContent="▼ "+promptKeyLabel();
+   $("dialogue").querySelector(".more").style.display="block"}
  }}
 function advanceDlg(){if(!play.dlg)return;var line=play.dlg.lines[play.dlg.i];
  if(!lineFull()){play.dlg.chars=line.text.length;renderDlg();return}
@@ -7453,6 +7966,10 @@ function interactObject(o){
   toast(play.gateOpen[o.id]?"The gate swings open":"The gate clicks shut");
   updatePrompt();return}
  if(o.type==="bed"){sleepUntilMorning();return}
+ if(o.healInteract>0){
+  var gotH=healHero(o.healInteract);
+  say([{who:"",text:gotH?("The "+objDisplayName(o)+" restores "+gotH+" HP — you feel steadier. ("+play.health+" / "+maxHealth()+")"):
+   "You feel refreshed — your health is already full."}]);return}
  if(isStorage(o)){
   if(!play.opened[o.id]&&o.amount>0){
    play.opened[o.id]=1;play.coins+=o.amount;
@@ -7494,7 +8011,8 @@ function sleepUntilMorning(){if(play.sleeping)return;play.sleeping=true;sfx("sle
  $("fade").style.opacity="1";
  setTimeout(function(){if(!play)return;play.day++;play.hour=7;updateClock();onNewDay();
   setTimeout(function(){if(!play)return;$("fade").style.opacity="0";play.sleeping=false;
-   showPlace("Day "+play.day,"a new morning");say([{who:"",text:"You sleep soundly and wake at dawn. Day "+play.day+"."}])},650)},650)}
+   play.health=maxHealth();updateHealthHud();
+   showPlace("Day "+play.day,"a new morning — fully healed");say([{who:"",text:"You sleep soundly and wake at dawn. Day "+play.day+"."}])},650)},650)}
 function targetLabel(o){
  if(o.type==="gate")return (play&&play.gateOpen&&play.gateOpen[o.id])?"Close the gate":"Open the gate";
  return isStorage(o)?"Open "+storeName(o):(o.label||"")}
@@ -7547,7 +8065,7 @@ var lastPrompt="";
 function updatePrompt(){if(!play)return;
  var t=(!play.dlg&&!play.sleeping&&!play.ui)?currentTarget():null,label=t?t.label:"";
  if(label===lastPrompt)return;lastPrompt=label;
- if(label){$("prompt").innerHTML="<span class='key'>"+(isPlatform()?"Z":"A")+"</span>"+esc(label);$("prompt").style.display="block"}
+ if(label){$("prompt").innerHTML="<span class='key'>"+esc(promptKeyLabel())+"</span>"+esc(label);$("prompt").style.display="block"}
  else $("prompt").style.display="none"}
 function pressAction(){if(!play||play.sleeping||play.ui||play.battle)return;
  if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
@@ -7566,7 +8084,7 @@ function plantCrop(t){
   grown:0,lastTick:now0,waterUntil:now0,dryFor:0};
  sparkle(t.x*TILE+8,t.y*TILE+10,"#7cc46a");sfx("harvest");markTest("crops");
  say([{who:"",text:"Planted "+c.seedItem+". "+
-  (c.needsWater?"💧 It only grows while its soil is wet — face it with your Watering Can and press A to water it"+(nearWaterSource(t.x,t.y)?" (this spot is near water, so each watering lasts ×"+waterBonus()+" as long)":"")+". Left dry for "+c.witherHours+" hours, it withers.":
+  (c.needsWater?"💧 It only grows while its soil is wet — face it with your Watering Can and press "+promptKeyLabel()+" to water it"+(nearWaterSource(t.x,t.y)?" (this spot is near water, so each watering lasts ×"+waterBonus()+" as long)":"")+". Left dry for "+c.witherHours+" hours, it withers.":
    "It grows a stage every "+c.hoursPerStage+" game hour"+(c.hoursPerStage===1?"":"s")+" — sleeping counts.")+
   " Come back at stage "+(c.harvestStage+1)+" ("+(c.stageIds.length)+" stages in all) to harvest "+c.produceItem+"."}]);
  updateTracker()}
@@ -7586,7 +8104,7 @@ function interactPlanted(t){
     sfx("advance");markTest("crops");
     say([{who:"",text:"You water the "+c.name+". The soil darkens — it will grow for the next "+lasts+" game hour"+(lasts===1?"":"s")+(bonus>1?" (near water: ×"+bonus+" watering).":".")+" Sleeping counts, as long as the water lasts."}]);
    }else{
-    say([{who:"",text:"The "+c.name+" looks thirsty — its soil is dry, so it isn't growing. Water it with a Watering Can (face it and press A) to get it growing again. Left dry for "+c.witherHours+" hours in all, it will wither and die."}]);
+    say([{who:"",text:"The "+c.name+" looks thirsty — its soil is dry, so it isn't growing. Water it with a Watering Can (face it and press "+promptKeyLabel()+") to get it growing again. Left dry for "+c.witherHours+" hours in all, it will wither and die."}]);
    }
    return}
   var toNext=Math.max(1,Math.ceil((t.stage+1)*c.hoursPerStage-pl.grown));
@@ -7727,7 +8245,7 @@ function platRespawn(reason){
  snapCam();sfx("advance");
  for(var i=0;i<7;i++)play.particles.push({x:play.x+(Math.random()-0.5)*12,y:play.y-2,
   vx:(Math.random()-0.5)*26,vy:-Math.random()*18,life:0.45,col:"#d9c9a6"});
- toast(reason==="hazard"?"Ouch — spikes! Back to the start (no penalty)":
+ toast(reason==="hazard"?"Ouch — spikes! Back to the start":
   reason==="goal"?"🏁 Level complete! Back to the start — run it again, or head back to the editor":
   "You fell out of the world — back to the start (no penalty)");
  if(reason==="goal"){markTest("platform");sfx("quest")}
@@ -7760,7 +8278,8 @@ function platTouchChecks(){
  var b=platBoxTiles(play.x,play.y);
  for(var ty=b.y0;ty<=b.y1;ty++)for(var tx=b.x0;tx<=b.x1;tx++){
   var k=platCellKind(tx,ty);
-  if(k==="hazard"){platRespawn("hazard");return}
+  if(k==="hazard"){var hdmg=project.hazardHealth!=null?project.hazardHealth:-1;
+   if(hdmg<0)damageHero(-hdmg);platRespawn("hazard");return}
   if(k==="goal"){
    var gw=warpAt(play.sceneId,tx,ty);
    if(gw){triggerWarp(gw);return}
@@ -7944,45 +8463,90 @@ function updateNpcMovement(npc,dt,t){
  else if(r2==="blocked"){npc.tx=null;npc.pause=0.8}
  /* "wait" keeps the target — they resume once the hero steps aside */
 }
+function hostileStrike(npc,def){
+ if((npc.atkCd||0)>0)return;
+ npc.atkCd=1;
+ if(Math.random()*100<(def.atkHit||85)){
+  damageHero(def.atkDmg||1);
+ }else{
+  showHeroPop("Miss!","miss");sfx("advance");
+ }}
+function updateHostileNpc(npc,def,dt,plat){
+ npc.atkCd=Math.max(0,(npc.atkCd||0)-dt);
+ var homeX=(npc.ref.x+0.5)*TILE,homeY=(npc.ref.y+0.85)*TILE;
+ var dx=play.x-npc.x,dy=play.y-npc.y;
+ var distT=Math.sqrt(dx*dx+dy*dy)/TILE;
+ var homeDist=Math.sqrt((npc.x-homeX)*(npc.x-homeX)+(npc.y-homeY)*(npc.y-homeY))/TILE;
+ var range=Math.max(1,def.atkRange||3);
+ if(plat){
+  if(Math.abs(dx)/TILE<=range&&homeDist<=range*2+1){
+   if(Math.abs(dx)>15){
+    npc.x+=Math.sign(dx)*Math.min(Math.abs(dx),48*dt);
+    npc.dir=dx<0?"left":"right";npc.moving=true;npc.walkT+=dt*0.6;
+    platSettleNpc(npc);
+   }else hostileStrike(npc,def);
+  }else if(homeDist>0.3){
+   npc.x+=Math.sign(homeX-npc.x)*Math.min(Math.abs(homeX-npc.x),30*dt);
+   npc.moving=true;platSettleNpc(npc);
+  }
+  return}
+ if(distT<=range&&homeDist<=range*2){
+  if(distT>1.15)npcStepToward(npc,play.x,play.y,dt,44);
+  else{npc.dir=dirFromVector(Math.abs(dx)>4?Math.sign(dx):0,Math.abs(dy)>4?Math.sign(dy):0)||npc.dir;
+   hostileStrike(npc,def)}
+ }else if(homeDist>0.25){
+  npcStepToward(npc,homeX,homeY,dt,30);
+ }}
 function pollGamepad(){
  var pads=navigator.getGamepads?navigator.getGamepads():[],gp=null;
  for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){gp=pads[i];break}
  if(!gp)return{x:0,y:0,run:false};
- function btn(n){return !!(gp.buttons[n]&&gp.buttons[n].pressed)}
+ function btn(n){return n!=null&&n>=0&&!!(gp.buttons[n]&&gp.buttons[n].pressed)}
  function edge(name,n){var v=btn(n),hit=v&&!padPrev[name];padPrev[name]=v;return hit}
+ function eBtn(n){return edge("p"+n,n)}
+ var eff=effectiveControls();
+ if(gp.buttons.some(function(b){return b&&b.pressed})){padInUse=true;lastPadSeen=Date.now()}
+ if(bindCapture)return{x:0,y:0,run:false};
+ if($("controlsModal").classList.contains("open")){
+  if(eff.menu.pad>=0)eBtn(eff.menu.pad);
+  return{x:0,y:0,run:false}}
  if(play&&play.ui){
-  if(edge("dup",12))movePanelFocus("ArrowUp");
-  if(edge("ddown",13))movePanelFocus("ArrowDown");
-  if(edge("dleft",14))movePanelFocus("ArrowLeft");
-  if(edge("dright",15))movePanelFocus("ArrowRight");
-  if(edge("a",0)){var ae=document.activeElement;
+  if(eff.up.pad>=0&&eBtn(eff.up.pad))movePanelFocus("ArrowUp");
+  if(eff.down.pad>=0&&eBtn(eff.down.pad))movePanelFocus("ArrowDown");
+  if(eff.left.pad>=0&&eBtn(eff.left.pad))movePanelFocus("ArrowLeft");
+  if(eff.right.pad>=0&&eBtn(eff.right.pad))movePanelFocus("ArrowRight");
+  if(eff.interact.pad>=0&&eBtn(eff.interact.pad)){var ae=document.activeElement;
    if(ae&&ae.tagName==="BUTTON")ae.click()}
-  if(edge("b",1))closePanel();
-  if(edge("y",3)){var ae2=document.activeElement;
+  if(eBtn(1))closePanel();
+  if(eff.run.pad>=0&&eff.run.pad!==1&&eBtn(eff.run.pad))closePanel();
+  if(eff.use.pad>=0&&eBtn(eff.use.pad)){var ae2=document.activeElement;
    if(ae2&&ae2.dataset&&ae2.dataset.kind)
     slotClick(ae2.dataset.kind,parseInt(ae2.dataset.idx,10),true)}
   return{x:0,y:0,run:false};
  }
- var x=btn(14)?-1:btn(15)?1:0;
- var y=btn(12)?-1:btn(13)?1:0;
+ var x=btn(eff.left.pad)?-1:btn(eff.right.pad)?1:0;
+ var y=btn(eff.up.pad)?-1:btn(eff.down.pad)?1:0;
  var ax=gp.axes[0]||0,ay=gp.axes[1]||0;
  if(!x&&!y&&Math.sqrt(ax*ax+ay*ay)>0.4){var s=Math.round(Math.atan2(ay,ax)/(Math.PI/4));
-  x=Math.round(Math.cos(s*Math.PI/4));y=Math.round(Math.sin(s*Math.PI/4))}
- var aHeld=btn(0);
+  x=Math.round(Math.cos(s*Math.PI/4));y=Math.round(Math.sin(s*Math.PI/4));
+  padInUse=true;lastPadSeen=Date.now()}
+ var aHeld=btn(eff.interact.pad);
  if(isPlatform()){
-  if(edge("a",0)&&play)play.jumpBuffer=0.12; /* A jumps in platform mode */
-  if(edge("b",1))pressAction(); /* B talks / interacts */
+  if(eff.interact.pad>=0&&eBtn(eff.interact.pad)&&play)play.jumpBuffer=0.12; /* Interact button jumps in platform mode */
+  if(eff.run.pad>=0&&eBtn(eff.run.pad))pressAction(); /* Run button talks / interacts */
  }else{
-  if(edge("a",0))pressAction();
-  edge("b",1);
+  if(eff.interact.pad>=0&&eBtn(eff.interact.pad))pressAction();
+  if(eff.run.pad>=0)eBtn(eff.run.pad);
  }
  if(edge("lb",4)){play.hotSel=(play.hotSel+Math.min(9,play.bag.length)-1)%Math.min(9,play.bag.length);renderHotbar()}
  if(edge("rb",5)){play.hotSel=(play.hotSel+1)%Math.min(9,play.bag.length);renderHotbar()}
- if(edge("y",3))useHotbar();
- if(edge("start",9))toggleBag();
- if(edge("back",8))toggleJournal();
- edge("dup",12);edge("ddown",13);edge("dleft",14);edge("dright",15);
- return{x:x,y:y,run:btn(2),jump:aHeld||btn(12)};
+ if(eff.use.pad>=0&&eBtn(eff.use.pad))useHotbar();
+ if(eff.bag.pad>=0&&eBtn(eff.bag.pad))toggleBag();
+ if(eff.journal.pad>=0&&eBtn(eff.journal.pad))toggleJournal();
+ if(eff.menu.pad>=0&&eBtn(eff.menu.pad))menuAction();
+ if(eff.up.pad>=0)eBtn(eff.up.pad);if(eff.down.pad>=0)eBtn(eff.down.pad);
+ if(eff.left.pad>=0)eBtn(eff.left.pad);if(eff.right.pad>=0)eBtn(eff.right.pad);
+ return{x:x,y:y,run:btn(eff.run.pad),jump:aHeld||btn(eff.up.pad)};
 }
 function updatePlay(dt,t){
  if(play.battle){pollGamepad();return}
@@ -7993,6 +8557,9 @@ function updatePlay(dt,t){
   if(minute!==play.lastMinute){play.lastMinute=minute;updateTracker();checkQuestPopups()}}
  if(play.dlg&&!lineFull()){play.dlg.chars+=dt*46;renderDlg()}
  checkTilePop();
+ if(play.hurtCd>0)play.hurtCd-=dt;
+ if(play.hurtFlash>0)play.hurtFlash-=dt;
+ checkHealthTile(dt);
  var pad=pollGamepad();
  var plat=isPlatform();
  play.moving=false;
@@ -8031,6 +8598,8 @@ function updatePlay(dt,t){
     everyone pauses while a conversation is open */
  play.npcs.forEach(function(npc){
   npc.moving=false;if(play.dlg)return;
+  var hd=hostileDefForNpc(npc.ref);
+  if(hd){updateHostileNpc(npc,hd,dt,plat);return}
   if(plat)return; /* 🕹 platform people stand on their ground — no wandering off cliffs */
   updateNpcMovement(npc,dt,t);
  });
@@ -8227,7 +8796,8 @@ function drawPlay(t){
    if(marker){var bounce=Math.sin(t*4)*1.5;ctx.font="bold 11px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
     ctx.fillStyle="#2b1a05";ctx.fillText(marker,d.npc.x-camX+1,d.npc.y-camY-npcDy-19+bounce);
     ctx.fillStyle=marker==="♥"?"#e85a7a":marker==="◷"?"#bfe3ff":"#ffd97a";ctx.fillText(marker,d.npc.x-camX,d.npc.y-camY-npcDy-20+bounce)}}
-  else drawPerson(play.x-camX,play.y-camY-elevOffset(heroLvl),play.dir,play.walkT,play.moving,"#2e8a7a",true,project.heroSpriteId);
+  else{if(!(play.hurtFlash>0&&Math.floor(t*14)%2===0))
+   drawPerson(play.x-camX,play.y-camY-elevOffset(heroLvl),play.dir,play.walkT,play.moving,"#2e8a7a",true,project.heroSpriteId)}
  });
  /* over-layer: secret spots, walk-behind tiles, higher ground to
     the south — redrawn over the hero and people */
@@ -8320,6 +8890,7 @@ function movesForBattler(def,level){
    .forEach(function(l){if(ids.indexOf(l.moveId)<0)ids.push(l.moveId)});
   ids=ids.slice(-4);
  }
+ if(!ids.length&&def&&attackStatsActive())return []; /* move-less battlers use their basic Attack in Party/Solo/Platform games */
  if(!ids.length)ids=(project.moves||[]).slice(0,2).map(function(m){return m.id});
  return ids.map(function(id){var m=moveById(id);
   return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x});
@@ -8329,6 +8900,7 @@ function makeInstance(def,level){
   types:def.types.slice(),level:level||def.level||5,xp:0,
   stats:{hp:def.stats.hp,atk:def.stats.atk,def:def.stats.def,spd:def.stats.spd},
   moves:movesForBattler(def,level||def.level||5),
+  atkHit:def.atkHit||85,atkRange:def.atkRange||3,atkDmg:def.atkDmg||8,
   status:null,statusTurns:0,stages:{atk:0,def:0,spd:0},participated:false,isHero:false};
  inst.maxHp=instMaxHp(inst);inst.hp=inst.maxHp;
  return inst;
@@ -8339,6 +8911,7 @@ function makeHeroInstance(){
   stats:pl.heroStats,learnset:[]};
  var inst=makeInstance(fake,pl.heroLevel);
  inst.spriteId=project.heroSpriteId||"";inst.isHero=true;inst.defId="hero";
+ inst.atkHit=pl.heroAtkHit||85;inst.atkRange=pl.heroAtkRange||3;inst.atkDmg=pl.heroAtkDmg||8;
  if(pl.heroMoveIds.length)
   inst.moves=pl.heroMoveIds.map(function(id){var m=moveById(id);
    return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x});
@@ -8414,6 +8987,9 @@ function renderBattleMenu(){
  }
  if(B.busy)return;
  if(B.menu==="fight"&&mine){
+  if(attackStatsActive())
+   menu.appendChild(bBtn("⚔ Attack","basic · "+(mine.atkDmg||8)+" power · "+(mine.atkHit||85)+"% hit",
+    function(){doPlayerAction({type:"basic"})}));
   mine.moves.forEach(function(slot){
    var m=moveById(slot.id);if(!m)return;
    menu.appendChild(bBtn(m.name,m.type+" · "+(m.power?m.power+" pow · ":"")+slot.left+" left",
@@ -8581,6 +9157,31 @@ function performMove(user,target,slot,isMine){
   battleLog(target.name+" was "+(m.status==="poison"?"poisoned":m.status==="sleep"?"put to sleep":"paralyzed")+"!");
  }
 }
+function performBasic(user,target,isMine){
+ var B=play.battle;if(!B)return;
+ if(user.status==="sleep"){
+  user.statusTurns--;
+  if(user.statusTurns<=0&&Math.random()<0.6){user.status=null;battleLog(user.name+" woke up!")}
+  else{battleLog(user.name+" is fast asleep.");return}
+ }
+ if(user.status==="paralyze"&&Math.random()<0.25){
+  battleLog(user.name+" is paralyzed and can't move!");return}
+ if(Math.random()*100>=(user.atkHit||85)){battleLog(user.name+" attacked — it missed!");return}
+ var atk=instStat(user,"atk"),def=instStat(target,"def");
+ var dmg=Math.floor(((2*user.level/5+2)*(user.atkDmg||8)*atk/def)/50)+2;
+ var mt=(user.types&&user.types[0])||"Normal";
+ var eff=typeEffectiveness(mt,target.types,project.typeChart);
+ var stab=user.types&&user.types.indexOf(mt)>=0?1.2:1;
+ var crit=Math.random()<0.06?1.5:1;
+ dmg=Math.max(eff===0?0:1,Math.floor(dmg*eff*stab*crit*(0.85+Math.random()*0.15)));
+ target.hp-=dmg;
+ var el=isMine?$("bEnemy"):$("bMine");
+ if(el){el.classList.remove("bshake");void el.offsetWidth;el.classList.add("bshake")}
+ battleLog(user.name+" attacked! "+(eff===0?"It had no effect…":
+  eff>1?"It's super effective! ":eff<1?"It's not very effective… ":"")+
+  target.name+" took "+dmg+" damage."+(crit>1?" A critical hit!":""));
+ sfx("talk");
+}
 function poisonTick(inst){
  if(inst.status==="poison"&&inst.hp>0){
   var dmg=Math.max(1,Math.floor(inst.maxHp/8));
@@ -8703,6 +9304,28 @@ function doPlayerAction(act){
   updateTracker();sfx("harvest");
   runSteps([function(){enemyAct()}]);renderBattle();return;
  }
+ if(act.type==="basic"){
+  B.busy=true;renderBattle();
+  var foeSlotB=pickEnemyMove(foe);
+  var mySpeedB=instStat(mine,"spd"),foeSpeedB=instStat(foe,"spd");
+  var mineFirstB=mySpeedB>foeSpeedB||(mySpeedB===foeSpeedB&&Math.random()<0.5);
+  var myStepB=function(){
+   performBasic(mine,foe,true);
+   if(foe.hp<=0){foeFainted();return}
+   poisonTick(mine);renderBattle();
+   if(mine.hp<=0)mineFainted();
+  };
+  var foeStepB=function(){
+   if(foe.hp<=0)return;
+   if(foeSlotB&&foeSlotB.basic)performBasic(foe,mine,false);
+   else performMove(foe,mine,foeSlotB,false);
+   if(mine.hp<=0){mineFainted();return}
+   poisonTick(foe);renderBattle();
+   if(foe.hp<=0)foeFainted();
+  };
+  runSteps(mineFirstB?[myStepB,foeStepB]:[foeStepB,myStepB]);
+  return;
+ }
  if(act.type==="move"){
   B.busy=true;renderBattle();
   var foeSlot=pickEnemyMove(foe);
@@ -8717,7 +9340,8 @@ function doPlayerAction(act){
   };
   var foeStep=function(){
    if(foe.hp<=0)return;
-   performMove(foe,mine,foeSlot,false);
+   if(foeSlot&&foeSlot.basic)performBasic(foe,mine,false);
+   else performMove(foe,mine,foeSlot,false);
    if(mine.hp<=0){mineFainted();return}
    poisonTick(foe);renderBattle();
    if(foe.hp<=0)foeFainted();
@@ -8728,7 +9352,9 @@ function doPlayerAction(act){
 }
 function pickEnemyMove(foe){
  var usable=foe.moves.filter(function(s){return s.left>0});
- if(!usable.length)return foe.moves[0]||{id:(project.moves[0]||{}).id,left:1};
+ if(!usable.length){
+  if(attackStatsActive())return{basic:true};
+  return foe.moves[0]||{id:(project.moves[0]||{}).id,left:1}}
  var dmg=usable.filter(function(s){var m=moveById(s.id);return m&&m.power>0});
  var pool=dmg.length&&Math.random()<0.8?dmg:usable;
  return pool[Math.floor(Math.random()*pool.length)];
@@ -8737,7 +9363,8 @@ function enemyAct(){
  var B=play.battle;if(!B||B.over)return;
  var mine=activeInst(),foe=B.enemies[B.ei];
  if(!mine||!foe||foe.hp<=0)return;
- performMove(foe,mine,pickEnemyMove(foe),false);
+ var es=pickEnemyMove(foe);
+ if(es&&es.basic)performBasic(foe,mine,false);else performMove(foe,mine,es,false);
  if(mine.hp<=0){mineFainted();return}
  poisonTick(foe);
  if(foe.hp<=0){foeFainted();return}
@@ -8839,8 +9466,15 @@ function closePanel(){
  sfx("advance");updateTracker();updatePrompt();
 }
 $("panelClose").onclick=closePanel;
-$("btnOpenBag").onclick=toggleBag;
-$("btnOpenQuests").onclick=toggleJournal;
+$("btnOpenBag").onclick=toggleBag;$("btnOpenQuests").onclick=toggleJournal;
+$("btnControlsPlay").onclick=function(){openControls()};
+$("navControls").onclick=function(){openControls()};
+$("btnControlsClose").onclick=function(){closeControls()};
+$("controlsModal").addEventListener("click",function(ev){if(ev.target===this)closeControls()});
+$("btnControlsResetGame").onclick=function(){
+ try{localStorage.removeItem(PLAYER_CONTROLS_KEY)}catch(e){}
+ bindCapture=null;renderControlsModal();refreshControlSurfaces();
+ toast("Your bindings are cleared — you're playing with this game's default controls")};
 function slotClick(kind,idx,shift){
  var slots=uiSlots(kind),sl=slots[idx];
  if(shift&&!play.held&&sl){
@@ -9081,22 +9715,39 @@ function movePanelFocus(code){
  els[j].focus();
 }
 
-/* ---------- input ---------- */
+/* ---------- input (binding-aware — see 🎮 KEY BINDS above) ---------- */
 var KEYMAP={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",
  ArrowRight:"right",KeyD:"right",Numpad8:"up",Numpad2:"down",Numpad4:"left",Numpad6:"right",
  Numpad7:["up","left"],Numpad9:["up","right"],Numpad1:["down","left"],Numpad3:["down","right"],
  ShiftLeft:"run",ShiftRight:"run"};
 function isTyping(ev){var t=ev.target;return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")}
+function codeIsBound(code){var e=effectiveControls();
+ return CONTROL_ACTIONS.some(function(a){return e[a.id].kb===code})}
+function mapCodeToKeys(code){
+ var e=effectiveControls(),out=[];
+ ["up","down","left","right","run"].forEach(function(a){if(e[a].kb===code)out.push(a)});
+ if(out.length)return out;
+ if(KEYMAP[code]&&!codeIsBound(code)){var m=KEYMAP[code];return Array.isArray(m)?m.slice():[m]}
+ return null}
+function menuAction(){
+ if($("controlsModal").classList.contains("open")){closeControls();return}
+ if(window.TILEHEARTH_AUTOPLAY){openControls()}
+ else{stopPlay();setMode("editor")}}
 document.addEventListener("keydown",function(ev){
+ if(bindCapture)return;
  if(isTyping(ev))return;
  if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"&&mode==="editor"&&
     !$("newModal").classList.contains("open")){
   ev.preventDefault();if(!ev.shiftKey)doUndo();return}
+ if($("controlsModal").classList.contains("open")){
+  if(ev.code==="Escape"){closeControls();ev.preventDefault()}
+  return}
  if(mode!=="play"||!play)return;
+ var eff=effectiveControls();
  if(play.ui){
-  if(ev.code==="Escape"){closePanel();ev.preventDefault()}
-  else if(ev.code==="KeyI"||ev.code==="Tab"){toggleBag();ev.preventDefault()}
-  else if(ev.code==="KeyQ"||ev.code==="KeyJ"){toggleJournal();ev.preventDefault()}
+  if(ev.code==="Escape"||ev.code===eff.menu.kb){closePanel();ev.preventDefault()}
+  else if(ev.code===eff.bag.kb||ev.code==="Tab"){toggleBag();ev.preventDefault()}
+  else if(ev.code===eff.journal.kb||ev.code==="KeyJ"){toggleJournal();ev.preventDefault()}
   else if(ev.code.indexOf("Arrow")===0){movePanelFocus(ev.code);ev.preventDefault()}
   else if(ev.code==="Enter"&&ev.shiftKey){
    var ae=document.activeElement;
@@ -9104,35 +9755,35 @@ document.addEventListener("keydown",function(ev){
     slotClick(ae.dataset.kind,parseInt(ae.dataset.idx,10),true);
    ev.preventDefault();
   }
-  else if(ev.code==="KeyZ"||ev.code==="KeyE"){
+  else if(ev.code===eff.interact.kb||ev.code==="KeyE"){
    var ae2=document.activeElement;
    if(ae2&&ae2.tagName==="BUTTON")ae2.click();
    ev.preventDefault();
   }
-  else if(KEYMAP[ev.code]||ev.code==="Space")ev.preventDefault();
+  else if(mapCodeToKeys(ev.code)||ev.code==="Space")ev.preventDefault();
   return;
  }
- if(KEYMAP[ev.code]){var m=KEYMAP[ev.code];(Array.isArray(m)?m:[m]).forEach(function(k){keys[k]=true});
-  if(play.dlg&&(ev.code==="ArrowLeft"||ev.code==="KeyA"))moveChoice(-1);
-  if(play.dlg&&(ev.code==="ArrowRight"||ev.code==="KeyD"))moveChoice(1);
+ var mk=mapCodeToKeys(ev.code);
+ if(mk){mk.forEach(function(k){keys[k]=true});
+  if(play.dlg&&(mk.indexOf("left")>=0))moveChoice(-1);
+  if(play.dlg&&(mk.indexOf("right")>=0))moveChoice(1);
   ev.preventDefault();return}
  if(ev.code==="Space"&&isPlatform()){
   jumpSpaceHeld=true;if(play&&!ev.repeat)play.jumpBuffer=0.12;ev.preventDefault();return}
  if(ev.repeat)return;
- if(ev.code==="KeyZ"||ev.code==="Enter"||ev.code==="Space"||ev.code==="KeyE"){pressAction();ev.preventDefault()}
+ if(ev.code===eff.interact.kb||ev.code==="Enter"||ev.code==="Space"){pressAction();ev.preventDefault()}
  else if(/^Digit[1-9]$/.test(ev.code)){
   var slotN=parseInt(ev.code.slice(5),10)-1;
   if(slotN<Math.min(9,play.bag.length)){play.hotSel=slotN;renderHotbar();sfx("advance")}
  }
- else if(ev.code==="KeyX")useHotbar();
- else if(ev.code==="KeyI"||ev.code==="Tab"){toggleBag();ev.preventDefault()}
- else if(ev.code==="KeyQ"||ev.code==="KeyJ"){toggleJournal();ev.preventDefault()}
+ else if(ev.code===eff.use.kb)useHotbar();
+ else if(ev.code===eff.bag.kb||(ev.code==="Tab"&&!codeIsBound("Tab"))){toggleBag();ev.preventDefault()}
+ else if(ev.code===eff.journal.kb||(ev.code==="KeyJ"&&!codeIsBound("KeyJ"))){toggleJournal();ev.preventDefault()}
  else if(ev.code==="KeyT")$("btnTime").click();
- else if(ev.code==="Escape"&&!window.TILEHEARTH_AUTOPLAY){stopPlay();setMode("editor")}
+ else if(ev.code===eff.menu.kb){menuAction();ev.preventDefault()}
 });
 document.addEventListener("keyup",function(ev){if(ev.code==="Space")jumpSpaceHeld=false;
- if(KEYMAP[ev.code]){var m=KEYMAP[ev.code];
- (Array.isArray(m)?m:[m]).forEach(function(k){keys[k]=false})}});
+ var mk2=mapCodeToKeys(ev.code);if(mk2)mk2.forEach(function(k){keys[k]=false})});
 window.addEventListener("blur",function(){keys={};jumpSpaceHeld=false;touchJumpHeld=false});
 function bindTouch(id,keyList){var el=$(id),active=false;
  function on(ev){ev.preventDefault();if(active)return;active=true;
