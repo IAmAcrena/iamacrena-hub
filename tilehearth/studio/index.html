@@ -215,6 +215,18 @@ button.qrow{cursor:pointer}
 .assetitem .copyplus{margin-left:auto;color:var(--amber2);font-weight:900;flex:none}
 .emptyfolder{border:2px dashed #35503d;border-radius:9px;padding:10px 12px;color:var(--mut);font-size:12.5px;line-height:1.45;margin-bottom:9px}
 .palettefolder{grid-column:1/-1;font-size:11px;font-weight:800;color:var(--amber2);letter-spacing:.4px;margin-top:4px}
+.palgroup{border:2px solid #35503d;border-radius:10px;margin-bottom:8px;overflow:hidden;background:#0f1f15}
+.palhead{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:#1f3527;color:var(--amber2);border:0;padding:8px 10px;min-height:40px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.palhead:hover{background:#274231}
+.palhead .chev{flex:none;font-weight:900}
+.palhead .ptitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palhead .pcount{flex:none;color:var(--mut);font-weight:700;font-size:11.5px}
+.palbody{padding:6px}
+.palbody .palette{grid-template-columns:repeat(4,1fr)}
+.paltools{display:flex;gap:6px;margin:0 0 8px}
+.paltools .btn{flex:1}
+.palsearch{margin:0 0 8px}
+.palempty{font-size:12.5px;color:var(--mut);line-height:1.45;padding:6px 2px 10px}
 .folderrename{display:flex;gap:5px;flex:1;min-width:0}
 .folderrename input{flex:1;min-width:0;padding:5px 8px}
 .pixwrap{background:#0a130d;border:3px solid var(--line);border-radius:12px;padding:10px;box-shadow:inset 0 0 0 2px #3a5a40;text-align:center}
@@ -510,6 +522,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool" data-scatterpreset="rocky">🪨 Stone &amp; path</button>
           <button class="tool" data-scatterpreset="soil">🌱 Soil &amp; sprouts</button>
           <button class="tool" data-scatterpreset="shore">🏖 Sand &amp; shore</button>
+          <button class="tool" data-scatterpreset="packmeadow">🌾 Pack meadow</button>
+          <button class="tool" data-scatterpreset="packshore">🌾 Pack shore</button>
         </div>
         <label class="f">Density</label>
         <div class="modegrid" id="scatterDensity">
@@ -581,15 +595,21 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       <div class="row"><button class="btn small" id="rotBtn">↻ Rotate (R): <span id="rotLabel">0°</span></button><button class="btn small" id="rotReset">Reset 0°</button></div>
       <p class="hint">Press <b>R</b> or tap Rotate to turn the next painting 90° at a time (0° · 90° · 180° · 270°) — stairs facing sideways, a rug spun round, a roof tile re-laid. Rotation is stored per tile, and Inspect can re-spin anything already placed. Paths, walls, water and other edge-y tiles also <b>corner themselves</b> as you paint: neighbours decide corners, edges and end caps automatically, no special corner tiles needed.</p>
       <h4>Tiles</h4>
-      <div class="palette" id="tilePalette"></div>
+      <p class="hint" style="margin-top:0">Every tile you can paint — the built-in classics plus the whole 🌾 hand-drawn pack — grouped by type. Tap a group header to fold it away; your open/closed choices stick while you edit. Painting a pack tile files it into your project exactly like the sample's tiles, so it plays and exports the same.</p>
+      <input type="text" class="palsearch" id="tileSearch" placeholder="Search tiles… (e.g. cliff, carpet, shore)" aria-label="Search tiles in the palette">
+      <div class="paltools"><button class="btn small" id="tilesExpandAll" type="button">Expand all</button><button class="btn small" id="tilesCollapseAll" type="button">Collapse all</button></div>
+      <div id="tilePalette"></div>
       <h4>Things</h4>
-      <div class="palette" id="objPalette"></div>
+      <p class="hint" style="margin-top:0">Everything you can place on the map — built-in things (the working gate, auto-connecting fences, storage), the pack's trees, furniture and house pieces, crop-stage displays, and pack people, animals &amp; monsters, which place as wandering folk you can then edit in the People tab. Groups fold just like the tiles above.</p>
+      <input type="text" class="palsearch" id="objSearch" placeholder="Search things… (e.g. oak, chest, cow)" aria-label="Search things in the palette">
+      <div class="paltools"><button class="btn small" id="objsExpandAll" type="button">Expand all</button><button class="btn small" id="objsCollapseAll" type="button">Collapse all</button></div>
+      <div id="objPalette"></div>
       <h4>Your own tile map</h4>
       <p class="hint">Drop in a PNG/JPG tile sheet. Tilehearth slices it into 16×16 tiles in a new folder named after the file, adds them to the palette, and lays them on the map if they fit.</p>
       <button class="btn small" id="btnTilesheet">Import tile sheet…</button>
       <input type="file" id="fileTilesheet" accept="image/*" class="hidden">
       <h4>Your own sprites</h4>
-      <p class="hint">Tiles and things from your folders in the Sprite Studio appear in the palettes above, marked ✦ and grouped by folder. The Core Pack's built-ins are already here.</p>
+      <p class="hint">Tiles and things from your folders in the Sprite Studio appear in the palettes above, marked ✦ in their own groups. The built-ins and the whole 🌾 hand-drawn pack are already here too — Sprite Studio is where you edit a sprite; this palette is where you use it.</p>
       <button class="btn small primary" id="btnOpenSprites">🎨 Open Sprite Studio</button>
     </div>
 
@@ -4194,57 +4214,264 @@ function paletteTilePick(id){
  if(tool==="roof"){selRoofTile=id;syncRoofPanel();buildPalettes();
   toast("Roof tile: "+tileDisplayName(id)+" — paint it over a house with the 🏠 Roof tool");return}
  selTile=id;setTool("paint");buildPalettes()}
-function buildPalettes(){
- var tp=$("tilePalette");tp.innerHTML="";
- TILES.forEach(function(t){
-  var b=document.createElement("button");b.className="swatch"+(paletteTileActive(t.id)?" active":"");b.title=t.name+(t.solid?" (solid)":t.connector?" (climb between elevation levels)":"")+(tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":"");
-  var c=document.createElement("canvas");c.width=32;c.height=32;drawTileShape(c.getContext("2d"),t.id,0,0,32);
-  b.appendChild(c);b.appendChild(document.createTextNode(t.name));
-  b.onclick=function(){paletteTilePick(t.id)};tp.appendChild(b);
- });
- project.customTiles.forEach(function(ct){
-  var b=document.createElement("button");b.className="swatch"+(paletteTileActive(ct.id)?" active":"");b.title=ct.name+(tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":"");
-  var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");var im=customImg(ct);
-  if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,32,32);else{g.fillStyle="#888";g.fillRect(0,0,32,32)}
-  b.appendChild(c);b.appendChild(document.createTextNode(ct.name));
-  b.onclick=function(){paletteTilePick(ct.id)};tp.appendChild(b);
- });
- var tileGroups=assetsByFolder("tile");
- tileGroups.forEach(function(g){
-  if(tileGroups.length>1)paletteFolderLabel(tp,g.folder.name);
-  g.assets.forEach(function(a){
-   var b=document.createElement("button");b.className="swatch"+(paletteTileActive(a.id)?" active":"");
-   b.title=a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")"+(tool==="roof"?" — tap to paint the roof with this tile":"");
-   var c=document.createElement("canvas");c.width=32;c.height=32;
-   drawAssetImage(c.getContext("2d"),a,0,0,0,32,32,false);
-   b.appendChild(c);b.appendChild(document.createTextNode("✦ "+a.name));
-   b.onclick=function(){paletteTilePick(a.id)};tp.appendChild(b);
-  });
- });
- var op=$("objPalette");op.innerHTML="";
- OBJECTS.forEach(function(d){
-  var b=document.createElement("button");b.className="swatch"+(selObject===d.type?" active":"");b.title=d.name+(d.solid?" (solid by default)":" (walk-through by default)");
-  var c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");
-  drawTileShape(g,0,0,0,32);drawObjectShape(g,{type:d.type},4,8,24,0);
-  b.appendChild(c);b.appendChild(document.createTextNode(d.name));
-  b.onclick=function(){selObject=d.type;setTool("object");buildPalettes()};op.appendChild(b);
- });
- var objGroups=assetsByFolder("object");
- objGroups.forEach(function(g){
-  if(objGroups.length>1)paletteFolderLabel(op,g.folder.name);
-  g.assets.forEach(function(a){
-   var key="asset:"+a.id;
-   var b=document.createElement("button");b.className="swatch"+(selObject===key?" active":"");
-   b.title=a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")";
-   var c=document.createElement("canvas");c.width=32;c.height=32;var cg=c.getContext("2d");
-   drawTileShape(cg,0,0,0,32);
-   var sc=Math.min(28/a.w,28/a.h);
-   drawAssetImage(cg,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false);
-   b.appendChild(c);b.appendChild(document.createTextNode("✦ "+a.name));
-   b.onclick=function(){selObject=key;setTool("object");buildPalettes()};op.appendChild(b);
-  });
- });
+/* ---------- 🌾 the full pack, usable in the WORLD editor ----------
+   The hand-drawn pack used to be browsable only in Sprite Studio;
+   the sample and generator could paint/place it, but a designer
+   starting from a blank canvas couldn't. Both editor palettes now
+   list EVERY pack entry that makes sense on a map, grouped by TYPE
+   in collapsible sections — the same fold-away pattern as the
+   People editor's cards (header with name + count, click to fold;
+   the open/closed state is in-memory UI state, kept across palette
+   rebuilds while you edit). Picking a pack entry files it into the
+   project with ensurePackAsset — the exact representation the
+   sample paints with — so pack tiles render, collide and export
+   identically (Farmland is soil, pack water is water, pack floors
+   are "inside": see isSoilTile / isWaterTile / isFloorTile).
+   Item icons (folders 11–12) are the one pack family left out of
+   the map palettes: they're inventory art, picked in the Items and
+   Crops tabs, not things you stand on a map. */
+var paletteOpen={tiles:{},objects:{}};
+var paletteSearch={tiles:"",objects:""};
+var paletteSectionKeys={tiles:[],objects:[]};
+var packPreviewCache={};
+function packPreviewAsset(e){
+ if(!packPreviewCache[e.id])packPreviewCache[e.id]=packAssetFromEntry(e);
+ return packPreviewCache[e.id]}
+function packAssetInProject(packId){
+ var found=null;
+ (project.assets||[]).forEach(function(a){if(a.packId===packId)found=a});
+ return found}
+function palIsOpen(kind,key,defOpen){
+ var v=paletteOpen[kind][key];
+ return v!=null?v:!!defOpen}
+function packTileGroupKey(e){
+ if(e.folder==="Walls & Fences")return "wallsfences";
+ if(e.folder==="House Walls")return "housewalls";
+ if(e.folder==="Windows & Doors")return "windowsdoors";
+ if(e.folder==="Roofs")return "roofs";
+ var n=e.name;
+ if(/farmland/i.test(n))return "farm";
+ if(/^(floor|carpet)/i.test(n))return "floors";
+ if(/cliff/i.test(n))return "cliffs";
+ if(/^path/i.test(n))return "paths";
+ if(/water|ocean|shore|bank|stream|lily|ford|lava/i.test(n))return "water";
+ if(/sand|snow/i.test(n))return "sand";
+ return "grass"}
+var PACK_TILE_GROUP_DEFS=[
+ ["builtin","Built-in Classics",true],
+ ["grass","🌿 Grass & Ground",true],
+ ["paths","🛤 Paths",false],
+ ["water","💧 Water & Shores",false],
+ ["cliffs","⛰ Cliffs & Elevation",false],
+ ["floors","🏠 Floors & Carpets",false],
+ ["sand","🏖 Sand & Snow",false],
+ ["farm","🌾 Farm",false],
+ ["wallsfences","🧱 Walls & Fences — tiles",false],
+ ["housewalls","🏠 House Walls — tiles",false],
+ ["windowsdoors","🚪 Windows & Doors — tiles",false],
+ ["roofs","🏠 Roofs — tiles",false]];
+function packThingIsFoliage(name){
+ return /tree|blossom|snowy pine|bush|fern|wildflowers|mushroom|stump|fallen log|tall grass|cattails|lily|rose bush|lavender|sunflower|hedge|topiary|boulder|cactus|bamboo/i.test(name)}
+/* Default collider when a TILE-kind pack piece (wall, door, roof…)
+   is placed as a thing instead of painted: walls and fences block,
+   doors are walk-through, roof pieces draw over the hero so you
+   can slip underneath. Object-kind pack pieces keep the collider
+   packAssetFromEntry already gave them (trees solid, ferns and
+   wildflowers walk-through…). */
+function packObjectCollider(e){
+ if(!e||e.kind!=="tile")return null;
+ if(/gate open/i.test(e.name))return "pass";
+ if(/door/i.test(e.name))return "pass";
+ if(e.folder==="Roofs")return "over";
+ return "solid"}
+function renderPaletteSections(container,kind,sections){
+ container.innerHTML="";
+ paletteSectionKeys[kind]=sections.map(function(s){return s.key});
+ var q=(paletteSearch[kind]||"").trim().toLowerCase();
+ var anyShown=false;
+ sections.forEach(function(sec){
+  var items=sec.items.filter(function(it){
+   return !q||it.label.toLowerCase().indexOf(q)>=0});
+  if(!items.length)return;
+  anyShown=true;
+  var open=q?true:palIsOpen(kind,sec.key,sec.defOpen);
+  var wrap=document.createElement("div");wrap.className="palgroup";
+  var head=document.createElement("button");head.type="button";head.className="palhead";
+  head.setAttribute("aria-expanded",open?"true":"false");
+  head.innerHTML='<span class="chev">'+(open?"▾":"▸")+'</span><span class="ptitle">'+
+   esc(sec.title)+'</span><span class="pcount">'+
+   (q?items.length+" of "+sec.items.length:sec.items.length)+"</span>";
+  head.title=(open?"Collapse ":"Expand ")+sec.title;
+  head.onclick=function(){
+   paletteOpen[kind][sec.key]=!palIsOpen(kind,sec.key,sec.defOpen);
+   buildPalettes()};
+  wrap.appendChild(head);
+  if(open){
+   var body=document.createElement("div");body.className="palbody";
+   if(sec.hint){var hp=document.createElement("p");hp.className="hint";
+    hp.style.margin="0 0 6px";hp.textContent=sec.hint;body.appendChild(hp)}
+   var grid=document.createElement("div");grid.className="palette";
+   items.forEach(function(it){grid.appendChild(it.el)});
+   body.appendChild(grid);wrap.appendChild(body)}
+  container.appendChild(wrap)});
+ if(!anyShown){
+  var none=document.createElement("p");none.className="palempty";
+  none.textContent="Nothing matches “"+paletteSearch[kind]+"” — try a shorter search.";
+  container.appendChild(none)}
 }
+function makeSwatch(label,title,active,draw,onclick){
+ var b=document.createElement("button");b.type="button";
+ b.className="swatch"+(active?" active":"");b.title=title;
+ var c=document.createElement("canvas");c.width=32;c.height=32;
+ draw(c.getContext("2d"),c);
+ b.appendChild(c);b.appendChild(document.createTextNode(label));
+ b.onclick=onclick;return b}
+function buildPalettes(){
+ if(!project)return;
+ /* ----- Tiles ----- */
+ var tileSections=[];
+ var builtinItems=TILES.map(function(t){
+  return{label:t.name,el:makeSwatch(t.name,
+   t.name+(t.solid?" (solid)":t.connector?" (climb between elevation levels)":"")+
+   (tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":""),
+   paletteTileActive(t.id),
+   function(g){drawTileShape(g,t.id,0,0,32)},
+   function(){paletteTilePick(t.id)})}});
+ tileSections.push({key:"builtin",title:"Built-in Classics",defOpen:true,items:builtinItems});
+ if(project.customTiles.length){
+  tileSections.push({key:"customtiles",title:"✦ Your sliced tiles",defOpen:true,
+   items:project.customTiles.map(function(ct){
+    return{label:ct.name,el:makeSwatch(ct.name,
+     ct.name+(tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":""),
+     paletteTileActive(ct.id),
+     function(g){var im=customImg(ct);
+      if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,32,32);
+      else{g.fillStyle="#888";g.fillRect(0,0,32,32)}},
+     function(){paletteTilePick(ct.id)})}})})}
+ var packTileByGroup={};
+ PACK.forEach(function(e){
+  if(e.kind!=="tile")return;
+  var k=packTileGroupKey(e);
+  (packTileByGroup[k]=packTileByGroup[k]||[]).push(e)});
+ PACK_TILE_GROUP_DEFS.forEach(function(def){
+  if(def[0]==="builtin")return;
+  var list=packTileByGroup[def[0]]||[];
+  if(!list.length)return;
+  tileSections.push({key:"pack-"+def[0],title:"🌾 "+def[1],defOpen:def[2],
+   items:list.map(function(e){
+    var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
+    return{label:e.name,el:makeSwatch(e.name,
+     e.name+" (🌾 pack tile, "+colliderLabel(assetCollider(a)).toLowerCase()+")"+
+     (tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":""),
+     paletteTileActive(real?real.id:"__none__"),
+     function(g){drawAssetImage(g,a,0,0,0,32,32,false)},
+     function(){var ra=ensurePackAsset(project,e.id);
+      if(ra){paletteTilePick(ra.id);autosave()}})}})})});
+ assetsByFolder("tile").forEach(function(g){
+  var list=g.assets.filter(function(a){return !a.packId});
+  if(!list.length)return;
+  tileSections.push({key:"user-tile-"+g.folder.id,title:"✦ "+g.folder.name,defOpen:true,
+   items:list.map(function(a){
+    return{label:a.name,el:makeSwatch("✦ "+a.name,
+     a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")"+
+     (tool==="roof"?" — tap to paint the roof with this tile":""),
+     paletteTileActive(a.id),
+     function(g2){drawAssetImage(g2,a,0,0,0,32,32,false)},
+     function(){paletteTilePick(a.id)})}})})});
+ renderPaletteSections($("tilePalette"),"tiles",tileSections);
+ /* ----- Things ----- */
+ var objSections=[];
+ objSections.push({key:"builtin-obj",title:"Built-in Things",defOpen:true,
+  hint:"The working pieces: the 🚪 Gate toggles open/closed, Fences join up on their own, and Chest / Crate / Fridge are real storage.",
+  items:OBJECTS.map(function(d){
+   return{label:d.name,el:makeSwatch(d.name,
+    d.name+(d.solid?" (solid by default)":" (walk-through by default)"),
+    selObject===d.type,
+    function(g){drawTileShape(g,0,0,0,32);drawObjectShape(g,{type:d.type},4,8,24,0)},
+    function(){selObject=d.type;setTool("object");buildPalettes()})}})});
+ function packThingItem(e){
+  var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
+  var key="asset:"+(real?real.id:"__pending__:"+e.id);
+  return{label:e.name,el:makeSwatch(e.name,
+   e.name+" (🌾 pack, "+colliderLabel(packObjectCollider(e)||assetCollider(a)).toLowerCase()+")",
+   !!(real&&selObject==="asset:"+real.id),
+   function(g){drawTileShape(g,0,0,0,32);
+    var sc=Math.min(28/a.w,28/a.h);
+    drawAssetImage(g,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false)},
+   function(){var ra=ensurePackAsset(project,e.id);
+    if(ra){selObject="asset:"+ra.id;setTool("object");buildPalettes();autosave()}})}}
+ function packNpcItem(e,roleWord){
+  var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
+  return{label:e.name,el:makeSwatch(e.name,
+   e.name+" (🌾 pack — places as a "+roleWord+" you can edit in the People tab)",
+   !!(real&&selObject==="npcasset:"+real.id),
+   function(g){drawTileShape(g,0,0,0,32);
+    var sc=Math.min(28/a.w,28/a.h);
+    drawAssetImage(g,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false)},
+   function(){var ra=ensurePackAsset(project,e.id);
+    if(ra){selObject="npcasset:"+ra.id;setTool("object");buildPalettes();autosave();
+     toast("Placing "+ra.name+" — click a tile and they move in as a "+roleWord)}})}}
+ var packThings=PACK.filter(function(e){return e.kind==="object"&&e.folder==="Things (New Pack)"});
+ objSections.push({key:"pack-foliage",title:"🌾 Trees & Foliage",defOpen:true,
+  items:packThings.filter(function(e){return packThingIsFoliage(e.name)}).map(packThingItem)});
+ objSections.push({key:"pack-props",title:"🌾 Furniture & Props",defOpen:false,
+  hint:"For a chest that actually stores things, use the built-in Chest / Crate / Fridge above — these are the pack's good looks.",
+  items:packThings.filter(function(e){return !packThingIsFoliage(e.name)}).map(packThingItem)});
+ var packWalls=PACK.filter(function(e){return e.kind==="tile"&&e.folder==="Walls & Fences"});
+ objSections.push({key:"pack-walls-things",title:"🌾 Walls, Fences & Gates — place",defOpen:false,
+  hint:"Fixed pieces, placed one by one like the sample's fences. For a fence that joins itself or a gate that swings, use Built-in Things above.",
+  items:packWalls.map(packThingItem)});
+ var packHouse=PACK.filter(function(e){return e.kind==="tile"&&(e.folder==="House Walls"||e.folder==="Windows & Doors")});
+ objSections.push({key:"pack-house-things",title:"🌾 House Pieces — place",defOpen:false,
+  hint:"The same wall, door and window pieces the Tiles palette paints — here as placed things. Doors are walk-through; walls block.",
+  items:packHouse.map(packThingItem)});
+ var packRoofs=PACK.filter(function(e){return e.kind==="tile"&&e.folder==="Roofs"});
+ objSections.push({key:"pack-roofs-things",title:"🌾 Roof Pieces — place",defOpen:false,
+  hint:"Placed roof pieces draw over the hero, so you can slip underneath. To roof a whole house (with the fade), paint these from the Tiles palette with the 🏠 Roof tool instead.",
+  items:packRoofs.map(packThingItem)});
+ objSections.push({key:"pack-crops",title:"🌾 Crop Stages — displays",defOpen:false,
+  hint:"Stage sprites you can stand in a field to show growth, like the sample's labelled rows. Real plantable crops live in the 🌱 Crops tab.",
+  items:PACK.filter(function(e){return e.kind==="object"&&e.folder==="Crop Stages"}).map(packThingItem)});
+ objSections.push({key:"pack-crops-f",title:"🌾 Crop Stages — Fantasy displays",defOpen:false,
+  items:PACK.filter(function(e){return e.kind==="object"&&e.folder==="Crop Stages — Fantasy"}).map(packThingItem)});
+ objSections.push({key:"pack-chars",title:"🌾 Characters — place as people",defOpen:false,
+  items:PACK.filter(function(e){return e.kind==="character"&&e.folder==="Characters (New Pack)"}).map(function(e){return packNpcItem(e,"person")})});
+ objSections.push({key:"pack-villagers",title:"🌾 Villagers — place as people",defOpen:false,
+  items:PACK.filter(function(e){return e.kind==="character"&&e.folder==="Villagers"}).map(function(e){return packNpcItem(e,"person")})});
+ objSections.push({key:"pack-animals",title:"🌾 Animals — place as creatures",defOpen:false,
+  items:PACK.filter(function(e){return e.kind==="character"&&e.folder==="Animals"}).map(function(e){return packNpcItem(e,"creature")})});
+ objSections.push({key:"pack-monsters-c",title:"🌾 Monsters — Classic, place as creatures",defOpen:false,
+  items:PACK.filter(function(e){return e.kind==="character"&&e.folder==="Monsters — Classic"}).map(function(e){return packNpcItem(e,"creature")})});
+ objSections.push({key:"pack-monsters",title:"🌾 Monsters — Collectible, place as creatures",defOpen:false,
+  hint:"Placed monsters wander as creatures you can talk to. To make one fight or be catchable, build it in the ⚔ Combat tab instead.",
+  items:PACK.filter(function(e){return e.kind==="character"&&e.folder==="Monsters — Collectible"}).map(function(e){return packNpcItem(e,"creature")})});
+ assetsByFolder("object").forEach(function(g){
+  var list=g.assets.filter(function(a){return !a.packId});
+  if(!list.length)return;
+  objSections.push({key:"user-obj-"+g.folder.id,title:"✦ "+g.folder.name,defOpen:true,
+   items:list.map(function(a){
+    var key="asset:"+a.id;
+    return{label:a.name,el:makeSwatch("✦ "+a.name,
+     a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")",
+     selObject===key,
+     function(g2){drawTileShape(g2,0,0,0,32);
+      var sc=Math.min(28/a.w,28/a.h);
+      drawAssetImage(g2,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false)},
+     function(){selObject=key;setTool("object");buildPalettes()})}})})});
+ renderPaletteSections($("objPalette"),"objects",objSections);
+}
+function paletteSetAll(kind,open){
+ paletteSectionKeys[kind].forEach(function(k){paletteOpen[kind][k]=open});
+ buildPalettes();
+ toast(open?"All palette groups expanded":"All palette groups collapsed — tap a header to open one")}
+$("tilesExpandAll").onclick=function(){paletteSetAll("tiles",true)};
+$("tilesCollapseAll").onclick=function(){paletteSetAll("tiles",false)};
+$("objsExpandAll").onclick=function(){paletteSetAll("objects",true)};
+$("objsCollapseAll").onclick=function(){paletteSetAll("objects",false)};
+$("tileSearch").addEventListener("input",function(){
+ paletteSearch.tiles=this.value;buildPalettes()});
+$("objSearch").addEventListener("input",function(){
+ paletteSearch.objects=this.value;buildPalettes()});
 function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tool")===t)});
  edCanvas.style.cursor=t==="pan"?"grab":"crosshair";
  $("collisionPanel").classList.toggle("hidden",t!=="collision");
@@ -4261,8 +4488,19 @@ function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(
 document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){setTool(b.getAttribute("data-tool"))}});
 document.querySelectorAll("[data-scatterpreset]").forEach(function(b){
  b.onclick=function(){
-  var presets={meadow:[0,1,2,3],rocky:[5,4,9],soil:[6,7,3],shore:[9,0,2]};
-  scatterTiles=(presets[b.getAttribute("data-scatterpreset")]||[0,1]).slice();
+  var key=b.getAttribute("data-scatterpreset");
+  if(key==="packmeadow"||key==="packshore"){
+   var srcs=key==="packmeadow"?
+    ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACc0lEQVR4nO1asY6DMAzNIcTCUjEUib1DP+G+5P7wfomBHakMVZcuXe6Gk5EJdmInBjrcmxBN4veI7ThJP76+P3+cEM/7y9VNJW0u7tu1p9W78fYg2/nvSw2JVPKxvkCKIki1wyi0RJ73l7aLGD5BiS2VABgwVQTlKpwdbIuz97y/XAk/StyjbqqkOMDE4TnkKjA+Zws4X65nV2rJXK7noHEKUh/H6NqTGx3dFjgP/aSPgaGftF2SILFTN5VeQE4mAlKSWJDaUQvIAZ56K+wqAJAziz4OEWCJfwFHY3cB1qWIWkAsBXK/S8sDLQppfQLgUmDXnmby+BlQN9WcffBzLgowKAVneLw95jIBP0v7x0Bx7NrTnwBtbROC5VgY1MyPt4crsEGsEnxU62JbgZu52YWw//rk30UEhdmFsP+CWvwuhqNELvbEmKgvgoN2s2KN4DogcSFp9tkK5KkE9VVjX3dv4oCFAO58RrMV3BtkDPiE35W8c14MHBGEuSid2y6T5BxFSlE6l3bsEQKuNDXnThxCvBYuZOU61pVn6BDAZEPDrRNW7hMaJ1vA0fVStgBNvbQF1DsyCtxlhAVi46h3ZFJYnb6FxtlkRwYD7xHAqx1ZLmIbe7+tBVR3ZBjUKitZEK1X/WgWos5vYldNsYs68GuL/UNQAEcUr7IpqJvKLO6CAkJEtyrStLERdSEJUcs0rE2/KwEpZ5ZaoyHB2pldCPB9XvplfaNcP02alWIhAPt8TpHGzQjOQEM/mQTyyoVSDrW4MQDYLeumckM/ZV2WYwSDOOW/Cz6oVJySwYZ+IkWIy+nU/0kA2cv1HG0bih3o78fOL1GAbGs77ncVAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAC0klEQVR4nM1aO27jQAylDMONGsGFBah34SPERwjcBFhgN1Wa7Q3sTXKENPlUblxv6SukSC9AKQw1bpwiKRacpSecjyiO5ddYcRD+Zkg+Usl+Pl59ggBVWZjnumklIlR0jqTCUMC5jHfpFDtgC3KBRk0Dts5eDrhw2B/N89vrewoVBmNNYdRwfM6nE1X5KO9+ewMAyg6gcKqoDx6W/+rLj+2H+Y4Gab3apLlCscbH5MfdLoN8OjEy8Xm92gBAohyIRSg/7nbZyc9cYAZ1AA16vt3B8+1OJGNQByh+PS1Ff3cRDoSMp4lro7MDPmEpgPoO+yOb9FEOVGUBh/3xRJi2I648yKcTmC9mkE8nbNJ7HajKwng9X8xgvpgZoZoNCvHn77XRd7+9Mc0KDY+uQhjdumlPCFTdtEkMB/ifB5TrYK336cwoneauRSqDXeDuuY80nlAJbSogARpblUUU22WvkNR4TeocO2eI+gBnKH6Hnw/LT0PGUkLkAFfOuGnJ5jIpECyjHFxXTGp8l55in6zTAftKhEDrdiykzZEGx+mAZGjHuh0LjueHYJ9sJl2rXAougo32QW8HtNcmXRHtgIvOpl6bhAIU5QBWB85YTLwUJ0ErIWXGFFEO0EoRUqQJrgLaOqKvkK/ESfekMQ6HnBgB6IyJMdGyEZs/3FyCGNNOSKOM7VrCZ6jh+Mw52JX1cjJGvvstJWO+iNnomzeDdWLkTb+XL6L5Awce1eVuV6xXG8hBZjx+DkYlKPHzFRHud/R6DnoCvvcJoXcNddNCVRYwtqtE7DCtgfliBnXTsksE34KBJv63JD7XRkLjLSebA+dap2i85aybdtjlrsZV7TTU0659TnD60DavAzZX4bq2ZJjnDHHBFTS0zesAlw8c/+86zHOGhGxwVSkxlRhyf0oh7sRdjE85N4s7cUzD42g1gO4/iIhP4O31PRhZjlb3XQLYOr8A2XWSrLKPRvIAAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACk0lEQVR4nNVarW4jMRCerKLggI1UEBJWdNoHKC3dByi4x+gDFRUXndQ3KDgVHDkUEhApBWnBgShSCnpjTWf9M94ZO8onRdm1bM839vzZyeTX3fUJFFgtZ4O29eagmTILjXaC9ebgCNNnxG5/VM0fGt/1LQAATLaPNycAgNenN5WglPDFfDp6LOL259WgbaI1IQmRXPKS8V3fwuvTm96EUiaiIR8bjxajUgDJa+1cA5UCuDraVdZAbUI55H0hV4sqS0eJ47NVrqiiAJJdLWfmSU5kQtxJU06LSYajRIYO5gFpZOE+QMmXSI4cwR1YzKfuE3vnQNI1yANUyMSloQ6j54ZYgRIx3AJOgZDTrpYzR54+nxM0UEy2jzen54etawhlVosYjhXk2LE+OCfWlr1Swc8PW1fX5yqDi0gXIhiFLLNmLKekFi1msuvN4XspwTvTd40ylGTuTlO5vh1wTtz1rTvT8jNuijx18hxlcoHkkS/AfwV4I3bmBH3g5EtHKZ7pG19jjCAH3S36XRKUp6iUKFEGW+GbCYWgIV/apBqf/Vuhhl80JctfjV9IlRb5gKYEyEEqafkQVCBmUrWUkeycyQ6UqqMkEJ0HfOR3+6P7+N4RJYIDxegTWerMDODP8GMQKwabVAcJUhewGp9J3b823AQAbOO21uFj96+7/REabgK1irIchHZ4MZ9+mRDtULMos4DXiS+FfNe3MPVdBdauPrm8WF7hEW2QyKyOkVKgvJc//4J9YsoMTIj6gFUSis2D8iR5hSP4I5/v7DkWknn4TueUJcFMbFVmW5frPLxHT2RWQi3modeaXd+6Z/dLvbXAUvBGoa5v4f33x0XFf3e1+Pf+x2AHLkURAIAm9W8TKc5VO30C9s+RDo8EbkwAAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACEElEQVR4nO1ZO27DMAx9FTJ4tAt769xT9EA9UQ+XOVuCpGOmtBMNxqEliqIUF+hbrLQyP+LjR8nL1+fHD/4wgrfAy/XmLTKqw82By/U2C+Zri1GaffR0c2DoAoYuPKwtRqX08Kc7hXIMX76jfZfvc3fACovjwIYcsOLfgWdhGnsAQKBFiRCO2n1gGvtZ7zT2CMfTt1kQfwJ55dCK4+kbZPP+cEawKiMh/AByy2EJ9oczACCklMUclKLXwniuJ6qtBSU0+tcwdEF2gHjdkhJLaA9vxz/whJzXxiQvxdAFXK635OHd/ZdnOF97QFOul6etifxO+mMtw2m9lM8Np7WWtqIDniBjp7FfPRgyVkOZJVZ3e1ceTVQtxUJ8g4wvGTNyUKJHdGDoAt7fXouFayCNJAQNC1ZjJo0KNSDpyblfR0knGV8jIks9OfdrdRXSlENvmPuAhFg5tJQ/L6i08tO3crUWohFI0aakAXkh6oCmiwJ1p9XU4ahyoHayStDOR9VnISu09HSPvXefSNHTLQLP6BOAwYG1kGoT3htZFNLcU1snfJYDz7zkr2G2RJt8LYzP6egBiM/krZH7XVQA2s3+GuTSdN61BeMJOTS927kFCklQ3ci2lAccqZx4oNCWqATIOcEP+a4Tb814AhkvjStFRb013aTvbs0OpHKm9s9MBLMDXMjSiZY/jBRRaC3xW85Mv7vaO6AxIKWwAAAAAElFTkSuQmCC"]:
+    ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABr0lEQVR4nO1ZMW7DMAxkBE+ZAgQIkCFv7r86duzqIYBRA5mythNTCVYkUuJJKtJbnCGg76TjiYJ3Xx9v3/SH4XoTqMXrCFiXGcmjGFPuDz5x/n08XXCMlMgKYLLrMg9FnCG20DPyaGvl6lc1MRdHiZDUrxLAu4KylqR+dYyi+yJXXyVgxCjNphDR2FEqEjBylKosNBp5oleahUaFuYDWSWUqAH0yx2AqAH0yx2BuIZ/8/nC2Lr8BrImZPFoETMD9dg2eKEB3AEmeg8IhEgNpn3WZg7RziMRA2ud4ugRpBxun0d5nEf/jdG9kLeSv/mjkiTICesw2WiQF9JhttIuVtVAP8hoRQ11oSnbctZgYNdDu+ET0e+SjDx9LMOeJqC1xqyGPa7jW5P2nBbJNbPkyxJD3EBCLLsSKWe+4I3qev61uVTVwROn8zZHXnpya3ZTU3pV+6I4VT2V4jPj8+S76dJWqWyzAf5Hm8OEYlRCU1Db9QiOxB1tSMjZIFsZkFtofzkFiSX2eIijtrY2Aktn/frsGicW/S+8Rmqn00QPappSSKK0j7a1NE1vee1vcoX8ARxfz4/6xRq4AAAAASUVORK5CYII=","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB3klEQVR4nO1ZwW3DMAxkhPwNJEbgrtAJOlrH6DgdoY++C3SCGoETwBOkj0IGS0i2RPFkp+h9bFiGxJPIIyXt+veX2zj0ZIWm7aZ3y36JiK6XMx2Op1/fnBy0FN5ohPH8SfRjt0MMZt0fEU0zz1dgHHpypYPxGUFDug8R0V7bGTfcv4cGQENNwBsbCqyacKUdrGk8kQGBEljEj9qFJJq2S1aflPh5eHxa7Ofr4412n6/Ptww7g9AmL4v4MXEhbfKyiB+zGEAkL45YvCzGQKovorAUL3veGFpSpHEpWMo3zjfyJxLawjEWL443IpNS03aT8fy9FJMLoTOqD/KcfJGC6pnYWq1WLSUs8DcIoNXHcssq4biEIohw5ZHfSnG9nMlxCbVQIjkJsk4KEdLicDzZVKNEYTeMTYillJoFMV9BuZqxVYkhx5XNVUjOem6ZEvp/rg+4jOaWKfx/LiwxsamSB3LFIeSKMfe8i0Q2t4p3QWAOZqcSqbDe4VUnYL3D25QLabIzjECuMdoSA0IgZsxcMtOeLUEIhIxJycia+gjmQtIY1MFB1SBGHBxsSoU0+CewNjZHIHdfXr2UiEF767kZAtpbz825UK7UQgkgD7Q8IC4UOsRCXUHBS4lx6KH3Z9+8KPkMas31+wAAAABJRU5ErkJggg==","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABaElEQVR4nGMMX2b5n4FE8PXdLwZuITaqq0UGUuICDM9efiCojolkkxkYSHIQOY5nYGAgyvEMDGR6YDCB4ecBKXEBujuCEjsxPHD7+itK3EIWoMRODA+Qm+koAaqaYmTrZRqIJIMOKIoBaiQZSgOBklhnokaSGYh8AwMUFaOwkKdlviEUu0wMDJDqHgamBxzGq2F6wGEGKXEBuMHIbGL1EyOPyw4M/T5TjP+/+/YHJw5fZolXvnCvJ0X6KTWf8d23PyQ35gYTYPJquoNXwWCXZ7SouIESA9vqVPBqGmzyGB4YamD4tUaHGhj1wEADloF2AJ+cOlbxT49uEqV/wD1ArENxgSGfhEY9MNBgQPMApRmYgYFED1DDQmroQwYkeYAaFlIbDPk8MOqBgQajHhhoMOqBgQajHhhoQPO2ELWbH+gAwwODsb2DD2B4YDC2d/ABujenqR3DdPcAtWN4yJdCox4YaDDqgYEGAJg9JDlA86eBAAAAAElFTkSuQmCC","data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACc0lEQVR4nO1asY6DMAzNIcTCUjEUib1DP+G+5P7wfomBHakMVZcuXe6Gk5EJdmInBjrcmxBN4veI7ThJP76+P3+cEM/7y9VNJW0u7tu1p9W78fYg2/nvSw2JVPKxvkCKIki1wyi0RJ73l7aLGD5BiS2VABgwVQTlKpwdbIuz97y/XAk/StyjbqqkOMDE4TnkKjA+Zws4X65nV2rJXK7noHEKUh/H6NqTGx3dFjgP/aSPgaGftF2SILFTN5VeQE4mAlKSWJDaUQvIAZ56K+wqAJAziz4OEWCJfwFHY3cB1qWIWkAsBXK/S8sDLQppfQLgUmDXnmby+BlQN9WcffBzLgowKAVneLw95jIBP0v7x0Bx7NrTnwBtbROC5VgY1MyPt4crsEGsEnxU62JbgZu52YWw//rk30UEhdmFsP+CWvwuhqNELvbEmKgvgoN2s2KN4DogcSFp9tkK5KkE9VVjX3dv4oCFAO58RrMV3BtkDPiE35W8c14MHBGEuSid2y6T5BxFSlE6l3bsEQKuNDXnThxCvBYuZOU61pVn6BDAZEPDrRNW7hMaJ1vA0fVStgBNvbQF1DsyCtxlhAVi46h3ZFJYnb6FxtlkRwYD7xHAqx1ZLmIbe7+tBVR3ZBjUKitZEK1X/WgWos5vYldNsYs68GuL/UNQAEcUr7IpqJvKLO6CAkJEtyrStLERdSEJUcs0rE2/KwEpZ5ZaoyHB2pldCPB9XvplfaNcP02alWIhAPt8TpHGzQjOQEM/mQTyyoVSDrW4MQDYLeumckM/ZV2WYwSDOOW/Cz6oVJySwYZ+IkWIy+nU/0kA2cv1HG0bih3o78fOL1GAbGs77ncVAAAAAElFTkSuQmCC"];
+   scatterTiles=srcs.map(function(s){
+    var a=ensurePackAsset(project,"pack:"+s);return a?a.id:null
+   }).filter(function(id){return !!id});
+   if(scatterTiles.length)autosave();
+  }else{
+   var presets={meadow:[0,1,2,3],rocky:[5,4,9],soil:[6,7,3],shore:[9,0,2]};
+   scatterTiles=(presets[key]||[0,1]).slice();
+  }
   renderScatterPanel();buildPalettes();
   toast("Scatter set: "+scatterTiles.map(tileDisplayName).join(", ")+" — paint away 🎲")}});
 document.querySelectorAll("#scatterDensity .tool").forEach(function(b){
@@ -4353,10 +4591,47 @@ function applyTool(cell,first){
  if(tool==="object"){
   if(!first)return;
   if(objAtCell(x,y)){toast("Something is already there — erase it first");return}
+  if(selObject.indexOf("npcasset:")===0){
+   /* 🌾 a pack person / animal / monster placed from the Things
+      palette moves in as a real NPC: it wanders a small home area
+      around the spot, and the People tab edits its name, lines,
+      movement and quests like any other neighbour. */
+   var na=assetById(selObject.slice(9));
+   if(!na){toast("That sprite is gone — pick another one");return}
+   if(project.npcs.some(function(n){return n.x===x&&n.y===y})){
+    toast("Someone is already standing there — pick an empty tile");return}
+   var ne=na.packId?PACK_BY_ID[na.packId]:null;
+   var creature=!!(ne&&(ne.folder==="Animals"||ne.folder.indexOf("Monsters")===0));
+   var nn={id:uid("n"),name:na.name,
+    role:creature?(ne.folder==="Animals"?"Animal":"Creature"):
+     (ne?ne.folder.replace(/\s*\(New Pack\)\s*/g,"").replace(/^Characters$/,"Character"):"Villager"),
+    x:x,y:y,color:NPC_COLORS[project.npcs.length%NPC_COLORS.length],wander:true,
+    spriteId:na.id,
+    move:{mode:"wander",area:{x0:Math.max(0,x-2),y0:Math.max(0,y-2),
+     x1:Math.min(project.mapW-1,x+2),y1:Math.min(project.mapH-1,y+2)},
+     path:[],pathMode:"loop",pathPause:1},
+    dialogue:creature?"…":"Hello! I'm "+na.name+".",
+    questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]};
+   project.npcs.push(nn);selNpcId=nn.id;selPlayer=false;
+   markTest("person");markTest("sprite");
+   minimapDirty=true;drawEditor();autosave();renderNpcs();
+   toast(na.name+" moved in at "+x+", "+y+" — edit their lines & quests in the People tab");
+   return;
+  }
   if(selObject.indexOf("asset:")===0){
    var a=assetById(selObject.slice(6));if(!a){toast("That sprite is gone — pick another thing");return}
-   project.objects.push({id:uid("o"),type:"custom",assetId:a.id,x:x,y:y,
-    label:a.label||"",yieldItem:a.yieldItem||"",amount:a.amount||0,text:a.text||""});
+   var placed={id:uid("o"),type:"custom",assetId:a.id,x:x,y:y,
+    label:a.label||"",yieldItem:a.yieldItem||"",amount:a.amount||0,text:a.text||""};
+   /* tile-kind pack pieces placed as things (walls, doors, roofs)
+      get the collider their kind calls for — see packObjectCollider */
+   var pe=a.packId?PACK_BY_ID[a.packId]:null;
+   var oc=packObjectCollider(pe);
+   if(oc)placed.collider=oc;
+   if(pe&&/apple tree/i.test(pe.name)&&!placed.label){
+    placed.label="Shake the apple tree";placed.yieldItem="Apple";placed.amount=1}
+   if(pe&&/^well$/i.test(pe.name)&&!placed.label){
+    placed.label="Look in the well";placed.text="Cold, clear water."}
+   project.objects.push(placed);
    markTest("sprite");
   }else{
    var d=objDef(selObject);
@@ -4528,7 +4803,8 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
   scatter:"scatter painting"}[tool];
  if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
     !(tool==="fill"&&!scatterFill&&tileAt(cell0.x,cell0.y)===selTile))
-  pushUndo(undoLabel,tool==="encounter"?["encounters"]:undefined);
+  pushUndo(undoLabel,tool==="encounter"?["encounters"]:
+   tool==="object"?UNDO_MAP.concat(["npcs"]):undefined);
  painting=true;paintMoved=false;applyTool(cell0,true)});
 edCanvas.addEventListener("pointermove",function(ev){
  if(edPointers[ev.pointerId])edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
