@@ -423,10 +423,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
   <button class="btn" id="navHome">Home</button>
   <button class="btn" id="navEditor">Editor</button>
   <button class="btn" id="navSprites">🎨 Sprites</button>
-  <button class="btn primary" id="navPlay">▶ Playtest</button>
-  <button class="btn" id="navSave">Save project</button>
   <button class="btn primary" id="navDownload">⬇ Download Studio</button>
-  <button class="btn" id="navExport">⬇ Export game</button>
 </header>
 
 <div id="autosaveBanner" class="hidden" role="alert">
@@ -513,7 +510,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       </div>
       <div class="toolpanel hidden" id="scatterPanel">
         <h4>Scatter brush 🎲</h4>
-        <p class="hint" style="margin-top:0">Tap tiles in the palette below to add or remove them from the scatter set, then paint — each cell randomly picks one, avoiding immediate repeats so it doesn't clump. Brush size applies.</p>
+        <p class="hint" style="margin-top:0">Tap tiles below to build the set, then paint.</p>
         <div class="scatterchips" id="scatterChips"></div>
         <div class="modegrid">
           <button class="tool" data-scatterpreset="meadow">🌿 Meadow mix</button>
@@ -542,7 +539,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool" data-collision="hazard"><span class="legenddot" style="background:#ff6e28"></span>Hazard ▲</button>
           <button class="tool" data-collision="erase">Erase override</button>
         </div>
-        <p class="hint">Paint over any tile or thing to override its collider, just in those spots — brush size applies, drag to paint. <b>Passable</b> removes the collider (a gap in a wall). <b>Secret</b> is passable <i>and</i> the tile/thing draws over the hero while they're inside — a hidden passage. <b>Erase override</b> returns a spot to its default. Walls, water and roofs are solid by default; so are trees, fences and chests. The overlay only shows here in the editor, never in play. People respect it too.<br><b>🕹 Platform games:</b> <b>One-way ═</b> is a ledge the hero jumps up through and lands on top of (↓+jump drops back through), and <b>Hazard ▲</b> is spikes — touching it pops the hero back to the start tile, no penalty. In top-down games One-way spots behave like the tile's default and Hazard spots are harmless decoration markers — they only bite in Platform mode.</p>
+        <p class="hint">Paint to override colliders. Secret = hidden passage.</p>
       </div>
       <div class="toolpanel hidden" id="elevationPanel">
         <h4>Elevation paint</h4>
@@ -556,7 +553,7 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool" id="elevStairs">🪜 Paint Stairs</button>
           <button class="tool" id="elevRamp">Paint Ramp</button>
         </div>
-        <p class="hint">Raise mountains, plateaus and rooftops. Cliff edges between levels are solid — nobody can climb a cliff face or drop off it — except where you paint <b>Stairs</b> or a <b>Ramp</b> tile at the edge, which connects the two neighbouring levels for the hero and people alike. Paint the stairs on the edge tile itself (either level works). Level numbers show here in the editor only.</p>
+        <p class="hint">Cliff edges block — Stairs / Ramp connect levels.</p>
         <label class="checkline"><input type="checkbox" id="allowFallTool"><span><b>Allow falling / jumping down</b><small>Off: cliffs block drops too, stairs only. On: the hero and people can drop down a level anywhere (never climb up).</small></span></label>
       </div>
       <div class="toolpanel hidden" id="roofPanel">
@@ -565,16 +562,15 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool active" data-roofmode="paint"><span class="legenddot" style="background:#b04a4a"></span>Paint roof</button>
           <button class="tool" data-roofmode="erase">Erase roof</button>
         </div>
-        <p class="hint" style="margin-bottom:4px">Roof tile: <b id="roofTileName">Roof</b> — tap any tile in the palette below to paint the roof with it instead (your own tile sprites work too).</p>
+        <p class="hint" style="margin-bottom:4px">Roof tile: <b id="roofTileName">Roof</b></p>
         <div class="modegrid">
           <button class="tool" id="roofUseBuiltin">Use built-in Roof</button>
           <button class="tool" id="roofViewBtn">👁 Roof in editor: see-through</button>
         </div>
-        <p class="hint">Paint a roof <b>over</b> a house — it sits on its own layer above the floor, furniture and people inside; nothing underneath is replaced. Build the inside with <b>Floor</b> or <b>Rug</b> tiles: roof over floor is walkable (that's the inside), roof over grass or walls stays solid, so nobody can climb onto the roof from the yard — and a 🧱 Collision <b>Passable ✓</b> spot opens any roof tile you choose (a porch, say). In play, stepping inside fades the <b>whole connected roof</b> away, revealing everyone and everything under it; stepping out fades it back. The eye button cycles how the roof shows here in the editor — see-through, solid, or hidden — so you can furnish the inside either way. Brush size and paint rotation (R) apply. The roof's <b>south edge draws as a shallow eave</b> — just a strip across the top of those tiles — so the front wall and the door stay visible from outside; the rest of the roof still covers the house and fades as one piece when you step in.</p>
       </div>
       <div class="toolpanel hidden" id="warpPanel">
         <h4>Warp / Door 🚪</h4>
-        <p class="hint" style="margin-top:0">Click a tile — a door, cave mouth, stairs, a map edge — to place a warp there, then set where it leads in the <b>Inspect</b> panel below the map: pick the destination scene, type the arrival tile or use <b>Pick arrival on the map</b>, and choose a facing. In play, stepping on a warp fades to black and the hero arrives in the linked scene — bag, coins, party and quests all come along. Warps can link two scenes or two spots in the <b>same</b> scene (a mine entrance warping to a dug-out area). The orange 🚪 markers show here in the editor only, never in play.</p>
+        <p class="hint" style="margin-top:0">Click a tile to place a warp; set its destination in Inspect below.</p>
         <div id="warpList"></div>
       </div>
       <div class="toolpanel hidden" id="encounterPanel">
@@ -585,29 +581,26 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
           <button class="tool active" data-encmode="paint"><span class="legenddot" style="background:#7a5aa0"></span>Paint zone</button>
           <button class="tool" data-encmode="erase">Erase tiles</button>
         </div>
-        <p class="hint">Paint the tiles where wild battlers can appear for the selected zone — tall grass, caves, anywhere. Brush size applies. Each zone's battlers, levels and odds are set in the ⚔ Combat tab. Zones only work while combat is on.</p>
+        <p class="hint">Paint where wild battlers appear. Details in the Combat tab.</p>
       </div>
       <label class="f">Brush size</label>
       <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
       <label class="f">Paint rotation — for tiles, things &amp; roofs you paint next</label>
       <div class="row"><button class="btn small" id="rotBtn">↻ Rotate (R): <span id="rotLabel">0°</span></button><button class="btn small" id="rotReset">Reset 0°</button></div>
-      <p class="hint">Press <b>R</b> or tap Rotate to turn the next painting 90° at a time (0° · 90° · 180° · 270°) — stairs facing sideways, a rug spun round, a roof tile re-laid. Rotation is stored per tile, and Inspect can re-spin anything already placed. Paths, walls, water and other edge-y tiles also <b>corner themselves</b> as you paint: neighbours decide corners, edges and end caps automatically, no special corner tiles needed.</p>
       <h4>Tiles</h4>
-      <p class="hint" style="margin-top:0">Every tile you can paint — the built-in classics plus the whole 🌾 hand-drawn pack — grouped by type. Tap a group header to fold it away; your open/closed choices stick while you edit. Painting a pack tile files it into your project exactly like the sample's tiles, so it plays and exports the same.</p>
       <input type="text" class="palsearch" id="tileSearch" placeholder="Search tiles… (e.g. cliff, carpet, shore)" aria-label="Search tiles in the palette">
       <div class="paltools"><button class="btn small" id="tilesExpandAll" type="button">Expand all</button><button class="btn small" id="tilesCollapseAll" type="button">Collapse all</button></div>
       <div id="tilePalette"></div>
       <h4>Things</h4>
-      <p class="hint" style="margin-top:0">Everything you can place on the map — built-in things (the working gate, auto-connecting fences, storage), the pack's trees, furniture and house pieces, crop-stage displays, and pack people, animals &amp; monsters, which place as wandering folk you can then edit in the People tab. Groups fold just like the tiles above.</p>
       <input type="text" class="palsearch" id="objSearch" placeholder="Search things… (e.g. oak, chest, cow)" aria-label="Search things in the palette">
       <div class="paltools"><button class="btn small" id="objsExpandAll" type="button">Expand all</button><button class="btn small" id="objsCollapseAll" type="button">Collapse all</button></div>
       <div id="objPalette"></div>
       <h4>Your own tile map</h4>
-      <p class="hint">Drop in a PNG/JPG tile sheet. Tilehearth slices it into 16×16 tiles in a new folder named after the file, adds them to the palette, and lays them on the map if they fit.</p>
+      <p class="hint">Import a PNG/JPG sheet — sliced into 16×16 tiles.</p>
       <button class="btn small" id="btnTilesheet">Import tile sheet…</button>
       <input type="file" id="fileTilesheet" accept="image/*" class="hidden">
       <h4>Your own sprites</h4>
-      <p class="hint">Tiles and things from your folders in the Sprite Studio appear in the palettes above, marked ✦ in their own groups. The built-ins and the whole 🌾 hand-drawn pack are already here too — Sprite Studio is where you edit a sprite; this palette is where you use it.</p>
+      <p class="hint">Your Sprite Studio tiles &amp; things appear in the palettes above.</p>
       <button class="btn small primary" id="btnOpenSprites">🎨 Open Sprite Studio</button>
     </div>
 
@@ -3436,7 +3429,6 @@ function setMode(m){mode=m;
  $("playView").classList.toggle("hidden",m!=="play");
  $("navEditor").classList.toggle("active",m==="editor");
  $("navSprites").classList.toggle("active",m==="sprites");
- $("navPlay").classList.toggle("active",m==="play");
  $("siteFoot").classList.toggle("hidden",m!=="home");
  updateUndoButtons();
  if(m==="editor"){refreshEditor();setTimeout(drawEditor,30)}
@@ -4386,7 +4378,6 @@ function buildPalettes(){
  /* ----- Things ----- */
  var objSections=[];
  objSections.push({key:"builtin-obj",title:"Built-in Things",defOpen:true,
-  hint:"The working pieces: the 🚪 Gate toggles open/closed, Fences join up on their own, and Chest / Crate / Fridge are real storage.",
   items:OBJECTS.map(function(d){
    return{label:d.name,el:makeSwatch(d.name,
     d.name+(d.solid?" (solid by default)":" (walk-through by default)"),
@@ -4419,22 +4410,17 @@ function buildPalettes(){
  objSections.push({key:"pack-foliage",title:"🌾 Trees & Foliage",defOpen:true,
   items:packThings.filter(function(e){return packThingIsFoliage(e.name)}).map(packThingItem)});
  objSections.push({key:"pack-props",title:"🌾 Furniture & Props",defOpen:false,
-  hint:"For a chest that actually stores things, use the built-in Chest / Crate / Fridge above — these are the pack's good looks.",
   items:packThings.filter(function(e){return !packThingIsFoliage(e.name)}).map(packThingItem)});
  var packWalls=PACK.filter(function(e){return e.kind==="tile"&&e.folder==="Walls & Fences"});
  objSections.push({key:"pack-walls-things",title:"🌾 Walls, Fences & Gates — place",defOpen:false,
-  hint:"Fixed pieces, placed one by one like the sample's fences. For a fence that joins itself or a gate that swings, use Built-in Things above.",
   items:packWalls.map(packThingItem)});
  var packHouse=PACK.filter(function(e){return e.kind==="tile"&&(e.folder==="House Walls"||e.folder==="Windows & Doors")});
  objSections.push({key:"pack-house-things",title:"🌾 House Pieces — place",defOpen:false,
-  hint:"The same wall, door and window pieces the Tiles palette paints — here as placed things. Doors are walk-through; walls block.",
   items:packHouse.map(packThingItem)});
  var packRoofs=PACK.filter(function(e){return e.kind==="tile"&&e.folder==="Roofs"});
  objSections.push({key:"pack-roofs-things",title:"🌾 Roof Pieces — place",defOpen:false,
-  hint:"Placed roof pieces draw over the hero, so you can slip underneath. To roof a whole house (with the fade), paint these from the Tiles palette with the 🏠 Roof tool instead.",
   items:packRoofs.map(packThingItem)});
  objSections.push({key:"pack-crops",title:"🌾 Crop Stages — displays",defOpen:false,
-  hint:"Stage sprites you can stand in a field to show growth, like the sample's labelled rows. Real plantable crops live in the 🌱 Crops tab.",
   items:PACK.filter(function(e){return e.kind==="object"&&e.folder==="Crop Stages"}).map(packThingItem)});
  objSections.push({key:"pack-crops-f",title:"🌾 Crop Stages — Fantasy displays",defOpen:false,
   items:PACK.filter(function(e){return e.kind==="object"&&e.folder==="Crop Stages — Fantasy"}).map(packThingItem)});
@@ -4447,7 +4433,6 @@ function buildPalettes(){
  objSections.push({key:"pack-monsters-c",title:"🌾 Monsters — Classic, place as creatures",defOpen:false,
   items:PACK.filter(function(e){return e.kind==="character"&&e.folder==="Monsters — Classic"}).map(function(e){return packNpcItem(e,"creature")})});
  objSections.push({key:"pack-monsters",title:"🌾 Monsters — Collectible, place as creatures",defOpen:false,
-  hint:"Placed monsters wander as creatures you can talk to. To make one fight or be catchable, build it in the ⚔ Combat tab instead.",
   items:PACK.filter(function(e){return e.kind==="character"&&e.folder==="Monsters — Collectible"}).map(function(e){return packNpcItem(e,"creature")})});
  assetsByFolder("object").forEach(function(g){
   var list=g.assets.filter(function(a){return !a.packId});
@@ -6845,10 +6830,9 @@ $("btnSpritesHome").onclick=function(){setMode("sprites")};
 $("btnOpenSprites").onclick=function(){setMode("sprites")};
 $("btnSpritesToEditor").onclick=function(){setMode("editor")};
 $("btnSpritesPlay").onclick=function(){startPlay()};
-$("navPlay").onclick=function(){startPlay()};
 $("btnPlay2").onclick=function(){startPlay()};
-$("navSave").onclick=saveProjectFile;$("btnSave2").onclick=saveProjectFile;
-$("navExport").onclick=exportGame;$("btnExport2").onclick=exportGame;
+$("btnSave2").onclick=saveProjectFile;
+$("btnExport2").onclick=exportGame;
 $("navDownload").onclick=downloadStudio;$("btnDownloadStudio2").onclick=downloadStudio;
 $("btnBackEditor").onclick=function(){stopPlay();setMode("editor")};
 $("btnResetTest").onclick=function(){testState={};try{localStorage.removeItem(TEST_KEY)}catch(e){}renderChecklist()};
