@@ -264,6 +264,22 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .smartsize.danger{border-color:var(--red);background:#fbe3df;color:#6e211b}
 .smartsize b{white-space:nowrap}
 .itemicon{width:30px;height:30px;image-rendering:pixelated;flex:none;border-radius:5px;background:#0f1f15}
+/* inventory / HUD icon picker (Items tab) */
+.iconpick{flex:1 1 100%;background:#0f1f15;border:2px solid #35503d;border-radius:9px;padding:8px 10px;margin-top:2px}
+.iconpick .iphead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.iconpick .iprev{width:40px;height:40px;image-rendering:pixelated;flex:none;border-radius:6px;background:#16281c;border:2px solid var(--line)}
+.iconpick .istat{flex:1;min-width:140px;font-size:13px;line-height:1.35}
+.iconpick .istat small{display:block;color:var(--mut);font-size:12px}
+.iconpick .ipgridwrap{margin-top:8px}
+.iconpick .ipgrid{max-height:236px;overflow-y:auto;padding-right:2px}
+.iconpick .ipgroup{font-size:11.5px;font-weight:800;color:var(--amber2);text-transform:uppercase;letter-spacing:.5px;margin:9px 0 4px}
+.iconpick .iptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
+.icontile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#24392a;border:2px solid var(--line);border-radius:8px;padding:5px 2px 4px;color:var(--ink);cursor:pointer;font-family:inherit;min-height:56px}
+.icontile:hover{border-color:var(--amber)}
+.icontile.sel{border-color:var(--amber2);background:#3d3418;box-shadow:0 0 0 1px var(--amber2)}
+.icontile canvas,.icontile img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain;pointer-events:none}
+.icontile .itn{font-size:8.5px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-weight:700;pointer-events:none}
+.icontile .iauto{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:19px;pointer-events:none}
 @media(max-width:1080px){.spritegrid{grid-template-columns:220px minmax(0,1fr)}.spriteprops{grid-column:1/-1}}
 @media(max-width:760px){.spritegrid{grid-template-columns:1fr}.spriteedit{order:-1}}
 /* player entry + combat */
@@ -700,14 +716,14 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
       </div>
 
       <div id="tab-items" class="hidden">
-        <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. Every item also has a <b>category</b> (Food, Weapon, Tool…) picked from the dropdown — add your own category and it joins the list for every item, and when a player's bag holds more than one category, the bag shows filter chips for them. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
+        <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. Every item also has a <b>category</b> (Food, Weapon, Tool…) picked from the dropdown — add your own category and it joins the list for every item, and when a player's bag holds more than one category, the bag shows filter chips for them. Each item also has its own <b>Inventory / HUD icon</b> — the picture shown in bag slots, the hotbar and storage. Pick one from the pack's item icons, Seeds &amp; Produce art, or any sprite in Sprite Studio; leave it on <b>Auto</b> and the game uses the pack icon that matches the item's name, or the item's sprite if there is no match. The icon is inventory-only: things placed on the map keep their own sprite, whatever icon their item uses. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
         <div id="itemList"></div>
         <label class="f">New item name</label><input type="text" id="newItemName" placeholder="e.g. Moonpetal">
         <label class="f">Description</label><input type="text" id="newItemDesc" placeholder="Glows faintly at dusk.">
         <label class="f">Category</label>
         <div class="roleaddrow" style="margin-top:0"><select id="newItemCategory" aria-label="Category for the new item"></select><button class="btn small" id="btnNewItemCat" type="button" title="Add a new category — it will be available for every item">＋ Add new category</button></div>
         <div class="roleaddrow hidden" id="newItemCatAddRow"><input type="text" id="newItemCatName" maxlength="48" placeholder="New category — e.g. Quest Item" aria-label="Name of the new category"><button class="btn small primary" id="newItemCatAdd" type="button">Add category</button><button class="btn small" id="newItemCatCancel" type="button">Cancel</button></div>
-        <label class="f">Icon (from Sprite Studio)</label><select id="newItemSprite"></select>
+        <label class="f">Inventory / HUD icon</label><div id="newItemIconPicker"></div>
         <button class="btn small primary" id="btnAddItem" style="margin-top:10px">+ Add item</button>
       </div>
 
@@ -1277,7 +1293,12 @@ function inlinePackImages(html,neededOnly){
   (project&&project.assets||[]).forEach(function(a){if(a.imgSrc)needed[a.imgSrc]=1});
   /* the working gate draws these two pack files directly */
   needed["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB5klEQVR4nO2YzUsCQRjGH3ULOkRiYARbRHmoDkFCFwnqXn9l/0P3hOgSGHRIIfUQQgQpSoe9uNjBdpu1+dpxZmeD+Z2cj515npl3Zl8XcDgcjtxxdbo1s62BBk2XR2u8ONoEgLh8+/RRMC2OhUhXIer000il2R5aMSGjqwjMnTTbQ2YnWzsgoysOoUkQYjCeAgD8shf/ngRhBlLZiHR5ZGe/PC9GnfICT1cxazG6+fcGPFGH+n4FeztVa++Fygo/nIUGAOC6UdMiRoWHxw63XcrA22uXWj8YT+MDZqJeBuFTjbNDZtuu4fqojbWAgIQB3sMmIO98GYS97r6OE+XL9RcFWWIW73jZsFILPI2wXpradkB2Qt2Q8/DMpDZADqZ629AWoVs6Yc8JdtgKDdTCZ+UrjsaieJYhWTI5A8vGOQ/jBmjide6oMQNpV511Pc/HYcvUno2yVlznqpNoG9VknPPQkgvRMkbac1ZyoZvWaqJMxirvgGaVQyntr+mbJQ2pD3GexAOaDrHp/GipXChKJWjJVRb/yESLIx1C0QQ2w4WGlBry817v/bd+EoTorZX+9NdVDwAH2xtcbUIDrf4I951Pa1+nz4Nw5terzPaEgbx9Uozg6UoYaPVHxsWokFddDofD4bDPN0hQ9zJTLx2OAAAAAElFTkSuQmCC"]=1;
-  needed["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB2ElEQVR4nO2ZsU/CQBTGP+BMZAGCqAsxpigBBhJJXIgJLk66uPs/OrlLYhw1cQACymAaExOr4MIC1gG5HLXtHaTtnXi/qXf32nyP+3p9eQAajUajHKcH27ZsDW646SJui43yBgDQ8dX9ayxscV7wdMVmQT+LrjTblpQkRHTFgWkmzbblGSRrB0R0UQsNRxOYgzEAIJ8h9Ho4mkQg1RueLsIG5zPT4SxIFfx0xaMWEzQ6AdnoBGSjE5AN4QWk9o9Rindp/dFpPUiri9wQ2gGjUIRRKIatZSlW30IA0H/qhq2DUqpU52r+VKEIoOUZz03gs3eNTuctUt8vYtf/YaGoYS3L2w3lEnAe07mvFxu1Lc/4P28hnYBsdCkhm9W3EMAvJY5KubnP/02EX+7ASomakQUA3PXfA5AlDgGAi5OKfVbfo5M7TED9ENi9ffRt9mbX5PWRCAB8vFl47nkHVTf9H2IOAlS0IKvxErP9RxXx00YAIJ1M0P4je5PoXNj4HQxLV6NR7RjvSF44AbbVzY5lIZyAU7gqcE8hczB29b4q+KpSWfiMX+pYT6suHgBI+TxvN5IpAPO/+LIvZ83Iwiqv2wDQvjRDL+ro36zOheFognQyITTnJMpq9BtQSs5hO0JpdAAAAABJRU5ErkJggg=="]=1}
+  needed["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB2ElEQVR4nO2ZsU/CQBTGP+BMZAGCqAsxpigBBhJJXIgJLk66uPs/OrlLYhw1cQACymAaExOr4MIC1gG5HLXtHaTtnXi/qXf32nyP+3p9eQAajUajHKcH27ZsDW646SJui43yBgDQ8dX9ayxscV7wdMVmQT+LrjTblpQkRHTFgWkmzbblGSRrB0R0UQsNRxOYgzEAIJ8h9Ho4mkQg1RueLsIG5zPT4SxIFfx0xaMWEzQ6AdnoBGSjE5AN4QWk9o9Rindp/dFpPUiri9wQ2gGjUIRRKIatZSlW30IA0H/qhq2DUqpU52r+VKEIoOUZz03gs3eNTuctUt8vYtf/YaGoYS3L2w3lEnAe07mvFxu1Lc/4P28hnYBsdCkhm9W3EMAvJY5KubnP/02EX+7ASomakQUA3PXfA5AlDgGAi5OKfVbfo5M7TED9ENi9ffRt9mbX5PWRCAB8vFl47nkHVTf9H2IOAlS0IKvxErP9RxXx00YAIJ1M0P4je5PoXNj4HQxLV6NR7RjvSF44AbbVzY5lIZyAU7gqcE8hczB29b4q+KpSWfiMX+pYT6suHgBI+TxvN5IpAPO/+LIvZ83Iwiqv2wDQvjRDL+ro36zOheFognQyITTnJMpq9BtQSs5hO0JpdAAAAABJRU5ErkJggg=="]=1;
+  /* Auto item icons resolve to a pack file by name at play time —
+     inline those too, or an exported game would lose them. */
+  if(typeof itemAutoPackEntry==="function")
+   (project&&project.items||[]).forEach(function(it){
+    if(it.iconId)return;var e=itemAutoPackEntry(it.name);if(e)needed[e.src]=1})}
  PACK.forEach(function(e){
   if(needed&&!needed[e.src])return;
   if(html.indexOf(e.src)<0)return;
@@ -2834,6 +2855,7 @@ function normalizeProject(p){
  p.items=(Array.isArray(p.items)?p.items:[]).filter(function(it){return it&&it.name})
   .map(function(it){return{id:String(it.id||uid("i")),name:String(it.name),desc:String(it.desc||""),
    spriteId:assetIds[it.spriteId]?String(it.spriteId):"",
+   iconId:assetIds[it.iconId]?String(it.iconId):"",
    category:migratedItemCategory(it),
    useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),heal:clampInt(it.heal,0,999,0)}});
  /* 🌱 crops: designer-defined growth data, shared across scenes */
@@ -3264,9 +3286,9 @@ function ensurePackCrops(p,onlySlugs){
   function ensureItem(name,iconSlug,cat,desc){
    var it=null;(p.items||[]).forEach(function(x){if(x.name===name)it=x});
    var icon=ensurePackAsset(p,"pack:assets/pack/inventory/"+iconSlug+".png");
-   if(!it){it={id:uid("i"),name:name,desc:desc,spriteId:icon?icon.id:"",category:cat,useCoins:0,useText:"",heal:0};
+   if(!it){it={id:uid("i"),name:name,desc:desc,spriteId:icon?icon.id:"",iconId:icon?icon.id:"",category:cat,useCoins:0,useText:"",heal:0};
     p.items.push(it)}
-   else if(icon&&!it.spriteId)it.spriteId=icon.id;
+   else{if(icon&&!it.spriteId)it.spriteId=icon.id;if(icon&&!it.iconId)it.iconId=icon.id}
    return it}
   ensureItem(seedName,slug+"-seed-gba","Material","Plant on Soil in playtest, then water it — it grows while its soil stays moist.");
   ensureItem(produceName,slug+"-produce-gba","Food","Fresh from the field.");
@@ -5899,15 +5921,189 @@ $("btnAddNpc").onclick=function(){
  npcUiState[n.id].quests[n.quests[0].id]=true;
  markTest("person");renderNpcs();drawEditor();autosave();toast("Person added — name them, write their lines, place them on the map")};
 
+/* ---------- item inventory / HUD icons ----------
+   An item's icon (it.iconId) is the picture shown wherever the
+   item appears as inventory: bag slots, the hotbar, storage UIs
+   and the Items list itself. It is deliberately separate from the
+   item's spriteId and from any map thing's sprite — a thing placed
+   on the map keeps its own appearance no matter what icon its
+   yield/give item uses. When iconId is empty the icon is Auto:
+   the pack item icon whose name matches the item (Wheat → Wheat
+   Produce, Tomato Seeds → Tomato Seed, Carrot → Carrot…), else
+   the item's spriteId, else the coloured initial the slots have
+   always drawn. Picking a pack or Core Pack icon files a real
+   asset into the project (ensurePackAsset / addAsset), so the
+   choice saves, exports and inlines exactly like any sprite. */
+var ITEM_ICON_FOLDERS=["Item Icons (New Pack)","Seeds & Produce"];
+var packIconByNameCache=null;
+function packIconByName(){
+ if(packIconByNameCache)return packIconByNameCache;
+ var map={};
+ PACK.forEach(function(e){
+  if(ITEM_ICON_FOLDERS.indexOf(e.folder)<0)return;
+  var k=e.name.trim().toLowerCase();
+  if(!map[k])map[k]=e});
+ packIconByNameCache=map;return map}
+function itemAutoPackEntry(name){
+ var nm=String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+ if(!nm)return null;
+ var map=packIconByName();
+ if(map[nm])return map[nm];
+ if(map[nm+" produce"])return map[nm+" produce"];
+ if(map[nm+" seed"])return map[nm+" seed"];
+ if(/ seeds$/.test(nm)){var base=nm.slice(0,-6);
+  if(map[base+" seed"])return map[base+" seed"];
+  if(map[base+" produce"])return map[base+" produce"];
+  if(map[base])return map[base]}
+ if(/ produce$/.test(nm)){var b2=nm.slice(0,-8);if(map[b2])return map[b2]}
+ return null}
+var autoIconAssetCache={};
+function itemIconAssetFor(name,def){
+ if(def&&def.iconId){var picked=assetById(def.iconId);if(picked)return picked}
+ var entry=itemAutoPackEntry(name||(def?def.name:""));
+ if(entry){
+  var found=null;
+  (project&&project.assets||[]).forEach(function(a){if(a.packId===entry.id)found=a});
+  if(found)return found;
+  if(!autoIconAssetCache[entry.id]){
+   var t=packAssetFromEntry(entry);t.id="autoicon:"+entry.id;
+   autoIconAssetCache[entry.id]=t}
+  return autoIconAssetCache[entry.id]}
+ if(def&&def.spriteId){var spr=assetById(def.spriteId);if(spr)return spr}
+ return null}
+function itemIconSourceLabel(name,def){
+ if(def&&def.iconId){var a=assetById(def.iconId);
+  if(a)return "✦ "+a.name+" — picked icon"}
+ var e=itemAutoPackEntry(name||(def?def.name:""));
+ if(e)return "Auto — pack match: "+e.name;
+ if(def&&def.spriteId){var s=assetById(def.spriteId);
+  if(s)return "Auto — item sprite: "+s.name}
+ return "Auto — no match, slots show the item's initial"}
+function drawItemIconPreview(ctx,asset,name,size){
+ ctx.clearRect(0,0,size,size);
+ if(asset){drawAssetImage(ctx,asset,0,0,0,size,size,false);return}
+ ctx.fillStyle=(typeof itemColor==="function"&&name)?itemColor(name):"#35503d";
+ ctx.fillRect(0,0,size,size);
+ ctx.fillStyle="#10231a";ctx.font="900 "+Math.round(size*0.55)+"px Trebuchet MS";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(name?String(name).charAt(0).toUpperCase():"?",size/2,size/2+1);
+ ctx.textBaseline="alphabetic"}
+/* Visual icon picker shared by the new-item form and every item's
+   editor. cfg: {getName(), getIconId(), getSpriteId(), onPick(id)}.
+   The grid is built on open (and rebuilt per search keystroke), so
+   it always reflects the project's current sprites. */
+function buildIconPicker(cfg){
+ var wrap=document.createElement("div");wrap.className="iconpick";
+ var head=document.createElement("div");head.className="iphead";
+ var prev=document.createElement("canvas");prev.width=40;prev.height=40;prev.className="iprev";
+ head.appendChild(prev);
+ var stat=document.createElement("div");stat.className="istat";head.appendChild(stat);
+ var chooseBtn=document.createElement("button");chooseBtn.type="button";
+ chooseBtn.className="btn small";chooseBtn.textContent="🖼 Choose icon…";
+ head.appendChild(chooseBtn);
+ var autoBtn=document.createElement("button");autoBtn.type="button";
+ autoBtn.className="btn small";autoBtn.textContent="✦ Auto";
+ autoBtn.title="Clear the picked icon — use the automatic icon instead";
+ head.appendChild(autoBtn);
+ wrap.appendChild(head);
+ var gridWrap=document.createElement("div");gridWrap.className="ipgridwrap hidden";
+ var search=document.createElement("input");search.type="text";
+ search.placeholder="Search icons — try “emerald”, “seed”, “sword”…";
+ search.setAttribute("aria-label","Search icons");
+ gridWrap.appendChild(search);
+ var grid=document.createElement("div");grid.className="ipgrid";gridWrap.appendChild(grid);
+ var capNote=document.createElement("p");capNote.className="hint hidden";
+ capNote.textContent="Showing the first 240 matches — keep typing to narrow it down.";
+ gridWrap.appendChild(capNote);
+ wrap.appendChild(gridWrap);
+ var api={el:wrap,refresh:function(){refresh()},
+  reset:function(){search.value="";gridWrap.classList.add("hidden");
+   chooseBtn.textContent="🖼 Choose icon…";refresh()}};
+ function currentDef(){return{name:cfg.getName(),iconId:cfg.getIconId(),spriteId:cfg.getSpriteId?cfg.getSpriteId():""}}
+ function refresh(){
+  var def=currentDef(),asset=itemIconAssetFor(def.name,def);
+  drawItemIconPreview(prev.getContext("2d"),asset,def.name,40);
+  prev.title=itemIconSourceLabel(def.name,def);
+  stat.innerHTML="<b>Inventory / HUD icon:</b> "+esc(itemIconSourceLabel(def.name,def))+
+   "<small>Shown in the bag, hotbar &amp; storage — the item's look on the map is separate.</small>";
+  autoBtn.disabled=!cfg.getIconId();
+  autoBtn.style.opacity=cfg.getIconId()?"1":".45"}
+ function makeTile(label,sub,sel,pick,paint){
+  var b=document.createElement("button");b.type="button";
+  b.className="icontile"+(sel?" sel":"");
+  b.title=label+(sub?" — "+sub:"");
+  b.setAttribute("aria-label","Use "+label+" as the icon");
+  paint(b);
+  var nm=document.createElement("span");nm.className="itn";nm.textContent=label;
+  b.appendChild(nm);
+  b.onclick=function(){pick()};
+  return b}
+ function renderGrid(){
+  grid.innerHTML="";capNote.classList.add("hidden");
+  var q=search.value.trim().toLowerCase(),shown=0,capped=false,curId=cfg.getIconId();
+  function matches(label){return !q||label.toLowerCase().indexOf(q)>=0}
+  function group(title,tiles){
+   var live=tiles.filter(function(t){return matches(t.label)});
+   if(!live.length)return;
+   var h=document.createElement("div");h.className="ipgroup";h.textContent=title;grid.appendChild(h);
+   var row=document.createElement("div");row.className="iptiles";grid.appendChild(row);
+   live.forEach(function(t){
+    if(shown>=240){capped=true;return}
+    shown++;row.appendChild(t.make())})}
+  function packTiles(folder){
+   return PACK.filter(function(e){return e.folder===folder}).map(function(e){
+    return{label:e.name,make:function(){return makeTile(e.name,e.folder,!!(curId&&assetById(curId)&&assetById(curId).packId===e.id),
+     function(){var a=ensurePackAsset(project,e.id);cfg.onPick(a.id,a.name)},function(b){
+      var im=document.createElement("img");im.src=e.src;im.alt="";b.appendChild(im)})}}})}
+  function assetTiles(list,subOf){
+   return list.map(function(a){
+    return{label:a.name,make:function(){return makeTile(a.name,subOf(a),a.id===curId,
+     function(){cfg.onPick(a.id,a.name)},function(b){
+      var c=document.createElement("canvas");c.width=32;c.height=32;
+      drawAssetImage(c.getContext("2d"),a,0,0,0,32,32,false);b.appendChild(c)})}}})}
+  group("Automatic",[{label:"Auto icon",make:function(){
+   return makeTile("Auto icon","pack match by name, else the item sprite",!curId,
+    function(){cfg.onPick("","Auto")},function(b){
+     var s=document.createElement("span");s.className="iauto";s.textContent="✦";b.appendChild(s)})}}]);
+  group("🌾 Pack — Item Icons",packTiles("Item Icons (New Pack)"));
+  group("🌾 Pack — Seeds & Produce",packTiles("Seeds & Produce"));
+  var coreFolder=null;
+  corePackFolders().forEach(function(f){if(f.id==="core-items")coreFolder=f});
+  if(coreFolder)group("✦ Core Pack — Item Icons",coreFolder.items.map(function(ci){
+   return{label:ci.name,make:function(){
+    var mine=(project.assets||[]).filter(function(a){return a.name===ci.name})[0];
+    return makeTile(ci.name,"Core Pack",!!(mine&&mine.id===curId),
+     function(){var a=ci.make();addAsset(a);cfg.onPick(a.id,a.name)},function(b){
+      var c=document.createElement("canvas");c.width=36;c.height=36;
+      ci.thumb(c.getContext("2d"));c.style.width="32px";c.style.height="32px";b.appendChild(c)})}}}));
+  var filed={};
+  (project.folders||[]).forEach(function(f){
+   var list=(project.assets||[]).filter(function(a){return a.folderId===f.id});
+   list.forEach(function(a){filed[a.id]=1});
+   if(list.length)group("📁 "+f.name+" — Sprite Studio",assetTiles(list,function(a){return f.name+" · "+a.kind}))});
+  var loose=(project.assets||[]).filter(function(a){return !filed[a.id]});
+  if(loose.length)group("📁 Other sprites",assetTiles(loose,function(a){return a.kind}));
+  if(!shown){var p=document.createElement("p");p.className="hint";
+   p.textContent="No icons match “"+search.value.trim()+"”.";grid.appendChild(p)}
+  if(capped)capNote.classList.remove("hidden")}
+ chooseBtn.onclick=function(){
+  var opening=gridWrap.classList.contains("hidden");
+  gridWrap.classList.toggle("hidden");
+  chooseBtn.textContent=opening?"✕ Close picker":"🖼 Choose icon…";
+  if(opening){renderGrid();search.focus()}};
+ search.addEventListener("input",renderGrid);
+ autoBtn.onclick=function(){if(cfg.getIconId())cfg.onPick("","Auto")};
+ refresh();
+ return api}
+
 /* ---------- items ---------- */
 function renderItems(){
  var el=$("itemList");el.innerHTML=project.items.length?"":'<p class="hint">No items yet.</p>';
  project.items.forEach(function(it){
   var d=document.createElement("div");d.className="listitem";d.style.flexWrap="wrap";
   var icon=document.createElement("canvas");icon.width=32;icon.height=32;icon.className="itemicon";
-  var spr=it.spriteId?assetById(it.spriteId):null;
-  if(spr)drawAssetImage(icon.getContext("2d"),spr,0,0,0,32,32,false);
-  else{var g=icon.getContext("2d");g.fillStyle="#35503d";g.font="bold 18px Trebuchet MS";g.textAlign="center";g.fillText("?",16,22)}
+  icon.title="Inventory / HUD icon — "+itemIconSourceLabel(it.name,it);
+  drawItemIconPreview(icon.getContext("2d"),itemIconAssetFor(it.name,it),it.name,32);
   d.appendChild(icon);
   var span=document.createElement("span");span.style.flex="1";
   span.innerHTML="<b>"+esc(it.name)+"</b><small>"+esc(it.desc||"")+(it.category?" · "+esc(it.category):"")+"</small>";
@@ -5920,10 +6116,18 @@ function renderItems(){
    renderItems();renderNpcs();autosave();
    toast("Deleted "+it.name+" — Undo brings it back")};
   d.appendChild(del);
-  var sel=document.createElement("select");sel.style.flex="1 1 100%";sel.setAttribute("aria-label","Icon for "+it.name);
-  sel.innerHTML=spriteOptions("item",it.spriteId,"No icon");
-  sel.onchange=function(){it.spriteId=sel.value;if(sel.value)markTest("sprite");renderItems();autosave()};
-  d.appendChild(sel);
+  var picker=buildIconPicker({
+   getName:function(){return it.name},
+   getIconId:function(){return it.iconId||""},
+   getSpriteId:function(){return it.spriteId||""},
+   onPick:function(id,label){
+    it.iconId=id;
+    if(id)markTest("sprite");
+    autosave();renderItems();
+    toast(id?(it.name+" now shows the "+label+" icon in the bag & hotbar"):
+     (it.name+" is back to its automatic icon"))}});
+  picker.el.setAttribute("aria-label","Inventory / HUD icon for "+it.name);
+  d.appendChild(picker.el);
   /* Category: a dropdown fed by the project's shared category
      list, plus an inline “add new category” that joins the list
      for every item (items save on change, so re-rendering the
@@ -5988,8 +6192,7 @@ function renderItems(){
   d.appendChild(useRow);
   el.appendChild(d);
  });
- var ns=$("newItemSprite");
- if(ns){var cur=ns.value;ns.innerHTML=spriteOptions("item",cur,"No icon");ns.value=cur||""}
+ if(newItemPicker)newItemPicker.refresh();
  var nc=$("newItemCategory");
  if(nc){var curC=nc.value;nc.innerHTML=itemCategoryOptions(curC||"Material");
   if(curC&&roleIndexIn(projectItemCategories(),curC)>=0)nc.value=projectItemCategories()[roleIndexIn(projectItemCategories(),curC)]}
@@ -6017,11 +6220,28 @@ if($("btnNewItemCat")){
   if(ev.key==="Enter"){ev.preventDefault();doNewItemCat()}
   else if(ev.key==="Escape"){$("newItemCatAddRow").classList.add("hidden");$("newItemCatName").value=""}});
 }
+/* New-item form icon picker: holds the choice until “Add item”. */
+var newItemIconId="",newItemPicker=null;
+if($("newItemIconPicker")){
+ newItemPicker=buildIconPicker({
+  getName:function(){var n=$("newItemName");return n?n.value.trim():""},
+  getIconId:function(){return newItemIconId},
+  getSpriteId:function(){return ""},
+  onPick:function(id,label){
+   newItemIconId=id;
+   if(newItemPicker)newItemPicker.refresh();
+   toast(id?("New item will show the "+label+" icon in the bag & hotbar"):
+    "New item will use its automatic icon")}});
+ $("newItemIconPicker").appendChild(newItemPicker.el);
+ var nmInput=$("newItemName");
+ if(nmInput)nmInput.addEventListener("input",function(){if(newItemPicker)newItemPicker.refresh()});
+}
 $("btnAddItem").onclick=function(){var name=$("newItemName").value.trim();if(!name){toast("Give the item a name first");return}
- var sprId=$("newItemSprite")?$("newItemSprite").value:"";
+ var iconId=newItemIconId||"";
  var cat=$("newItemCategory")?($("newItemCategory").value||"Material"):"Material";
- project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:sprId,category:cat,useCoins:0,useText:"",heal:0});
- if(sprId)markTest("sprite");
+ project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:"",iconId:iconId,category:cat,useCoins:0,useText:"",heal:0});
+ if(iconId)markTest("sprite");
+ newItemIconId="";if(newItemPicker)newItemPicker.reset();
  $("newItemName").value="";$("newItemDesc").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" ("+cat+") — set a thing to give it via Inspect")};
 
 /* ---------- project settings & budget ---------- */
@@ -7004,7 +7224,7 @@ function slotButton(stack,opts){
  if(opts.num!=null){var num=document.createElement("span");
   num.className="num";num.textContent=opts.num;b.appendChild(num)}
  if(stack){
-  var def=itemDef(stack.item),spr=def&&def.spriteId?assetById(def.spriteId):null;
+  var def=itemDef(stack.item),spr=itemIconAssetFor(stack.item,def);
   if(spr){var c=document.createElement("canvas");c.width=32;c.height=32;
    drawAssetImage(c.getContext("2d"),spr,0,0,0,32,32,false);b.appendChild(c)}
   else{var ini=document.createElement("span");ini.className="ini";
@@ -9221,7 +9441,7 @@ function deleteAsset(a){
  for(var i=0;i<project.tiles.length;i++)if(project.tiles[i]===a.id)project.tiles[i]=0;
  project.objects=project.objects.filter(function(o){return o.assetId!==a.id});
  project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId=""});
- project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId=""});
+ project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId="";if(it.iconId===a.id)it.iconId=""});
  if(project.heroSpriteId===a.id)project.heroSpriteId="";
  if(selTile===a.id)selTile=4;
  if(selObject==="asset:"+a.id)selObject="tree";
@@ -9713,7 +9933,7 @@ function wireAssetProps(a){
   toast(n.name+" now looks like ✦ "+a.name)};
  var itemBtn=$("useAsItem");
  if(itemBtn)itemBtn.onclick=function(){
-  project.items.push({id:uid("i"),name:a.name,desc:"",spriteId:a.id,category:migratedItemCategory({name:a.name}),useCoins:0,useText:"",heal:0});
+  project.items.push({id:uid("i"),name:a.name,desc:"",spriteId:a.id,iconId:a.id,category:migratedItemCategory({name:a.name}),useCoins:0,useText:"",heal:0});
   markTest("sprite");autosave();renderAssetProps();
   toast("Item created: "+a.name+" — set a thing to give it via Inspect")};
  var assign=$("assignItemBtn");
@@ -9721,8 +9941,9 @@ function wireAssetProps(a){
   var id=$("assignItemSelect").value;
   var it=project.items.filter(function(x){return x.id===id})[0];
   if(!it){toast("No item to assign yet");return}
-  it.spriteId=a.id;markTest("sprite");autosave();
-  toast(it.name+" now uses ✦ "+a.name+" as its icon")};
+  it.spriteId=a.id;it.iconId=a.id;markTest("sprite");autosave();
+  if(typeof renderItems==="function")renderItems();
+  toast(it.name+" now uses ✦ "+a.name+" as its inventory / HUD icon")};
  $("trFlipH").onclick=function(){transformFrame(function(a){
   var fr=a.frames[spriteFrame],out=blankFrame(a.w,a.h);
   for(var y=0;y<a.h;y++)for(var x=0;x<a.w;x++)out[y*a.w+(a.w-1-x)]=fr[y*a.w+x];
