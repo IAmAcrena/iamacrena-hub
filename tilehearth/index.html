@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="/tilehearth/logo.png" />
 <title>Tilehearth — build little worlds · IAmAcrena</title>
-<meta name="description" content="Tilehearth is David Wagner's easy 2D game engine for Game Boy Color / Advance style worlds: paint maps, draw sprites, add people and quests, playtest instantly, and export your game. Free download." />
+<meta name="description" content="Tilehearth is David Wagner's easy 2D game engine for Game Boy Color / Advance style worlds: open, scene-based and platform games, people and quests, farming, combat, health, and custom key binds. Paint maps, draw sprites, playtest instantly, and export your game. Free download — and the whole engine is one open file." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -68,12 +68,13 @@
       <p class="callno">DW · 004 · Game Engine · Free download</p>
       <h1>Tilehearth</h1>
       <p class="tag"><em>build little worlds</em></p>
-      <p class="lede">Tilehearth is an easy 2D game engine for worlds that look and feel like Game Boy Color and Game Boy Advance games — made by David Wagner, the designer behind Yahtzoku. Paint your map, draw your sprites, fill your town with people and quests, then press Playtest and walk around in it. No code, and everything happens inside Tilehearth.</p>
+      <p class="lede">Tilehearth is an easy 2D game engine for worlds that look and feel like Game Boy Color and Game Boy Advance games — made by David Wagner, the designer behind Yahtzoku. Make an open world, a scene-by-scene adventure, or a platformer. Paint your map, draw your sprites, fill your town with people, quests, farms and monsters, then press Playtest and walk around in it. No code, and everything happens inside Tilehearth.</p>
       <div class="cta">
         <a class="btn primary" href="/tilehearth/Tilehearth.zip" download="Tilehearth.zip">⬇ Download Tilehearth</a>
         <a class="btn gold" href="/tilehearth/studio/">Open the Studio in your browser →</a>
       </div>
-      <p class="note">One file, runs offline on PC, Mac, Linux, or a tablet browser. No account, no install — double-click and build.</p>
+      <p class="note">One file, runs offline on PC, Mac, Linux, or a tablet browser. No account, no install — double-click and build. And it's technically open source: the whole engine is that one file, so anyone can open it, read how it works, and learn from it.</p>
+        <a class="btn" href="/tilehearth/tutorial/">📖 Read the editor tutorial</a>
     </div>
     <div class="logo-card"><img src="/tilehearth/logo-lockup.png" alt="Tilehearth logo — a floating tile island with a cottage, tree, and winding path" /></div>
   </div>
@@ -82,43 +83,46 @@
 
   <section>
     <h2>What it is</h2>
-    <p>Most game engines hand you a blank screen and a programming language. Tilehearth hands you a little world and the tools to shape it: a map editor, a sprite studio, people with dialogue and quest chains, items, and a playtest button that drops you straight into your game — 8-direction walking, day and night, roofs that fade away when you step inside. Design for the GBC view, the GBA view, or full-screen PC, and switch between them live.</p>
+    <p>Most game engines hand you a blank screen and a programming language. Tilehearth hands you a little world and the tools to shape it: a map editor with a 676-piece hand-drawn art pack built in, a sprite studio, people with dialogue and quest chains, farming, combat, health, and a playtest button that drops you straight into your game — 8-direction walking, day and night, roofs that fade away when you step inside. Worlds run from a tiny room to 512×512 (or 1024×1024 custom). Design for the GBC view, the GBA view, or full-screen PC, and switch between them live.</p>
     <div class="grid">
-      <div class="card"><h3>🗺️ Map editor</h3><p>Paint tiles, place houses, trees, fences and signs, set where your hero starts — or drop in your own tile sheet and Tilehearth slices it into paintable tiles.</p></div>
-      <div class="card"><h3>🎨 Sprite Studio</h3><p>Draw tiles, characters and item icons pixel by pixel, with animation frames and onion skin. PC mode is full colour; GBC/GBA modes keep you inside the real hardware palettes.</p></div>
-      <div class="card"><h3>🧑‍🤝‍🧑 People &amp; quests</h3><p>Add villagers with dialogue, wandering, and whole quest chains that unlock in order — then let them keep generating jobs from their role, forever.</p></div>
-      <div class="card"><h3>▶️ Instant playtest</h3><p>One click and you're walking your world: talk, gather, complete quests, watch the sun go down, sleep in a bed to skip the night.</p></div>
-      <div class="card"><h3>💾 Your project, your file</h3><p>Projects autosave and save as .tilehearth.json files you can back up or share. Export a finished game as one standalone file anyone can play.</p></div>
-      <div class="card"><h3>🕹️ Cartridge dreams</h3><p>A live GBC/GBA budget meter watches your ROM and colour counts while you build, so your game stays honest to the hardware it dreams of.</p></div>
+      <div class="card"><h3>🌍 Three kinds of game</h3><p><b>Open</b> worlds, <b>Scene</b> games linked by warp doors, and side-view <b>Platform</b> games with gravity and jumping — picked in the New Game wizard, mixed if you like.</p></div>
+      <div class="card"><h3>🗺️ Map editor</h3><p>Paint, fill and scatter-brush from foldable palettes: 156 pack tiles and hundreds of things, all grouped by type with search. Fences connect themselves, roofs fade on entry, and a seeded generator can draft a whole world from one word.</p></div>
+      <div class="card"><h3>🎨 Sprite Studio &amp; the pack</h3><p>676 hand-drawn sprites — villagers, monsters, animals, crops, house pieces — foldered and ready, plus a pixel editor and smart sheet import that finds the sprites on messy sheets for you.</p></div>
+      <div class="card"><h3>🧑‍🤝‍🧑 People &amp; quests</h3><p>Villagers who stay put, wander, or walk patrol paths, with dialogue, quest chains that unlock in order, generated jobs from their role, storage chests, and a quest journal.</p></div>
+      <div class="card"><h3>🌾 Farming &amp; health</h3><p>Designer-built crops with your own stage counts and timings, a watering system with a near-water bonus, hero hearts, and tiles that can damage — or heal — whoever steps on them.</p></div>
+      <div class="card"><h3>⚔️ Combat, your way</h3><p>Off, Creature Collector, Solo Hero, or Party RPG. Catchable creatures with dispositions, trainers with teams, and — in RPG, Solo and Platform games — attack stats and creatures that hunt you in the field.</p></div>
+      <div class="card"><h3>🎮 Your controls</h3><p>Full key binds for keyboard and gamepad. The designer sets a game's default controls in the wizard; every player can rebind theirs on top.</p></div>
+      <div class="card"><h3>▶️ Instant playtest</h3><p>One click and you're walking your world — big, crisp, fullscreen if you want it: talk, gather, farm, fight, watch the sun go down, sleep to skip the night.</p></div>
+      <div class="card"><h3>💾 Your project, your file</h3><p>Projects autosave and save as files you can back up or share. Export a finished game as one standalone file anyone can play — only the art your game uses is baked in.</p></div>
     </div>
   </section>
 
   <section>
     <h2>Tilehearth in action</h2>
     <div class="shots">
-      <figure><img src="/tilehearth/shots/editor.jpg" alt="Tilehearth map editor showing Hearthwick Village" loading="lazy" /><figcaption><b>The map editor.</b> Hearthwick Village, the built-in sample world — paint, place, and rearrange.</figcaption></figure>
-      <figure><img src="/tilehearth/shots/playtest.jpg" alt="Playing Hearthwick Village in Tilehearth" loading="lazy" /><figcaption><b>Playtest.</b> Walk the village, take Marta the Baker's wheat quest, explore farm and woods.</figcaption></figure>
-      <figure><img src="/tilehearth/shots/sprites.jpg" alt="Tilehearth Sprite Studio pixel editor" loading="lazy" /><figcaption><b>Sprite Studio.</b> Draw your own tiles, things, characters and item icons without leaving Tilehearth.</figcaption></figure>
-      <figure><img src="/tilehearth/shots/home.jpg" alt="Tilehearth Studio home screen" loading="lazy" /><figcaption><b>The Studio home.</b> Start a new game, open a project, play the sample, or download the whole Studio.</figcaption></figure>
+      <figure><img src="/tilehearth/shots/editor.jpg" alt="Tilehearth map editor showing Hearthwick Village" loading="lazy" /><figcaption><b>The map editor.</b> Hearthwick Village, the built-in showcase sample, at fit-the-whole-world — foldable palettes on the left, people and quests on the right.</figcaption></figure>
+      <figure><img src="/tilehearth/shots/playtest.jpg" alt="Playing Hearthwick Village in Tilehearth" loading="lazy" /><figcaption><b>Playtest.</b> Walk the village at full size: hearts, hotbar, quest tracker and clock up top, Marta's wheat quest waiting, the farm through the gate.</figcaption></figure>
+      <figure><img src="/tilehearth/shots/sprites.jpg" alt="Tilehearth Sprite Studio pixel editor" loading="lazy" /><figcaption><b>Sprite Studio.</b> The pack library on the left, the pixel editor in the middle — draw your own tiles, characters and item icons without leaving Tilehearth.</figcaption></figure>
+      <figure><img src="/tilehearth/shots/home.jpg" alt="Tilehearth Studio home screen" loading="lazy" /><figcaption><b>The Studio home.</b> Start a new game, pick up where you left off, play the sample, or jump into Sprite Studio.</figcaption></figure>
     </div>
   </section>
 
   <section>
     <h2>Make your first game in six steps</h2>
     <ol class="steps">
-      <li><b>Start a new game</b><span>Name it, pick a template and map size, and choose your view — GBC, GBA, or PC. Turn on cartridge mode if you're dreaming of real hardware.</span></li>
-      <li><b>Paint your world</b><span>Lay down grass, paths, water and floors, then place houses, trees, fences and signs. Set the ★ where your hero starts.</span></li>
-      <li><b>Draw something of your own</b><span>Open 🎨 Sprites and make a tile, a character, or an item icon. It joins your palettes immediately — or import art you already have.</span></li>
-      <li><b>Add a person</b><span>Give them a name, a job, and something to say. Wandering villagers make a town feel alive.</span></li>
-      <li><b>Give them quests</b><span>Add a gather quest with a reward, chain a second quest behind it with "Keep quests in order," and switch on generated jobs so they never run out of work for you.</span></li>
+      <li><b>Start a new game</b><span>The wizard asks your kind (Open, Scene, or Platform), combat style, map size and view — then your game's default controls — and starts you on a blank canvas, a template, or a generated world from a seed word.</span></li>
+      <li><b>Paint your world</b><span>Lay down grass, paths, water and floors from the foldable palettes, then place houses, trees, fences with working gates, and signs. Set the ★ where your hero starts.</span></li>
+      <li><b>Draw something of your own</b><span>Open 🎨 Sprites and make a tile, a character, or an item icon — or import a whole sheet and let Tilehearth find the sprites. It all joins your palettes immediately.</span></li>
+      <li><b>Add people</b><span>Names, roles, dialogue, and a way of moving: stay put, wander an area, or walk a path. Give trainers teams if combat is on.</span></li>
+      <li><b>Give them quests — and a farm</b><span>Chain quests in order, switch on generated jobs, plant crops with watering, set tiles that heal or hurt, and drop a chest full of supplies.</span></li>
       <li><b>Playtest, then export</b><span>Press ▶ Playtest and walk your world. When it feels right, Export game saves it as one file you can send to anyone.</span></li>
     </ol>
-    <p class="note">Tip: the Studio has a built-in "Test the whole system" checklist that walks you through every step and ticks each one off as you do it.</p>
+    <p class="note">Tip: the Studio's Test tab has a guided checklist that walks you through every feature — and the full <a href="/tilehearth/tutorial/">editor tutorial</a> covers the whole editor in ten short sections.</p>
   </section>
 
   <div class="download">
     <h2>Take Tilehearth with you</h2>
-    <p>The whole Studio is one small file. Download it, keep it on your PC or a USB stick, and build little worlds anywhere — no internet needed.</p>
+    <p>The whole Studio is one small file. Download it, keep it on your PC or a USB stick, and build little worlds anywhere — no internet needed. It's technically open source, too: the engine <em>is</em> the file, so view-source shows you everything it does — read it, learn from it, tinker with it.</p>
     <div class="cta" style="justify-content:center">
       <a class="btn primary" href="/tilehearth/Tilehearth.zip" download="Tilehearth.zip">⬇ Download Tilehearth</a>
       <a class="btn" href="/tilehearth/studio/">Or open it in your browser</a>
