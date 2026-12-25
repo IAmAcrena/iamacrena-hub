@@ -89,14 +89,14 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .bagchips .btn{flex:none}
 .roleremove{margin-top:8px}
 .roleremove .btn{width:100%}
-.canvaswrap{background:#0a130d;border:3px solid var(--line);border-radius:12px;padding:8px;box-shadow:inset 0 0 0 2px #3a5a40}
+.canvaswrap{background:#0a130d;border:3px solid var(--line);border-radius:12px;padding:8px;box-shadow:inset 0 0 0 2px #3a5a40;display:flex;align-items:center;justify-content:center;position:relative}
 #editorCanvas{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;touch-action:none;cursor:crosshair;background:#79b657}
 .statusbar{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}
 .statusbar b{color:var(--amber2)}
 .maptools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .maptools #zoomLabel{min-width:46px;text-align:center;font-weight:800;color:var(--amber2);font-size:13px}
 .maptools .maphint{flex:1 1 150px}
-#minimap{margin-left:auto;width:168px;max-width:44vw;height:auto;display:block;background:#79b657;border:2px solid var(--line);border-radius:8px;image-rendering:pixelated;cursor:pointer;touch-action:none}
+#minimap{position:absolute;top:12px;right:12px;z-index:4;width:168px;max-width:44%;height:auto;display:block;background:#79b657;border:2px solid var(--line);border-radius:8px;image-rendering:pixelated;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:.97}
 #toolGrid .tool:last-child{grid-column:1/-1}
 .growgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
 .growgrid .btn{padding:6px 2px}
@@ -489,7 +489,7 @@ body.pane-mode .edgrid{flex:1 1 auto;min-height:0;align-items:stretch}
 body.pane-mode .edgrid>.panel{overflow-y:auto;overscroll-behavior:contain;min-height:0;-webkit-overflow-scrolling:touch}
 body.pane-mode .mapcol{display:flex;flex-direction:column;overflow:hidden;min-height:0;min-width:0}
 body.pane-mode .maptools{flex:none}
-body.pane-mode .canvaswrap{flex:1 1 auto;min-height:110px;overflow:hidden}
+body.pane-mode .canvaswrap{flex:1 1 0px;min-height:110px;overflow:hidden}
 body.pane-mode .statusbar{flex:none}
 body.pane-mode #inspectorPanel{flex:0 1 auto;min-height:54px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body.pane-mode .spritegrid{flex:1 1 auto;min-height:0;align-items:stretch}
@@ -587,7 +587,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
       <li><b>The ★ Player &amp; combat (optional)</b> — the pinned ★ Player entry at the top of People holds everything about the hero: sprite, start tile, starting coins and bag, and the <b>Combat</b> dial. Leave it <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and you get a Battlers tab: battlers with types, stats and learnsets, a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
-      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
+      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
     </ol>
@@ -616,7 +616,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
   </div>
   <div class="panel scenebar hidden" id="platformBar" style="border-color:var(--teal)">
     <b style="color:var(--amber2)">🕹 Platform game</b>
-    <span class="hint" style="flex:1 1 260px">Side view in Playtest: <b>← →</b> run, <b>Space / ↑ / W</b> jump (hold = higher, ↓+jump drops through one-way ledges). Plain <b>Grass tiles are the sky backdrop</b> — build ground from Stone / Soil / Wall tiles and make it solid (their own collider, or 🧱 Collision → Solid). Floating ledges: paint 🧱 <b>One-way ═</b> over Stone, or place a <b>One-way ledge</b> thing. Danger: <b>Spikes</b> things or 🧱 <b>Hazard ▲</b> paint. Finish: paint <b>🏁 Goal</b> cells (an invisible overlay, like Elevation paint — walking onto one ends the level and goes to the destination set in the Goal panel), or place a visible <b>Goal flag</b> thing (place a 🚪 Warp on its tile to exit to another scene instead of restarting). Falling out of the world or touching a hazard returns the hero to the Hero start tile — <b>no penalty</b>. People stand on the ground under their tile and stay put; turn-based combat, encounter zones and trainer sight (horizontal only) work as usual.</span>
+    <span class="hint" style="flex:1 1 260px">Side view in Playtest: <b>← →</b> run, <b>Space / ↑ / W</b> jump (hold = higher, ↓+jump drops through one-way ledges). Plain <b>Grass tiles are the sky backdrop</b> — build ground from Stone / Soil / Wall tiles and make it solid (their own collider, or 🧱 Collision → Solid). Floating ledges: paint 🧱 <b>One-way ═</b> over Stone, or place a <b>One-way ledge</b> thing. Danger: <b>Spikes</b> things or 🧱 <b>Hazard ▲</b> paint. Finish: paint <b>🏁 Goal</b> cells (an invisible overlay, like Elevation paint — walking onto one ends the level and goes to the destination set in the Goal panel), or place a visible <b>Goal flag</b> thing (place a 🚪 Warp on its tile to exit to another scene instead of restarting). Falling out of the world or touching a hazard returns the hero to the Hero start tile — <b>no penalty</b>. People stand on the ground under their tile and stay put; turn-based combat, encounter zones and trainer sight (horizontal only) work as usual. <b>Level shapes:</b> Long levels scroll sideways, Tall towers climb — the play camera follows the hero both ways. Resize this scene to a shape in Project → World size, or add a shaped scene with + Add scene.</span>
   </div>
   <div class="edgrid">
     <div class="panel">
@@ -764,9 +764,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button class="btn small" id="zoomFit">Fit whole world</button>
         <button class="btn small" id="jumpSpawn">⌂ Hero start</button>
         <span class="hint maphint">Scroll to zoom (toward your cursor) · Right-drag to pan · Pinch &amp; minimap work too</span>
-        <canvas id="minimap" width="168" height="112" aria-label="Minimap of the whole world. Click or drag to jump to that part of the map."></canvas>
       </div>
-      <div class="canvaswrap"><canvas id="editorCanvas" width="704" height="480" aria-label="Map editor canvas. Paint tiles and place objects with mouse or touch. Scroll the mouse wheel to zoom in and out toward the cursor, hold the right mouse button and drag to pan the view, or use the Pan tool."></canvas></div>
+      <div class="canvaswrap"><canvas id="editorCanvas" width="704" height="480" aria-label="Map editor canvas. Paint tiles and place objects with mouse or touch. Scroll the mouse wheel to zoom in and out toward the cursor, hold the right mouse button and drag to pan the view, or use the Pan tool."></canvas><canvas id="minimap" width="168" height="112" aria-label="Minimap of the whole world, overlaid on the corner of the map pane. Click or drag to jump to that part of the map."></canvas></div>
       <div class="statusbar"><span id="cellInfo">Hover the map…</span><span id="mapInfo"></span><span id="autosaveInfo">Autosaves as you build</span></div>
       <div class="panel" style="margin-top:12px" id="inspectorPanel">
         <h3>Inspect</h3>
@@ -921,6 +920,18 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         </div>
         <button class="btn small" id="btnResizeMap" style="margin-top:8px">Resize to this size</button>
         <p class="hint">Resize keeps the top-left corner anchored. Shrinking crops what falls outside — Undo brings it back.</p>
+        <p class="hint" id="resizeInfo"></p>
+        <div id="platSizeRow" class="hidden">
+          <label class="f">🕹 Platform shapes — resize this scene to a level shape</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button class="btn small" data-psize="96x16">Long 96×16</button>
+            <button class="btn small" data-psize="160x20">Extra long 160×20</button>
+            <button class="btn small" data-psize="240x24">Marathon 240×24</button>
+            <button class="btn small" data-psize="24x64">Tall 24×64</button>
+            <button class="btn small" data-psize="20x120">Tower 20×120</button>
+          </div>
+          <p class="hint">Platform levels live along the bottom, so these anchor there: <b>Long</b> keeps your ground line and stretches the level sideways; <b>Tall</b> opens headroom at the top — your level shifts down and nothing is cropped off the top. Or type any width × height of your own into the boxes above. Undo restores the old size either way.</p>
+        </div>
         <h4>Map</h4>
         <div class="row"><button class="btn small" id="btnClearObjects">Remove all things</button><button class="btn small danger" id="btnResetMap">Reset to grass</button></div>
       </div>
@@ -1160,7 +1171,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button type="button" class="kindcard" data-kind="scene"><b>🎬 Scene</b><span>Linked maps — small scenes joined by doors and warps, like the classics: step through a door, fade, you're somewhere new.</span></button>
         <button type="button" class="kindcard" data-kind="platform"><b>🕹 Platform</b><span>Side-view platformer — gravity, running and jumping, one-way ledges, spike hazards and a goal flag. The same editor, seen from the side.</span></button>
       </div>
-      <p class="sizehint hidden" id="wizPlatformNote"><b>Platform it is!</b> Your game plays from the side: ← → run, Space / ↑ jump (hold for higher), one-way ledges, hazards that pop you back to the start with no penalty, and a Goal flag to finish a level. Pick the <b>🕹 Platform starter level</b> on the Starting canvas step and it's playable the second it opens — ground, ledges, treasure, spikes and the flag, all ready to reshape.</p>
+      <p class="sizehint hidden" id="wizPlatformNote"><b>Platform it is!</b> Your game plays from the side: ← → run, Space / ↑ jump (hold for higher), one-way ledges, hazards that pop you back to the start with no penalty, and a Goal flag to finish a level. On the next step the Map size list gains <b>platform shapes</b> — <b>Long</b> levels that scroll sideways and <b>Tall</b> towers you climb — or pick <b>Custom size…</b> and type your own width × height. Pick the <b>🕹 Platform starter level</b> on the Starting canvas step and it's playable the second it opens — ground, ledges, treasure, spikes and the flag, all ready to reshape (in a Tall tower the ledges zigzag up to a flag at the summit).</p>
     </div>
 
     <div id="wizStep2" class="hidden">
@@ -1181,11 +1192,19 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <option value="192x144">Massive 192×144</option>
         <option value="256x256">Colossal 256×256</option>
         <option value="512x512">World 512×512</option>
+        <optgroup id="newSizePlatGroup" label="🕹 Platform shapes — long &amp; tall" hidden>
+          <option value="96x16">Long 96×16 — side-scrolling</option>
+          <option value="160x20">Extra long 160×20 — side-scrolling</option>
+          <option value="240x24">Marathon 240×24 — side-scrolling</option>
+          <option value="24x64">Tall 24×64 — climbing tower</option>
+          <option value="20x120">Tower 20×120 — climbing tower</option>
+        </optgroup>
         <option value="custom">Custom size…</option></select>
       <div class="row hidden" id="customSizeRow">
         <div><label class="f">Width (tiles, 4–1024)</label><input type="number" id="newCustomW" min="4" max="1024" value="384"></div>
         <div><label class="f">Height (tiles, 4–1024)</label><input type="number" id="newCustomH" min="4" max="1024" value="384"></div>
       </div>
+      <p class="sizehint" id="newSizeLive"></p>
       <label class="f">Default view</label><select id="newView"><option value="gbc">GBC 160×144</option><option value="gba" selected>GBA 240×160</option><option value="pc">PC 480×270</option></select>
       <details style="margin-top:10px"><summary style="font-weight:800;color:#6b4d22;cursor:pointer">Advanced — cartridge &amp; palette</summary>
         <label class="f">Cartridge mode</label><select id="newCart"><option value="none" selected>Off (PC/web)</option><option value="gbc">Game Boy Color budget</option><option value="gba">Game Boy Advance budget</option></select>
@@ -1250,15 +1269,24 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <option value="96x72">Huge 96×72</option>
         <option value="256x256">Colossal 256×256</option>
         <option value="512x512">World 512×512</option>
+        <optgroup id="sceneSizePlatGroup" label="🕹 Platform shapes — long &amp; tall" hidden>
+          <option value="96x16">Long 96×16 — side-scrolling</option>
+          <option value="160x20">Extra long 160×20 — side-scrolling</option>
+          <option value="240x24">Marathon 240×24 — side-scrolling</option>
+          <option value="24x64">Tall 24×64 — climbing tower</option>
+          <option value="20x120">Tower 20×120 — climbing tower</option>
+        </optgroup>
         <option value="custom">Custom size…</option></select>
       <div class="row hidden" id="sceneCustomRow">
         <div><label class="f">Width (tiles, 4–1024)</label><input type="number" id="sceneCustomW" min="4" max="1024" value="20"></div>
         <div><label class="f">Height (tiles, 4–1024)</label><input type="number" id="sceneCustomH" min="4" max="1024" value="14"></div>
       </div>
+      <p class="sizehint" id="sceneSizeInfo"></p>
       <label class="f">Starts as</label><select id="sceneTemplate">
         <option value="blank" selected>Blank meadow — paint it yourself</option>
         <option value="interior">Interior room — floor with walls and a door gap</option>
         <option value="cave">Cave — stone floor, rock walls, a few boulders</option>
+        <option value="platform" id="sceneTemplatePlatform" hidden>🕹 Platform level — ground, ledges, treasure, spikes &amp; goal flag</option>
       </select>
     </div>
    </div>
@@ -2102,6 +2130,70 @@ var NPC_COLORS=["#c25a52","#4a7a9e","#7a5aa0","#549646","#e8a33d","#b04a7a","#2e
 /* ---------- project model ---------- */
 var project=null, mode="home";
 function blankTiles(w,h,base){var a=[];for(var y=0;y<h;y++)for(var x=0;x<w;x++){var r=hash(x,y);a.push(base!=null?base:(r<0.62?0:r<0.86?1:r<0.94?2:3))}return a}
+/* ---------- 🕹 platform level layout (starter level + Add-scene template) ----------
+   Paints a playable side-view level into whatever stores the caller
+   supplies: solid ground along the bottom with a spike pit, a step
+   and a block, one-way ledges, touch treasure and a Goal flag.
+   LONG maps (wider than tall) get the classic run-right layout;
+   TALL maps (height > 1.5× width) get a climbing tower: one-way
+   ledges zigzag up the shaft — rises alternate 3 / 2 rows, inside
+   the ~3.1-tile held-jump apex — up to a solid summit platform
+   holding the flag. setT(x,y,tile), setC(x,y,"solid"|"oneway"|
+   "hazard") and place(type,x,y,extra) write to the caller's
+   stores. signText is a string, or {wide, tall} to speak to the
+   shape. Returns {spawn, gy, tall, stepX, flag:{x,y}}. */
+function layoutPlatformLevel(w,h,setT,setC,place,signText){
+ var gy=h-2; /* ground top row */
+ var tall=h>w*1.5;
+ var pitX=Math.max(8,Math.floor(w*0.45)),pitW=w>=28?3:2;
+ if(pitX+pitW>w-3)pitX=Math.max(4,w-3-pitW); /* keep the pit off the flag's doorstep on narrow maps */
+ for(var gx=0;gx<w;gx++){
+  if(gx>=pitX&&gx<pitX+pitW)continue; /* the spike pit: a gap in the ground */
+  setT(gx,gy,1);setC(gx,gy,"solid");
+  setT(gx,gy+1,6);setC(gx,gy+1,"solid");
+ }
+ for(var px2=pitX;px2<pitX+pitW;px2++){setT(px2,gy+1,6);setC(px2,gy+1,"hazard")}
+ var occL={};
+ function place1(type,x,y,extra){var k=x+","+y;if(occL[k])return;occL[k]=1;place(type,x,y,extra)}
+ for(var spx=pitX;spx<pitX+pitW;spx++)place1("spikes",spx,gy+1);
+ place1("sign",2,gy-1,{text:typeof signText==="string"?signText:(tall?signText.tall:signText.wide)});
+ function ledge(lx,ly,len){for(var li=0;li<len;li++){setT(lx+li,ly,5);setC(lx+li,ly,"oneway")}}
+ if(tall){
+  var llen=Math.max(5,Math.floor(w*0.45));
+  var y=gy-3,side=0,li2=0,lastY=y;
+  while(y>=4){
+   var lx=side===0?1:w-1-llen;
+   ledge(lx,y,llen);
+   if(li2%4===2)place1(li2%8===6?"gem":"collect",lx+Math.floor(llen/2),y-1);
+   lastY=y;li2++;
+   y-=(li2%2===1?3:2); /* rises alternate 3, 2, 3, 2… — a held jump clears ~3.1 tiles */
+   side=1-side;
+  }
+  var py=Math.max(2,lastY-3);
+  for(var fx=1;fx<w-1;fx++){setT(fx,py,5);setC(fx,py,"solid")}
+  place1("gem",2,py-1);
+  place1("goalflag",w-3,py-1);
+  return{spawn:{x:1,y:gy-1},gy:gy,tall:true,stepX:Math.floor(w/2),flag:{x:w-3,y:py-1}};
+ }
+ /* a low step and a taller block to hop up, mid-level */
+ var stepX=Math.max(5,Math.floor(w*0.28));
+ setT(stepX,gy-1,5);setC(stepX,gy-1,"solid");
+ var blockX=Math.min(w-8,Math.floor(w*0.68));
+ if(blockX<3)blockX=Math.max(3,w-4);
+ setT(blockX,gy-1,5);setC(blockX,gy-1,"solid");setT(blockX,gy-2,5);setC(blockX,gy-2,"solid");
+ /* one-way ledges: a rising staircase of platforms across the level */
+ var l1x=Math.max(3,Math.floor(w*0.16)),l2x=Math.max(6,Math.floor(w*0.36)),l3x=Math.min(w-6,Math.floor(w*0.58));
+ ledge(l1x,gy-2,3);
+ ledge(l2x,gy-4,4);
+ ledge(l3x,gy-3,3);
+ ledge(Math.min(w-5,Math.floor(w*0.8)),gy-5,3);
+ place1("collect",l1x+1,gy-3);
+ place1("gem",l2x+1,gy-5);
+ place1("collect",l3x+1,gy-4);
+ place1("gem",blockX,gy-3);
+ place1("goalflag",w-2,gy-1);
+ return{spawn:{x:1,y:gy-1},gy:gy,tall:false,stepX:stepX,flag:{x:w-2,y:gy-1}};
+}
 function makeProject(name,author,template,w,h,view,cart){
  var wh=clampMapSize(w,h);w=wh[0];h=wh[1];
  var p={version:1,name:name||"My Little World",author:author||"",place:name||"My Little World",
@@ -2132,40 +2224,17 @@ function makeProject(name,author,template,w,h,view,cart){
   if(!p.items.some(function(i){return i.name==="Keepsake"}))
    p.items.push({id:uid("i"),name:"Keepsake",desc:"A shiny platform treasure.",category:"Treasure",useCoins:25,useText:"The keepsake sparkles and turns into coins."});
   function pset(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
-  function psolid(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="solid"}
-  function poneway(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="oneway"}
-  function phazard(x,y){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]="hazard"}
-  var gy=h-2; /* ground top row */
-  if(gy<6)gy=h-2;
-  var pitX=Math.max(8,Math.floor(w*0.45)),pitW=w>=28?3:2;
-  for(var gx=0;gx<w;gx++){
-   if(gx>=pitX&&gx<pitX+pitW)continue; /* the spike pit: a gap in the ground */
-   pset(gx,gy,1);psolid(gx,gy);
-   pset(gx,gy+1,6);psolid(gx,gy+1);
-  }
-  for(var px2=pitX;px2<pitX+pitW;px2++){pset(px2,gy+1,6);phazard(px2,gy+1)}
-  /* a low step and a taller block to hop up, mid-level */
-  var stepX=Math.max(5,Math.floor(w*0.28));
-  pset(stepX,gy-1,5);psolid(stepX,gy-1);
-  var blockX=Math.min(w-8,Math.floor(w*0.68));
-  pset(blockX,gy-1,5);psolid(blockX,gy-1);pset(blockX,gy-2,5);psolid(blockX,gy-2);
-  /* one-way ledges: a rising staircase of platforms across the level */
-  function ledge(lx,ly,len){for(var li=0;li<len;li++){pset(lx+li,ly,5);poneway(lx+li,ly)}}
-  var l1x=Math.max(3,Math.floor(w*0.16)),l2x=Math.max(6,Math.floor(w*0.36)),l3x=Math.min(w-6,Math.floor(w*0.58));
-  ledge(l1x,gy-2,3);
-  ledge(l2x,gy-4,4);
-  ledge(l3x,gy-3,3);
-  ledge(Math.min(w-5,Math.floor(w*0.8)),gy-5,3);
+  function pcol(x,y,m){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]=m}
   var occP={};
   function padd(type,x,y,extra){if(x<0||y<0||x>=w||y>=h)return;var k=x+","+y;if(occP[k])return;occP[k]=1;var d=objDef(type);var o={id:uid("o"),type:type,x:x,y:y,label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};if(extra)for(var kk in extra)o[kk]=extra[k];p.objects.push(o)}
-  padd("sign",2,gy-1,{text:"🕹 Platform starter level — run with ← → (or A/D), jump with Space / ↑ / W. Hold jump for a higher leap, tap it for a short hop. ↓ + jump drops through a one-way ledge. Touch treasure to collect it, mind the spikes (they cost a heart now), and reach the Goal flag! Past the low step, a Thorn Crab hunts heroes who wander into its range — watch your ❤ hearts up top."});
-  padd("collect",l1x+1,gy-3);
-  padd("gem",l2x+1,gy-5);
-  padd("collect",l3x+1,gy-4);
-  padd("gem",blockX,gy-3);
-  for(var spx=pitX;spx<pitX+pitW;spx++)padd("spikes",spx,gy+1);
-  padd("goalflag",w-2,gy-1);
-  p.spawn={x:1,y:gy-1};
+  /* the layout itself is shared with the Add-scene platform
+     template: run-right levels on Long maps, a climbing tower of
+     zigzag one-way ledges on Tall ones */
+  var lay=layoutPlatformLevel(w,h,pset,pcol,padd,{
+   wide:"🕹 Platform starter level — run with ← → (or A/D), jump with Space / ↑ / W. Hold jump for a higher leap, tap it for a short hop. ↓ + jump drops through a one-way ledge. Touch treasure to collect it, mind the spikes (they cost a heart now), and reach the Goal flag! Past the low step, a Thorn Crab hunts heroes who wander into its range — watch your ❤ hearts up top.",
+   tall:"🗼 Platform tower — a climbing level! Run with ← → (or A/D), jump with Space / ↑ / W and HOLD for a higher leap. The pale ledges are one-way: jump up through them and land on top, zigzagging all the way to the summit. ↓ + jump drops through a ledge. Touch treasure to collect it, mind the spikes at the bottom (they cost a heart), and reach the Goal flag at the very top! A Thorn Crab patrols the ground floor — watch your ❤ hearts up top."});
+  var gy=lay.gy,stepX=lay.stepX;
+  p.spawn=lay.spawn;
   /* 🦀 attack-stats demo: a Hostile battler + a placed creature
      linked to it. In Platform games a hostile creature notices the
      hero inside its Targeting Range, sidles toward them and strikes
@@ -2177,14 +2246,14 @@ function makeProject(name,author,template,w,h,view,cart){
   p.battlers.push(crab);
   var crabA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAAlCAYAAADr98PUAAAED0lEQVR4nO2cP0scQRjGnxMDdnoXOOQKvUtjqnC1pEoRQj6BXJ/iGj9AQEQCfgCLWKSXfIIUAVOJpAqSSpvzYnGIEP9ACJJmUnjvZnac/TM7Ozv7mvk15929u/vcs+/MvDs7KxAIBAKBQCAQCAQqZ3N1SbiIdQlHzRyp2udZm41JwLDfAQABAFuHZw3bWJdw1CzryXt8k1gX+PJ5pshGMsN+By8+jUlMabEu4aZ5c3VJbK4uiWG/E/1dRqxrfPhcOKHJNAD48robidIZaBLrEo6aCU6N0KfPVkOSLAYAdo8mqcNK3liXcNOsakjTYhLrGl8+W5ccu0eTSrYpE06atw7PGuqxk064SWwV+PDZ6qJQMiqzkJ9+5/3CiqNm4O5Em5YQPjsOXz5bJXSgGrg2Qh9oS4615Sa7eVeOmjlSd59jPTSJfdWZB6at/OOPq8KtvIq5UI6aibXlprDRWiVcfL5XckwFR6/tuUcCAHZOLlIPLk+KJ30m1YCl/hhumrkkhwoHn6MN15abgoSqPJ2fw97p5T3hyh0eI+iCxUY8R82AXve3y98A0pODprfUiz31M/ptZc1wcPK5AQDrK20x6LVwfHOrFUyQcBuxKkXFc9QM8EoOgJ/PRrMcg14Lzcdz2sn7omQNNesrbZE1pKVRJ815kmPQawGAKCs5ZK2Au5mPuvgcS2gy9fjmNtb6iO6TBQyxUJLcOFRTkfD1lbYA/p1gQD8cc9ScRV2SQ4aLz7PUa+jEq4JdQ8Kvft5C1iT9LXZOLhocNcvbcEkOjj7PTsXfE+6LYb+D8eg6NYajZo7JwdFnVncK5frSt5a8KJpZJQcnyOdci5Oq6DXyHE83A2C6D1eUobkuDHqtqBTJom4+zwB3Q/je6WXiTqpuydv7o8wYjpqzqFtyAPx8jkoOGhLp/aDXgvxD3uYw+/P4KjPmZbeZ+v3u0SSmRdah9nTcNGeVHePRdaVJvb0/Qp4SiJPPsRpaSZhYrZpnGilLkAnSsVNrZm6aOSWHRjdRW5+NarukJyLKwsVi9DfPFgUAvHveLXO3Ebaa1flf1x4Tqm7bG1i6p06A4jeF1PXfGwdjAMCH7+epGo1mOWitrQvDfT5ZUZQyNKtJ5NJjQqfb9sJV1S2vJ0l6r3sAYdjvYONgHOuATB5UMJ62kxeQ+14XUeQ4HDRz7Th0uUGv1MNSoiY9gUNxFEP7pZE2C6OEpp2qT1DYDCuyubT/rGGlCNw0c+s41NzYOjzTfr/4/mt0fDUmKc6EUp8pNB1WXCRuFhw0c+44fFPKnUIya/Lrj2qUdiEMxfmEk2YOjbAuOL31ze0iD6i3Zk6N0BfW/5cj4J86N8KqYbU4qQj/03BbZ/Keh6S4vNuHHjrwoAgJHXhQ/AVbY4K+jDvtFgAAAABJRU5ErkJggg==");
   if(crabA)crab.spriteId=crabA.id;
-  p.npcs.push({id:uid("n"),name:"Thorn Crab",role:"Creature",x:stepX+3,y:gy-1,color:"#c25a52",wander:false,
+  p.npcs.push({id:uid("n"),name:"Thorn Crab",role:"Creature",x:Math.max(2,Math.min(w-2,stepX+3)),y:gy-1,color:"#c25a52",wander:false,
    spriteId:crabA?crabA.id:"",battlerId:crab.id,
    move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
    dialogue:"The Thorn Crab snaps its claws — it guards this stretch of ground. (A Hostile creature: it hunts heroes who wander into its range. Its stats live on its battler in the Combat tab.)",
    questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]});
   p.npcs.push({id:uid("n"),name:"Pip",role:"Greeter",x:4,y:gy-1,color:"#4a7a9e",wander:false,
    move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
-   dialogue:"Welcome to your first platform level! The pale ledges are one-way — jump up through them and land on top. The flag at the far end finishes the level. Falling just pops you back to the start — but spikes and the Thorn Crab cost hearts (watch the ❤ pill). A bed, a tonic or a healing spot mends you.",
+   dialogue:lay.tall?"Welcome to your first climbing tower! The pale ledges are one-way — jump up through them and land on top, zigzagging to the summit. The flag at the very top finishes the level. Falling just pops you back to the start — but spikes and the Thorn Crab cost hearts (watch the ❤ pill). A bed, a tonic or a healing spot mends you.":"Welcome to your first platform level! The pale ledges are one-way — jump up through them and land on top. The flag at the far end finishes the level. Falling just pops you back to the start — but spikes and the Thorn Crab cost hearts (watch the ❤ pill). A bed, a tonic or a healing spot mends you.",
    questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]});
   return normalizeProject(p);
  }
@@ -4138,7 +4207,12 @@ function setMode(m){mode=m;
  $("navSprites").classList.toggle("active",m==="sprites");
  $("siteFoot").classList.toggle("hidden",m!=="home");
  updateUndoButtons();
- if(m==="editor"){refreshEditor();setTimeout(drawEditor,30)}
+ if(m==="editor"){refreshEditor();setTimeout(drawEditor,30);
+  /* one more redraw once the pane layout has fully settled, so the
+     canvas is sized — and the world centred — against the pane's
+     real final size, not a mid-layout measurement */
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){
+   if(mode==="editor")drawEditor()})}
  if(m==="sprites"){renderSpriteStudio()}
  if(m==="play"){fitPlay()}
  window.scrollTo(0,0);
@@ -4493,10 +4567,15 @@ function editorCanvasSize(){
  /* Pane mode: the center column is a fixed slice of 100dvh, so
     the canvas must also fit the height its wrap was allocated —
     otherwise its lower tiles would sit below the fold of a pane
-    that (by design) never scrolls. */
+    that (by design) never scrolls. The cap ALWAYS applies in pane
+    mode (an earlier >=140 gate let a squeezed pane keep a 300px+
+    canvas, so the world rendered shoved to one end of a mostly
+    empty, clipped pane — the Chromebook complaint). The wrap is a
+    centering flex box, so even a residual mismatch centres the
+    canvas in the pane instead of clinging to an edge. */
  if(document.body.classList.contains("pane-mode")&&edCanvas.parentElement){
   var wrapH=edCanvas.parentElement.clientHeight-16;
-  if(wrapH>=140)h=Math.min(h,wrapH);
+  if(wrapH>0)h=Math.max(110,Math.min(h,wrapH));
  }
  if(edCanvas.width!==w)edCanvas.width=w;
  if(edCanvas.height!==h)edCanvas.height=h;
@@ -4505,8 +4584,17 @@ function editorCanvasSize(){
 }
 function clampEdCam(){
  var vw=edCanvas.width/edCell,vh=edCanvas.height/edCell;
- edCamX=project.mapW<=vw?(project.mapW-vw)/2:Math.max(0,Math.min(project.mapW-vw,edCamX));
- edCamY=project.mapH<=vh?(project.mapH-vh)/2:Math.max(0,Math.min(project.mapH-vh,edCamY));
+ /* A world that fits the view is CENTERED in the pane — never
+    clinging to the top-left or the bottom. A bigger world may
+    over-pan a few tiles past an edge (so border work is reachable
+    without the world flush against the glass) but never far
+    enough to lose it: at least a 2-tile strip always stays on
+    screen, and Fit whole world / ⌂ Hero start always recenter. */
+ var mx=Math.min(8,vw/2),my=Math.min(8,vh/2);
+ edCamX=project.mapW<=vw?(project.mapW-vw)/2:
+  Math.max(Math.max(-mx,2-vw),Math.min(Math.min(project.mapW-2,project.mapW-vw+mx),edCamX));
+ edCamY=project.mapH<=vh?(project.mapH-vh)/2:
+  Math.max(Math.max(-my,2-vh),Math.min(Math.min(project.mapH-2,project.mapH-vh+my),edCamY));
 }
 function fitEditorView(){
  var sz=editorCanvasSize();
@@ -7102,6 +7190,8 @@ function syncSettings(){
   (tilesTotal>=262144?" — a truly massive world. Save project files regularly; browser autosave may not hold it.":"");
  if(document.activeElement!==$("resizeW"))$("resizeW").value=project.mapW;
  if(document.activeElement!==$("resizeH"))$("resizeH").value=project.mapH;
+ var psr=$("platSizeRow");if(psr)psr.classList.toggle("hidden",project.gameKind!=="platform");
+ if(typeof updateResizeInfo==="function")updateResizeInfo();
  var hz=$("hazardHealthVal");if(hz&&document.activeElement!==hz)hz.value=project.hazardHealth!=null?project.hazardHealth:-1;
  renderProjectControls();
  var hs=$("heroSpriteSelect");
@@ -7234,6 +7324,31 @@ $("growEast").onclick=function(){growWorld("east")};
 $("growAll").onclick=function(){growWorld("all")};
 $("btnResizeMap").onclick=function(){
  resizeMap($("resizeW").value,$("resizeH").value,0,0)};
+/* Live line under the numeric resize boxes: the resulting tile
+   count for the typed width × height, with the range note. */
+function updateResizeInfo(){
+ var el=$("resizeInfo");if(!el||!project)return;
+ var w=parseInt($("resizeW").value,10)||0,h=parseInt($("resizeH").value,10)||0;
+ if(!w||!h){el.innerHTML="";return}
+ if(w<4||h<4)el.innerHTML="<b>Too small</b> — each side needs at least 4 tiles.";
+ else if(w>MAX_MAP||h>MAX_MAP||w*h>MAX_TILES)
+  el.innerHTML="<b>Past the limit</b> — worlds max out at 1024×1024 ("+fmtNum(MAX_TILES)+" tiles).";
+ else el.innerHTML="Resize to <b>"+w+"×"+h+"</b> = "+fmtNum(w*h)+" tiles"+
+  ((project.gameKind==="platform"&&(w<10||h<9))?" — <b>smaller than one screen</b> (10×9): a platform level that small is very cramped to play.":"");
+}
+["resizeW","resizeH"].forEach(function(id){
+ $(id).addEventListener("input",updateResizeInfo)});
+/* 🕹 Platform shape buttons (Project → World size, platform games
+   only): resize the current scene to a Long / Tall level shape.
+   Platform levels live along the bottom, so the resize anchors
+   there (offY = newH − oldH): Long keeps the ground line, Tall
+   opens headroom at the top instead of cropping the summit. */
+document.querySelectorAll("[data-psize]").forEach(function(b){
+ b.onclick=function(){
+  var parts=b.getAttribute("data-psize").split("x");
+  var nw=parseInt(parts[0],10),nh=parseInt(parts[1],10);
+  if(resizeMap(nw,nh,0,nh-project.mapH)){resetEditorView();drawEditor()}
+ }});
 $("btnClearObjects").onclick=function(){pushUndo("removing all things");project.objects=[];inspected=null;$("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed — Undo brings them back")};
 $("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};project.roofs={};project.rotations={};project.goalCells={};roofRev++;minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision, elevation, roofs, rotations & goal paint cleared too) — Undo brings it back")};
 $("btnUndo").onclick=doUndo;
@@ -7304,6 +7419,15 @@ function openSceneModal(mode){
   "A scene is its own little map — an interior, a cave, a dungeon floor — linked to the rest of your game with 🚪 Warps. Everything else (items, the Player, battlers, your sprites) is shared across all scenes.";
  $("sceneSizeRows").classList.toggle("hidden",isRename);
  $("btnSceneModalOk").textContent=isRename?"Rename":"Add scene & edit it";
+ /* 🕹 platform shapes + the platform level template only make
+    sense in a Platform game; other kinds never see them, and a
+    leftover platform pick is put back to a plain size/template */
+ var platGame=!!(project&&project.gameKind==="platform");
+ var pg=$("sceneSizePlatGroup");if(pg){pg.hidden=!platGame;pg.disabled=!platGame}
+ var pt=$("sceneTemplatePlatform");if(pt){pt.hidden=!platGame;
+  if(!platGame&&$("sceneTemplate").value==="platform")$("sceneTemplate").value="blank"}
+ if(!platGame&&PLAT_SIZE_VALUES.indexOf($("sceneSize").value)>=0)$("sceneSize").value="24x18";
+ updateSceneSizeInfo();
  if(isRename){var sc=sceneById(project.activeSceneId);$("sceneName").value=sc?sc.name:""}
  else $("sceneName").value="";
  $("sceneModal").classList.add("open");
@@ -7311,7 +7435,29 @@ function openSceneModal(mode){
 }
 function closeSceneModal(){$("sceneModal").classList.remove("open")}
 $("sceneSize").addEventListener("change",function(){
- $("sceneCustomRow").classList.toggle("hidden",this.value!=="custom")});
+ $("sceneCustomRow").classList.toggle("hidden",this.value!=="custom");
+ updateSceneSizeInfo()});
+["sceneCustomW","sceneCustomH"].forEach(function(id){
+ $(id).addEventListener("input",updateSceneSizeInfo)});
+/* Live size line for the Add-scene dialog: the resulting tile
+   count for presets and Custom alike, the range note, and the
+   platform minimum (a level needs at least one screen, 10×9). */
+function updateSceneSizeInfo(){
+ var el=$("sceneSizeInfo");if(!el)return;
+ var w,h;
+ if($("sceneSize").value==="custom"){
+  w=parseInt($("sceneCustomW").value,10)||0;h=parseInt($("sceneCustomH").value,10)||0;
+ }else{var p=$("sceneSize").value.split("x");w=parseInt(p[0],10);h=parseInt(p[1],10)}
+ var plat=!!(project&&project.gameKind==="platform");
+ if(w<4||h<4)el.innerHTML="<b>Too small</b> — each side needs at least 4 tiles.";
+ else if(w>MAX_MAP||h>MAX_MAP||w*h>MAX_TILES)
+  el.innerHTML="<b>Past the limit</b> — scenes max out at 1024×1024 ("+fmtNum(MAX_TILES)+" tiles).";
+ else if(plat&&(w<10||h<9))
+  el.innerHTML="<b>"+w+"×"+h+"</b> = "+fmtNum(w*h)+" tiles — <b>too small for a platform level</b>: a level needs at least 10×9 tiles (one screen) to play. Pick a Long or Tall shape, or a bigger Custom size.";
+ else el.innerHTML="<b>"+w+"×"+h+"</b> = "+fmtNum(w*h)+" tiles"+
+  (plat?" — a platform scene: it plays from the side, and the play camera follows the hero up, down, left and right, so Long levels scroll sideways and Tall towers climb.":
+   " — you can resize it later in the Project tab.");
+}
 $("btnAddScene").onclick=function(){openSceneModal("add")};
 $("btnRenameScene").onclick=function(){openSceneModal("rename")};
 $("btnSceneModalCancel").onclick=closeSceneModal;
@@ -7332,6 +7478,25 @@ function buildSceneData(name,w,h,template){
    if(Math.abs(rx-w/2)<=1&&Math.abs(ry-h/2)<=1)continue;
    objects.push({id:uid("o"),type:"rock",assetId:"",x:rx,y:ry,label:"",yieldItem:"",amount:0,text:""});
   }
+ }else if(template==="platform"){
+  /* 🕹 a ready-to-play platform level in this scene's own shape —
+     the same shared layout as the starter level: Long scenes run
+     right, Tall scenes climb a zigzag of one-way ledges */
+  var colS={};
+  var layS=layoutPlatformLevel(w,h,set,
+   function(x,y,m){if(x>=0&&y>=0&&x<w&&y<h)colS[x+","+y]=m},
+   function(type,x,y,extra){
+    if(x<0||y<0||x>=w||y>=h)return;
+    var d=objDef(type);var o={id:uid("o"),type:type,assetId:"",x:x,y:y,
+     label:d.label||"",yieldItem:d.yieldItem||"",amount:d.amount||0,text:d.text||""};
+    if(extra)for(var kk in extra)o[kk]=extra[kk];
+    objects.push(o)},
+   {wide:"🕹 Platform level — run with ← →, jump with Space / ↑ / W (hold for a higher leap), ↓ + jump drops through a one-way ledge. Touch treasure to collect it, mind the spikes, and reach the Goal flag to finish the level.",
+    tall:"🗼 Climbing tower — jump the one-way ledges zigzag to the top (hold jump for a higher leap; ↓ + jump drops through one). Touch treasure on the way up, mind the spikes at the bottom, and reach the Goal flag at the summit to finish the level."});
+  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
+   objects:objects,npcs:[],collision:colS,elevation:{},rotations:{},
+   goalCells:{},goalDest:"next",goalTargetId:"",
+   roofs:{},encounters:[],spawn:layS.spawn};
  }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
   objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
@@ -7357,6 +7522,8 @@ $("btnSceneModalOk").onclick=function(){
   if(w<4||h<4||w>MAX_MAP||h>MAX_MAP||w*h>MAX_TILES){
    toast("Scene size needs 4–1024 tiles a side, "+fmtNum(MAX_TILES)+" tiles max");return}
  }else{var parts=$("sceneSize").value.split("x");w=parseInt(parts[0],10);h=parseInt(parts[1],10)}
+ if(project.gameKind==="platform"&&(w<10||h<9)){
+  toast("Platform levels need at least 10×9 tiles (one screen) — pick a Long / Tall shape or a bigger Custom size");return}
  pushUndo("adding a scene",UNDO_MAP.concat(["npcs"]));
  captureActiveScene();
  var ns=buildSceneData(name.slice(0,48),w,h,$("sceneTemplate").value);
@@ -7587,6 +7754,23 @@ function wizardSize(){
  var parts=$("newSize").value.split("x");
  return[parseInt(parts[0],10),parseInt(parts[1],10)];
 }
+/* 🕹 Platform-shaped sizes (Long / Tall) live in their own optgroup
+   in the wizard and Add-scene selects, shown only for Platform
+   games. Picking the Platform kind with the untouched default size
+   preselects Long 96×16 — a platformer wants a level shape, not a
+   square — and leaving the kind puts the square default back. A
+   designer's own pick (any other size, or Custom) is never
+   overridden. */
+var PLAT_SIZE_VALUES=["96x16","160x20","240x24","24x64","20x120"];
+function syncWizardSizes(){
+ var plat=wizKind==="platform";
+ var g=$("newSizePlatGroup");
+ if(g){g.hidden=!plat;g.disabled=!plat}
+ var sel=$("newSize");
+ if(plat&&PLAT_SIZE_VALUES.indexOf(sel.value)<0&&sel.value==="32x24")sel.value="96x16";
+ if(!plat&&PLAT_SIZE_VALUES.indexOf(sel.value)>=0)sel.value="32x24";
+ updateNewSizeHint();
+}
 function updateNewSizeHint(){
  var custom=$("newSize").value==="custom";
  $("customSizeRow").classList.toggle("hidden",!custom);
@@ -7598,6 +7782,8 @@ function updateNewSizeHint(){
  if(w<4||h<4)msg="<b>Too small</b> — each side needs at least 4 tiles.";
  else if(w>MAX_MAP||h>MAX_MAP||tiles>MAX_TILES)
   msg="<b>Past the limit</b> — worlds max out at 1024×1024 ("+fmtNum(MAX_TILES)+" tiles).";
+ else if(wizKind==="platform"&&(w<10||h<9))
+  msg="<b>"+w+"×"+h+"</b> = "+fmtNum(tiles)+" tiles — <b>too small for a platform level</b>: a level needs at least 10×9 tiles (one screen) to play. Pick a Long or Tall shape, or a bigger Custom size.";
  else{
   msg="<b>"+w+"×"+h+"</b> = "+fmtNum(tiles)+" tiles"+
    (tiles>=262144?" — a truly massive world. The editor zooms, pans and minimaps; playtest only draws what's on screen, so it stays smooth. Save project files regularly: browser autosave may not hold a world this big.":
@@ -7612,6 +7798,10 @@ function updateNewSizeHint(){
   if(gen)msg+=" Grown from seed <b>“"+esc(($("newSeed").value||"").trim()||"tilehearth")+"”</b> — the same seed at the same size always grows the same world.";
  }
  $("newSizeHint").innerHTML=msg;
+ /* the same size line also lives right under the size picker on
+    step 2, so the tile count / range note is visible while the
+    designer is actually choosing — Custom fields included */
+ var live=$("newSizeLive");if(live)live.innerHTML=msg;
 }
 ["newSize","newCart","newTemplate"].forEach(function(id){
  $(id).addEventListener("change",updateNewSizeHint)});
@@ -7661,6 +7851,7 @@ document.querySelectorAll(".kindcard").forEach(function(c){
      game is playable instantly (still changeable on step 3) */
   if(wizKind==="platform"&&$("newTemplate").value==="blank"){$("newTemplate").value="platform";updateNewSizeHint()}
   else if(wizKind!=="platform"&&$("newTemplate").value==="platform"){$("newTemplate").value="blank";updateNewSizeHint()}
+  syncWizardSizes();
  }});
 $("btnWizNext").onclick=function(){showWizStep(wizStep+1)};
 $("btnWizBack").onclick=function(){showWizStep(wizStep-1)};
@@ -7669,12 +7860,16 @@ function openNew(){wizControls=sanitizeControls(null);if(!$("newSeed").value)$("
  document.querySelectorAll(".kindcard").forEach(function(q){
   q.classList.toggle("active",q.getAttribute("data-kind")==="open")});
  $("wizPlatformNote").classList.add("hidden");
+ syncWizardSizes();
  $("newModal").classList.add("open");showWizStep(1);updateNewSizeHint()}
 function closeNew(){$("newModal").classList.remove("open")}
 $("btnCreate").onclick=function(){
  var wh=wizardSize();
  if(wh[0]<4||wh[1]<4||wh[0]>MAX_MAP||wh[1]>MAX_MAP||wh[0]*wh[1]>MAX_TILES){
   updateNewSizeHint();toast("Pick a size between 4×4 and 1024×1024 ("+fmtNum(MAX_TILES)+" tiles max)");return}
+ if(wizKind==="platform"&&(wh[0]<10||wh[1]<9)){
+  showWizStep(2);updateNewSizeHint();
+  toast("Platform levels need at least 10×9 tiles (one screen) — pick a Long / Tall shape or a bigger Custom size");return}
  if($("newTemplate").value==="generated"&&wizKind!=="platform"){
   project=generateWorldProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
    wh[0],wh[1],$("newView").value,$("newCart").value,($("newSeed").value||"").trim()||"tilehearth");
