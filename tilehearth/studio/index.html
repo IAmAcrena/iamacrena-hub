@@ -965,7 +965,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
 <!-- ============ SPRITE STUDIO ============ -->
 <section id="spriteView" class="hidden">
   <div class="spritebar">
-    <div class="title">🎨 Sprite Studio<small>📦 Core Pack built in for general use · 📁 your creations file into your own folder automatically.</small></div>
+    <div class="title">🎨 Sprite Studio<small>📦 Core Pack built in for general use · 📁 your creations file into your own folder automatically.<span id="spriteBarCurrent"></span></small></div>
     <button class="btn small" id="btnUndoSprites" title="Nothing to undo yet" disabled>↩ Undo</button>
     <button class="btn small danger" id="btnDeleteSpriteTop" title="Delete the selected sprite — Undo brings it back">🗑 Delete sprite</button>
     <button class="btn small" id="btnSpritesToEditor">← Map editor</button>
@@ -993,11 +993,31 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <input type="file" id="filePack" accept=".json,application/json" class="hidden">
       <h4>New sprite</h4>
       <p class="hint" style="margin:0 0 8px">Files into 📁 <b id="activeFolderLabel">your folder</b> automatically — or tap a Core Pack sprite above to copy it there and edit it.</p>
+      <label class="f" for="newSpriteSize">Sprite size</label>
+      <select id="newSpriteSize">
+        <option value="auto" selected>Kind default — Tile 16×16 · Thing 16×16 · Character 16×20 · Icon 16×16</option>
+        <option value="16x16">16×16 — classic</option>
+        <option value="24x24">24×24</option>
+        <option value="32x32">32×32</option>
+        <option value="48x48">48×48</option>
+        <option value="64x64">64×64 — biggest</option>
+        <option value="32x48">32×48 — character</option>
+        <option value="48x60">48×60 — tall character</option>
+        <option value="32x16">32×16 — wide</option>
+        <option value="48x24">48×24 — wide</option>
+        <option value="16x32">16×32 — tall</option>
+        <option value="custom">Custom size…</option>
+      </select>
+      <div class="row hidden" id="newSpriteCustomRow" style="margin-top:6px">
+        <div><label class="f">Width (px)</label><input type="number" id="newSpriteW" min="4" max="64" step="1" value="32"></div>
+        <div><label class="f">Height (px)</label><input type="number" id="newSpriteH" min="4" max="64" step="1" value="32"></div>
+      </div>
+      <p class="hint" id="newSpriteSizeNote" style="margin:6px 0 8px"></p>
       <div class="toolgrid">
-        <button class="tool" data-newasset="tile">+ Tile 16×16</button>
-        <button class="tool" data-newasset="object">+ Thing 16×16</button>
-        <button class="tool" data-newasset="character">+ Character 16×20</button>
-        <button class="tool" data-newasset="item">+ Item icon 16×16</button>
+        <button class="tool" data-newasset="tile">+ Tile</button>
+        <button class="tool" data-newasset="object">+ Thing</button>
+        <button class="tool" data-newasset="character">+ Character</button>
+        <button class="tool" data-newasset="item">+ Item icon</button>
       </div>
       <h4>Import images</h4>
       <p class="hint">Got a sprite sheet — even a messy presentation sheet with section labels, banners and a dark background, like the character sheets AI generators make? You don't need to cut it up first: <b>Smart sheet import</b> finds each sprite on it, removes the background, and files them into a new folder named after the file, ready to use and edit.</p>
@@ -10805,6 +10825,9 @@ function renderSpriteStudio(){
  if(!project.assets)project.assets=[];
  if(project.assets.length&&!(project.folders||[]).length)normalizeProject(project);
  if(!selAsset()&&project.assets.length)selAssetId=project.assets[0].id;
+ var sbc=$("spriteBarCurrent");
+ if(sbc){var sa0=selAsset();
+  sbc.textContent=sa0?" · Editing ✦ "+sa0.name+" · "+sa0.w+"×"+sa0.h:""}
  var delTop=$("btnDeleteSpriteTop");
  if(delTop){var sa=selAsset();delTop.disabled=!sa;
   delTop.title=sa?"Delete sprite "+sa.name+" — Undo brings it back"
@@ -11098,6 +11121,43 @@ function sizeOptions(current){
  return [8,12,16,20,24,32,40,48,64].map(function(n){
   return '<option value="'+n+'"'+(n===current?" selected":"")+">"+n+"</option>"}).join("");
 }
+/* ---------- sprite sizes: create & resize ----------
+   Editor-drawn sprites run 4–64 px a side in every palette mode
+   (the same ceiling the old Width/Height dropdowns had; imported
+   art may be up to 128 and is never clamped by these controls).
+   PC mode is full colour up to 64×64; GBA/GBC keep their existing
+   palette constraints — size follows the same editor limits.
+   A custom size outside the limits is clamped, never rejected,
+   and the clamp is always said out loud (note text + toast). */
+var SPRITE_EDITOR_MIN=4,SPRITE_EDITOR_MAX={pc:64,gba:64,gbc:64};
+function spriteMaxFor(mode){return SPRITE_EDITOR_MAX[mode]||64}
+function clampSpriteSize(w,h,mode){
+ var max=spriteMaxFor(mode),notes=[];
+ w=parseInt(w,10);h=parseInt(h,10);
+ if(isNaN(w))w=16;if(isNaN(h))h=16;
+ var cw=Math.max(SPRITE_EDITOR_MIN,Math.min(max,w)),
+     ch=Math.max(SPRITE_EDITOR_MIN,Math.min(max,h));
+ if(cw!==w)notes.push("width "+w+" → "+cw);
+ if(ch!==h)notes.push("height "+h+" → "+ch);
+ return{w:cw,h:ch,note:notes.length
+  ?"Clamped to "+cw+"×"+ch+" ("+notes.join(", ")+") — editor sprites run "+
+   SPRITE_EDITOR_MIN+"–"+max+" px a side in "+(mode==="pc"?"PC":mode.toUpperCase())+" mode."
+  :""};
+}
+var SPRITE_SIZE_PRESETS=[
+ [16,16,"classic"],[24,24,""],[32,32,""],[48,48,""],[64,64,"biggest"],
+ [32,48,"character"],[48,60,"tall character"],
+ [32,16,"wide"],[48,24,"wide"],[16,32,"tall"]];
+function spriteSizePresetOptions(curW,curH){
+ var matched=false;
+ var html=SPRITE_SIZE_PRESETS.map(function(p){
+  var sel=p[0]===curW&&p[1]===curH;
+  if(sel)matched=true;
+  return '<option value="'+p[0]+"x"+p[1]+'"'+(sel?" selected":"")+">"+
+   p[0]+"×"+p[1]+(p[2]?" — "+p[2]:"")+"</option>"}).join("");
+ html+='<option value="custom"'+(matched?"":" selected")+">Custom size…</option>";
+ return html;
+}
 function paletteModeOptions(current){
  return [["pc","PC full colour"],["gba","GBA palette"],["gbc","GBC palette"]]
   .map(function(o){return '<option value="'+o[0]+'"'+(o[0]===current?" selected":"")+">"+o[1]+"</option>"}).join("");
@@ -11141,9 +11201,19 @@ function renderAssetProps(){
    ?'<div class="row"><button class="btn small" id="btnSnapPalette">Snap colours to '+a.paletteMode.toUpperCase()+' palette</button>'+
     '<button class="btn small" id="btnReduceColors">Reduce to '+limit+" colours</button></div>"
    :'<p class="hint">Want the cartridge look instead? Switch palette mode above — your pixels stay untouched until you snap or reduce.</p>')+
-  '<div class="row"><div><label class="f">Width (px)</label><select id="assetW">'+sizeOptions(a.w)+"</select></div>"+
-  '<div><label class="f">Height (px)</label><select id="assetH">'+sizeOptions(a.h)+"</select></div></div>"+
-  '<p class="hint">PC sprites can go up to 64×64 here (imported art up to 128). Tiles are scaled into the 16×16 grid; characters and things draw at native size, anchored at the feet.</p>'+
+  '<h4>Size &amp; resize</h4>'+
+  '<p class="hint" style="margin-top:0">Now <b>'+a.w+"×"+a.h+' px</b> · '+a.frames.length+" frame"+(a.frames.length===1?"":"s")+" — resizing applies to every frame at once, and Undo brings the old size back.</p>"+
+  '<label class="f">New size</label><select id="resizePreset">'+spriteSizePresetOptions(a.w,a.h)+"</select>"+
+  '<div class="row hidden" id="resizeCustomRow" style="margin-top:6px"><div><label class="f">Width (px)</label><input type="number" id="resizeW" min="4" max="64" step="1" value="'+a.w+'"></div>'+
+  '<div><label class="f">Height (px)</label><input type="number" id="resizeH" min="4" max="64" step="1" value="'+a.h+'"></div></div>'+
+  '<label class="f">How to fit the art</label>'+
+  '<div class="modegrid"><button type="button" class="moveopt active" id="resizeModePad">Pad / crop<small>Pixels keep their size</small></button>'+
+  '<button type="button" class="moveopt" id="resizeModeScale">Scale<small>Stretch art to fit — nearest-neighbour, stays crisp</small></button></div>'+
+  '<div id="resizeAnchorRow"><label class="f">Anchor — where the art sits when padding / cropping</label>'+
+  '<select id="resizeAnchor"><option value="center" selected>Centre — grow or crop evenly on all sides</option><option value="tl">Top-left — grow right &amp; down, crop right &amp; bottom</option></select></div>'+
+  '<p class="hint" id="resizeNote"></p>'+
+  '<button class="btn primary small" id="btnApplyResize" style="width:100%">Resize sprite</button>'+
+  '<p class="hint">Editor sizes run 4–64 px a side (imported art can be up to 128). In your world, tiles &amp; item icons scale to fit their slot; things &amp; characters draw at 16 px per tile, anchored at the feet — so a 32×48 thing stands 2 tiles wide × 3 tall, exactly like imported art of that size.</p>'+
   '<h4>Animation</h4>'+
   '<label class="checkline"><input type="checkbox" id="assetAnimated"'+(a.animated?" checked":"")+
    '><span><b>Animate (2 frames)</b><small>Tiles &amp; things flip frames in game; characters use frame 2 as the walk step.</small></span></label>'+
@@ -11216,15 +11286,40 @@ $("btnSpriteRedo").onclick=function(){
  var a=selAsset();if(!a||!spriteRedoStack.length){toast("Nothing to redo");return}
  spriteUndoStack.push({json:JSON.stringify(a),seq:++actionSeq});
  restoreSpriteSnapshot(spriteRedoStack.pop().json)};
-function resizeAsset(a,nw,nh){
+/* Pad / crop: pixels keep their exact size; the art is anchored
+   top-left (grow right & down, crop right & bottom) or centred
+   (grow / crop evenly on all sides). Every frame resizes. */
+function resizeAssetPad(a,nw,nh,anchor){
  if(a.imgSrc)rasterizeIfImage(a);
+ var ow=a.w,oh=a.h;
+ var dx=anchor==="center"?Math.floor((nw-ow)/2):0,
+     dy=anchor==="center"?Math.floor((nh-oh)/2):0;
  a.frames=a.frames.map(function(fr){
   var out=blankFrame(nw,nh);
-  for(var y=0;y<Math.min(nh,a.h);y++)for(var x=0;x<Math.min(nw,a.w);x++)
-   out[y*nw+x]=fr[y*a.w+x];
+  for(var y=0;y<nh;y++)for(var x=0;x<nw;x++){
+   var sx=x-dx,sy=y-dy;
+   if(sx>=0&&sy>=0&&sx<ow&&sy<oh)out[y*nw+x]=fr[sy*ow+sx]}
   return out});
+ if(!a.frames.length)a.frames=[blankFrame(nw,nh)];
  a.w=nw;a.h=nh;touchAsset(a);
 }
+/* Scale: stretch / shrink the art to the new size, nearest-
+   neighbour so pixels stay crisp (no blur, no new colours —
+   important for the GBA/GBC palettes). Every frame resizes. */
+function resizeAssetScale(a,nw,nh){
+ if(a.imgSrc)rasterizeIfImage(a);
+ var ow=a.w,oh=a.h;
+ a.frames=a.frames.map(function(fr){
+  var out=blankFrame(nw,nh);
+  for(var y=0;y<nh;y++)for(var x=0;x<nw;x++)
+   out[y*nw+x]=fr[Math.floor(y*oh/nh)*ow+Math.floor(x*ow/nw)];
+  return out});
+ if(!a.frames.length)a.frames=[blankFrame(nw,nh)];
+ a.w=nw;a.h=nh;touchAsset(a);
+}
+/* Legacy entry point (pad from the top-left) — kept so anything
+   still calling it behaves exactly as the old W/H dropdowns did. */
+function resizeAsset(a,nw,nh){resizeAssetPad(a,nw,nh,"tl")}
 function transformFrame(fn){
  var a=selAsset();if(!a)return;
  if(a.imgSrc)rasterizeIfImage(a);
@@ -11261,10 +11356,53 @@ function wireAssetProps(a){
   var n=reduceAssetColors(a);autosave();renderSpriteStudio();
   toast(n?"Reduced to "+PALETTE_LIMIT[a.paletteMode]+" colours ("+n+" pixels remapped)":
    "Already within "+PALETTE_LIMIT[a.paletteMode]+" colours")};
- $("assetW").onchange=function(){pushSpriteUndo();
-  resizeAsset(a,parseInt(this.value,10),a.h);autosave();renderSpriteStudio()};
- $("assetH").onchange=function(){pushSpriteUndo();
-  resizeAsset(a,a.w,parseInt(this.value,10));autosave();renderSpriteStudio()};
+ /* --- Size & resize: preset or custom, pad/crop (anchored) or
+    scale (nearest-neighbour). One pushSpriteUndo covers the whole
+    resize, both frames included. --- */
+ var resizeMode="pad";
+ var presetSel=$("resizePreset"),customRow=$("resizeCustomRow"),
+     anchorRow=$("resizeAnchorRow"),resizeNote=$("resizeNote");
+ function resizeTarget(){
+  if(presetSel.value==="custom")
+   return clampSpriteSize(parseInt($("resizeW").value,10),
+    parseInt($("resizeH").value,10),a.paletteMode);
+  var p=presetSel.value.split("x");
+  return{w:parseInt(p[0],10),h:parseInt(p[1],10),note:""};
+ }
+ function syncResizeUI(){
+  var isCustom=presetSel.value==="custom";
+  customRow.classList.toggle("hidden",!isCustom);
+  anchorRow.style.display=resizeMode==="pad"?"":"none";
+  $("resizeModePad").classList.toggle("active",resizeMode==="pad");
+  $("resizeModeScale").classList.toggle("active",resizeMode==="scale");
+  var t=resizeTarget();
+  resizeNote.textContent=(t.note?t.note+" ":"")+
+   a.w+"×"+a.h+" → "+t.w+"×"+t.h+" · "+
+   (resizeMode==="scale"
+    ?"Scale: the art stretches to fit, pixels stay crisp."
+    :"Pad / crop: pixels keep their size, anchored "+
+     ($("resizeAnchor").value==="center"?"at the centre.":"at the top-left."));
+ }
+ presetSel.onchange=syncResizeUI;
+ $("resizeW").addEventListener("input",syncResizeUI);
+ $("resizeH").addEventListener("input",syncResizeUI);
+ $("resizeAnchor").onchange=syncResizeUI;
+ $("resizeModePad").onclick=function(){resizeMode="pad";syncResizeUI()};
+ $("resizeModeScale").onclick=function(){resizeMode="scale";syncResizeUI()};
+ syncResizeUI();
+ $("btnApplyResize").onclick=function(){
+  var t=resizeTarget();
+  if(t.w===a.w&&t.h===a.h){
+   toast(t.note||("Already "+a.w+"×"+a.h+" — pick a different size to resize"));
+   if(t.note)resizeNote.textContent=t.note;return}
+  pushSpriteUndo();
+  if(resizeMode==="scale")resizeAssetScale(a,t.w,t.h);
+  else resizeAssetPad(a,t.w,t.h,$("resizeAnchor").value);
+  autosave();renderSpriteStudio();
+  toast("↔ "+a.name+" resized to "+t.w+"×"+t.h+
+   (resizeMode==="scale"?" (scaled)":" (pad / crop)")+
+   (t.note?" — "+t.note:""));
+ };
  $("assetAnimated").onchange=function(){
   a.animated=this.checked;
   if(a.animated&&a.frames.length<2)a.frames.push(a.frames[0].slice());
@@ -11366,17 +11504,52 @@ function wireAssetProps(a){
   toast("Duplicated as "+copy.name+" in 📁 "+folder.name)};
  $("btnDeleteAsset").onclick=function(){deleteAsset(a)};
 }
+/* New-sprite size picker: a preset, Custom (W×H fields, clamped
+   to the palette-mode editor limits with the clamp said out loud),
+   or the classic per-kind default sizes. */
+function newSpriteSizeFor(kind){
+ var defaults={tile:[16,16],object:[16,16],character:[16,20],item:[16,16]};
+ var sel=$("newSpriteSize"),v=sel?sel.value:"auto";
+ if(v==="custom")
+  return clampSpriteSize(parseInt($("newSpriteW").value,10),
+   parseInt($("newSpriteH").value,10),(project&&project.paletteMode)||"pc");
+ if(v&&v!=="auto"){var p=v.split("x");
+  return{w:parseInt(p[0],10),h:parseInt(p[1],10),note:""}}
+ return{w:defaults[kind][0],h:defaults[kind][1],note:""};
+}
+function syncNewSpriteSizeNote(){
+ var note=$("newSpriteSizeNote"),sel=$("newSpriteSize");if(!note||!sel)return;
+ var isCustom=sel.value==="custom";
+ $("newSpriteCustomRow").classList.toggle("hidden",!isCustom);
+ if(isCustom){
+  var t=clampSpriteSize(parseInt($("newSpriteW").value,10),
+   parseInt($("newSpriteH").value,10),(project&&project.paletteMode)||"pc");
+  note.textContent=(t.note?t.note+" ":"")+
+   "New sprites start blank at "+t.w+"×"+t.h+" ("+fmtNum(t.w*t.h)+" pixels).";
+ }else if(sel.value==="auto"){
+  note.textContent="New sprites start at the classic size for their kind.";
+ }else{
+  var p=sel.value.split("x");
+  note.textContent="New sprites start blank at "+p[0]+"×"+p[1]+
+   " ("+fmtNum(parseInt(p[0],10)*parseInt(p[1],10))+" pixels), whichever kind you tap.";
+ }
+}
+$("newSpriteSize").addEventListener("change",syncNewSpriteSizeNote);
+$("newSpriteW").addEventListener("input",syncNewSpriteSizeNote);
+$("newSpriteH").addEventListener("input",syncNewSpriteSizeNote);
+syncNewSpriteSizeNote();
 document.querySelectorAll("[data-newasset]").forEach(function(b){
  b.onclick=function(){
   var kind=b.getAttribute("data-newasset");
-  var sizes={tile:[16,16],object:[16,16],character:[16,20],item:[16,16]};
   var names={tile:"New tile",object:"New thing",character:"New character",item:"New icon"};
-  var a=newAsset(names[kind],kind,sizes[kind][0],sizes[kind][1]);
+  var sz=newSpriteSizeFor(kind);
+  var a=newAsset(names[kind],kind,sz.w,sz.h);
   var folder=addAsset(a);
   autosave();renderSpriteStudio();
   var nameEl=$("assetName");if(nameEl){nameEl.focus();nameEl.select()}
-  toast("Blank "+kindLabel(kind).toLowerCase()+" filed in 📁 "+folder.name+" — paint away ("+
-   PALETTE_LABEL[a.paletteMode]+" mode)")};
+  toast("Blank "+kindLabel(kind).toLowerCase()+" "+sz.w+"×"+sz.h+" filed in 📁 "+folder.name+
+   " — paint away ("+PALETTE_LABEL[a.paletteMode]+" mode)"+
+   (sz.note?" · "+sz.note:""))};
 });
 
 /* ---------- colour & palette ---------- */
