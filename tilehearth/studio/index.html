@@ -257,6 +257,13 @@ button.qrow{cursor:pointer}
    that thing gives) carries "Text pop up" text */
 #tilepop{position:absolute;z-index:7;left:50%;bottom:calc(124px*var(--ps));transform:translateX(-50%) translateY(6px);width:max-content;max-width:88%;background:var(--cream);color:#33240f;border:2px solid var(--brown);border-radius:10px;box-shadow:0 4px 0 rgba(10,19,13,.5);padding:4px 12px;font-size:calc(13.5px*var(--ps));font-weight:700;line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #tilepop.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 🏁 level-complete banner: a brief cream fanfare card shown when
+   the hero steps onto a Goal cell (or flag), before the fade to
+   the destination. Editor-only goal cells are invisible in play —
+   this banner is the only sign a goal was touched. */
+#goalbanner{position:absolute;z-index:10;left:50%;top:36%;transform:translateX(-50%) scale(.85);width:max-content;max-width:92%;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:14px;box-shadow:0 8px 0 rgba(10,19,13,.55);padding:12px 26px;font-size:calc(22px*var(--ps));font-weight:900;letter-spacing:.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;line-height:1.25}
+#goalbanner.show{opacity:1;transform:translateX(-50%) scale(1)}
+#goalbanner small{display:block;font-size:calc(12.5px*var(--ps));font-weight:700;color:#8a6a35;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
 /* 🕹 platform games: the HUD (coins, clock, tracker, hotbar) rides
    at the TOP of the screen in a compact scale, clear of the ground;
    the dialogue box and prompts stay at the bottom as usual */
@@ -580,7 +587,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
       <li><b>The ★ Player &amp; combat (optional)</b> — the pinned ★ Player entry at the top of People holds everything about the hero: sprite, start tile, starting coins and bag, and the <b>Combat</b> dial. Leave it <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and you get a Battlers tab: battlers with types, stats and learnsets, a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
-      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> to finish the level. The starter level template is playable instantly. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
+      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
     </ol>
@@ -609,7 +616,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
   </div>
   <div class="panel scenebar hidden" id="platformBar" style="border-color:var(--teal)">
     <b style="color:var(--amber2)">🕹 Platform game</b>
-    <span class="hint" style="flex:1 1 260px">Side view in Playtest: <b>← →</b> run, <b>Space / ↑ / W</b> jump (hold = higher, ↓+jump drops through one-way ledges). Plain <b>Grass tiles are the sky backdrop</b> — build ground from Stone / Soil / Wall tiles and make it solid (their own collider, or 🧱 Collision → Solid). Floating ledges: paint 🧱 <b>One-way ═</b> over Stone, or place a <b>One-way ledge</b> thing. Danger: <b>Spikes</b> things or 🧱 <b>Hazard ▲</b> paint. Finish: a <b>Goal flag</b> thing (place a 🚪 Warp on its tile to exit to another scene instead of restarting). Falling out of the world or touching a hazard returns the hero to the Hero start tile — <b>no penalty</b>. People stand on the ground under their tile and stay put; turn-based combat, encounter zones and trainer sight (horizontal only) work as usual.</span>
+    <span class="hint" style="flex:1 1 260px">Side view in Playtest: <b>← →</b> run, <b>Space / ↑ / W</b> jump (hold = higher, ↓+jump drops through one-way ledges). Plain <b>Grass tiles are the sky backdrop</b> — build ground from Stone / Soil / Wall tiles and make it solid (their own collider, or 🧱 Collision → Solid). Floating ledges: paint 🧱 <b>One-way ═</b> over Stone, or place a <b>One-way ledge</b> thing. Danger: <b>Spikes</b> things or 🧱 <b>Hazard ▲</b> paint. Finish: paint <b>🏁 Goal</b> cells (an invisible overlay, like Elevation paint — walking onto one ends the level and goes to the destination set in the Goal panel), or place a visible <b>Goal flag</b> thing (place a 🚪 Warp on its tile to exit to another scene instead of restarting). Falling out of the world or touching a hazard returns the hero to the Hero start tile — <b>no penalty</b>. People stand on the ground under their tile and stay put; turn-based combat, encounter zones and trainer sight (horizontal only) work as usual.</span>
   </div>
   <div class="edgrid">
     <div class="panel">
@@ -624,6 +631,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button class="tool" data-tool="select">Inspect</button>
         <button class="tool" data-tool="collision">🧱 Collision</button>
         <button class="tool" data-tool="elevation">⛰ Elevation</button>
+        <button class="tool" data-tool="goal">🏁 Goal</button>
         <button class="tool" data-tool="roof">🏠 Roof</button>
         <button class="tool" data-tool="warp">🚪 Warp / Door</button>
         <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
@@ -679,6 +687,26 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         </div>
         <p class="hint">Cliff edges block — Stairs / Ramp connect levels.</p>
         <label class="checkline"><input type="checkbox" id="allowFallTool"><span><b>Allow falling / jumping down</b><small>Off: cliffs block drops too, stairs only. On: the hero and people can drop down a level anywhere (never climb up).</small></span></label>
+      </div>
+      <div class="toolpanel hidden" id="goalPanel">
+        <h4>Goal paint 🏁</h4>
+        <div class="modegrid" id="goalModes">
+          <button class="tool active" data-goalmode="paint"><span class="legenddot" style="background:#e8a33d"></span>Paint goal</button>
+          <button class="tool" data-goalmode="erase">Erase goal</button>
+        </div>
+        <p class="hint">Paint cells that <b>end the run</b> — like Elevation and Collision, this is an invisible overlay, not a tile or a thing: the tile underneath stays exactly as painted. In the editor, goal cells wear a 🏁 checker tint so you can see them; <b>in play they are completely invisible</b> — the player just walks onto one and the level ends. Brush sizes apply. Made for Platform levels, but it works in any kind of game.</p>
+        <label class="f">When the hero reaches a goal cell in this scene, go to</label>
+        <select id="goalDestSel">
+          <option value="next">Next scene — the next scene in the Scenes list (the usual level chain)</option>
+          <option value="scene">A specific scene…</option>
+          <option value="end">End of game — show the completion screen</option>
+        </select>
+        <div id="goalTargetRow" class="hidden">
+          <label class="f">Destination scene</label>
+          <select id="goalTargetScene"></select>
+        </div>
+        <p class="hint" id="goalCellInfo"></p>
+        <p class="hint">One destination per scene — every goal cell in this scene ends the run the same way. The hero arrives at the destination scene's Hero start tile, with bag, coins, quests, clock and health carried over. If “Next scene” is picked on the last scene, the game ends instead. The visible <b>Goal flag</b> thing still works as before, alongside this paint.</p>
       </div>
       <div class="toolpanel hidden" id="roofPanel">
         <h4>Roof paint 🏠</h4>
@@ -1088,6 +1116,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <div class="hud" id="prompt"></div>
       <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more" id="dlgMore">▼ A / Z</div></div>
       <div id="tilepop" aria-live="polite"></div>
+      <div id="goalbanner" aria-live="polite">🏁 Level complete!<small id="goalbannerSub"></small></div>
       <div id="fade"></div>
       <div id="touch">
         <div class="dpad">
@@ -1910,6 +1939,24 @@ function levelAt(x,y){
  if(!project||!project.elevation)return 0;
  var v=parseInt(project.elevation[cellKey(x,y)],10);
  return isNaN(v)?0:Math.max(0,Math.min(3,v))}
+/* 🏁 Goal paint: a per-scene overlay set, exactly like Elevation /
+   Collision paint — a sparse "x,y" -> 1 map on the scene (mirrored
+   on the project while the scene is active). It is NOT a tile and
+   NOT a thing: the tile underneath is untouched, the editor draws
+   a checker/flag tint over goal cells, and in play the cells are
+   completely invisible — stepping onto one ends the run and goes
+   to the scene's goal destination (project.goalDest / the active
+   scene's goalDest: "next" scene in order, a specific scene, or
+   "end" of game). Old projects have no goal paint and play as
+   before; the visible Goal flag thing is a separate, older way. */
+function goalAt(x,y){
+ if(!project||!project.goalCells)return false;
+ return !!project.goalCells[cellKey(x,y)]}
+function goalDestSummary(){
+ if(!project)return "the next scene";
+ if(project.goalDest==="end")return "the end-of-game screen";
+ if(project.goalDest==="scene")return "“"+sceneDisplayName(project.goalTargetId)+"”";
+ return "the next scene"}
 function isConnectorCell(x,y){
  var t=tileAt(x,y);
  if(t===16||t===17)return true;
@@ -3252,6 +3299,7 @@ function assignSceneToProject(p,sc){
  p.npcs=sc.npcs;p.collision=sc.collision;p.elevation=sc.elevation;
  p.rotations=sc.rotations;p.roofs=sc.roofs;p.encounters=sc.encounters;
  p.spawn={x:sc.spawn.x,y:sc.spawn.y};p.place=sc.place||sc.name;
+ p.goalCells=sc.goalCells||{};p.goalDest=sc.goalDest||"next";p.goalTargetId=sc.goalTargetId||"";
 }
 function captureActiveScene(){
  if(!project||!Array.isArray(project.scenes))return;
@@ -3263,6 +3311,8 @@ function captureActiveScene(){
  sc.encounters=project.encounters;
  sc.spawn={x:project.spawn.x,y:project.spawn.y};
  sc.place=project.place;
+ sc.goalCells=project.goalCells||{};sc.goalDest=project.goalDest||"next";
+ sc.goalTargetId=project.goalTargetId||"";
 }
 function loadScene(id){
  var sc=sceneById(id);if(!sc)return false;
@@ -3353,6 +3403,9 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
    var n=parseInt(v,10);return n>=1&&n<=3?n:null}),
   rotations:cm(raw.rotations,function(v){
    var n=parseInt(v,10);return n>=1&&n<=3?n:null}),
+  goalCells:cm(raw.goalCells,function(v){return v?1:null}),
+  goalDest:["next","scene","end"].indexOf(raw.goalDest)>=0?raw.goalDest:"next",
+  goalTargetId:String(raw.goalTargetId||""),
   roofs:roofs,encounters:zones,
   spawn:{x:clampInt(sp.x,0,w-1,1),y:clampInt(sp.y,0,h-1,1)}};
 }
@@ -3400,6 +3453,9 @@ function normalizeProject(p){
   var n=parseInt(v,10);return n>=1&&n<=3?n:null});
  p.rotations=sanitizeCellMap(p.rotations,function(v){
   var n=parseInt(v,10);return n>=1&&n<=3?n:null});
+ p.goalCells=sanitizeCellMap(p.goalCells,function(v){return v?1:null});
+ p.goalDest=["next","scene","end"].indexOf(p.goalDest)>=0?p.goalDest:"next";
+ p.goalTargetId=String(p.goalTargetId||"");
  p.customTiles=(Array.isArray(p.customTiles)?p.customTiles:[]).filter(function(ct){
   return ct&&typeof ct.id==="string"&&typeof ct.data==="string"&&
    /^data:image\/(png|jpeg|gif|webp);base64,/.test(ct.data);
@@ -3533,7 +3589,8 @@ function normalizeProject(p){
   p.scenes=[{id:uid("s"),name:String(p.place||"Scene 1").slice(0,48),
    place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,
    npcs:p.npcs,collision:p.collision,elevation:p.elevation,
-   rotations:p.rotations,roofs:p.roofs,encounters:p.encounters,
+   rotations:p.rotations,goalCells:p.goalCells,goalDest:p.goalDest,
+   goalTargetId:p.goalTargetId,roofs:p.roofs,encounters:p.encounters,
    spawn:{x:p.spawn.x,y:p.spawn.y}}];
  }else{
   p.scenes=p.scenes.slice(0,64).map(function(rs){
@@ -4045,7 +4102,7 @@ var CHECKS=[
  ["collider","Paint a secret/passable Collision spot or raise Elevation with stairs, then walk it in playtest"],
  ["roof","Paint a 🏠 Roof over a house (Floor inside), then walk in during playtest and watch the whole roof fade away"],
  ["scenes","Scenes: add a second scene (🎬 Scenes bar), link it with a 🚪 Warp, then walk through the warp in playtest — bag and quests come with you"],
- ["platform","Platform: start a 🕹 Platform game (starter level), run & jump (Space/↑), land on a one-way ledge from above, drop through with ↓+jump, and touch the Goal flag"],
+ ["platform","Platform: start a 🕹 Platform game (starter level), run & jump (Space/↑), land on a one-way ledge from above, drop through with ↓+jump, and finish by touching the Goal flag or stepping onto a 🏁 Goal-painted cell"],
  ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
  ["controls","Rebound a key in 🎮 Controls and saw the in-play prompt change"],
  ["health","Took damage from a damage tile / hazard, healed, and fainted back to the start"],
@@ -4090,7 +4147,7 @@ function setMode(m){mode=m;
 /* ---------- editor state ---------- */
 var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,selPlayer=false,inspected=null,undoStack=[],actionSeq=0;
 var selBattlerId=null,selMoveId=null,selZoneId=null,chartAttacker="Leaf",encMode="paint";
-var collisionMode="pass",elevLevel=1;
+var collisionMode="pass",elevLevel=1,goalMode="paint";
 var selRoofTile=13,roofMode="paint",roofView="translucent",paintRotation=0;
 var scatterTiles=[0,1,2,3],scatterDensity=1,scatterFill=false;
 function tileDisplayName(t){
@@ -4165,7 +4222,7 @@ function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+",
    paint stroke never clones the whole sprite library. This is the
    safety net that lets Delete buttons act immediately, with no
    confirmation dialogs. (Pixel edits have their own Undo stroke.) */
-var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","rotations","scenes","warps","activeSceneId","startSceneId","gameKind","worldStyle"];
+var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","rotations","goalCells","goalDest","goalTargetId","scenes","warps","activeSceneId","startSceneId","gameKind","worldStyle"];
 var UNDO_ASSETS=["assets","folders","activeFolderId"];
 function updateUndoButtons(){
  var top=undoStack[undoStack.length-1];
@@ -4235,6 +4292,9 @@ function doUndo(){
  if(!project.elevation)project.elevation={};
  if(!project.roofs)project.roofs={};
  if(!project.rotations)project.rotations={};
+ if(!project.goalCells)project.goalCells={};
+ if(!project.goalDest)project.goalDest="next";
+ if(!project.goalTargetId)project.goalTargetId="";
  roofRev++;
  invalidateObjIndex();minimapDirty=true;
  if(mode==="sprites")renderSpriteStudio();
@@ -4654,6 +4714,7 @@ function drawEditor(){
   edCtx.stroke();
  }
  drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
+ drawGoalOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
  drawMoveOverlay(cell,camX,camY);
  drawEncounterOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
  if(inspected&&inView(inspected.x,inspected.y)){
@@ -4716,6 +4777,33 @@ function drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1){
    edCtx.setLineDash([4,3]);edCtx.strokeRect(px+1,py+1,cell-2,cell-2);
    edCtx.setLineDash([]);
   }
+ }
+}
+/* 🏁 Goal paint, editor only: goal cells wear a translucent amber
+   wash with a checker tint and a 🏁 glyph, over whatever tile is
+   underneath — full-strength while the Goal tool is active, a
+   quieter marker otherwise (like the Collision corner markers).
+   In play this overlay is never drawn: the cells are invisible. */
+function drawGoalOverlay(cell,camX,camY,tx0,ty0,tx1,ty1){
+ if(!project||!project.goalCells)return;
+ var full=tool==="goal";
+ for(var y=ty0;y<=ty1;y++)for(var x=tx0;x<=tx1;x++){
+  if(!goalAt(x,y))continue;
+  var px=(x-camX)*cell,py=(y-camY)*cell;
+  edCtx.fillStyle=full?"rgba(232,163,61,0.42)":"rgba(232,163,61,0.20)";
+  edCtx.fillRect(px,py,cell,cell);
+  /* checker tint: alternating dark squares along the top edge */
+  var sq=Math.max(3,cell/4);
+  edCtx.fillStyle=full?"rgba(20,16,8,0.55)":"rgba(20,16,8,0.35)";
+  for(var ci=0;ci<4;ci+=2)edCtx.fillRect(px+ci*sq,py,sq,sq);
+  edCtx.fillStyle=full?"rgba(253,246,223,0.55)":"rgba(253,246,223,0.32)";
+  for(var cj=1;cj<4;cj+=2)edCtx.fillRect(px+cj*sq,py,sq,sq);
+  edCtx.strokeStyle=full?"rgba(255,217,122,0.98)":"rgba(255,217,122,0.6)";
+  edCtx.lineWidth=full?2:1;
+  edCtx.strokeRect(px+1,py+1,cell-2,cell-2);
+  if(cell>=13){edCtx.textAlign="center";
+   edCtx.font=Math.max(10,cell*0.52)+"px serif";
+   edCtx.fillText("🏁",px+cell/2,py+cell*0.78)}
  }
 }
 /* The selected person's movement, drawn on the map: dashed wander
@@ -5127,6 +5215,8 @@ function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(
  edCanvas.style.cursor=t==="pan"?"grab":"crosshair";
  $("collisionPanel").classList.toggle("hidden",t!=="collision");
  $("elevationPanel").classList.toggle("hidden",t!=="elevation");
+ var gp=$("goalPanel");if(gp)gp.classList.toggle("hidden",t!=="goal");
+ if(t==="goal")renderGoalPanel();
  $("roofPanel").classList.toggle("hidden",t!=="roof");
  var wp=$("warpPanel");if(wp)wp.classList.toggle("hidden",t!=="warp");
  if(t==="warp")renderWarpList();
@@ -5173,6 +5263,58 @@ document.querySelectorAll("#collisionModes .tool").forEach(function(b){
    collisionMode==="oneway"?"Painting One-way ═ — a Platform ledge: jump up through it, land on top (top-down games ignore it)":
    collisionMode==="hazard"?"Painting Hazard ▲ — Platform spikes: touching pops the hero back to the start, no penalty":
    "Erasing collision overrides — spots return to their default collider")}});
+/* 🏁 Goal paint panel: destination lives on the SCENE (one per
+   scene — every goal cell in the scene ends the run the same way),
+   edited here while the Goal tool is active. The selects write the
+   project's active-scene mirrors; captureActiveScene (autosave)
+   files them onto the scene itself. */
+function renderGoalPanel(){
+ if(!project)return;
+ var sel=$("goalDestSel");if(!sel)return;
+ if(document.activeElement!==sel)sel.value=project.goalDest||"next";
+ var isScene=(project.goalDest||"next")==="scene";
+ var row=$("goalTargetRow");if(row)row.classList.toggle("hidden",!isScene);
+ if(isScene){
+  var ts=$("goalTargetScene");
+  ts.innerHTML=(project.scenes||[]).map(function(sc){
+   return '<option value="'+esc(sc.id)+'"'+(sc.id===project.goalTargetId?" selected":"")+">"+esc(sc.name)+"</option>"}).join("");
+  if(project.goalTargetId&&sceneById(project.goalTargetId))ts.value=project.goalTargetId;
+ }
+ var n=Object.keys(project.goalCells||{}).length;
+ var info=$("goalCellInfo");if(!info)return;
+ var destLabel=(project.goalDest==="end")?"End of game":
+  (project.goalDest==="scene")?("“"+sceneDisplayName(project.goalTargetId)+"”"):
+  "the next scene";
+ if(n===0){
+  var hasFlag=(project.objects||[]).some(function(o){return isGoalObj(o)});
+  var hasWarp=(project.warps||[]).some(function(w){return w.sceneId===project.activeSceneId});
+  info.innerHTML=isPlatform()&&!hasFlag&&!hasWarp?
+   "⚠ <b>This level has no way to finish yet</b> — no goal cells painted, no Goal flag, no warp in this scene. Paint a goal cell where the run should end.":
+   "No goal cells in this scene yet — paint where the run should end."+(hasFlag?" (This scene does have a visible Goal flag.)":"");
+ }else{
+  info.innerHTML="<b>"+n+" goal cell"+(n===1?"":"s")+"</b> in this scene → "+esc(destLabel)+".";
+ }
+}
+document.querySelectorAll("#goalModes .tool").forEach(function(b){
+ b.onclick=function(){goalMode=b.getAttribute("data-goalmode");
+  document.querySelectorAll("#goalModes .tool").forEach(function(q){
+   q.classList.toggle("active",q===b)});
+  toast(goalMode==="paint"?"Painting Goal 🏁 — cells that end the run (invisible in play)":
+   "Erasing Goal 🏁 — cells go back to ordinary ground")}});
+$("goalDestSel").addEventListener("change",function(){
+ if(!project)return;
+ project.goalDest=this.value;
+ if(this.value==="scene"&&!sceneById(project.goalTargetId)){
+  var other=(project.scenes||[]).filter(function(sc){return sc.id!==project.activeSceneId})[0]||(project.scenes||[])[0];
+  if(other)project.goalTargetId=other.id}
+ captureActiveScene();autosave();renderGoalPanel();
+ toast(this.value==="end"?"Goal cells in this scene now end the game":
+  this.value==="scene"?("Goal cells in this scene now lead to “"+sceneDisplayName(project.goalTargetId)+"”"):
+  "Goal cells in this scene now lead to the next scene")});
+$("goalTargetScene").addEventListener("change",function(){
+ if(!project)return;
+ project.goalTargetId=this.value;captureActiveScene();autosave();renderGoalPanel();
+ toast("Goal cells in this scene now lead to “"+sceneDisplayName(this.value)+"”")});
 document.querySelectorAll("#elevationModes .tool").forEach(function(b){
  b.onclick=function(){elevLevel=parseInt(b.getAttribute("data-elev"),10)||0;
   document.querySelectorAll("#elevationModes .tool").forEach(function(q){
@@ -5314,6 +5456,17 @@ function applyTool(cell,first){
   }
   drawEditor();return;
  }
+ if(tool==="goal"){
+  if(!project.goalCells)project.goalCells={};
+  var halfG=Math.floor(brush/2);
+  for(var gy2=y-halfG;gy2<=y+halfG;gy2++)for(var gx2=x-halfG;gx2<=x+halfG;gx2++){
+   if(gx2<0||gy2<0||gx2>=project.mapW||gy2>=project.mapH)continue;
+   var keyG=cellKey(gx2,gy2);
+   if(goalMode==="erase")delete project.goalCells[keyG];
+   else project.goalCells[keyG]=1;
+  }
+  drawEditor();return;
+ }
  if(tool==="collision"||tool==="elevation"){
   if(!project.collision)project.collision={};
   if(!project.elevation)project.elevation={};
@@ -5335,6 +5488,7 @@ function applyTool(cell,first){
   var o=objAtCell(x,y);
   if(o){project.objects=project.objects.filter(function(q){return q!==o});setCellRotation(x,y,0)}
   else if(roofAt(x,y)!=null)roofDelete(x,y);
+  else if(goalAt(x,y))delete project.goalCells[cellKey(x,y)];
   else if(collisionAt(x,y))delete project.collision[cellKey(x,y)];
   else{project.tiles[y*project.mapW+x]=0;setCellRotation(x,y,0)}
   minimapDirty=true;drawEditor();autosave();updateBudget();return;
@@ -5448,6 +5602,7 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
  var undoLabel={paint:"painting",fill:"the fill",object:"placing a thing",
   erase:"erasing",spawn:"moving the hero start",
   collision:"painting collision",elevation:"painting elevation",
+  goal:"painting goal cells",
   roof:"painting a roof",
   warp:"placing a warp",
   encounter:"painting an encounter zone",
@@ -5484,7 +5639,8 @@ edCanvas.addEventListener("pointermove",function(ev){
  var td=tileDef(tileAt(c.x,c.y));
  var ovInfo=collisionAt(c.x,c.y),lvlInfo=levelAt(c.x,c.y);
  var roofInfo=roofAt(c.x,c.y),rotInfo=rotationAt(c.x,c.y);
- var extraInfo=(roofInfo!=null?" · 🏠 roof: "+tileDisplayName(roofInfo):"")+
+ var extraInfo=(goalAt(c.x,c.y)?" · 🏁 goal cell → "+goalDestSummary():"")+
+  (roofInfo!=null?" · 🏠 roof: "+tileDisplayName(roofInfo):"")+
   (rotInfo?" · ↻ rotated "+(rotInfo*90)+"°":"")+
   (lvlInfo?" · level "+lvlInfo:"")+
   (isConnectorCell(c.x,c.y)?" · climbs between levels":"")+
@@ -5493,7 +5649,7 @@ edCanvas.addEventListener("pointermove",function(ev){
   (npcMapMode.kind==="area"?"Drag a rectangle — they must stay inside it":"Click tiles in order to lay the path")+" · tile <b>"+c.x+", "+c.y+"</b>":
   c.outside?"Outside the world — grow it in Project → World size":
   "Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))))+esc(extraInfo);
- if(painting&&(tool==="paint"||tool==="erase"||tool==="collision"||tool==="elevation"||tool==="scatter"||tool==="roof")){paintMoved=true;applyTool(c,false)}
+ if(painting&&(tool==="paint"||tool==="erase"||tool==="collision"||tool==="elevation"||tool==="goal"||tool==="scatter"||tool==="roof")){paintMoved=true;applyTool(c,false)}
 });
 function endPaint(){if(painting){painting=false;autosave();updateBudget()}}
 function endPointer(ev){
@@ -5570,6 +5726,7 @@ function showInspector(x,y){
    (lvl?" · elevation level <b>"+lvl+"</b>":"")+
    (roofAt(x,y)!=null?" · 🏠 roof overhead: <b>"+esc(tileDisplayName(roofAt(x,y)))+"</b> (remove it with the 🏠 Roof tool's Erase, or the Erase tool)":"")+
    (isConnectorCell(x,y)?" · stairs/ramp: connects neighbouring levels":"")+
+   (goalAt(x,y)?" · 🏁 <b>Goal cell</b> — in play it looks like the tile underneath, but walking onto it ends the run and goes to <b>"+esc(goalDestSummary())+"</b> (change the destination with the 🏁 Goal tool; erase the cell with the Goal tool's Erase or the Erase tool)":"")+
    ". Use the 🧱 Collision tool to override this spot, ⛰ Elevation to raise it, or Inspect a placed thing to set its own collider.";
   $("inspectorFields").classList.add("hidden");
   $("inspRotate").classList.remove("hidden");syncInspRotate(x,y);return}
@@ -7078,7 +7235,7 @@ $("growAll").onclick=function(){growWorld("all")};
 $("btnResizeMap").onclick=function(){
  resizeMap($("resizeW").value,$("resizeH").value,0,0)};
 $("btnClearObjects").onclick=function(){pushUndo("removing all things");project.objects=[];inspected=null;$("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed — Undo brings them back")};
-$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};project.roofs={};project.rotations={};roofRev++;minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision, elevation, roofs & rotations cleared too) — Undo brings it back")};
+$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};project.roofs={};project.rotations={};project.goalCells={};roofRev++;minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision, elevation, roofs, rotations & goal paint cleared too) — Undo brings it back")};
 $("btnUndo").onclick=doUndo;
 $("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
@@ -7124,6 +7281,7 @@ function renderSceneBar(){
   ss.value=project.startSceneId}
  var gk=$("setGameKind");if(gk)gk.value=project.gameKind||"open";
  var pn=$("platformNote");if(pn)pn.classList.toggle("hidden",project.gameKind!=="platform");
+ if(typeof renderGoalPanel==="function")renderGoalPanel();
 }
 function switchToScene(id,announce){
  if(id===project.activeSceneId){renderSceneBar();return}
@@ -7177,6 +7335,7 @@ function buildSceneData(name,w,h,template){
  }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
   objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
+  goalCells:{},goalDest:"next",goalTargetId:"",
   roofs:{},encounters:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
 }
 $("btnSceneModalOk").onclick=function(){
@@ -7687,6 +7846,7 @@ function startPlay(){
   (project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
  }
  play.sceneId=project.activeSceneId;play.warpArmed=true;play.warpBusy=false;
+ play.goalBusy=false;play.goalArmed=false; /* 🏁 starts disarmed: spawning on a goal cell must not fire it — stepping off and back on does */
  play.health=maxHealth();play.hurtCd=0;play.hurtFlash=0;play.healthTick=0;play._healthKey="";play.fainting=false;
  /* 🕹 platform physics state (unused by top-down kinds) */
  play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
@@ -7716,6 +7876,7 @@ function stopPlay(){
  if(rafId)cancelAnimationFrame(rafId);rafId=null;play=null;keys={};touchKeys={};touchCount={};
  $("dialogue").style.display="none";$("prompt").style.display="none";
  $("tilepop").classList.remove("show");
+ var gbStop=$("goalbanner");if(gbStop)gbStop.classList.remove("show");
  $("panel").classList.remove("open")}
 $("btnRestartPlay").onclick=function(){startPlay();toast("Playtest restarted from the hero start")};
 /* ---------- 🎬 travelling between scenes in play ----------
@@ -7774,6 +7935,76 @@ function checkWarpStep(){
  var w=warpAt(play.sceneId,tx,ty);
  if(!w){play.warpArmed=true;return}
  if(play.warpArmed)triggerWarp(w);
+}
+/* ---------- 🏁 goal paint in play ----------
+   Stepping onto a goal cell ends the run: a brief "Level
+   complete!" banner while the hero freezes (~1s), then a fade to
+   the destination — the next scene in order, a specific scene, or
+   the end-of-game completion panel — arriving at that scene's
+   Hero start tile. Bag, coins, party, quests, clock and health
+   all live on `play`, so they carry over exactly as with warps.
+   Fires ONCE per entry: play.goalArmed only re-arms once the hero
+   has stepped off every goal cell. The cells themselves are
+   never drawn in play — the player sees only the tile beneath. */
+function goalDestination(){
+ captureActiveScene();
+ var sc=sceneById(play.sceneId);
+ var dest=sc?(sc.goalDest||"next"):"next";
+ var targetId=null;
+ if(dest==="scene")targetId=sc?sc.goalTargetId:null;
+ else if(dest==="next"){
+  var idx=-1;
+  (project.scenes||[]).forEach(function(s,i){if(s.id===play.sceneId)idx=i});
+  if(idx>=0&&idx<(project.scenes||[]).length-1)targetId=project.scenes[idx+1].id;
+ }
+ if(dest!=="end"&&(!targetId||!sceneById(targetId)))dest="end";
+ return{dest:dest,targetId:targetId};
+}
+function showGoalBanner(sub){
+ var b=$("goalbanner");if(!b)return;
+ $("goalbannerSub").textContent=sub||"";
+ b.classList.add("show")}
+function hideGoalBanner(){var b=$("goalbanner");if(b)b.classList.remove("show")}
+function triggerGoal(){
+ if(!play||play.goalBusy||play.warpBusy)return;
+ var plan=goalDestination();
+ play.goalBusy=true;play.goalArmed=false;
+ markTest("platform");sfx("quest");
+ for(var i=0;i<10;i++)play.particles.push({
+  x:play.x+(Math.random()-0.5)*16,y:play.y-4,
+  vx:(Math.random()-0.5)*30,vy:-Math.random()*24-8,
+  life:0.6,col:i%2?"#ffd97a":"#fdf6df"});
+ showGoalBanner(plan.dest==="end"?"You reached the end!":
+  "Next: "+sceneDisplayName(plan.targetId));
+ setTimeout(function(){
+  if(!play)return;
+  hideGoalBanner();
+  if(plan.dest==="end"||!plan.targetId){
+   play.goalBusy=false;showGameComplete();return}
+  play.warpBusy=true;
+  $("fade").style.opacity="1";
+  setTimeout(function(){
+   if(!play)return;
+   var sc=sceneById(plan.targetId);
+   loadPlayScene(plan.targetId,sc?sc.spawn.x:0,sc?sc.spawn.y:0,"");
+   play.goalArmed=false;
+   setTimeout(function(){
+    if(!play)return;
+    $("fade").style.opacity="0";play.warpBusy=false;play.goalBusy=false;
+   },140);
+  },430);
+ },1050);
+}
+function showGameComplete(){
+ if(!play)return;
+ openPanel("complete");
+}
+function checkGoalStep(){
+ if(!play||isPlatform())return; /* platform checks its whole body box in platTouchChecks */
+ if(play.goalBusy||play.warpBusy||play.dlg||play.ui||play.battle||play.sleeping)return;
+ var tx=Math.floor(play.x/TILE),ty=Math.floor((play.y-2)/TILE);
+ if(!goalAt(tx,ty)){play.goalArmed=true;return}
+ if(play.goalArmed)triggerGoal();
 }
 function setPlayView(v){if(!VIEWS[v]||!play)return;play.view=v;canvas.width=VIEWS[v][0];canvas.height=VIEWS[v][1];
  ctx.imageSmoothingEnabled=false;
@@ -8264,7 +8495,7 @@ function updatePrompt(){if(!play)return;
  if(label===lastPrompt)return;lastPrompt=label;
  if(label){$("prompt").innerHTML="<span class='key'>"+esc(promptKeyLabel())+"</span>"+esc(label);$("prompt").style.display="block"}
  else $("prompt").style.display="none"}
-function pressAction(){if(!play||play.sleeping||play.ui||play.battle)return;
+function pressAction(){if(!play||play.sleeping||play.ui||play.battle||play.goalBusy)return;
  if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
  var t=currentTarget();if(!t)return;
  if(t.kind==="npc")talkNpc(t.npc);
@@ -8471,6 +8702,18 @@ function platAutoGather(o){
  return true;
 }
 function platTouchChecks(){
+ /* 🏁 goal cells first, with their own guards (hazardCd must not
+    delay a finish): any overlap of the hero's box with a goal
+    cell ends the run, once per entry */
+ if(play&&!play.goalBusy&&!play.warpBusy&&!play.dlg&&!play.ui&&!play.battle&&!play.sleeping){
+  var gb=platBoxTiles(play.x,play.y),gFound=false;
+  for(var gty=gb.y0;gty<=gb.y1&&!gFound;gty++)
+   for(var gtx=gb.x0;gtx<=gb.x1;gtx++)
+    if(goalAt(gtx,gty)){gFound=true;break}
+  if(gFound){if(play.goalArmed)triggerGoal()}
+  else play.goalArmed=true;
+  if(play.goalBusy)return;
+ }
  if(!play||play.hazardCd>0||play.dlg||play.ui||play.battle||play.sleeping||play.warpBusy)return;
  var b=platBoxTiles(play.x,play.y);
  for(var ty=b.y0;ty<=b.y1;ty++)for(var tx=b.x0;tx<=b.x1;tx++){
@@ -8496,7 +8739,7 @@ function platJumpHeld(pad){
 }
 function updatePlatform(dt,pad){
  /* gravity always applies (even mid-chat, so nobody floats) */
- var frozen=play.dlg||play.ui||play.battle||play.sleeping;
+ var frozen=play.dlg||play.ui||play.battle||play.sleeping||play.goalBusy;
  var mx=frozen?0:(((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+(pad?pad.x:0));
  mx=Math.max(-1,Math.min(1,mx));
  var run=(keys.run||(pad&&pad.run));
@@ -8754,6 +8997,7 @@ function updatePlay(dt,t){
   if(minute!==play.lastMinute){play.lastMinute=minute;updateTracker();checkQuestPopups()}}
  if(play.dlg&&!lineFull()){play.dlg.chars+=dt*46;renderDlg()}
  checkTilePop();
+ checkGoalStep();
  if(play.hurtCd>0)play.hurtCd-=dt;
  if(play.hurtFlash>0)play.hurtFlash-=dt;
  checkHealthTile(dt);
@@ -8766,7 +9010,7 @@ function updatePlay(dt,t){
   var mx=((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+pad.x;
   var my=((keys.down||touchKeys.down)?1:0)-((keys.up||touchKeys.up)?1:0)+pad.y;
   mx=Math.max(-1,Math.min(1,mx));my=Math.max(-1,Math.min(1,my));
-  if(!play.dlg&&!play.sleeping&&(mx||my)){
+  if(!play.dlg&&!play.sleeping&&!play.goalBusy&&(mx||my)){
    play.dir=dirFromVector(mx,my);
    var speed=(keys.run||pad.run)?112:74,len=Math.sqrt(mx*mx+my*my);
    var vx=mx/len*speed*dt,vy=my/len*speed*dt;
@@ -9760,7 +10004,25 @@ function renderPanel(focus){
  if(!play||!play.ui)return;
  var ui=play.ui,body=$("panelBody");body.innerHTML="";
  $("panelCoins").textContent="● "+play.coins+" coins";
- if(ui.kind==="quests"){
+ if(ui.kind==="complete"){
+  $("panelTitle").textContent="🏁 Game complete!";
+  var fin=document.createElement("div");
+  fin.innerHTML='<p style="font-size:17px;line-height:1.5;margin:6px 0"><b>You finished '+esc(project.name)+'!</b></p>'+
+   '<p class="hint" style="font-size:13.5px">Day '+play.day+' · <b>'+play.coins+' coins</b> in hand · '+
+   play.doneLog.length+' quest'+(play.doneLog.length===1?"":"s")+' completed. Thanks for playing'+
+   (project.author?' — a game by '+esc(project.author):"")+'.</p>';
+  body.appendChild(fin);
+  var finRow=document.createElement("div");finRow.className="btnrow";
+  var again=document.createElement("button");again.className="btn primary";again.textContent="↻ Play again";
+  again.onclick=function(){startPlay();toast("Back at the start — "+project.name+" from the top")};
+  finRow.appendChild(again);
+  if(!window.TILEHEARTH_AUTOPLAY){
+   var toEd=document.createElement("button");toEd.className="btn";toEd.textContent="← Back to editor";
+   toEd.onclick=function(){stopPlay();setMode("editor")};
+   finRow.appendChild(toEd);
+  }
+  body.appendChild(finRow);
+ }else if(ui.kind==="quests"){
   $("panelTitle").textContent="📜 Quest Journal";
   renderJournal(body);
  }else if(ui.kind==="storage"){
