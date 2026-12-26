@@ -444,6 +444,14 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .checkline{display:flex;gap:9px;align-items:flex-start;background:#0f1f15;border:2px solid #35503d;border-radius:9px;padding:10px;margin:10px 0;cursor:pointer;line-height:1.4;font-size:13.5px}
 .checkline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--amber)}
 .checkline small{display:block;color:var(--mut);margin-top:2px}
+/* systems checkboxes inside the cream wizard sheet */
+.sheet .checkline{background:#fff;border-color:#c9a86a;color:#33240f}
+.sheet .checkline small{color:#6b4d22}
+.sheet .checkline select{margin-top:6px}
+.sysline{display:flex;gap:9px;align-items:flex-start;background:#0f1f15;border:2px solid #35503d;border-radius:9px;padding:10px;margin:8px 0;cursor:pointer;line-height:1.4;font-size:13.5px}
+.sysline input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--amber)}
+.sysline small{display:block;color:var(--mut);margin-top:2px}
+.sysline select{margin-top:6px}
 .movegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
 .movegrid.two{grid-template-columns:1fr 1fr}
 .moveopt{background:#24392a;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:7px 4px;font-size:12.5px;font-weight:700;min-height:38px;line-height:1.2}
@@ -675,9 +683,11 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <button class="tool" data-collision="erase">Erase override</button>
         </div>
         <p class="hint">Paint to override colliders. Secret = hidden passage.</p>
+        <div id="hazardHealthBlock">
         <label class="f">Health change on Hazard ▲ tiles (per second)</label>
         <input type="number" id="hazardHealthVal" min="-10" max="10" step="1" value="-1">
         <p class="hint">− damages (spikes), + heals. Applies to Hazard paint and Spikes things; in Platform games a hazard touch also pops the hero back to the start. 0 = no health effect.</p>
+        </div>
       </div>
       <div class="toolpanel hidden" id="elevationPanel">
         <h4>Elevation paint</h4>
@@ -803,11 +813,11 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <div id="inspectorFields" class="hidden">
           <div id="inspNormal">
           <label class="f">Label shown to player</label><input type="text" id="inspLabel">
-          <div class="row"><div><label class="f">Gives item</label><input type="text" id="inspYield" placeholder="e.g. Wheat"></div>
+          <div class="row" id="inspYieldRow"><div><label class="f">Gives item</label><input type="text" id="inspYield" placeholder="e.g. Wheat"></div>
           <div><label class="f">Amount / coins</label><input type="number" id="inspAmount" min="0" max="999"></div></div>
           <label class="f">Sign / flavour text</label><textarea id="inspText"></textarea>
           <label class="f">Text pop up (walk-over)</label><input type="text" id="inspPopup" placeholder="Pops up when the player steps onto this tile — no button press needed">
-          <div class="row"><div><label class="f">Health change when stepped on (/sec)</label><input type="number" id="inspStepHealth" min="-10" max="10" step="1" value="0"></div>
+          <div class="row" id="inspHealthRow"><div><label class="f">Health change when stepped on (/sec)</label><input type="number" id="inspStepHealth" min="-10" max="10" step="1" value="0"></div>
           <div><label class="f">Heals on interact (HP)</label><input type="number" id="inspHealInteract" min="0" max="99" step="1" value="0"></div></div>
           <p class="hint">Step health: standing on this thing's tile heals (+) or hurts (−) about once a second — a hot-spring or fountain spot. Heals on interact: talking to / using this thing (a healer, a fountain) restores that many HP at once. 0 = off. Beds always heal fully.</p>
           </div>
@@ -842,7 +852,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button class="btn" data-tab="creatures" id="tabBtnCreatures">🐾 Creatures</button>
         <button class="btn hidden" data-tab="combat" id="tabBtnCombat">⚔ Combat</button>
         <button class="btn" data-tab="items">Items</button>
-        <button class="btn" data-tab="crops">🌱 Crops</button>
+        <button class="btn" data-tab="crops" id="tabBtnCrops">🌱 Crops</button>
         <button class="btn" data-tab="project">Project</button>
         <button class="btn" data-tab="test">Test ✓</button>
       </div>
@@ -885,6 +895,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       </div>
 
       <div id="tab-project" class="hidden">
+        <h4 style="margin-top:0">Systems in this game</h4>
+        <p class="hint">Ticked systems get a tab and tools in the editor. Unticking <b>hides</b> a system — its data (battlers, crops, quests, chest contents) is kept and comes back when you re-tick it.</p>
+        <div id="systemsPanel"></div>
         <label class="f">Game title</label><input type="text" id="setName">
         <label class="f">Author</label><input type="text" id="setAuthor">
         <label class="f">Place name shown on entry (this scene)</label><input type="text" id="setPlace">
@@ -900,8 +913,10 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <div><label class="f">Cartridge mode</label><select id="setCart"><option value="none">Off (PC/web)</option><option value="gbc">Game Boy Color</option><option value="gba">Game Boy Advance</option></select></div>
         </div>
         <label class="f">Starting hour (0–23)</label><input type="number" id="setHour" min="0" max="23">
+        <div id="bagSizeBlock">
         <label class="f">Player bag slots (4–36)</label><input type="number" id="setBagSize" min="4" max="36">
         <p class="hint">The first 9 slots are the hotbar along the bottom of the screen. Items stack up to 99 per slot.</p>
+        </div>
         <label class="checkline"><input type="checkbox" id="setAllowFall"><span><b>Allow falling / jumping down cliffs</b><small>Elevation levels are climbed by Stairs/Ramp tiles. With this on, the hero and people can also drop down a level anywhere.</small></span></label>
         <label class="f">Hero sprite (from Sprite Studio)</label><select id="heroSpriteSelect"></select>
         <label class="f">Default sprite palette</label><select id="setPaletteMode">
@@ -1197,8 +1212,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
   <div class="sheet">
    <div class="sheet-scroll">
     <h2 id="newTitle">New game</h2>
-    <p id="newStepLabel" style="font-weight:800;color:#8a6a35;margin:2px 0 0">Step 1 of 5 — What kind of game is it?</p>
-    <div class="wizbar"><i id="wizBarFill" style="width:20%"></i></div>
+    <p id="newStepLabel" style="font-weight:800;color:#8a6a35;margin:2px 0 0">Step 1 of 6 — What kind of game is it?</p>
+    <div class="wizbar"><i id="wizBarFill" style="width:17%"></i></div>
 
     <div id="wizStep1">
       <p>Pick the shape of your world. You can mix later — warps work in every kind, and an open world can still have interior scenes.</p>
@@ -1207,19 +1222,27 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button type="button" class="kindcard" data-kind="scene"><b>🎬 Scene</b><span>Linked maps — small scenes joined by doors and warps, like the classics: step through a door, fade, you're somewhere new.</span></button>
         <button type="button" class="kindcard" data-kind="platform"><b>🕹 Platform</b><span>Side-view platformer — gravity, running and jumping, one-way ledges, spike hazards and a goal flag. The same editor, seen from the side.</span></button>
       </div>
-      <p class="sizehint hidden" id="wizPlatformNote"><b>Platform it is!</b> Your game plays from the side: ← → run, Space / ↑ jump (hold for higher), one-way ledges, hazards that pop you back to the start with no penalty, and a Goal flag to finish a level. On the next step the Map size list gains <b>platform shapes</b> — <b>Long</b> levels that scroll sideways and <b>Tall</b> towers you climb — or pick <b>Custom size…</b> and type your own width × height. Pick the <b>🕹 Platform starter level</b> on the Starting canvas step and it's playable the second it opens — ground, ledges, treasure, spikes and the flag, all ready to reshape (in a Tall tower the ledges zigzag up to a flag at the summit).</p>
+      <p class="sizehint hidden" id="wizPlatformNote"><b>Platform it is!</b> Your game plays from the side: ← → run, Space / ↑ jump (hold for higher), one-way ledges, hazards that pop you back to the start with no penalty, and a Goal flag to finish a level. On the Map size step the list gains <b>platform shapes</b> — <b>Long</b> levels that scroll sideways and <b>Tall</b> towers you climb — or pick <b>Custom size…</b> and type your own width × height. Pick the <b>🕹 Platform starter level</b> on the Starting canvas step and it's playable the second it opens — ground, ledges, treasure, spikes and the flag, all ready to reshape (in a Tall tower the ledges zigzag up to a flag at the summit).</p>
     </div>
 
     <div id="wizStep2" class="hidden">
-      <p>What your game <i>is</i> — how it fights, how big it is, and how it looks on screen. Sensible defaults are already picked; change only what you care about.</p>
-      <label class="f">Combat</label>
+      <p>What can players <i>do</i> in this game? Ticked systems are the tabs and tools your editor gets — unticked ones stay out of your way. You can change this any time in the Project tab, and unticking never deletes anything.</p>
+      <label class="checkline"><input type="checkbox" id="wizSysCombat"><span><b>⚔️ Combat</b><small>Battles, moves and encounter zones.</small>
       <select id="newCombat">
-        <option value="off" selected>Off — peaceful game, no battles at all</option>
         <option value="collector">Creature Collector — catch &amp; battle wild battlers</option>
         <option value="solo">Solo Hero — the hero fights personally</option>
         <option value="party">Party RPG — hero + companions fight together</option>
-      </select>
-      <p class="sizehint">Combat is a per-game choice on the ★ Player entry (People tab) — you can switch it on or off later without losing any battlers, moves or zones you built.</p>
+      </select></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysCreatures"><span><b>🐾 Creatures</b><small>Monsters, creatures and animals — with or without combat.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysFarming"><span><b>🌾 Farming</b><small>Crops, planting and watering.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysHealth"><span><b>❤️ Health</b><small>Hearts, damage and healing tiles, fainting.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysStorage"><span><b>🧺 Storage &amp; Bag</b><small>Chests, the slotted bag and the hotbar.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysQuests"><span><b>📜 Quests</b><small>People's quests, the journal and generated jobs.</small></span></label>
+      <p class="sizehint">People and Items are in every game — every world has characters and things. Defaults follow the kind you picked; change anything.</p>
+    </div>
+
+    <div id="wizStep3" class="hidden">
+      <p>How big your world is, and how it looks on screen. Sensible defaults are already picked; change only what you care about.</p>
       <label class="f">Map size</label><select id="newSize">
         <option value="24x18">Small 24×18</option>
         <option value="32x24" selected>Medium 32×24</option>
@@ -1249,7 +1272,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       </details>
     </div>
 
-    <div id="wizStep3" class="hidden">
+    <div id="wizStep4" class="hidden">
       <p>Your starting canvas. Blank is the classic Tilehearth way; a template or a generated world gives you something to reshape.</p>
       <label class="f">Starting map</label><select id="newTemplate">
         <option value="blank" selected>Blank canvas — empty, ready to paint</option>
@@ -1265,12 +1288,12 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <p class="sizehint" id="newSizeHint"></p>
     </div>
 
-    <div id="wizStep4" class="hidden">
+    <div id="wizStep5" class="hidden">
       <p>How will people <i>play</i> it? Pick a preset, or click any binding and press the key / controller button you want. These become the game's own default controls, saved in the project — players can rebind them on their own machine later. Tap a section header to minimize it; this box scrolls on its own and Continue stays pinned below.</p>
       <div id="wizControls"></div>
     </div>
 
-    <div id="wizStep5" class="hidden">
+    <div id="wizStep6" class="hidden">
       <p>Last step — give it a name, and you're into the Studio.</p>
       <label class="f">Game title</label><input type="text" id="newName" value="My Little World" maxlength="48">
       <label class="f">Your name (author)</label><input type="text" id="newAuthor" value="" maxlength="40" placeholder="e.g. David">
@@ -1672,9 +1695,14 @@ function refreshPlaybarLabels(){
 function controlsHelpLine(){
  var e=effectiveControls();
  var move=keyName(e.up.kb)+keyName(e.down.kb)+keyName(e.left.kb)+keyName(e.right.kb);
+ /* systems off: their controls leave the help line too */
+ var bagBit=(typeof sysOn==="function"&&!sysOn("storage"))?"":" · <b>1–9</b> hotbar · <b>"+esc(keyName(e.use.kb))+"</b> use item · <b>"+esc(keyName(e.bag.kb))+"</b> bag";
+ var bagBit2=(typeof sysOn==="function"&&!sysOn("storage"))?"":" · <b>1–9</b> hotbar · <b>"+esc(keyName(e.use.kb))+"</b> use selected item · <b>"+esc(keyName(e.bag.kb))+"</b> bag";
+ var jBit=(typeof sysOn==="function"&&!sysOn("quests"))?"":" · <b>"+esc(keyName(e.journal.kb))+"</b> journal";
+ var jBit2=(typeof sysOn==="function"&&!sysOn("quests"))?"":" · <b>"+esc(keyName(e.journal.kb))+"</b> quest journal";
  if(isPlatform())
-  return "<b>"+esc(keyName(e.left.kb))+" "+esc(keyName(e.right.kb))+"</b> run · <b>"+esc(keyName(e.run.kb))+"</b> run faster · <b>Space / "+esc(keyName(e.up.kb))+"</b> jump — hold for higher, ↓+jump drops through one-way ledges · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact · <b>1–9</b> hotbar · <b>"+esc(keyName(e.use.kb))+"</b> use item · <b>"+esc(keyName(e.bag.kb))+"</b> bag · <b>"+esc(keyName(e.journal.kb))+"</b> journal · gamepad: stick/D-pad run, "+esc(padName(e.interact.pad))+" jump, "+esc(padName(e.run.pad))+" talk";
- return "<b>"+esc(move)+" / Arrows/WASD</b> walk · <b>"+esc(keyName(e.run.kb))+"</b> hurry · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact · <b>1–9</b> hotbar · <b>"+esc(keyName(e.use.kb))+"</b> use selected item · <b>"+esc(keyName(e.bag.kb))+"</b> bag · <b>"+esc(keyName(e.journal.kb))+"</b> quest journal · <b>T</b> +1 hour · gamepad works too"}
+  return "<b>"+esc(keyName(e.left.kb))+" "+esc(keyName(e.right.kb))+"</b> run · <b>"+esc(keyName(e.run.kb))+"</b> run faster · <b>Space / "+esc(keyName(e.up.kb))+"</b> jump — hold for higher, ↓+jump drops through one-way ledges · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact"+bagBit+jBit+" · gamepad: stick/D-pad run, "+esc(padName(e.interact.pad))+" jump, "+esc(padName(e.run.pad))+" talk";
+ return "<b>"+esc(move)+" / Arrows/WASD</b> walk · <b>"+esc(keyName(e.run.kb))+"</b> hurry · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact"+bagBit2+jBit2+" · <b>T</b> +1 hour · gamepad works too"}
 function refreshKeysLine(){var kl=$("keysLine");if(kl&&typeof play!=="undefined"&&play)kl.innerHTML=controlsHelpLine()}
 window.TilehearthControls={actions:CONTROL_ACTIONS,builtin:BUILTIN_CONTROLS,presets:CONTROL_PRESETS,
  effective:effectiveControls,gameDefaults:gameDefaultControls,playerOverrides:playerOverrideControls,
@@ -1705,12 +1733,15 @@ function tileHealthFor(t){
   if(a&&/lava|bramble|spikes/i.test(a.name))return -1}
  return 0}
 function healthChangeAt(tx,ty){
+ if(typeof sysOn==="function"&&!sysOn("health"))return 0;
  if(collisionAt(tx,ty)==="hazard")return (project.hazardHealth!=null?project.hazardHealth:-1)|0;
  var o=objAtCell(tx,ty);
  if(o&&o.stepHealth)return o.stepHealth|0;
  return tileHealthFor(tileAt(tx,ty))}
 function updateHealthHud(){
  var el=$("health");if(!el||typeof play==="undefined"||!play)return;
+ if(typeof sysOn==="function"&&!sysOn("health")){el.style.display="none";return}
+ el.style.display="";
  var mx=maxHealth(),hp=Math.max(0,Math.min(mx,play.health==null?mx:play.health));
  play.health=hp;
  var disp=(project.player&&project.player.healthDisplay)||"hearts";
@@ -1728,11 +1759,13 @@ function flashFrame(kind){
  f.className=kind==="heal"?"heal":"";f.classList.add("show");
  setTimeout(function(){f.classList.remove("show")},kind==="heal"?260:180)}
 function healHero(amount){
+ if(typeof sysOn==="function"&&!sysOn("health"))return 0;
  if(!play||amount<=0||play.health>=maxHealth())return 0;
  var got=Math.min(amount,maxHealth()-play.health);
  play.health+=got;updateHealthHud();flashFrame("heal");
  showHeroPop("+"+got+" ♥","heal");sfx("harvest");return got}
 function damageHero(amount){
+ if(typeof sysOn==="function"&&!sysOn("health"))return false;
  if(!play||amount<=0||play.fainting)return false;
  if((play.hurtCd||0)>0)return false;
  play.health=Math.max(0,play.health-amount);
@@ -3182,6 +3215,41 @@ var ARCHETYPES={
  glass:{label:"Glass cannon — huge attack, fragile",hp:38,atk:82,def:34,spd:58}};
 function combatMode(){return project&&project.player&&COMBAT_MODES.indexOf(project.player.combat)>=0?project.player.combat:"off"}
 function combatOn(){return combatMode()!=="off"}
+/* ---------- game SYSTEMS (the designer's checkboxes) ----------
+   project.systems = {creatures, farming, health, storage, quests}
+   booleans; Combat's "checkbox" IS the combat dial on the Player
+   (off = unticked), so it is never stored twice. A project with no
+   systems field at all (everything saved before systems existed)
+   migrates to ALL ON — its current behaviour — in normalizeProject.
+   sysOn() is the one gate the editor and play runtime ask: an off
+   system hides its tabs/tools and its play surfaces, but its data
+   is never deleted, and re-ticking restores it whole. People and
+   Items are universal and have no checkbox. */
+var SYSTEM_DEFS=[
+ {key:"combat",label:"⚔️ Combat",line:"Battles, moves and encounter zones. Unticked = Combat Off."},
+ {key:"creatures",label:"🐾 Creatures",line:"Monsters, creatures and animals — works with Combat off as ambient wildlife."},
+ {key:"farming",label:"🌾 Farming",line:"Crops, planting and watering."},
+ {key:"health",label:"❤️ Health",line:"Hearts, damage / heal tiles and fainting. Off: hazards just respawn the hero, no HP is lost."},
+ {key:"storage",label:"🧺 Storage & Bag",line:"Chests, the slotted bag and the hotbar. Off: item givers are hidden and inert in play — coins still work."},
+ {key:"quests",label:"📜 Quests",line:"People's quests, the journal, tracker and generated jobs. NPC dialogue still works."}];
+function defaultSystems(){return{creatures:true,farming:true,health:true,storage:true,quests:true}}
+function sysOn(key){
+ if(key==="combat")return combatOn();
+ if(typeof project==="undefined"||!project)return true;
+ var s=project.systems;
+ return !s||s[key]!==false}
+function sysSet(key,on){
+ if(!project)return;
+ if(key==="combat"){
+  if(!on)project.player.combat="off";
+  else if(!combatOn())project.player.combat="collector";
+  if(combatOn())ensureCombatSeeds(project);
+ }else{
+  if(!project.systems||typeof project.systems!=="object")project.systems=defaultSystems();
+  project.systems[key]=!!on;
+ }
+ refreshSystemsVisibility();autosave();
+}
 function defaultTypeChart(){
  var chart={};
  BATTLER_TYPES.forEach(function(a){chart[a]={};BATTLER_TYPES.forEach(function(d){chart[a][d]=1})});
@@ -3701,6 +3769,13 @@ function normalizeProject(p){
     saved before the option existed have no field — they stay OFF,
     unchanged. The wizard sets it ON for new Platform / Scene games. */
  p.titleScreens=(p.titleScreens==null)?false:!!p.titleScreens;
+ /* systems migration: no systems field = a project from before
+    systems existed -> ALL ON (exactly its current behaviour, so
+    nothing vanishes on anyone). A present field keeps its ticks;
+    any missing key defaults on. */
+ if(!p.systems||typeof p.systems!=="object"||Array.isArray(p.systems))p.systems=defaultSystems();
+ else{var sysDef=defaultSystems();Object.keys(sysDef).forEach(function(k){
+  if(p.systems[k]==null)p.systems[k]=sysDef[k];else p.systems[k]=!!p.systems[k]})}
  if(!Array.isArray(p.scenes)||!p.scenes.length){
   p.scenes=[{id:uid("s"),name:String(p.place||"Scene 1").slice(0,48),
    place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,
@@ -5850,7 +5925,7 @@ function showInspector(x,y){
   var t=tileAt(x,y),td=tileDef(t);
   var tname=td?td.name:(assetById(t)?assetById(t).name:"Custom tile");
   var ov=collisionAt(x,y),lvl=levelAt(x,y);
-  var thEl=$("inspTileHealth");if(thEl){thEl.classList.remove("hidden");
+  var thEl=$("inspTileHealth");if(thEl){thEl.classList.toggle("hidden",!sysOn("health"));
    $("inspTileHealthVal").value=tileHealthFor(t)}
   $("inspectorText").innerHTML="<b>"+esc(tname)+"</b> tile at "+x+", "+y+
    " · collider by default: <b>"+colliderLabel(tileCollider(t))+"</b>"+
@@ -5867,7 +5942,7 @@ function showInspector(x,y){
   $("inspRotate").classList.remove("hidden");syncInspRotate(x,y);return}
  var thEl2=$("inspTileHealth");if(thEl2)thEl2.classList.add("hidden");
  $("inspectorText").innerHTML="<b>"+esc(objDisplayName(o))+"</b> at "+x+", "+y+
-  (isStorage(o)?" · storage, "+(o.storeSize||12)+" slots":"")+
+  (isStorage(o)&&sysOn("storage")?" · storage, "+(o.storeSize||12)+" slots":"")+
   (roofAt(x,y)!=null?" · 🏠 under a roof ("+esc(tileDisplayName(roofAt(x,y)))+")":"");
  $("inspectorFields").classList.remove("hidden");
  $("inspRotate").classList.remove("hidden");syncInspRotate(x,y);
@@ -5882,9 +5957,11 @@ function showInspector(x,y){
  $("inspLabel").value=o.label||"";$("inspYield").value=o.yieldItem||"";
  $("inspStepHealth").value=o.stepHealth||0;$("inspHealInteract").value=o.healInteract||0;
  $("inspAmount").value=o.amount||0;$("inspText").value=o.text||"";$("inspPopup").value=o.popupText||"";
- $("inspNormal").classList.toggle("hidden",isStorage(o));
- $("inspStorage").classList.toggle("hidden",!isStorage(o));
- if(isStorage(o)){
+ $("inspNormal").classList.toggle("hidden",isStorage(o)&&sysOn("storage"));
+ $("inspStorage").classList.toggle("hidden",!(isStorage(o)&&sysOn("storage")));
+ var ihr=$("inspHealthRow");if(ihr)ihr.classList.toggle("hidden",!sysOn("health"));
+ var iyr=$("inspYieldRow");if(iyr)iyr.classList.toggle("hidden",!sysOn("storage"));
+ if(isStorage(o)&&sysOn("storage")){
   $("inspStoreName").value=o.storeName||objDef(o.type).name;
   $("inspStoreSize").value=o.storeSize||12;
   $("inspStoreCoins").value=o.amount||0;
@@ -5946,7 +6023,7 @@ $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
  var colSel=$("inspCollider").value;
  if(COLLIDERS.indexOf(colSel)>=0)inspected.collider=colSel;
  else delete inspected.collider;
- if(isStorage(inspected)){
+ if(isStorage(inspected)&&sysOn("storage")){
   inspected.storeName=$("inspStoreName").value.trim()||objDef(inspected.type).name;
   inspected.storeSize=Math.max(1,Math.min(36,parseInt($("inspStoreSize").value,10)||12));
   inspected.amount=Math.max(0,parseInt($("inspStoreCoins").value,10)||0);
@@ -6059,19 +6136,21 @@ function renderPlayerEditor(ed){
   npcSection(PLAYER_UI,"pstart","Start of game",
    pl.startCoins+" coins · "+pl.startItems.length+" starting item(s) · bag "+(project.bagSize||12),
    '<label class="f">Starting coins</label><input type="number" id="plCoins" min="0" max="99999" value="'+pl.startCoins+'">'+
+   (sysOn("storage")?
    '<label class="f">Starting bag items</label><div id="plStartRows">'+startRows+"</div>"+
    '<div class="row" style="align-items:end"><div style="flex:2"><label class="f">Item</label><select id="plNewItem">'+itemNameOptions("",true)+'</select></div>'+
    '<div><label class="f">How many</label><input type="number" id="plNewCount" min="1" max="99" value="1"></div>'+
    '<button class="btn small" id="plAddItem" style="flex:none">Add</button></div>'+
-   '<p class="hint">Bag size ('+(project.bagSize||12)+' slots) is set in the Project tab. These items are in the bag from the first step of the game.</p>')+
-  npcSection(PLAYER_UI,"phealth","❤ Health (overworld)",
+   '<p class="hint">Bag size ('+(project.bagSize||12)+' slots) is set in the Project tab. These items are in the bag from the first step of the game.</p>':
+   '<p class="hint">🧺 Storage &amp; Bag is <b>off</b> for this game (Project → Systems in this game) — there is no bag, so starting items are hidden here and skipped in play. Coins still work. Re-tick Storage &amp; Bag and the starting items come back.</p>'))+
+  (sysOn("health")?npcSection(PLAYER_UI,"phealth","❤ Health (overworld)",
    "max "+pl.maxHealth+" HP · "+(pl.healthDisplay==="number"?"number display":"hearts")+" · faint penalty "+(pl.faintCoinPenalty||0)+" coins",
    '<label class="f">Max health (HP points — 1 point = 1 heart)</label><input type="number" id="plMaxHealth" min="1" max="20" value="'+pl.maxHealth+'">'+
    '<label class="f">Health display in the HUD</label><select id="plHealthDisplay">'+
     '<option value="hearts"'+(pl.healthDisplay!=="number"?" selected":"")+">Hearts ♥♥♥♥♥</option>"+
     '<option value="number"'+(pl.healthDisplay==="number"?" selected":"")+">Number ❤ 4 / 5</option></select>"+
    '<label class="f">Coin penalty when the hero faints (0 = none)</label><input type="number" id="plFaintPenalty" min="0" max="9999" value="'+(pl.faintCoinPenalty||0)+'">'+
-   '<p class="hint">Overworld health is its own system, separate from battle HP: damage tiles, hazards and (in Party / Solo / Platform games) hostile creatures chip it; beds restore it fully, healing items and healing tiles/things top it up. At 0 the hero faints and wakes at the hero start tile with full health — no game-over screen.</p>')+
+   '<p class="hint">Overworld health is its own system, separate from battle HP: damage tiles, hazards and (in Party / Solo / Platform games) hostile creatures chip it; beds restore it fully, healing items and healing tiles/things top it up. At 0 the hero faints and wakes at the hero start tile with full health — no game-over screen.</p>'):"")+
   npcSection(PLAYER_UI,"pcombat","⚔ Combat",
    combatSummary(),
    '<label class="f">Combat in this game</label><select id="plCombat">'+
@@ -6138,7 +6217,7 @@ function renderPlayerEditor(ed){
   collectPlayerForm();
   if(!wasOn&&combatOn())ensureCombatSeeds(project);
   markTest("person");
-  refreshCombatVisibility();
+  refreshSystemsVisibility();
   renderNpcs();drawEditor();autosave();
   toast(combatOn()?
    "Player saved — combat is "+COMBAT_LABEL[combatMode()]+". Build battlers in the ⚔ Combat tab":
@@ -6591,30 +6670,31 @@ function renderNpcs(){
    dlgSum?("“"+dlgSum.slice(0,42)+(dlgSum.length>42?"…”":"”")):"nothing yet",
    '<label class="f">What they say when talked to</label><textarea id="npcDialogue">'+esc(n.dialogue||"")+"</textarea>")+
   npcSection(n,"movement","Movement",moveSummary(n),movementHtml(n))+
-  npcSection(n,"quests","Quests",
+  (sysOn("quests")?npcSection(n,"quests","Quests",
    n.quests.length?(qOn+" of "+n.quests.length+" on"+(n.questOrder&&n.quests.length>1?" · in order":"")):"none yet",
    '<p class="hint">Give '+esc(n.name)+' as many quests as you like, in a list. Like Marta: first “Marta\'s Wheat”, then — once that\'s resolved — another pops up later, and so on. Tap a quest header to fold it away.</p>'+
    '<label class="checkline"><input type="checkbox" id="qOrder"'+(n.questOrder?" checked":"")+'><span><b>Keep quests in order</b><small>Checked: each quest unlocks only after the one above it is resolved (plus its “pops up” delay), so they can never be done out of order. Unchecked: every quest is offered at once and the player picks any order.</small></span></label>'+
    '<div id="questCards">'+n.quests.map(function(q,i){return questCardHtml(n,q,i,n.quests.length)}).join("")+"</div>"+
    (n.quests.length?"":'<p class="hint">No preset quests yet — add one below, or just turn on generated quests and let their job do the asking.</p>')+
-   '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>')+
+   '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>'):"")+
   (combatOn()?npcSection(n,"trainer","⚔ Trainer team",
    n.trainer&&n.trainer.enabled?("team of "+n.trainer.team.length+" · "+(n.trainer.reward||0)+" coins"):"not a trainer",
    trainerHtml(n)):"")+
-  npcSection(n,"generated","Generated quests",
+  (sysOn("quests")?npcSection(n,"generated","Generated quests",
    n.generated.enabled?"on — from their job, forever":"off",
    '<label class="checkline" style="margin-top:0"><input type="checkbox" id="qGenEnabled"'+(n.generated.enabled?" checked":"")+'><span><b>Then keep generating quests from their job</b><small>After the preset quests above are all resolved, '+esc(n.name)+' keeps inventing new gather quests based on their role — continually, for as long as the player keeps helping.</small></span></label>'+
    '<label class="f">Each new generated quest pops up</label><select id="qGenDelay">'+unlockOptions(n.generated.delay)+"</select>"+
-   '<p class="hint" id="genPreview">'+esc(genPreviewText(n.name,n.role))+"</p>")+
+   '<p class="hint" id="genPreview">'+esc(genPreviewText(n.name,n.role))+"</p>"):"")+
   '<div class="row" style="margin-top:12px"><button class="btn small primary" id="npcSave">Save person</button>'+
   '<button class="btn small danger" id="npcDelete" title="Delete this person — Undo brings them back">🗑 Delete person</button></div>';
  function syncUnlockDisabled(){
+  if(!$("qOrder"))return;
   var off=!$("qOrder").checked;
   var sels=document.querySelectorAll("#npcEditor .qUnlock");
   for(var i=0;i<sels.length;i++)sels[i].disabled=off;
  }
  syncUnlockDisabled();
- $("qOrder").onchange=syncUnlockDisabled;
+ if($("qOrder"))$("qOrder").onchange=syncUnlockDisabled;
  /* fold/unfold in place — no re-render, unsaved typing survives */
  function setSectionOpen(id,open){
   npcUi(n).sections[id]=open;
@@ -6658,7 +6738,7 @@ function renderNpcs(){
  $("npcDialogue").addEventListener("input",function(){
   var t=this.value.trim();
   setSummary("dialogue",t?("“"+t.slice(0,42)+(t.length>42?"…”":"”")):"nothing yet")});
- $("qGenEnabled").addEventListener("change",function(){
+ if($("qGenEnabled"))$("qGenEnabled").addEventListener("change",function(){
   setSummary("generated",this.checked?"on — from their job, forever":"off")});
  ed.querySelectorAll(".questcard[data-qid]").forEach(function(card){
   function refresh(){
@@ -6674,7 +6754,7 @@ function renderNpcs(){
     el.addEventListener("input",refresh);
     el.addEventListener("change",refresh)});
  });
- function refreshGenPreview(){$("genPreview").textContent=genPreviewText($("npcName").value.trim()||n.name,$("npcRole").value);
+ function refreshGenPreview(){var gp=$("genPreview");if(gp)gp.textContent=genPreviewText($("npcName").value.trim()||n.name,$("npcRole").value);
   setSummary("basics",($("npcRole").value||"Villager")+" · tile "+n.x+", "+n.y)}
  /* A custom role nobody else uses can be taken back out of the
     dropdown again; defaults and roles in use elsewhere stay. */
@@ -6776,7 +6856,7 @@ function renderNpcs(){
   b.onclick=function(){collectNpcForm(n);
    if(n.trainer){n.trainer.team.splice(parseInt(b.getAttribute("data-i"),10),1);
     renderNpcs();autosave()}}});
- $("btnAddQuest").onclick=function(){collectNpcForm(n);
+ if($("btnAddQuest"))$("btnAddQuest").onclick=function(){collectNpcForm(n);
   var newQ=defaultQuest({title:"Quest "+(n.quests.length+1)+" for "+n.name,unlock:"nextMorning"});
   n.quests.push(newQ);
   npcUi(n).sections.quests=true;npcUi(n).quests[newQ.id]=true;
@@ -6918,8 +6998,10 @@ function collectNpcForm(n){
  if(n.spriteId)markTest("sprite");
  var pp=$("npcPathPause");if(pp)npcMove(n).pathPause=parseFloat(pp.value)||0;
  n.wander=npcMove(n).mode!=="stay";
- n.questOrder=$("qOrder").checked;
- n.generated={enabled:$("qGenEnabled").checked,delay:$("qGenDelay").value};
+ /* Quests system off: the quest sections aren't rendered, so the
+    saved quests / order / generated settings stay exactly as-is */
+ if($("qOrder"))n.questOrder=$("qOrder").checked;
+ if($("qGenEnabled"))n.generated={enabled:$("qGenEnabled").checked,delay:$("qGenDelay").value};
  var cards=document.querySelectorAll("#npcEditor .questcard[data-qid]"),quests=[];
  for(var i=0;i<cards.length;i++){
   var c=cards[i];
@@ -6934,7 +7016,7 @@ function collectNpcForm(n){
    offer:val("qOffer"),progress:val("qProgress"),done:val("qDone"),
    unlock:val("qUnlock")||(old?old.unlock:"nextMorning")});
  }
- n.quests=quests;
+ if(cards.length||sysOn("quests"))n.quests=quests;
 }
 $("btnAddNpc").onclick=function(){
  selPlayer=false;
@@ -7305,6 +7387,7 @@ function syncSettings(){
  if(typeof updateResizeInfo==="function")updateResizeInfo();
  var hz=$("hazardHealthVal");if(hz&&document.activeElement!==hz)hz.value=project.hazardHealth!=null?project.hazardHealth:-1;
  renderProjectControls();
+ if(typeof refreshSystemsVisibility==="function")refreshSystemsVisibility();
  var hs=$("heroSpriteSelect");
  hs.innerHTML=spriteOptions("character",project.heroSpriteId,"Built-in hero");
  hs.value=project.heroSpriteId||"";
@@ -7488,6 +7571,76 @@ function refreshCombatVisibility(){
     q.classList.toggle("active",q.getAttribute("data-tab")==="people")});
   }
  }
+}
+/* ---------- systems visibility: editor tabs/tools + play surfaces ----------
+   One place decides what an OFF system hides. Editor: Creatures /
+   Crops / Combat tabs, Encounter tool, hazard-health fields, bag
+   size. Play: hotbar + Bag, journal + tracker, hearts. Data is
+   never touched here — hiding only. */
+function activatePeopleTab(){
+ ["people","creatures","combat","items","crops","project","test"].forEach(function(t){
+  var p=$("tab-"+t);if(p)p.classList.toggle("hidden",t!=="people")});
+ document.querySelectorAll(".tabs .btn").forEach(function(q){
+  q.classList.toggle("active",q.getAttribute("data-tab")==="people")});
+}
+function refreshSystemsVisibility(){
+ if(typeof project==="undefined"||!project)return;
+ refreshCombatVisibility();
+ var tc=$("tabBtnCreatures");if(tc)tc.classList.toggle("hidden",!sysOn("creatures"));
+ var tf=$("tabBtnCrops");if(tf)tf.classList.toggle("hidden",!sysOn("farming"));
+ /* if the open tab belongs to a system just switched off, land on People */
+ [["creatures","creatures"],["crops","farming"],["combat","combat"]].forEach(function(pair){
+  var p=$("tab-"+pair[0]);
+  if(p&&!p.classList.contains("hidden")&&!sysOn(pair[1]))activatePeopleTab()});
+ var hb=$("hazardHealthBlock");if(hb)hb.classList.toggle("hidden",!sysOn("health"));
+ var bb=$("bagSizeBlock");if(bb)bb.classList.toggle("hidden",!sysOn("storage"));
+ renderSystemsPanel();
+ applyPlaySystemsVisibility();
+}
+function applyPlaySystemsVisibility(){
+ if(typeof project==="undefined"||!project)return;
+ var storage=sysOn("storage"),quests=sysOn("quests"),health=sysOn("health");
+ var hot=$("hotbar");if(hot)hot.style.display=storage?"":"none";
+ var ob=$("btnOpenBag");if(ob)ob.classList.toggle("hidden",!storage);
+ var tb2=$("btnBag");if(tb2)tb2.style.display=storage?"":"none";
+ var oq=$("btnOpenQuests");if(oq)oq.classList.toggle("hidden",!quests);
+ var tq=$("btnQuests");if(tq)tq.style.display=quests?"":"none";
+ var tr=$("tracker");if(tr&&!quests)tr.style.display="none";
+ var he=$("health");if(he)he.style.display=health?"":"none";
+ if(typeof play!=="undefined"&&play&&play.ui){
+  var k=play.ui.kind;
+  if((!storage&&(k==="bag"||k==="storage"))||(!quests&&k==="quests")){
+   play.ui=null;play.held=null;
+   var pn=$("panel");if(pn)pn.classList.remove("open");
+  }
+ }
+}
+function renderSystemsPanel(){
+ var el=$("systemsPanel");if(!el||typeof project==="undefined"||!project)return;
+ el.innerHTML=SYSTEM_DEFS.map(function(d){
+  var on=sysOn(d.key);
+  var extra="";
+  if(d.key==="combat"){
+   var m=combatOn()?combatMode():"collector";
+   extra='<select data-sysmode aria-label="Combat mode"'+(on?"":" disabled")+">"+
+    ["collector","solo","party"].map(function(mm){
+     return '<option value="'+mm+'"'+(m===mm?" selected":"")+">"+esc(COMBAT_LABEL[mm])+"</option>"}).join("")+"</select>";
+  }
+  if(d.key==="creatures"&&on&&!combatOn())
+   extra='<small><b>Combat is off</b> — creatures work as world animals; their attack &amp; battle settings stay dormant until combat is switched on.</small>';
+  return '<label class="sysline"><input type="checkbox" data-sys="'+d.key+'"'+(on?" checked":"")+'><span><b>'+d.label+'</b><small>'+d.line+'</small>'+extra+'</span></label>'}).join("");
+ el.querySelectorAll("[data-sys]").forEach(function(cb){
+  cb.addEventListener("change",function(){
+   sysSet(cb.getAttribute("data-sys"),cb.checked);
+   if(cb.getAttribute("data-sys")==="combat"&&typeof renderNpcs==="function")renderNpcs();
+   toast(cb.checked?(cb.getAttribute("data-sys")==="combat"?"⚔️ Combat on":"System on — its tab and tools are back"):
+    "System hidden — its tab and tools are gone from the editor, and everything it holds is kept for when you re-tick it")})});
+ var sm=el.querySelector("[data-sysmode]");
+ if(sm)sm.addEventListener("change",function(){
+  project.player.combat=sm.value;ensureCombatSeeds(project);
+  refreshSystemsVisibility();autosave();
+  if(typeof renderNpcs==="function")renderNpcs();
+  toast("Combat mode: "+COMBAT_LABEL[combatMode()])});
 }
 
 /* ---------- 🎬 scene switcher, add / rename / duplicate / delete ---------- */
@@ -7954,13 +8107,44 @@ $("newSeed").addEventListener("input",updateNewSizeHint);
    wizard had is still here (cartridge + palette ride in Advanced
    on the view step). */
 var wizStep=1,wizKind="open";
-var WIZ_TITLES=["What kind of game is it?","What is your game? — combat, size & screen","Your starting canvas","Controls — how people play it","Name it — then into the Studio"];
+var WIZ_TITLES=["What kind of game is it?","Systems — what can players do?","What is your game? — size & screen","Your starting canvas","Controls — how people play it","Name it — then into the Studio"];
+/* systems step state: the designer's ticks, before a project
+   exists. Kind pre-ticks (changeable): Open = everything on;
+   Scene = everything except Farming; Platform = Health on,
+   Farming / Storage / Quests off, Combat off (designer's choice
+   to tick) and Creatures follows Combat. */
+var wizSystems=defaultSystems(),wizCombatMode="collector";
+function wizKindDefaults(kind){
+ if(kind==="open")return{systems:{creatures:true,farming:true,health:true,storage:true,quests:true},combat:true};
+ if(kind==="scene")return{systems:{creatures:true,farming:false,health:true,storage:true,quests:true},combat:true};
+ return{systems:{creatures:false,farming:false,health:true,storage:false,quests:false},combat:false}}
+function syncWizSystemsUI(){
+ var m={creatures:"wizSysCreatures",farming:"wizSysFarming",health:"wizSysHealth",storage:"wizSysStorage",quests:"wizSysQuests"};
+ Object.keys(m).forEach(function(k){var el=$(m[k]);if(el)el.checked=!!wizSystems[k]});
+ var cb=$("wizSysCombat"),sel=$("newCombat");
+ if(sel)sel.disabled=!(cb&&cb.checked)}
+function applyWizKindDefaults(){
+ var d=wizKindDefaults(wizKind);wizSystems=d.systems;
+ var cb=$("wizSysCombat");if(cb)cb.checked=d.combat;
+ syncWizSystemsUI()}
+[["wizSysCreatures","creatures"],["wizSysFarming","farming"],["wizSysHealth","health"],["wizSysStorage","storage"],["wizSysQuests","quests"]].forEach(function(pair){
+ var el=$(pair[0]);if(el)el.addEventListener("change",function(){wizSystems[pair[1]]=el.checked})});
+var wizCombatEl=$("wizSysCombat");
+if(wizCombatEl)wizCombatEl.addEventListener("change",syncWizSystemsUI);
+var wizModeEl=$("newCombat");
+if(wizModeEl)wizModeEl.addEventListener("change",function(){wizCombatMode=wizModeEl.value});
 function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view platformer":"🌍 Open — seamless open world"}
+function wizSystemsSummary(){
+ var names=[];
+ if($("wizSysCombat")&&$("wizSysCombat").checked)names.push("⚔️ Combat");
+ [["wizSysCreatures","🐾 Creatures"],["wizSysFarming","🌾 Farming"],["wizSysHealth","❤️ Health"],["wizSysStorage","🧺 Storage & Bag"],["wizSysQuests","📜 Quests"]].forEach(function(pair){
+  var el=$(pair[0]);if(el&&el.checked)names.push(pair[1])});
+ return names.length?names.join(" · "):"none — just People & Items"}
 function updateWizSummary(){
  var wh=wizardSize();
- var cmb=$("newCombat")?$("newCombat").value:"off";
- $("wizSummary").innerHTML="Kind: <b>"+wizKindLabel(wizKind)+"</b> · Combat: <b>"+
-  esc(($("newCombat").selectedOptions&&$("newCombat").selectedOptions[0])?$("newCombat").selectedOptions[0].textContent.split(" —")[0]:cmb)+
+ var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
+ $("wizSummary").innerHTML="Kind: <b>"+wizKindLabel(wizKind)+"</b> · Systems: <b>"+esc(wizSystemsSummary())+"</b> · Combat: <b>"+
+  esc(cmb==="off"?"Off":(($("newCombat").selectedOptions&&$("newCombat").selectedOptions[0])?$("newCombat").selectedOptions[0].textContent.split(" —")[0]:cmb))+
   "</b> · Map: <b>"+wh[0]+"×"+wh[1]+"</b> · View: <b>"+esc($("newView").value.toUpperCase())+
   "</b> · Starts: <b>"+esc(($("newTemplate").selectedOptions&&$("newTemplate").selectedOptions[0])?$("newTemplate").selectedOptions[0].textContent.split(" —")[0]:"Blank")+"</b>"+
   " · Controls: <b>Interact = "+esc(keyName(sanitizeControls(wizControls).interact.kb))+" / "+esc(padName(sanitizeControls(wizControls).interact.pad))+"</b> (players can rebind on their own machine)"+
@@ -7968,16 +8152,17 @@ function updateWizSummary(){
   (wizKind==="scene"?'<br><b>Scene tip:</b> your first scene is below — add more with <b>+ Add scene</b> above the map and link them with the 🚪 Warp tool.':"");
 }
 function showWizStep(n){
- wizStep=Math.max(1,Math.min(5,n));
- for(var i=1;i<=5;i++)$("wizStep"+i).classList.toggle("hidden",i!==wizStep);
- $("newStepLabel").textContent="Step "+wizStep+" of 5 — "+WIZ_TITLES[wizStep-1];
- $("wizBarFill").style.width=(wizStep*20)+"%";
+ wizStep=Math.max(1,Math.min(6,n));
+ for(var i=1;i<=6;i++)$("wizStep"+i).classList.toggle("hidden",i!==wizStep);
+ $("newStepLabel").textContent="Step "+wizStep+" of 6 — "+WIZ_TITLES[wizStep-1];
+ $("wizBarFill").style.width=Math.round(wizStep*100/6)+"%";
  $("btnWizBack").classList.toggle("hidden",wizStep===1);
- $("btnWizNext").classList.toggle("hidden",wizStep===5);
- $("btnCreate").classList.toggle("hidden",wizStep!==5);
- if(wizStep===3)updateNewSizeHint();
- if(wizStep===4)renderWizardControls();
- if(wizStep===5){updateWizSummary();$("newName").focus();$("newName").select()}
+ $("btnWizNext").classList.toggle("hidden",wizStep===6);
+ $("btnCreate").classList.toggle("hidden",wizStep!==6);
+ if(wizStep===2)syncWizSystemsUI();
+ if(wizStep===4)updateNewSizeHint();
+ if(wizStep===5)renderWizardControls();
+ if(wizStep===6){updateWizSummary();$("newName").focus();$("newName").select()}
 }
 document.querySelectorAll(".kindcard").forEach(function(c){
  c.onclick=function(){
@@ -7989,12 +8174,13 @@ document.querySelectorAll(".kindcard").forEach(function(c){
      game is playable instantly (still changeable on step 3) */
   if(wizKind==="platform"&&$("newTemplate").value==="blank"){$("newTemplate").value="platform";updateNewSizeHint()}
   else if(wizKind!=="platform"&&$("newTemplate").value==="platform"){$("newTemplate").value="blank";updateNewSizeHint()}
+  applyWizKindDefaults();
   syncWizardSizes();
  }});
 $("btnWizNext").onclick=function(){showWizStep(wizStep+1)};
 $("btnWizBack").onclick=function(){showWizStep(wizStep-1)};
 function openNew(){wizControls=sanitizeControls(null);if(!$("newSeed").value)$("newSeed").value=randomSeedWord();
- wizKind="open";
+ wizKind="open";applyWizKindDefaults();
  document.querySelectorAll(".kindcard").forEach(function(q){
   q.classList.toggle("active",q.getAttribute("data-kind")==="open")});
  $("wizPlatformNote").classList.add("hidden");
@@ -8006,7 +8192,7 @@ $("btnCreate").onclick=function(){
  if(wh[0]<4||wh[1]<4||wh[0]>MAX_MAP||wh[1]>MAX_MAP||wh[0]*wh[1]>MAX_TILES){
   updateNewSizeHint();toast("Pick a size between 4×4 and 1024×1024 ("+fmtNum(MAX_TILES)+" tiles max)");return}
  if(wizKind==="platform"&&(wh[0]<10||wh[1]<9)){
-  showWizStep(2);updateNewSizeHint();
+  showWizStep(3);updateNewSizeHint();
   toast("Platform levels need at least 10×9 tiles (one screen) — pick a Long / Tall shape or a bigger Custom size");return}
  if($("newTemplate").value==="generated"&&wizKind!=="platform"){
   project=generateWorldProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
@@ -8025,7 +8211,14 @@ $("btnCreate").onclick=function(){
  /* 🎬 new Platform / Scene games start with title screens ON */
  project.titleScreens=(wizKind==="platform"||wizKind==="scene");
  if($("newPalette")&&$("newPalette").value)project.paletteMode=$("newPalette").value;
- var cmb=$("newCombat")?$("newCombat").value:"off";
+ /* systems: the designer's ticks from the Systems step become the
+    project — Combat's tick IS its mode dial (unticked = Off) */
+ project.systems={creatures:!$("wizSysCreatures")||$("wizSysCreatures").checked,
+  farming:!$("wizSysFarming")||$("wizSysFarming").checked,
+  health:!$("wizSysHealth")||$("wizSysHealth").checked,
+  storage:!$("wizSysStorage")||$("wizSysStorage").checked,
+  quests:!$("wizSysQuests")||$("wizSysQuests").checked};
+ var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   if(!project.player.starterIds.length&&project.battlers.length)
    project.player.starterIds=[project.battlers[0].id];}
@@ -8143,6 +8336,7 @@ function applyUse(name){
  return true;
 }
 function useHotbar(){
+ if(!sysOn("storage"))return;
  if(!play||play.dlg||play.ui||play.sleeping)return;
  var sl=play.bag[play.hotSel];
  if(!sl)return;
@@ -8170,7 +8364,7 @@ function startPlay(){
   waitingSeen:{},announced:{},lastMinute:-1,
   taken:{},opened:{},appleDay:{},gateOpen:{},planted:{},particles:[],dlg:null,sleeping:false,view:project.view||"gba",
   npcs:project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,level:levelAt(n.x,n.y),dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}})};
- project.objects.forEach(function(o){
+ if(sysOn("storage"))project.objects.forEach(function(o){
   if(!isStorage(o))return;
   var slots=emptySlots(o.storeSize||12);
   (o.contents||[]).forEach(function(c){slotsAdd(slots,c.item,c.count)});
@@ -8178,7 +8372,7 @@ function startPlay(){
  });
  if(project.player){
   play.coins=project.player.startCoins||0;
-  (project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
+  if(sysOn("storage"))(project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
  }
  play.sceneId=project.activeSceneId;play.warpArmed=true;play.warpBusy=false;
  play.goalBusy=false;play.goalArmed=false; /* 🏁 starts disarmed: spawning on a goal cell must not fire it — stepping off and back on does */
@@ -8188,6 +8382,7 @@ function startPlay(){
  play.dropT=0;play.hazardCd=0;play._jumpHeld=false;play._jumpCutDone=true;play._groundIsOneway=false;
  if(isPlatform())play.npcs.forEach(function(npc){platSettleNpc(npc)});
  refreshKeysLine();refreshPlaybarLabels();updateHealthHud();
+ applyPlaySystemsVisibility();
  play.party=buildPartyInstances();
  play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
  play._lastTile=project.spawn.x+","+project.spawn.y;
@@ -8229,6 +8424,7 @@ function buildPlayNpcs(){
  return list;
 }
 function initPlayStorage(){
+ if(!sysOn("storage"))return;
  project.objects.forEach(function(o){
   if(!isStorage(o)||play.storage[o.id])return;
   var slots=emptySlots(o.storeSize||12);
@@ -8338,7 +8534,7 @@ function maybeShowTitleCard(sceneId){
  $("tcTitle").textContent=info.title;
  $("tcSub").textContent=info.sub||"";
  var mh=maxHealth(),hearts="";
- for(var i=0;i<mh&&i<20;i++)hearts+=(i<(play.health||0)?"♥":"♡");
+ if(sysOn("health"))for(var i=0;i<mh&&i<20;i++)hearts+=(i<(play.health||0)?"♥":"♡");
  $("tcStats").textContent=(hearts?hearts+"   ":"")+"🪙 "+(play.coins||0);
  $("titlecard").classList.add("show");
  return true;
@@ -8508,6 +8704,7 @@ function questEntries(n){
  return entries;
 }
 function allQuestEntries(){var out=[];
+ if(typeof sysOn==="function"&&!sysOn("quests"))return out; /* Quests off: no offers, journal or tracker — dialogue still works */
  project.npcs.forEach(function(n){questEntries(n).forEach(function(e){out.push(e)})});
  return out}
 function entryCompletable(e){return e.status==="active"&&invCount(e.q.item)>=e.q.count}
@@ -8561,7 +8758,7 @@ function trackerLine(){
 }
 function updateTracker(){if(!play)return;
  $("coinsN").textContent=play.coins;
- var line=trackerLine(),tr=$("tracker");
+ var line=sysOn("quests")?trackerLine():null,tr=$("tracker");
  if(!line){tr.style.display="none"}
  else{
   tr.style.display="block";
@@ -8778,11 +8975,11 @@ function interactObject(o){
   toast(play.gateOpen[o.id]?"The gate swings open":"The gate clicks shut");
   updatePrompt();return}
  if(o.type==="bed"){sleepUntilMorning();return}
- if(o.healInteract>0){
+ if(o.healInteract>0&&sysOn("health")){
   var gotH=healHero(o.healInteract);
   say([{who:"",text:gotH?("The "+objDisplayName(o)+" restores "+gotH+" HP — you feel steadier. ("+play.health+" / "+maxHealth()+")"):
    "You feel refreshed — your health is already full."}]);return}
- if(isStorage(o)){
+ if(isStorage(o)&&sysOn("storage")){
   if(!play.opened[o.id]&&o.amount>0){
    play.opened[o.id]=1;play.coins+=o.amount;
    sparkle(o.x*TILE+8,o.y*TILE+4,"#ffd97a");sfx("coin");updateTracker();
@@ -8797,7 +8994,7 @@ function interactObject(o){
   sparkle(o.x*TILE+8,o.y*TILE+4,"#ffd97a");sfx("coin");updateTracker();
   say([{who:"",text:"Found "+o.amount+" coins!"}]);return;
  }
- if(o.yieldItem){
+ if(o.yieldItem&&sysOn("storage")){
   if(d.repeat==="daily"&&play.appleDay[o.id]===play.day){
    say([{who:"",text:"No more ripe ones today — try again tomorrow."}]);return}
   if(d.repeat!=="daily"&&play.taken[o.id])return;
@@ -8836,7 +9033,7 @@ function currentTarget(){
  var cx2=fx+fv[0],cy2=fy+fv[1];
  /* 🌱 crops: a planted crop on the faced tile comes first; an
     empty Soil tile offers planting when you carry a crop's seeds */
- if(play.planted){
+ if(play.planted&&sysOn("farming")){
   var pk=play.sceneId+"|"+cx2+","+cy2,pl=play.planted[pk];
   if(pl){var cc=cropById(pl.cropId);
    if(cc){var st=cropState(pl,absHour(),nearWaterSource(cx2,cy2));
@@ -9073,6 +9270,7 @@ function platSettleNpc(npc){
 }
 function platAutoGather(o){
  var d=o.type==="custom"?{}:objDef(o.type);
+ if(!sysOn("storage"))return false; /* Storage & Bag off: pickups are inert, coins still work */
  if(!o.yieldItem||play.taken[o.id])return false;
  if(d.repeat==="daily"){
   if(play.appleDay[o.id]===play.day)return false;
@@ -10287,11 +10485,11 @@ function openBag(){openPanel("bag")}
 function openStorage(o){markTest("storage");openPanel("storage",o)}
 function openJournal(){markTest("journal");openPanel("quests")}
 function toggleBag(){
- if(!play)return;
+ if(!play||!sysOn("storage"))return;
  if(play.ui&&play.ui.kind==="bag")closePanel();else openBag();
 }
 function toggleJournal(){
- if(!play)return;
+ if(!play||!sysOn("quests"))return;
  if(play.ui&&play.ui.kind==="quests")closePanel();else openJournal();
 }
 function closePanel(){
