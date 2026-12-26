@@ -264,6 +264,15 @@ button.qrow{cursor:pointer}
 #goalbanner{position:absolute;z-index:10;left:50%;top:36%;transform:translateX(-50%) scale(.85);width:max-content;max-width:92%;background:var(--cream);color:#33240f;border:3px solid var(--brown);border-radius:14px;box-shadow:0 8px 0 rgba(10,19,13,.55);padding:12px 26px;font-size:calc(22px*var(--ps));font-weight:900;letter-spacing:.5px;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;line-height:1.25}
 #goalbanner.show{opacity:1;transform:translateX(-50%) scale(1)}
 #goalbanner small{display:block;font-size:calc(12.5px*var(--ps));font-weight:700;color:#8a6a35;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+/* 🎬 level / scene title card: a near-black Mario-style card shown
+   when a level or scene is entered in play (project.titleScreens),
+   ~2s or until a button press, gameplay paused behind it */
+#titlecard{position:absolute;z-index:11;inset:0;background:#10131a;color:#fdf6df;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(6px*var(--ps));padding:16px;opacity:0;pointer-events:none;transition:opacity .3s;line-height:1.25}
+#titlecard.show{opacity:1;pointer-events:auto}
+#titlecard .tcTitle{font-size:calc(30px*var(--ps));font-weight:900;letter-spacing:1px;color:#fff7dd;text-shadow:3px 3px 0 rgba(0,0,0,.6);max-width:94%}
+#titlecard .tcSub{font-size:calc(14px*var(--ps));font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--amber2)}
+#titlecard .tcStats{position:absolute;left:0;right:0;bottom:calc(14px*var(--ps));font-size:calc(13px*var(--ps));font-weight:700;color:#ffe9b0;letter-spacing:1px}
+@media(prefers-reduced-motion:reduce){#titlecard{transition:none}}
 /* 🕹 platform games: the HUD (coins, clock, tracker, hotbar) rides
    at the TOP of the screen in a compact scale, clear of the ground;
    the dialogue box and prompts stay at the bottom as usual */
@@ -585,7 +594,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
-      <li><b>The ★ Player &amp; combat (optional)</b> — the pinned ★ Player entry at the top of People holds everything about the hero: sprite, start tile, starting coins and bag, and the <b>Combat</b> dial. Leave it <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and you get a Battlers tab: battlers with types, stats and learnsets, a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button.</li>
+      <li><b>The ★ Player &amp; combat (optional)</b> — the pinned ★ Player entry at the top of People holds everything about the hero: sprite, start tile, starting coins and bag, and the <b>Combat</b> dial. Leave it <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
       <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
@@ -609,6 +618,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
     <b style="color:var(--amber2)">🎬 Scenes</b>
     <select id="sceneSelect" aria-label="Scene being edited"></select>
     <button class="btn small primary" id="btnAddScene">+ Add scene</button>
+    <button class="btn small primary hidden" id="btnNewLevel">＋ New level</button>
     <button class="btn small" id="btnRenameScene">Rename</button>
     <button class="btn small" id="btnDupScene">Duplicate</button>
     <button class="btn small danger" id="btnDelScene">Delete</button>
@@ -829,6 +839,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
     <div class="panel sidepanel">
       <div class="tabs">
         <button class="btn active" data-tab="people">People</button>
+        <button class="btn" data-tab="creatures" id="tabBtnCreatures">🐾 Creatures</button>
         <button class="btn hidden" data-tab="combat" id="tabBtnCombat">⚔ Combat</button>
         <button class="btn" data-tab="items">Items</button>
         <button class="btn" data-tab="crops">🌱 Crops</button>
@@ -842,8 +853,13 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <div id="npcEditor"></div>
       </div>
 
+      <div id="tab-creatures" class="hidden">
+        <p class="hint">Every monster, creature and animal in your game lives here — its sprite, types, stats, moves, drops, disposition and attack settings, all in one place. Placing one in the world (People, or the Things palette) uses these definitions; each placed creature keeps its own per-instance settings in People / Inspect. This tab exists even when combat is <b>Off</b> — the creatures still work as world animals, and their combat-only settings simply wait, dormant, until combat is switched on.</p>
+        <div id="creaturesRoot"></div>
+      </div>
+
       <div id="tab-combat" class="hidden">
-        <p class="hint">Combat is <b>on</b> for this game (mode set on the ★ Player entry in People). Build battlers and moves, paint encounter zones on the map with the ⚔ Encounters tool, and give a person a trainer team in their editor. Switch combat Off on the Player entry any time — everything here is kept, just hidden and inactive.</p>
+        <p class="hint">Combat is <b>on</b> for this game (mode set on the ★ Player entry in People). 🐾 <b>Creatures live in the 🐾 Creatures tab now</b> — battlers, dispositions and attack settings moved there. Here you keep moves, the type chart, encounter zones and Test battle. Paint encounter zones on the map with the ⚔ Encounters tool, and give a person a trainer team in their editor. Switch combat Off on the Player entry any time — everything here is kept, just hidden and inactive.</p>
         <div id="combatRoot"></div>
       </div>
 
@@ -875,6 +891,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <label class="f">Kind of game</label><select id="setGameKind"><option value="open">Open — seamless open world (one big map)</option><option value="scene">Scene — multiple linked maps with warps</option><option value="platform">Platform — side-view platformer (gravity, jumping, one-way ledges)</option></select>
         <p class="hint" id="platformNote">This game plays from the side: gravity, running and jumping, one-way ledges, hazards and goal flags. Plain Grass tiles are the sky backdrop in play — ground needs a solid collider. People stand on their ground and stay put; combat stays turn-based. Switching kind only changes how Playtest moves — your maps, people and quests are untouched.</p>
         <label class="f">Start scene (where a new game begins)</label><select id="setStartScene"></select>
+        <div id="titleScreensRow">
+          <label class="checkline"><input type="checkbox" id="setTitleScreens"><span><b>🎬 Title screens</b><small>Show a title card when a level / scene is entered in play — at the start, after a Goal, and through warps. Each scene can carry its own card text, or skip its card, in the 🎬 Scenes bar (Add scene / Rename). Platform and Scene games only.</small></span></label>
+        </div>
         <p class="hint">The hero's start tile lives in the start scene — switch to that scene and use the <b>Hero start</b> tool to place it. Mixed designs are welcome: a big open overworld scene plus interior and cave scenes is the classic combo, and warps work in any kind of game.</p>
         <div class="row">
           <div><label class="f">Default view</label><select id="setView"><option value="gbc">GBC 160×144</option><option value="gba">GBA 240×160</option><option value="pc">PC 480×270</option></select></div>
@@ -1144,6 +1163,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more" id="dlgMore">▼ A / Z</div></div>
       <div id="tilepop" aria-live="polite"></div>
       <div id="goalbanner" aria-live="polite">🏁 Level complete!<small id="goalbannerSub"></small></div>
+      <div id="titlecard" aria-live="polite"><div class="tcSub" id="tcSub"></div><div class="tcTitle" id="tcTitle"></div><div class="tcStats" id="tcStats"></div></div>
       <div id="fade"></div>
       <div id="touch">
         <div class="dpad">
@@ -1275,6 +1295,11 @@ body.pane-mode .pixwrap .statusbar{flex:none}
     <h2 id="sceneModalTitle">Add a scene</h2>
     <p id="sceneModalHint">A scene is its own little map — an interior, a cave, a dungeon floor — linked to the rest of your game with 🚪 Warps. Everything else (items, the Player, battlers, your sprites) is shared across all scenes.</p>
     <label class="f">Scene name</label><input type="text" id="sceneName" maxlength="48" placeholder="e.g. Marta's House — Inside">
+    <div id="sceneTitleRows">
+      <label class="f">🎬 Title card text (optional)</label><input type="text" id="sceneTitleText" maxlength="64" placeholder="Blank = the scene's name">
+      <p class="hint" style="margin-top:2px">Shown big on this scene's title card when title screens are on (Project tab). In Platform games the card also adds a small “Level N” line unless custom text is set.</p>
+      <label class="checkline"><input type="checkbox" id="sceneSkipTitle"><span><b>Skip title card</b><small>Never show a title card for this scene — handy for hub rooms and interiors.</small></span></label>
+    </div>
     <div id="sceneSizeRows">
       <label class="f">Scene size</label><select id="sceneSize">
         <option value="12x10">Tiny interior 12×10</option>
@@ -1723,7 +1748,7 @@ function faintHero(){
   var pl=project.player,pen=Math.min(play.coins,(pl&&pl.faintCoinPenalty)||0);
   if(pen>0){play.coins-=pen}
   if(project.startSceneId&&play.sceneId!==project.startSceneId){
-   loadPlayScene(project.startSceneId,project.spawn.x,project.spawn.y,"down");
+   loadPlayScene(project.startSceneId,project.spawn.x,project.spawn.y,"down",true);
   }else{
    play.x=(project.spawn.x+0.5)*TILE;play.y=(project.spawn.y+0.85)*TILE;
    play.level=levelAt(project.spawn.x,project.spawn.y);
@@ -3491,6 +3516,8 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
   goalCells:cm(raw.goalCells,function(v){return v?1:null}),
   goalDest:["next","scene","end"].indexOf(raw.goalDest)>=0?raw.goalDest:"next",
   goalTargetId:String(raw.goalTargetId||""),
+  titleText:String(raw.titleText||"").slice(0,64),
+  skipTitle:!!raw.skipTitle,
   roofs:roofs,encounters:zones,
   spawn:{x:clampInt(sp.x,0,w-1,1),y:clampInt(sp.y,0,h-1,1)}};
 }
@@ -3670,6 +3697,10 @@ function normalizeProject(p){
  p.gameKind=["open","scene","platform"].indexOf(p.gameKind)>=0?p.gameKind:
   (p.worldStyle==="scenes"||(Array.isArray(p.scenes)&&p.scenes.length>1)?"scene":"open");
  p.worldStyle=p.gameKind==="scene"?"scenes":"open";
+ /* 🎬 title screens: an explicit saved choice always wins. Projects
+    saved before the option existed have no field — they stay OFF,
+    unchanged. The wizard sets it ON for new Platform / Scene games. */
+ p.titleScreens=(p.titleScreens==null)?false:!!p.titleScreens;
  if(!Array.isArray(p.scenes)||!p.scenes.length){
   p.scenes=[{id:uid("s"),name:String(p.place||"Scene 1").slice(0,48),
    place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,
@@ -6046,7 +6077,7 @@ function renderPlayerEditor(ed){
    '<label class="f">Combat in this game</label><select id="plCombat">'+
     COMBAT_MODES.map(function(m){return '<option value="'+m+'"'+(pl.combat===m?" selected":"")+">"+esc(COMBAT_LABEL[m])+"</option>"}).join("")+"</select>"+
    '<p class="hint" id="plCombatHint">'+
-    (on?"Combat is <b>on</b>. Battlers, moves, the type chart and encounter zones live in the ⚔ Combat tab; people can be given trainer teams in their own editor. Switching to Off hides and disables all of it — nothing is deleted.":
+    (on?"Combat is <b>on</b>. Creatures (battlers, dispositions, attack settings) live in the 🐾 Creatures tab; moves, the type chart and encounter zones live in the ⚔ Combat tab; people can be given trainer teams in their own editor. Switching to Off hides and disables the combat systems — nothing is deleted, and the Creatures tab stays for world animals & monsters.":
      "Combat is <b>off</b>: a peaceful game. No battles, no encounter zones, no combat tabs or editors, and nothing combat-related in playtest. Switch it on any time — a starter kit of moves and battlers is added the first time, and your world is untouched.")+
    "</p>"+heroStatsHtml)+
   (on?npcSection(PLAYER_UI,"pparty","Party & battle rules",
@@ -6187,24 +6218,59 @@ function collectTrainerForm(n){
 function selBattler(){return (project.battlers||[]).filter(function(b){return b.id===selBattlerId})[0]||null}
 function selMove(){return (project.moves||[]).filter(function(m){return m.id===selMoveId})[0]||null}
 function selZone(){return (project.encounters||[]).filter(function(z){return z.id===selZoneId})[0]||null}
-function renderCombatTab(){
- var root=$("combatRoot");if(!root||!project)return;
- if(!combatOn()){root.innerHTML='<p class="hint">Combat is off for this game — turn it on in the ★ Player entry (People tab).</p>';return}
+/* ---------- 🐾 Creatures tab ----------
+   The single home for every creature-like entry: the battler
+   records themselves (name, sprite, types, archetype + stats,
+   level, learnset, drops, boss flag, disposition, and the basic
+   Attack numbers) plus a quick roster-wide attack table and a
+   summary of where each species is placed in the world. Placed
+   animals/monsters (NPC entries) keep their per-instance settings
+   in People / Inspect; they link back to these definitions by
+   battlerId or by name — the same link the overworld hunting
+   uses. Combat Off never hides this tab: the creatures still
+   work as world animals, battle-only settings just stay dormant. */
+function placedCreaturesHtml(){
+ captureActiveScene();
+ var counts={};
+ (project.scenes||[]).forEach(function(sc){
+  (sc.npcs||[]).forEach(function(n){
+   var def=n.battlerId?battlerById(n.battlerId):null;
+   if(!def){var nm=String(n.name||"").toLowerCase();
+    (project.battlers||[]).forEach(function(b){if(!def&&b.name.toLowerCase()===nm)def=b})}
+   if(!def)return;
+   var c=counts[def.id]||(counts[def.id]={name:def.name,n:0,scenes:{}});
+   c.n++;c.scenes[sc.name]=1})});
+ var ids=Object.keys(counts);if(!ids.length)return "";
+ var h="<h4>Placed in your scenes</h4>";
+ ids.forEach(function(id){var c=counts[id];
+  h+='<p class="hint" style="margin:2px 0"><b>'+esc(c.name)+"</b> — placed ×"+c.n+" ("+esc(Object.keys(c.scenes).join(", "))+"). Each placed one's own settings live in People / Inspect; the species settings above apply to all of them.</p>"});
+ return h;
+}
+function renderCreaturesTab(){
+ var root=$("creaturesRoot");if(!root||!project)return;
  if((project.battlers||[]).length&&!selBattler())selBattlerId=project.battlers[0].id;
- if((project.moves||[]).length&&!selMove())selMoveId=project.moves[0].id;
- if((project.encounters||[]).length&&!selZone())selZoneId=project.encounters[0].id;
  var h="";
- /* test battle */
- h+='<h4 style="margin-top:2px">Test battle</h4><div class="row" style="align-items:end">'+
-  '<div style="flex:2"><label class="f">Enemy battler</label><select id="tbEnemy">'+battlerOptions(selBattlerId||"","— pick a battler —")+'</select></div>'+
-  '<div><label class="f">Level</label><input type="number" id="tbLevel" min="1" max="100" value="5"></div>'+
-  '<button class="btn small primary" id="tbGo" style="flex:none">▶ Test battle</button></div>'+
-  '<p class="hint">Drops you into Playtest, straight into a battle against that battler with your current party — the fastest way to feel out balance.</p>';
+ if(!combatOn())
+  h+='<p class="hint">Combat is <b>Off</b> for this game — these creatures still live in your world as animals &amp; monsters you can place and meet. Their battle settings (stats, moves, drops, catching) are stored as-is and take effect the moment combat is switched on (★ Player entry, People tab).</p>';
+ if(attackStatsVisible()){
+  h+='<h4 style="margin-top:2px">⚔ Quick attack settings — the whole roster</h4>'+
+   '<div class="row" style="margin-bottom:2px"><span style="flex:2"><label class="f">Creature</label></span>'+
+   '<div><label class="f">Hit %</label></div><div><label class="f">Range</label></div><div><label class="f">Damage</label></div></div>';
+  (project.battlers||[]).forEach(function(b){
+   h+='<div class="row" style="margin-bottom:4px;align-items:center"><span style="flex:2"><b>'+esc(b.name)+'</b></span>'+
+    '<div><input type="number" class="qaHit" data-id="'+esc(b.id)+'" min="1" max="100" value="'+b.atkHit+'" aria-label="Hit rate percent for '+esc(b.name)+'"></div>'+
+    '<div><input type="number" class="qaRange" data-id="'+esc(b.id)+'" min="1" max="12" value="'+b.atkRange+'" aria-label="Targeting range for '+esc(b.name)+'"></div>'+
+    '<div><input type="number" class="qaDmg" data-id="'+esc(b.id)+'" min="1" max="250" value="'+b.atkDmg+'" aria-label="Damage per hit for '+esc(b.name)+'"></div></div>'});
+  h+='<button class="btn small primary" id="qaSave">Save all attack settings</button>'+
+   '<p class="hint">One pass over the whole roster: Hit Rate %, Targeting Range (tiles) and Damage per hit for the basic Attack and overworld hunting of every creature. The same numbers live in each creature&#39;s full editor below.</p>';
+ }else if(combatOn()&&combatMode()==="collector"){
+  h+='<p class="hint">Basic-attack stats (Hit Rate / Range / Damage) and overworld attacks apply only in Party RPG, Solo Hero and Platform games — this game is a Creature Collector game, so its creatures use their moves exactly as always. The numbers are kept on each creature (in its editor below) and take effect if the game type changes.</p>';
+ }
  /* battlers */
- h+="<h4>Battlers ("+(project.battlers||[]).length+")</h4>";
+ h+="<h4>Creatures ("+(project.battlers||[]).length+")</h4>";
  (project.battlers||[]).forEach(function(b){
   h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+" · "+esc(DISPOSITION_LABEL[dispositionOf(b)]||"Hostile")+(attackStatsVisible()?" · ⚔ "+b.atkHit+"% · rng "+b.atkRange+" · dmg "+b.atkDmg:"")+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
- h+='<button class="btn small primary" id="btnAddBattler">+ Add a battler</button>';
+ h+='<button class="btn small primary" id="btnAddBattler">+ Add a creature</button>';
  var b=selBattler();
  if(b){
   h+='<div class="questcard"><b>Editing: '+esc(b.name)+"</b>"+
@@ -6239,6 +6305,63 @@ function renderCombatTab(){
    '<div class="row" style="margin-top:10px"><button class="btn small primary" id="bSave">Save battler</button>'+
    '<button class="btn small danger" id="bDelete">🗑 Delete</button></div></div>';
  }
+ h+=placedCreaturesHtml();
+ root.innerHTML=h;
+ root.querySelectorAll("[data-battler]").forEach(function(el){
+  el.onclick=function(){collectBattlerForm();selBattlerId=el.getAttribute("data-battler");renderCreaturesTab()}});
+ var ab=$("btnAddBattler");
+ if(ab)ab.onclick=function(){collectBattlerForm();
+  var nb=defaultBattler({name:"Battler "+((project.battlers||[]).length+1),
+   disposition:combatMode()==="collector"?"trainable":"hostile"});
+  project.battlers.push(nb);selBattlerId=nb.id;markTest("combat");
+  renderCreaturesTab();autosave();toast("Battler added — give it a sprite, types and moves")};
+ var arch=$("bArch");
+ if(arch)arch.onchange=function(){
+  var st=statsForArchetype(arch.value);
+  root.querySelectorAll(".bStat").forEach(function(inp){inp.value=st[inp.getAttribute("data-stat")]})};
+ var la=$("bLearnAdd");
+ if(la)la.onclick=function(){collectBattlerForm();var bb=selBattler();
+  if(bb){bb.learnset.push({level:1,moveId:(project.moves[0]||{}).id||""});renderCreaturesTab();autosave()}};
+ root.querySelectorAll(".bLearnDel").forEach(function(el){
+  el.onclick=function(){collectBattlerForm();var bb=selBattler();
+   if(bb){bb.learnset.splice(parseInt(el.getAttribute("data-i"),10),1);renderCreaturesTab();autosave()}}});
+ var bs=$("bSave");
+ if(bs)bs.onclick=function(){collectBattlerForm();markTest("combat");
+  renderCreaturesTab();autosave();toast("Battler saved: "+(selBattler()||{}).name)};
+ var bd=$("bDelete");
+ if(bd)bd.onclick=function(){var bb=selBattler();if(!bb)return;
+  pushUndo("deleting battler "+bb.name,["battlers","npcs","encounters","player"]);
+  project.battlers=project.battlers.filter(function(x){return x!==bb});
+  project.player.starterIds=project.player.starterIds.filter(function(id){return id!==bb.id});
+  (project.encounters||[]).forEach(function(zz){zz.entries=zz.entries.filter(function(e){return e.battlerId!==bb.id})});
+  project.npcs.forEach(function(n){if(n.trainer)n.trainer.team=n.trainer.team.filter(function(t){return t.battlerId!==bb.id})});
+  selBattlerId=project.battlers.length?project.battlers[0].id:null;
+  renderCreaturesTab();autosave();toast("Battler deleted — Undo brings it back")};
+ var qa=$("qaSave");
+ if(qa)qa.onclick=function(){
+  collectBattlerForm();
+  root.querySelectorAll(".qaHit").forEach(function(inp){
+   var bb=battlerById(inp.getAttribute("data-id"));if(bb)bb.atkHit=Math.max(1,Math.min(100,parseInt(inp.value,10)||85))});
+  root.querySelectorAll(".qaRange").forEach(function(inp){
+   var bb=battlerById(inp.getAttribute("data-id"));if(bb)bb.atkRange=Math.max(1,Math.min(12,parseInt(inp.value,10)||3))});
+  root.querySelectorAll(".qaDmg").forEach(function(inp){
+   var bb=battlerById(inp.getAttribute("data-id"));if(bb)bb.atkDmg=Math.max(1,Math.min(250,parseInt(inp.value,10)||8))});
+  renderCreaturesTab();autosave();toast("Attack settings saved for the whole roster")};
+}
+function renderCombatTab(){
+ var root=$("combatRoot");if(!root||!project)return;
+ if(!combatOn()){root.innerHTML='<p class="hint">Combat is off for this game — turn it on in the ★ Player entry (People tab).</p>';return}
+ if((project.battlers||[]).length&&!selBattler())selBattlerId=project.battlers[0].id;
+ if((project.moves||[]).length&&!selMove())selMoveId=project.moves[0].id;
+ if((project.encounters||[]).length&&!selZone())selZoneId=project.encounters[0].id;
+ var h="";
+ /* test battle */
+ h+='<h4 style="margin-top:2px">Test battle</h4><div class="row" style="align-items:end">'+
+  '<div style="flex:2"><label class="f">Enemy battler</label><select id="tbEnemy">'+battlerOptions(selBattlerId||"","— pick a battler —")+'</select></div>'+
+  '<div><label class="f">Level</label><input type="number" id="tbLevel" min="1" max="100" value="5"></div>'+
+  '<button class="btn small primary" id="tbGo" style="flex:none">▶ Test battle</button></div>'+
+  '<p class="hint">Drops you into Playtest, straight into a battle against that battler with your current party — the fastest way to feel out balance.</p>';
+ h+='<p class="hint">🐾 <b>Creatures live in the 🐾 Creatures tab now</b> — battlers, their dispositions and attack settings moved there; this tab keeps moves, the type chart, encounter zones and Test battle.</p>';
  /* moves */
  h+="<h4>Moves ("+(project.moves||[]).length+")</h4>";
  (project.moves||[]).forEach(function(m){
@@ -6302,8 +6425,6 @@ function renderCombatTab(){
  }
  root.innerHTML=h;
  /* wiring */
- root.querySelectorAll("[data-battler]").forEach(function(el){
-  el.onclick=function(){collectBattlerForm();selBattlerId=el.getAttribute("data-battler");renderCombatTab()}});
  root.querySelectorAll("[data-move]").forEach(function(el){
   el.onclick=function(){collectMoveForm();selMoveId=el.getAttribute("data-move");renderCombatTab()}});
  root.querySelectorAll("[data-zone]").forEach(function(el){
@@ -6317,12 +6438,6 @@ function renderCombatTab(){
   window.__pendingTestBattle={battlerId:eid,level:Math.max(1,Math.min(100,parseInt($("tbLevel").value,10)||5))};
   markTest("combat");startPlay();
   toast("Test battle! Your party vs "+(battlerById(eid)||{}).name)};
- var ab=$("btnAddBattler");
- if(ab)ab.onclick=function(){collectBattlerForm();
-  var nb=defaultBattler({name:"Battler "+((project.battlers||[]).length+1),
-   disposition:combatMode()==="collector"?"trainable":"hostile"});
-  project.battlers.push(nb);selBattlerId=nb.id;markTest("combat");
-  renderCombatTab();autosave();toast("Battler added — give it a sprite, types and moves")};
  var am=$("btnAddMove");
  if(am)am.onclick=function(){collectMoveForm();
   var nm=defaultMove({name:"Move "+((project.moves||[]).length+1)});
@@ -6332,28 +6447,6 @@ function renderCombatTab(){
   var nz={id:uid("z"),name:"Wild zone "+((project.encounters||[]).length+1),chance:0.15,cells:{},entries:[]};
   project.encounters.push(nz);selZoneId=nz.id;renderCombatTab();autosave();
   toast("Zone added — save it, then Paint on map to choose its tiles")};
- var arch=$("bArch");
- if(arch)arch.onchange=function(){
-  var st=statsForArchetype(arch.value);
-  root.querySelectorAll(".bStat").forEach(function(inp){inp.value=st[inp.getAttribute("data-stat")]})};
- var la=$("bLearnAdd");
- if(la)la.onclick=function(){collectBattlerForm();var bb=selBattler();
-  if(bb){bb.learnset.push({level:1,moveId:(project.moves[0]||{}).id||""});renderCombatTab();autosave()}};
- root.querySelectorAll(".bLearnDel").forEach(function(el){
-  el.onclick=function(){collectBattlerForm();var bb=selBattler();
-   if(bb){bb.learnset.splice(parseInt(el.getAttribute("data-i"),10),1);renderCombatTab();autosave()}}});
- var bs=$("bSave");
- if(bs)bs.onclick=function(){collectBattlerForm();markTest("combat");
-  renderCombatTab();autosave();toast("Battler saved: "+(selBattler()||{}).name)};
- var bd=$("bDelete");
- if(bd)bd.onclick=function(){var bb=selBattler();if(!bb)return;
-  pushUndo("deleting battler "+bb.name,["battlers","npcs","encounters","player"]);
-  project.battlers=project.battlers.filter(function(x){return x!==bb});
-  project.player.starterIds=project.player.starterIds.filter(function(id){return id!==bb.id});
-  (project.encounters||[]).forEach(function(zz){zz.entries=zz.entries.filter(function(e){return e.battlerId!==bb.id})});
-  project.npcs.forEach(function(n){if(n.trainer)n.trainer.team=n.trainer.team.filter(function(t){return t.battlerId!==bb.id})});
-  selBattlerId=project.battlers.length?project.battlers[0].id:null;
-  renderCombatTab();autosave();toast("Battler deleted — Undo brings it back")};
  var ms=$("mSave");
  if(ms)ms.onclick=function(){collectMoveForm();renderCombatTab();autosave();
   toast("Move saved: "+(selMove()||{}).name)};
@@ -6403,7 +6496,7 @@ function collectBattlerForm(){
  b.types=t2&&t2!==t1?[t1,t2]:[t1];
  b.archetype=$("bArch")?$("bArch").value:"balanced";
  var stats={};
- document.querySelectorAll("#combatRoot .bStat").forEach(function(inp){
+ document.querySelectorAll("#creaturesRoot .bStat").forEach(function(inp){
   stats[inp.getAttribute("data-stat")]=Math.max(5,Math.min(250,parseInt(inp.value,10)||50))});
  if(Object.keys(stats).length)b.stats=stats;
  if($("bAtkHit"))b.atkHit=Math.max(1,Math.min(100,parseInt($("bAtkHit").value,10)||85));
@@ -6416,10 +6509,10 @@ function collectBattlerForm(){
  b.disposition=$("bDisposition")&&DISPOSITIONS.indexOf($("bDisposition").value)>=0?
   $("bDisposition").value:dispositionOf(b);
  var ls=[];
- document.querySelectorAll("#combatRoot .bLearnMove").forEach(function(sel,i){
-  var lvl=document.querySelectorAll("#combatRoot .bLearnLvl")[i];
+ document.querySelectorAll("#creaturesRoot .bLearnMove").forEach(function(sel,i){
+  var lvl=document.querySelectorAll("#creaturesRoot .bLearnLvl")[i];
   if(sel.value)ls.push({level:Math.max(1,Math.min(100,parseInt(lvl?lvl.value:"1",10)||1)),moveId:sel.value})});
- if(document.querySelector("#combatRoot .bLearnMove"))b.learnset=ls;
+ if(document.querySelector("#creaturesRoot .bLearnMove"))b.learnset=ls;
 }
 function collectMoveForm(){
  var m=selMove();if(!m||!$("mName"))return;
@@ -7207,6 +7300,8 @@ function syncSettings(){
  if(document.activeElement!==$("resizeW"))$("resizeW").value=project.mapW;
  if(document.activeElement!==$("resizeH"))$("resizeH").value=project.mapH;
  var psr=$("platSizeRow");if(psr)psr.classList.toggle("hidden",project.gameKind!=="platform");
+ var tsr=$("titleScreensRow");if(tsr)tsr.classList.toggle("hidden",!(project.gameKind==="platform"||project.gameKind==="scene"));
+ var sts=$("setTitleScreens");if(sts&&document.activeElement!==sts)sts.checked=!!project.titleScreens;
  if(typeof updateResizeInfo==="function")updateResizeInfo();
  var hz=$("hazardHealthVal");if(hz&&document.activeElement!==hz)hz.value=project.hazardHealth!=null?project.hazardHealth:-1;
  renderProjectControls();
@@ -7228,6 +7323,9 @@ $("setGameKind").addEventListener("change",function(){
 $("setStartScene").addEventListener("change",function(){
  project.startSceneId=this.value;renderSceneBar();autosave();
  toast("New games will start in “"+sceneDisplayName(this.value)+"”, at that scene's Hero start tile")});
+$("setTitleScreens").addEventListener("change",function(){
+ project.titleScreens=this.checked;autosave();
+ toast(this.checked?"🎬 Title screens on — entering a level / scene shows its title card (set each scene's card text, or skip, in the 🎬 Scenes bar)":"Title screens off — levels and scenes start straight into play")});
 $("setBagSize").addEventListener("change",function(){
  project.bagSize=Math.max(4,Math.min(36,parseInt(this.value,10)||12));
  this.value=project.bagSize;autosave();
@@ -7371,8 +7469,9 @@ $("btnUndo").onclick=doUndo;
 $("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
  document.querySelectorAll(".tabs .btn").forEach(function(q){q.classList.toggle("active",q===b)});
- ["people","combat","items","crops","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
+ ["people","creatures","combat","items","crops","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
  if(b.getAttribute("data-tab")==="test")renderChecklist();
+ if(b.getAttribute("data-tab")==="creatures")renderCreaturesTab();
  if(b.getAttribute("data-tab")==="combat")renderCombatTab();
  if(b.getAttribute("data-tab")==="crops")renderCropsTab();
 }});
@@ -7402,6 +7501,7 @@ function renderSceneBar(){
  sel.value=project.activeSceneId;
  var kindLabel=project.gameKind==="scene"?"Scene-based game":project.gameKind==="platform"?"🕹 Platform game":"Open world";
  var pb=$("platformBar");if(pb)pb.classList.toggle("hidden",project.gameKind!=="platform");
+ var nl=$("btnNewLevel");if(nl)nl.classList.toggle("hidden",project.gameKind!=="platform");
  var info=$("sceneInfo");
  if(info)info.textContent=kindLabel+" · "+(project.scenes||[]).length+" scene"+((project.scenes||[]).length===1?"":"s")+
   " · start: "+sceneDisplayName(project.startSceneId)+
@@ -7429,12 +7529,25 @@ var sceneModalMode="add";
 function openSceneModal(mode){
  sceneModalMode=mode;
  var isRename=mode==="rename";
- $("sceneModalTitle").textContent=isRename?"Rename scene":"Add a scene";
+ var isLevel=mode==="level";
+ $("sceneModalTitle").textContent=isRename?"Rename scene":isLevel?"Add a new level":"Add a scene";
  $("sceneModalHint").textContent=isRename?
   "Rename the scene you're editing. Its warps, people and tiles are untouched.":
+  isLevel?"A new level is a new scene, added at the END of the level order with the Platform level template, ready to reshape. Because a Goal set to “Next scene” follows the scene order, the previous level's Goal paint (or flag) now leads straight into this level — no extra setup.":
   "A scene is its own little map — an interior, a cave, a dungeon floor — linked to the rest of your game with 🚪 Warps. Everything else (items, the Player, battlers, your sprites) is shared across all scenes.";
  $("sceneSizeRows").classList.toggle("hidden",isRename);
- $("btnSceneModalOk").textContent=isRename?"Rename":"Add scene & edit it";
+ $("btnSceneModalOk").textContent=isRename?"Rename":isLevel?"Add level & edit it":"Add scene & edit it";
+ /* 🎬 title card fields: rename edits the active scene's; add /
+    level start blank (the card falls back to the scene's name) */
+ var scNow=isRename?sceneById(project.activeSceneId):null;
+ $("sceneTitleText").value=scNow?(scNow.titleText||""):"";
+ $("sceneSkipTitle").checked=scNow?!!scNow.skipTitle:false;
+ if(isLevel){
+  $("sceneName").value="Level "+((project.scenes||[]).length+1);
+  $("sceneTemplate").value="platform";
+  if(PLAT_SIZE_VALUES.indexOf($("sceneSize").value)<0)$("sceneSize").value="96x16";
+  $("sceneCustomRow").classList.add("hidden");
+ }
  /* 🕹 platform shapes + the platform level template only make
     sense in a Platform game; other kinds never see them, and a
     leftover platform pick is put back to a plain size/template */
@@ -7445,7 +7558,7 @@ function openSceneModal(mode){
  if(!platGame&&PLAT_SIZE_VALUES.indexOf($("sceneSize").value)>=0)$("sceneSize").value="24x18";
  updateSceneSizeInfo();
  if(isRename){var sc=sceneById(project.activeSceneId);$("sceneName").value=sc?sc.name:""}
- else $("sceneName").value="";
+ else if(!isLevel)$("sceneName").value="";
  $("sceneModal").classList.add("open");
  setTimeout(function(){$("sceneName").focus();$("sceneName").select()},30);
 }
@@ -7475,6 +7588,7 @@ function updateSceneSizeInfo(){
    " — you can resize it later in the Project tab.");
 }
 $("btnAddScene").onclick=function(){openSceneModal("add")};
+$("btnNewLevel").onclick=function(){openSceneModal("level")};
 $("btnRenameScene").onclick=function(){openSceneModal("rename")};
 $("btnSceneModalCancel").onclick=closeSceneModal;
 $("sceneModal").addEventListener("click",function(ev){if(ev.target===this)closeSceneModal()});
@@ -7511,12 +7625,12 @@ function buildSceneData(name,w,h,template){
     tall:"🗼 Climbing tower — jump the one-way ledges zigzag to the top (hold jump for a higher leap; ↓ + jump drops through one). Touch treasure on the way up, mind the spikes at the bottom, and reach the Goal flag at the summit to finish the level."});
   return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
    objects:objects,npcs:[],collision:colS,elevation:{},rotations:{},
-   goalCells:{},goalDest:"next",goalTargetId:"",
+   goalCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,
    roofs:{},encounters:[],spawn:layS.spawn};
  }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
   objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
-  goalCells:{},goalDest:"next",goalTargetId:"",
+  goalCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,
   roofs:{},encounters:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
 }
 $("btnSceneModalOk").onclick=function(){
@@ -7528,10 +7642,14 @@ $("btnSceneModalOk").onclick=function(){
   if(sc.place===sc.name)sc.place=name.slice(0,48);
   sc.name=name.slice(0,48);
   project.place=sc.place;
+  sc.titleText=$("sceneTitleText").value.trim().slice(0,64);
+  sc.skipTitle=$("sceneSkipTitle").checked;
   closeSceneModal();renderSceneBar();autosave();
   toast("Scene renamed to “"+sc.name+"”");return;
  }
- if(!name)name="Scene "+((project.scenes||[]).length+1);
+ if(!name)name=sceneModalMode==="level"?
+  "Level "+((project.scenes||[]).length+1):
+  "Scene "+((project.scenes||[]).length+1);
  var w,h;
  if($("sceneSize").value==="custom"){
   w=parseInt($("sceneCustomW").value,10)||0;h=parseInt($("sceneCustomH").value,10)||0;
@@ -7543,11 +7661,15 @@ $("btnSceneModalOk").onclick=function(){
  pushUndo("adding a scene",UNDO_MAP.concat(["npcs"]));
  captureActiveScene();
  var ns=buildSceneData(name.slice(0,48),w,h,$("sceneTemplate").value);
+ ns.titleText=$("sceneTitleText").value.trim().slice(0,64);
+ ns.skipTitle=$("sceneSkipTitle").checked;
  project.scenes.push(ns);
  closeSceneModal();
  switchToScene(ns.id,false);
  markTest("scenes");
- toast("Scene “"+ns.name+"” added ("+ns.mapW+"×"+ns.mapH+") — you're editing it now. Link it with the 🚪 Warp tool");
+ toast(sceneModalMode==="level"?
+  "Level “"+ns.name+"” added at the end ("+ns.mapW+"×"+ns.mapH+") — you're editing it now. The previous level's Goal now leads here":
+  "Scene “"+ns.name+"” added ("+ns.mapW+"×"+ns.mapH+") — you're editing it now. Link it with the 🚪 Warp tool");
 };
 $("btnDupScene").onclick=function(){
  var src=sceneById(project.activeSceneId);if(!src)return;
@@ -7900,6 +8022,8 @@ $("btnCreate").onclick=function(){
  project.controls=sanitizeControls(wizControls);
  project.gameKind=wizKind;
  project.worldStyle=wizKind==="scene"?"scenes":"open";
+ /* 🎬 new Platform / Scene games start with title screens ON */
+ project.titleScreens=(wizKind==="platform"||wizKind==="scene");
  if($("newPalette")&&$("newPalette").value)project.paletteMode=$("newPalette").value;
  var cmb=$("newCombat")?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
@@ -8075,7 +8199,9 @@ function startPlay(){
  $("frame").classList.toggle("plat",isPlatform());
  setMode("play");markTest("playtest");
  $("playTitle").textContent="▶ "+project.name;
- setPlayView(play.view);updateTracker();updateClock();showPlace(project.place||project.name,project.author?"by "+project.author:"a Tilehearth game");
+ setPlayView(play.view);updateTracker();updateClock();
+ if(!maybeShowTitleCard(play.sceneId))
+  showPlace(project.place||project.name,project.author?"by "+project.author:"a Tilehearth game");
  lastTs=0;rafId=requestAnimationFrame(playFrame);
 }
 function stopPlay(){
@@ -8088,6 +8214,7 @@ function stopPlay(){
  $("dialogue").style.display="none";$("prompt").style.display="none";
  $("tilepop").classList.remove("show");
  var gbStop=$("goalbanner");if(gbStop)gbStop.classList.remove("show");
+ var tcStop=$("titlecard");if(tcStop)tcStop.classList.remove("show");
  $("panel").classList.remove("open")}
 $("btnRestartPlay").onclick=function(){startPlay();toast("Playtest restarted from the hero start")};
 /* ---------- 🎬 travelling between scenes in play ----------
@@ -8109,7 +8236,7 @@ function initPlayStorage(){
   play.storage[o.id]=slots;
  });
 }
-function loadPlayScene(sceneId,tx,ty,facing){
+function loadPlayScene(sceneId,tx,ty,facing,noTitle){
  captureActiveScene();
  if(!loadScene(sceneId))return false;
  play.sceneId=sceneId;
@@ -8122,7 +8249,11 @@ function loadPlayScene(sceneId,tx,ty,facing){
  play._lastTile=tx+","+ty;
  play.roofAlpha={};play.roofInside=null;play.encCooldown=2;
  snapCam();
- showPlace(project.place||sceneDisplayName(sceneId),project.name||"");
+ if(!noTitle&&maybeShowTitleCard(sceneId)){
+  /* the title card replaces the place-name pop for this entry */
+ }else{
+  showPlace(project.place||sceneDisplayName(sceneId),project.name||"");
+ }
  updateTracker();updatePrompt();
  return true;
 }
@@ -8176,6 +8307,48 @@ function showGoalBanner(sub){
  $("goalbannerSub").textContent=sub||"";
  b.classList.add("show")}
 function hideGoalBanner(){var b=$("goalbanner");if(b)b.classList.remove("show")}
+/* ---------- 🎬 level / scene title cards ----------
+   When project.titleScreens is on (Platform and Scene games),
+   entering a level or scene in play — at game start, after a Goal
+   transition, or through a warp — first shows a title card for
+   ~2 seconds or until a button press, with gameplay paused behind
+   it. The card is the scene's custom titleText when set, else its
+   name; Platform games add a small "Level N" line (its position
+   in scene order) when the title isn't custom, other kinds show
+   the game's name there. A scene with skipTitle never gets a card,
+   and neither do hazard respawns or faints — those stay in-scene
+   (or pass noTitle) and never call this. */
+function titleCardInfo(sceneId){
+ var sc=sceneById(sceneId);if(!sc)return null;
+ var custom=(sc.titleText||"").trim();
+ var title=custom||sc.name;
+ var sub;
+ if(isPlatform()&&!custom){
+  var idx=0;(project.scenes||[]).forEach(function(s,i){if(s.id===sceneId)idx=i});
+  sub="Level "+(idx+1);
+ }else sub=project.name||"";
+ return{title:title,sub:sub};
+}
+function maybeShowTitleCard(sceneId){
+ if(!play||!project.titleScreens)return false;
+ if(!(isPlatform()||project.gameKind==="scene"))return false;
+ var sc=sceneById(sceneId);if(!sc||sc.skipTitle)return false;
+ var info=titleCardInfo(sceneId);if(!info)return false;
+ play.titleCard={left:2.0};
+ $("tcTitle").textContent=info.title;
+ $("tcSub").textContent=info.sub||"";
+ var mh=maxHealth(),hearts="";
+ for(var i=0;i<mh&&i<20;i++)hearts+=(i<(play.health||0)?"♥":"♡");
+ $("tcStats").textContent=(hearts?hearts+"   ":"")+"🪙 "+(play.coins||0);
+ $("titlecard").classList.add("show");
+ return true;
+}
+function dismissTitleCard(){
+ if(!play||!play.titleCard)return;
+ play.titleCard=null;
+ var tc=$("titlecard");if(tc)tc.classList.remove("show");
+}
+$("titlecard").addEventListener("click",function(){dismissTitleCard()});
 function triggerGoal(){
  if(!play||play.goalBusy||play.warpBusy)return;
  var plan=goalDestination();
@@ -9200,6 +9373,16 @@ function pollGamepad(){
  return{x:x,y:y,run:btn(eff.run.pad),jump:aHeld||btn(eff.up.pad)};
 }
 function updatePlay(dt,t){
+ /* 🎬 title card up: the world is paused behind it. It counts
+    down ~2s, and any key / touch press dismisses it early. */
+ if(play.titleCard){
+  pollGamepad();
+  var anyKey=false;
+  for(var kk in keys)if(keys[kk]){anyKey=true;break}
+  if(!anyKey)for(var tk in touchKeys)if(touchKeys[tk]){anyKey=true;break}
+  play.titleCard.left-=dt;
+  if(anyKey||play.titleCard.left<=0)dismissTitleCard();
+  return}
  if(play.battle){pollGamepad();return}
  if(play.ui){pollGamepad();return}
  if(!play.dlg&&!play.sleeping){play.hour+=dt*24/DAY_SECONDS;
@@ -10413,6 +10596,7 @@ document.addEventListener("keydown",function(ev){
   if(ev.code==="Escape"){closeControls();ev.preventDefault()}
   return}
  if(mode!=="play"||!play)return;
+ if(play.titleCard){dismissTitleCard();ev.preventDefault();return}
  var eff=effectiveControls();
  if(play.ui){
   if(ev.code==="Escape"||ev.code===eff.menu.kb){closePanel();ev.preventDefault()}
