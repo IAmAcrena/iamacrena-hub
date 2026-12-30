@@ -319,7 +319,7 @@ function deckRecord(deckId) {
   return rec;
 }
 function gameSearchHay(g) {
-  var hay = g.title + " " + g.storage + " " + g.boughtWhere + " " + (g.publisher || "") + " " + g.upc;
+  var hay = g.title + " " + g.storage + " " + g.boughtWhere + " " + (g.publisher || "") + " " + (g.designer || "") + " " + (g.illustrator || "") + " " + g.upc;
   decksForGame(g.id).forEach(function(d){
     hay += " " + d.name + " " + d.detail + " " + (d.cardList || "");
   });
@@ -599,6 +599,8 @@ function renderGame(id) {
     infoRow("Play time", minutesLabel(g)) +
     infoRow("Acquired", fmtDate(g.acquiredDate)) +
     infoRow("Publisher", g.publisher) +
+    infoRow("Designer", g.designer) +
+    infoRow("Illustrator", g.illustrator) +
     infoRow("Bought at", g.boughtWhere) +
     infoRow("Storage spot", g.storage) +
     infoRow("Condition", g.condition) +
@@ -1231,6 +1233,8 @@ function renderGameForm(id) {
     acquiredDate: rest.acquiredDate || (g ? g.acquiredDate : todayStr()),
     boughtWhere: rest.boughtWhere !== undefined && rest.boughtWhere !== "" ? rest.boughtWhere : (g ? g.boughtWhere : ""),
     publisher: rest.publisher ? rest.publisher : (g ? (g.publisher || "") : (pre.brand || "")),
+    designer: rest.designer ? rest.designer : (g ? (g.designer || "") : ""),
+    illustrator: rest.illustrator ? rest.illustrator : (g ? (g.illustrator || "") : ""),
     storage: rest.storage ? rest.storage : (g ? g.storage : ""),
     condition: rest.condition ? rest.condition : (g ? g.condition : ""),
     playersMin: rest.playersMin ? rest.playersMin : (g && g.playersMin ? g.playersMin : ""),
@@ -1268,6 +1272,10 @@ function renderGameForm(id) {
     '<input type="text" id="f_publisher" value="' + esc(v.publisher) + '" placeholder="e.g. Renegade, Queen Games"></label></div>' +
     '<div class="col2 last"><label class="field">Storage spot' +
     '<input type="text" id="f_storage" value="' + esc(v.storage) + '" placeholder="e.g. Hall shelf, top row"></label></div></div>' +
+    '<div class="cols"><div class="col2"><label class="field">Designer' +
+    '<input type="text" id="f_designer" value="' + esc(v.designer) + '"></label></div>' +
+    '<div class="col2 last"><label class="field">Illustrator' +
+    '<input type="text" id="f_illustrator" value="' + esc(v.illustrator) + '"></label></div></div>' +
     '<label class="field">Condition notes' +
     '<input type="text" id="f_condition" value="' + esc(v.condition) + '"></label>' +
     '<label class="field">How-to-play video link' +
@@ -1336,7 +1344,7 @@ function saveGameForm(id) {
     id: id || undefined, title: title, upc: fieldVal("f_upc"),
     playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
     playMinutes: fieldVal("f_mins"), acquiredDate: fieldVal("f_acquired"),
-    boughtWhere: fieldVal("f_where"), publisher: fieldVal("f_publisher"), storage: fieldVal("f_storage"),
+    boughtWhere: fieldVal("f_where"), publisher: fieldVal("f_publisher"), designer: fieldVal("f_designer"), illustrator: fieldVal("f_illustrator"), storage: fieldVal("f_storage"),
     condition: fieldVal("f_condition"), coverUrl: fieldVal("f_coverUrl"),
     videoUrl: fieldVal("f_videoUrl")
   };
@@ -1557,7 +1565,7 @@ function stashGameForm() {
   var editMatch = /^#\/edit\/(.+)$/.exec(location.hash);
   formPrefill._editId = editMatch ? decodeURIComponent(editMatch[1]) : null;
   formPrefill._rest = {
-    acquiredDate: fieldVal("f_acquired"), boughtWhere: fieldVal("f_where"), publisher: fieldVal("f_publisher"),
+    acquiredDate: fieldVal("f_acquired"), boughtWhere: fieldVal("f_where"), publisher: fieldVal("f_publisher"), designer: fieldVal("f_designer"), illustrator: fieldVal("f_illustrator"),
     storage: fieldVal("f_storage"), condition: fieldVal("f_condition"),
     playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
     playMinutes: fieldVal("f_mins"), videoUrl: fieldVal("f_videoUrl")
@@ -1694,10 +1702,10 @@ function csvCell(v) {
 function exportCsv(kind) {
   var rows = [];
   if (kind === "games") {
-    rows.push(["ID","Title","Status","Players min","Players max","Play minutes","Acquired","Bought where","Publisher","Storage","Condition","UPC","How-to-play video","NFC link"]);
+    rows.push(["ID","Title","Status","Players min","Players max","Play minutes","Acquired","Bought where","Publisher","Designer","Illustrator","Storage","Condition","UPC","How-to-play video","NFC link"]);
     state.games.forEach(function(g){
       rows.push([g.id, g.title, openLoanFor(g.id) ? "Lent out" : "Owned", g.playersMin, g.playersMax,
-        g.playMinutes, g.acquiredDate, g.boughtWhere, g.publisher || "", g.storage, g.condition, g.upc, g.videoUrl || "", nfcLink(g.id)]);
+        g.playMinutes, g.acquiredDate, g.boughtWhere, g.publisher || "", g.designer || "", g.illustrator || "", g.storage, g.condition, g.upc, g.videoUrl || "", nfcLink(g.id)]);
     });
   } else if (kind === "plays") {
     rows.push(["Date","Game","Players","Winners","Scores","Decks","Notes"]);
