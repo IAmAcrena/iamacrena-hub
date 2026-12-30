@@ -709,6 +709,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
       <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
+      <li><b>Systems, your way</b> — tick only what your game uses (Project → Systems, or the wizard): combat, creatures, farming, health, storage, quests, XP, shops, 🎣 fishing, 🍳 cooking and 🏠 recruitment each add their own editor surfaces, tools or play features where they belong — unticked systems stay out of your way and their data is kept.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
     </ol>
   </div>
@@ -755,6 +756,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <button class="tool" data-tool="elevation">⛰ Elevation</button>
           <button class="tool" data-tool="roof">🏠 Roof</button>
           <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
+          <button class="tool hidden" data-tool="fishing" id="toolFishing">🎣 Fishing</button>
           <button class="tool" data-tool="goal">🏁 Goal</button>
           <button class="tool" data-tool="nocollide">🚫 No collider</button>
           <button class="tool" data-tool="damage">🗡 Damage</button>
@@ -902,6 +904,21 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         </div>
         <p class="hint">Painting happens here; the zone's name, chance and who lives there are edited in the ⚔ Combat tab — the same zone, one home for its definition.</p>
       </div>
+      <div class="toolpanel hidden" id="fishingPanel">
+        <h4>Fishing zones 🎣</h4>
+        <label class="f">Zone being painted</label>
+        <select id="fishZoneSelect"></select>
+        <div class="modegrid" id="fishModes" style="margin-top:6px">
+          <button class="tool active" data-fishmode="paint"><span class="legenddot" style="background:#2e8a9e"></span>Paint zone</button>
+          <button class="tool" data-fishmode="erase">Erase tiles</button>
+        </div>
+        <p class="hint" id="fishZoneEcho">Paint the water players can fish.</p>
+        <div class="btnrow">
+          <button class="btn small" type="button" id="fishEditZone">🎣 Edit this zone</button>
+          <button class="btn small" type="button" id="fishNewZone">+ New zone</button>
+        </div>
+        <p class="hint">Painting happens here; the catch table, rods and bite timing live in the 🎣 Fishing tab — the same zone, one home for its definition. Paint the water itself: players stand on the shore, face a painted tile with a rod in their bag, and press A.</p>
+      </div>
       <label class="f">Brush size</label>
       <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
       <label class="f">Paint rotation — for tiles, things &amp; roofs you paint next</label>
@@ -1002,6 +1019,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <button class="btn small" id="inspContentAdd">Add</button></div>
           <p class="hint">In playtest, players store anything here — each placed chest, crate and fridge keeps its own contents. Starting contents are what they find the first time they open it.</p>
           </div>
+          <div id="inspHomeRow" class="hidden">
+          <label class="checkline"><input type="checkbox" id="inspHome"><span><b>🏠 This is a home</b><small>A recruitable person can move in here (their 🏠 Recruitment section in People). Beds and houses make natural homes; the person wanders around this spot once moved in.</small></span></label>
+          </div>
           <label class="f">Collider</label>
           <select id="inspCollider">
             <option value="">Use default</option>
@@ -1024,6 +1044,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button class="btn hidden" data-tab="combat" id="tabBtnCombat">⚔ Combat</button>
         <button class="btn" data-tab="items">Items</button>
         <button class="btn" data-tab="crops" id="tabBtnCrops">🌱 Crops</button>
+        <button class="btn hidden" data-tab="fishing" id="tabBtnFishing">🎣 Fishing</button>
         <button class="btn" data-tab="project">Project</button>
         <button class="btn" data-tab="test">Test ✓</button>
       </div>
@@ -1073,6 +1094,11 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <div class="row" style="margin:6px 0 12px"><div><label class="f">💧 Near-water bonus (×)</label><input type="number" id="cropWaterBonus" min="1" max="10" step="0.5" value="2"></div><p class="hint" style="flex:2 1 260px">Within 4 tiles of water or a well, each watering lasts this many times as long, and crops dry out that much more slowly. Applies to every crop in the game.</p></div>
         <div id="cropList"></div>
         <div class="row" style="margin-top:10px"><button class="btn small primary" id="btnAddCrop">+ Add a crop</button><button class="btn small" id="btnPackCrops">🌾 Add the 20 pack crops</button></div>
+      </div>
+
+      <div id="tab-fishing" class="hidden">
+        <p class="hint">🎣 <b>Fishing</b> — paint fishing zones on your water (🎣 Fishing tool, Overlays), give each zone a catch table of items, creatures and junk, and flag rod items in the <b>Items tab</b>. In play, facing a painted tile with a rod in the bag offers <b>Fish here</b>: cast, wait for the <b>!</b>, press A inside the bite window to reel in. Creature catches need a Creature Collector game; other modes catch items and junk only.</p>
+        <div id="fishingRoot"></div>
       </div>
 
       <div id="tab-project" class="hidden">
@@ -1213,6 +1239,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <li><b>Animal pen (south)</b> — open the pen gate to reach the <b>gem</b> inside</li>
           <li><b>South road</b> — step into <b>Ranger Sella's sight line</b> for a trainer battle; her <b>Thornwolf is Hostile</b> (Catch greyed out)</li>
           <li><b>SW meadow</b> — walk the tall grass for wild encounters (Sproutle &amp; Pebblit, both catchable)</li>
+          <li><b>🎣 Fishing pond (SW)</b> — buy the <b>Fishing Rod</b> from Poppy's stall, face the pond water and press A; reel in on the <b>!</b> for Pond Fish, Old Boots, and the odd wild Driplet</li>
+          <li><b>🍳 Cooking</b> — bake <b>Bread</b> (2 Wheat) at Marta's bakery fireplace; brew <b>Herbal Tea</b> (2 Herb) anywhere from your bag</li>
+          <li><b>🏠 Empty cottage (SE)</b> — finish Old Bram's Orchard Help, then invite him to move in; he wanders the cottage and leaves wheat every morning</li>
           <li><b>Bramble Cave (NW corner warp)</b> — gem, stocked cache chest, and the cave-only Thornwolf zone</li>
           <li><b>❤ Health demo</b> — the <b>bramble patch</b> by the cave mouth chips a heart a second; the <b>spring flowers</b> by the bakery mend them back; a Tonic heals out of battle too</li>
           <li><b>North woods</b> — find the <b>secret passage</b> in the boulder ring and slip through to the cache</li>
@@ -1474,6 +1503,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <label class="checkline"><input type="checkbox" id="wizSysQuests"><span><b>📜 Quests</b><small>People's quests, the journal and generated jobs.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysXp"><span><b>⭐ XP &amp; leveling</b><small>Battles and quests award XP; level-ups grow stats and unlock moves.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysShops"><span><b>🛒 Shops</b><small>Merchant shops on a person's card — stock, prices, buy &amp; sell.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysFishing"><span><b>🎣 Fishing</b><small>Rod items, painted fishing zones, catch tables and the bite-window minigame.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysCooking"><span><b>🍳 Cooking</b><small>Recipes on Items — ingredients, stations, cooked dishes that heal.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysRecruitment"><span><b>🏠 Recruitment</b><small>People move into homes you flag once their condition is met.</small></span></label>
       <p class="sizehint">People and Items are in every game — every world has characters and things. Defaults follow the kind you picked; change anything.</p>
     </div>
 
@@ -3093,6 +3125,13 @@ function sampleProject(){
  addC(thShelf,39,5,{label:"Browse the shelf",text:"Pressed herbs, labelled in a careful hand."});
  addO("chest",39,8,{storeName:"Cottage Chest",storeSize:9,contents:[{item:"Herb",count:1}]});
  addC(thPot,35,8,{label:"Water the plant",text:"It perks up immediately."});
+ /* 🏠 the empty cottage (south-east): nobody lives here yet —
+    its bed is flagged a recruitment home, and Old Bram will
+    move in once his Orchard Help quest is done */
+ buildHouse(38,27,5,4,wallST,roofThatch,tFloorD);
+ var cottageBed=addO("bed",39,28,{home:true});
+ addO("table",41,29,{label:"Look at the table",text:"A sturdy table, waiting for someone to eat at it."});
+ addO("sign",37,29,{text:"🏠 Showcase: the EMPTY COTTAGE — its bed is flagged as a recruitment home (Inspect tool). Finish Old Bram's Orchard Help quest at the farm, then talk to him and invite him to move in. He will wander around the cottage and leave you wheat every morning."});
  /* --- the lookout (north-east hill): elevation + stairs --- */
  rectT(36,13,41,16,tStoneG);
  for(var ey=13;ey<=16;ey++)for(var ex=36;ex<=41;ex++)p.elevation[ex+","+ey]=1;
@@ -3202,7 +3241,7 @@ function sampleProject(){
  addO("gem",31,3);
  addO("sign",31,5,{text:"🧭 Showcase: a SECRET passage hides in this boulder ring — one of the south boulders isn't solid at all. Walk straight at the ring's south side and slip through to the cache. (Collision paint: Secret ★ — passable, and drawn over the hero.)"});
  /* --- border ring & wild scatter, all pack --- */
- var RES=[[3,3,13,11],[33,3,41,10],[22,16,37,28],[12,23,21,30],[2,24,10,30],
+ var RES=[[3,3,13,11],[33,3,41,10],[22,16,37,28],[12,23,21,30],[2,24,10,30],[36,26,43,31],
   [2,18,11,24],[17,12,27,20],[35,12,42,18],[1,1,4,4],[20,2,24,30]];
  function reserved(x,y){
   for(var i=0;i<RES.length;i++){var r=RES[i];
@@ -3258,6 +3297,17 @@ function sampleProject(){
   p.player.starterIds=[sprout.id]}
  if(!p.items.some(function(i){return i.name==="Tonic"}))
   p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle — and about 3 hearts out in the world.",spriteId:"",category:"Food",useCoins:0,useText:"",heal:30,value:25});
+ /* 🎣🍳 Phase 5b demo items: a tier-1 rod (Poppy sells it), the
+    pond's catch, junk, and two cooked dishes — Bread at a
+    fireplace (Marta's!), Herbal Tea anywhere from the bag */
+ p.items.push(
+  {id:uid("i"),name:"Fishing Rod",desc:"A trusty tier-1 rod. Face painted fishing water and press A.",spriteId:"",category:"Tool",useCoins:0,useText:"",heal:0,value:30,rod:1},
+  {id:uid("i"),name:"Pond Fish",desc:"Fresh from Hearthwick pond. Eat it to heal a little.",spriteId:"",category:"Food",useCoins:0,useText:"Flaky and mild. 🐟",heal:10,value:12},
+  {id:uid("i"),name:"Old Boot",desc:"Someone's left boot. The pond keeps the other one.",spriteId:"",category:"Treasure",useCoins:0,useText:"It squelches.",heal:0,value:1},
+  {id:uid("i"),name:"Bread",desc:"Marta's grandmother's recipe, baked golden.",spriteId:"",category:"Food",useCoins:0,useText:"Warm, crusty, perfect. 🍞",heal:25,value:18,
+   recipe:{ingredients:[{item:"Wheat",count:2}],station:"type:fireplace",cookSecs:2,makes:1}},
+  {id:uid("i"),name:"Herbal Tea",desc:"Wren's remedy, gentler. Brewed anywhere.",spriteId:"",category:"Food",useCoins:0,useText:"Bitter, then warm all the way down. 🍵",heal:15,value:14,
+   recipe:{ingredients:[{item:"Herb",count:2}],station:"anywhere",cookSecs:0,makes:1}});
  var heroA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAEcElEQVR4nO2dT2gTQRTGX6QHIwXbRrSIWKgWKvSUQ3sRA0WCKAXBQiVY6MFDchER6aGXkmsRkV6CFylEBMGeiiBBApFerKUnlUJbwUqLLU3angJCu166IUnzZ//MzJuXeb9bMrszX76Zb2c2u5sAMAzDMAzDMAzDMAzDMAzDMAzDMEwLEhBZ2c3rnZaT7RbX94W2Kwrq+qmD4X+bqIpswlfPNyxf2TwU3aRQKOtvhQCr9t93AMpNbya+bJvSPtidQV1/NdQCjO2/kBnAifBa2+vSGZT1Yw8gEWD6L3wJxKiHcoCxOYMtgGEw4QAwRiNkCTQVf+hpv9Gp1yKa9w11/dTB9J/PAVoADrB3eAnEGI3vACyu7wdSC0uu90stLGnxFRx1/dTB9t93AKbHh63EyGDp9fDkXN1ty8sSI4MwPT7s6MqlTKjrxx5AfsH2n5dAxMEeQNQRHoDszISnMl2grp86qv3nGaDF4AC7w3cAkuls3TXoxnYBNrYLNctSC0uQTGfR16DU9VMH23+p1wGuXe7yXceTp88tAIDZVy+UDzYK+k8GQcV5gI09eGp9DgoBVuG/tAB8mvtS8frOxC1ZTUmBun4AGgGuhyr/hQXg1DQWOtu43AEqzaeuvxpqAcbyX0gAdJ9Km0FdPwDtAGP6r+29QJhHTxGo1N8KARaNU/99BeDS6D0hF1J2PnxE6UDq+mWiIsA6+O8qAOWC7UZD0YjXtgEAIJ/Jnap77MoNABBvPnX91egwgNygo/+uZ4BQNFJqVDS2GbHwXXj3dk5aG1T16ziA3KKb/9pdCX5zIp7q2l+2fr8DvlndoWgEYo8mpLUhG7f+axcABhfqByC3aBUA6uZT108dL/5rFQAGFxMDjH4dIBSNwJj1zYrd3gBYHoVYPwA8uGjNzu+S6ATq+qnj13/0ADC4mB5g9ADkMzmYnd8NrPw4tsK9XfD+XB/szK+SMZ+6fur49R89AAwupgeYT4IZo+EAMEbDAWCMhgPAGI02AVgbGILP9x9jy/AMdf3U8eq/Ud8CxYNFSHQUIBUsQrLs/a6XMxDurXx+duVXAQrPJtUKRGRtYAgK0QiApDs1/eCkf+r1bTNczQDxYBGyHQWIB4ul9xrd2prP5JqWN6pbBtWPBlLTTxmZ4wfA22OfvmYA+570vu9frVoJ/bm656hcJYmRwZJRJf39F2o+WOL086mi1lEun8nVvUXaHiDNyuvVLRvH46dJ/9iU961TjFoCJdPZQDKdxZYhDIoHIFl47VvXJ8Fephkd6lYBdf0q0M0jVzOAzF8foP7LBqr0Uz4A6djHRi2BqMMHIPFocx2AYTDgADBGY/wSqKe70zpua4flzX8V728dHCEpYqr5c3AEx1X9A23t0NN9ZP3+6+9vnngGYIyGA8AYje8lkJMlhMwpTAXU9esM9hLU+HMAAICtvUNsCZ4x4QAEIK+PjA8AlQFgMjL7iM8BGKMRMgM4mZ4oLzMA6OvXGUxvefonTk93Z93/CLCXDk62MZX/caIxj2JC8rYAAAAASUVORK5CYII=");
  if(heroA)p.heroSpriteId=heroA.id;
  var deerA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALgAAAAsCAYAAADWxHKSAAAEn0lEQVR4nO2cv0scQRTHvyf+EYIGmyONzXUGMRAQrK6yCoediFxjrYVKkiJXp4hIsMphkYAkYAhEDIGIYCcBm2CU/IIkIDEkIeWm8Gadm5vZH7Ozu+/pfEDwZt3d77797ps3M3sCHo/H4/F4PB6PhxzDE0NB2Rps4KqbKxTj3Ve2AE8vFI3Clf6ojSLQg6MDABAAwMedL5X8ZWWDq26uUI630eDDE0NBRzCAUDwABFTE6+CqG6BtFBPU4601+Nj0SLDXPqygE+TB0QF83f8G4Dzg0nZScNUN0DeKDg7x7jH42PRIUKtXAUAWFwbZsL10uOoGeBhFhUu8I2twAdUMEgcH3VyMkgSK8e6aRZGCiVq9irHpkUC0R20vG666TVA0igyneHdlcNFNyuKkz2E7ABxsHYFKRuGqWzUCOllalCSm7WXpFXCKd2yJolwEGzjo5mSUOKjG2y/0EIOqUbhirMHjKLu2kuGqmyuc4p1bBs/rovIOVpG6ORklL/KOd6JpQhOiVky7zbaWdDVlxlV33DnyOLaL45YZ735NIwDgzcI+brVGe3ZW26MyUMS28IKyBo+rbhsoPJjc4h0aXIzoN1vruLt73+ZYiVEuKFGGMHXnXHVzM4qyP5t4hzX4ytJ8sNlaBwAsjy/i9e4z7QF0NyELoraMq8X22oeVg62jnnauukX78viiU106avVq+JO05jU9mNzi3Qeci376+EnPHxcRfMB+SoyrboCfUQCe8e5bWZoPmnMNY4CLFJ8ku4gFD666AZ5G4RrvMODNuYb2D/Ous0zC1HbdaJ6j7ijNgqK0x62OCiPJDya3ePcDwJ17D8JXNZtzDayubQAAtk92Uj3ty+OLhV4oR91CMwWjRE1d6hIKx3iHsygd8QAQSL8DyjsRMrpuSW1zcSFRc7EcdXM0ioBbvCOnXUwjaZt6K80FqN1P2sUGTrpXlua7jBK1uplEf1qj6Lr6yxTv1POKWQYTScRnNbe8HzfdlI0SB9V4p3oXJetIuaiRtuvzFqVbNzVne+6k+7lKKDbnzmt/GfKvy1J+BzoKF7opGYU6pnjHGtz1ilvUcVy+1M9Vd9nYXgfVeKcaSIiVtyyY6qu8TCLmcm3rw7h6MA/drmItKDLmLn0iyjV1XPLj+AwA8P7tZ7x7eRypP9XrsmqgXHaBtXoVf07/hStUccKzIqbmgO6pOvH79smOVqOuzbXuvfZhZQozLBOK7py2PhHxPtg6sn4tIrHB1e8P2hCXDa/fvAbg/Ml0hfjyrtw2OdvAq0cXBl9d24BYeJlamMFmax1NXCzElKFbd14OCaUIn6Qh0xce0iCLNnU9RTIwdENdpbvY1r6h3UdX7uQF14SSFVnzw9vPw3fQbY+X2eA2Xb38D244fbmWk25qCcXGJy7IZPDJ2YbatYWrctsnOyT+h8dlg2NCKdMnTksUecnZm9s9lyWhFOkT8gs9HjM+ocRT2CCzTD68+ISz3dPw8+mvvyWq8aRFvX+CJPfxShgc8Kbmju39uxIG//7zt+++GZPl/qUyuOuuPkvXUyZcdRcFpZIwdQZ3LZarKYrQzTmhULmv/wG+LgL+IXDckAAAAABJRU5ErkJggg==");
@@ -3285,7 +3335,7 @@ function sampleProject(){
   [{enabled:true,title:"Marta's Wheat",item:"Wheat",count:3,reward:30,xp:15,unlock:"immediate",
     offer:"My knees aren't what they were. Could you gather 3 sheaves of wheat from the farm, just through the gate?",
     progress:"The golden wheat is inside the farm fence — gather the ripe sheaves, or plant Wheat Seeds on the Farmland and harvest your own.",
-    done:"Three beautiful sheaves! Here — coins, and my grandmother's bread recipe: flour, patience, and a warm hearth."},
+    done:"Three beautiful sheaves! Here — coins, and my grandmother's bread recipe: 2 wheat, baked at a fireplace. Try it at mine, just inside the bakery — face the hearth and press A. 🍳"},
    {enabled:true,title:"Bread for the Whole Village",item:"Wheat",count:5,reward:50,unlock:"nextMorning",
     offer:"You were such a help before. The village social is coming up — could you gather 5 more sheaves? I'll bake for everyone.",
     progress:"Five sheaves from the farm, same as before. Planted crops count too — Marta isn't fussy.",
@@ -3299,7 +3349,7 @@ function sampleProject(){
     progress:"Herbs hide in the fern patches — by the bakery, along the west path, and east of my cottage.",
     done:"Perfect specimens. The remedy will sing tonight. Thank you."}],
   {enabled:true,delay:"nextMorning"});
- addNpc("Old Bram","Farmer",30,28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAD8klEQVR4nO3dT0gUURwH8N9Kh65bF3EjkYSCLmGwJwnaUxeDsIMEgiARe+kY1EW2Q0HHDi4RgrDQKQkSQoI2Sw+xUISkFbhZgWIQWqcuwnTIEWfacWfmvTfv/fb3/YAHd3bf/Pb33m/em9l/RAAAAAAAAAAAAAAAAAAdKKejkYnrg16ax1XuL2rZvyru8XNnM/+HVBvwla8MJLp/9dE7XbvWgnP8nVDAtvKvXACD/XkvafBE/57wi2fL3uLqttVO4B6/j2sB285/l8qDwT6VATTYn081c3QSLUugN7ef62jGGu7xc2cz/4kL4Ob42cBRY/zS6dQ7nyaiqSfLgfbuTr01uqTgHn8rnArYtfxrOwmGbLg2gLhLXADhBC28+uI9vnMt1c4v33pAWZ9Eco+fO9fyjxmAGdcGEHe4CgSiKRfA4up2rjrbSPy46mzDiaMP9/i5s51/5QKYGC155aHi3v+lG9OR992/rTxUpInRkvXr0Nzjtz2AVNnOP5ZAzNkeQNxpL4D6vbFU21zBPX7uss4/ZoAOgwJORrkAKrV65Bq0ubFFzY2tltuqsw2q1OrW16Dc4+fOdv6Nvg5woueIyeaN4xD/7iAInAf4/MHT6nlwKOAs8m+sAOamXwf+vzB2ztSujOAePxGPAo6SVf61FcB/09jRwwdvdwz3+MO4FbCt/Ds9BUI8aS9nur4EAgDDlI4AJ0tXtbyQ8rn+0MqRiHv83LmQ/0TnAPsD9nfaVxxOu28iIlprzES2rRv3+MNcGEBJuJj/xCfBfcXhvZ3qZrLtLPZhOn4XB1BSruUfrwQzozrgbbXtKhQAiIYCANFQACAaCgBEQwGAaCgAEA0FAKKhAEA0FACIhgIA0VAAIBoKAEQTVQAjhSZND8zTSKEZuH1lbpJ+ff0Y+FuZm7QUJYTF6Z+ovm0nUQG02slBbz9da8y03X5Q2yaEP1vKLX7OTI4fonSfG1b6ULz/vvE/Wz+8nlPnA9s2Pr2k7++fxtqepfJQcS9RfvzHz1xs+cGSuM8vKyOFJpUH5qm63qTK7m1rjZnItzH7A6Td9qi2TYub33b949vft3GJ+n2ASq2eq9TqtsPQhuMByJS0fZv4HMDk14Nw++qRMO7xZ8G1HCWaAUx+jQb3r+jIKn7OByAX+1jUEog7HID0E3UZFCAMBQCiiV8C9XbnvcLOEtGHpcDtuZ+/LUUEYbnNBeraCfbPMSLKdee9b5tqP/OEGQBEQwGAaMpLoDhLCJNTWBa4x+8y20tQ8ecARETrjNf7Eg5AROb6SHwBcBkAkpnsI5wDgGhaZoA40xPnZQYR//hdZjO3mP6Z6+3OR/5GgL90iHMfqf4CqUK2viJdtX0AAAAASUVORK5CYII=","#549646",
+ var bram=addNpc("Old Bram","Farmer",30,28,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAD8klEQVR4nO3dT0gUURwH8N9Kh65bF3EjkYSCLmGwJwnaUxeDsIMEgiARe+kY1EW2Q0HHDi4RgrDQKQkSQoI2Sw+xUISkFbhZgWIQWqcuwnTIEWfacWfmvTfv/fb3/YAHd3bf/Pb33m/em9l/RAAAAAAAAAAAAAAAAAAdKKejkYnrg16ax1XuL2rZvyru8XNnM/+HVBvwla8MJLp/9dE7XbvWgnP8nVDAtvKvXACD/XkvafBE/57wi2fL3uLqttVO4B6/j2sB285/l8qDwT6VATTYn081c3QSLUugN7ef62jGGu7xc2cz/4kL4Ob42cBRY/zS6dQ7nyaiqSfLgfbuTr01uqTgHn8rnArYtfxrOwmGbLg2gLhLXADhBC28+uI9vnMt1c4v33pAWZ9Eco+fO9fyjxmAGdcGEHe4CgSiKRfA4up2rjrbSPy46mzDiaMP9/i5s51/5QKYGC155aHi3v+lG9OR992/rTxUpInRkvXr0Nzjtz2AVNnOP5ZAzNkeQNxpL4D6vbFU21zBPX7uss4/ZoAOgwJORrkAKrV65Bq0ubFFzY2tltuqsw2q1OrW16Dc4+fOdv6Nvg5woueIyeaN4xD/7iAInAf4/MHT6nlwKOAs8m+sAOamXwf+vzB2ztSujOAePxGPAo6SVf61FcB/09jRwwdvdwz3+MO4FbCt/Ds9BUI8aS9nur4EAgDDlI4AJ0tXtbyQ8rn+0MqRiHv83LmQ/0TnAPsD9nfaVxxOu28iIlprzES2rRv3+MNcGEBJuJj/xCfBfcXhvZ3qZrLtLPZhOn4XB1BSruUfrwQzozrgbbXtKhQAiIYCANFQACAaCgBEQwGAaCgAEA0FAKKhAEA0FACIhgIA0VAAIBoKAEQTVQAjhSZND8zTSKEZuH1lbpJ+ff0Y+FuZm7QUJYTF6Z+ovm0nUQG02slBbz9da8y03X5Q2yaEP1vKLX7OTI4fonSfG1b6ULz/vvE/Wz+8nlPnA9s2Pr2k7++fxtqepfJQcS9RfvzHz1xs+cGSuM8vKyOFJpUH5qm63qTK7m1rjZnItzH7A6Td9qi2TYub33b949vft3GJ+n2ASq2eq9TqtsPQhuMByJS0fZv4HMDk14Nw++qRMO7xZ8G1HCWaAUx+jQb3r+jIKn7OByAX+1jUEog7HID0E3UZFCAMBQCiiV8C9XbnvcLOEtGHpcDtuZ+/LUUEYbnNBeraCfbPMSLKdee9b5tqP/OEGQBEQwGAaMpLoDhLCJNTWBa4x+8y20tQ8ecARETrjNf7Eg5AROb6SHwBcBkAkpnsI5wDgGhaZoA40xPnZQYR//hdZjO3mP6Z6+3OR/5GgL90iHMfqf4CqUK2viJdtX0AAAAASUVORK5CYII=","#549646",
   "Morning! Fine soil this year, if the crows leave it be. Mind the pen gate — Daisy knows how it works, or thinks she does.",
   {mode:"wander",area:{x0:27,y0:28,x1:34,y1:30},path:[],pathMode:"loop",pathPause:1},
   [{enabled:true,title:"Orchard Help",item:"Apple",count:2,reward:25,unlock:"immediate",
@@ -3307,6 +3357,15 @@ function sampleProject(){
     progress:"Apple trees stand by the bakery, west of the farm track, and near Wren's cottage. Face one and press A.",
     done:"Good hands! Here's your pay, and take a slice of pie for the road."}],
   {enabled:false,delay:"nextMorning"});
+ /* 🏠 Bram is Hearthwick's recruitment demo: finish Orchard
+    Help, invite him, and he moves into the empty cottage */
+ if(bram&&bram.quests.length&&!bram.quests[0].id)bram.quests[0].id=uid("q");
+ if(bram)bram.recruit={enabled:true,condition:"quest",
+  questId:bram.quests.length?bram.quests[0].id:"",
+  amount:50,item:"",count:1,homeId:cottageBed?cottageBed.id:"",
+  perk:{kind:"item",item:"Wheat",count:1,coins:5},
+  inviteText:"That empty cottage south-east of the farm… a man could settle there, if he were asked proper.",
+  movedText:"Settled in proper! The cottage suits me. I'll leave wheat out for you every morning."};
  var poppy=addNpc("Poppy","Flower Seller",20,14,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAEc0lEQVR4nO3cT0gUURwH8O9Gh+hQaQVrBkt6cUGCDuWpDL0EZYeOC0XoaS4ePUQgQnTo0KHL0k0M7NYhFQQpLG96kKSoi4ZRtpCsm4eELtth3WHzz+68N2/m/Wbf93NynZ03v/n5fvt7o+MARERERERERERERE0tZTsAIgA4f+ZUWeX93zdLRubuURODEJmQbj0R6H2F4raxY7IDkDW1n/pBJ39VbRGE6QbGOoCtFkYVSc2/6sTfu1/YbmB0CWSjhZmS1AlUK8n5tyVUAei2sN33+vtKmUxJm0DNln8bQncA2y0sjGaYQEnOvwTO/xaIE8i+6Uc5rf1uPZwMfewjoUcgSjAWADnNyBLIZgsj5j8M568BAE4gSfpGxvH2yX3lbbq4BCKnGS+AvpFxrW1SMH676n3Cm/70B9gByHHGCyDuCjaN8cuxulHE6kYx0mPwIpjE6jzXGvkxIi2AavXGcSJRYPz2zI6//+/1jfvXIjlOpAWQxMTXYvzxyE8t7v/m6WON32NAZAUQVwVHhfHHo1DcxtiLt1o3E6rewn4QIwVgs4JNYPzuCnUbb7UCdW8HDrt/WIzffvzp1hO4eeO41v4zs39QKG7L+JdIokZGh7v8JcvYsy/+pPVyHVrjzcx+bDh2I0b+IWYol9Zai1Ur2CbGH2/8Xq4D+ck1MWMrFYDEClbB+P8Xd/wSKf8lWDfZtseO4xiMP3l4LxA1FS/XgdFLNwMvCXkRTM3j2XUAgJcFsPvQgrHlmbrLOXEdQLWCpWH8wQ3l0pie6Nbef3qiG0O59L7vn3r8Cl62N9AYsjqARgWLwvjtWegEspXJD+wWwYM7AFCudw6hOoCECg6D8duN36irqwCAUmXSo/TgDvKf3yVoCbTQCWBPBWd7k7OcYPxiVCd/EHIKQLOCxWD89g3PA8PzftxBYpdTADVUKlgixm/XeOuHwO+VdRE8PA8AyHupZH3yVDH+xBHZAVQqWCLGnxwiC4AoLrKWQOQEL9eBnU87ZRP3HoUdiwVA8dk6B3y7CAAY7CkZG3awp90ft2Il8L5aBSCpgm0fk/HrK70uxX7MvdQKQGAFK2H8B4otfoFCLYEkVHAYjJ+c+y1QlE9HyE8t8ukLDUjLv3IHyE8twhu4orpb4LGjVH3+zM7Ganmwp93o2E+fv8STN+spAMj0n4/s/hnm/2C6+VcqAIkn4BLm3zznlkAj/RnjkweoXEiO9GecmTi6pOVfuQCknYBrmH+znOsAcVh/892JG8mkUsm/yL8ERzWB7l1uKxe2/+Lx3NcDt9/uPut//frjr8Db9h5jYulnogvApfwrnei9y211W6SJEwAAWxNo9G5f2Ru4gvzU4r4nFtfbFhfm33z+lTpAo8Rc6Mr6QU4sraSCbqNgmH/zeA1ATmMBkNNEXgTbkEm3lOeW1zC3vOa/Xi9spRptIzNs5d/YDzGTbim3nznpv/6x+Ru1J3DYNiky6ZZ9F5i18R+2TQrmX4/RDvBj87fWNgnqJVTaZDkM809ESv4BPSY5w2KiDEoAAAAASUVORK5CYII=","#e8a33d",
   "Flowers! For your sweetheart, your table, or your own fine self. The cherry tree by my stall blooms all year — don't ask how. (🛒 Talk to me to shop — I buy produce, too!)",
   {mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},[]);
@@ -3317,7 +3376,8 @@ function sampleProject(){
    {item:"Herb",price:null,qty:null},
    {item:"Tonic",price:null,qty:3},
    {item:"Friend Ball",price:null,qty:null},
-   {item:"Wheat Seeds",price:null,qty:null}]};
+   {item:"Wheat Seeds",price:null,qty:null},
+   {item:"Fishing Rod",price:null,qty:null}]};
  /* 🛤 Captain Willa — the WALK-PATH mover: she patrols the plaza
     road end to end, pingponging with a pause at each end (the
     third movement style, beside Poppy's stay-put and the
@@ -3350,12 +3410,26 @@ function sampleProject(){
   {mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},[]);
  /* --- encounters, scenes & warps --- */
  p.spawn={x:22,y:18};
+ addO("sign",10,26,{text:"🎣 Showcase: the FISHING POND — buy a Fishing Rod from Poppy at her plaza stall, stand on the sand, face the water and press A. Wait for the !, then press A again fast to reel in. Pond Fish and the odd Old Boot bite here — and sometimes a wild Driplet, which you can battle and catch. Gems want a tier-2 rod."});
  var cells={};for(var zy=19;zy<=23;zy++)for(var zx=3;zx<=10;zx++)cells[zx+","+zy]=1;
+ /* 🎣 the pond is a painted fishing zone; 🍳🏠 cooking and
+    recruitment demos are wired above (recipes, Bram, cottage).
+    Hearthwick turns the Phase 5b systems on explicitly — other
+    existing projects keep them off until ticked. */
+ var drip=(p.battlers||[]).filter(function(b){return b.name==="Driplet"})[0];
+ p.fishing={waitMin:1.5,waitMax:5,biteWindow:0.9,creatureMode:"battle",nightBonus:1.5,rainBonus:1.5};
+ p.fishingZones=[{id:uid("fz"),name:"Hearthwick Pond",cells:pondCells,
+  entries:[{kind:"item",item:"Pond Fish",battlerId:"",weight:50,minLvl:2,maxLvl:5,minRod:0},
+   {kind:"creature",item:"",battlerId:drip?drip.id:"",weight:20,minLvl:2,maxLvl:4,minRod:0},
+   {kind:"junk",item:"Old Boot",battlerId:"",weight:15,minLvl:2,maxLvl:5,minRod:0},
+   {kind:"item",item:"Gem",battlerId:"",weight:5,minLvl:2,maxLvl:5,minRod:2}]}];
+ p.systems={creatures:true,farming:true,health:true,storage:true,quests:true,xp:true,shops:true,
+  fishing:true,cooking:true,recruitment:true};
  p.encounters=[{id:uid("z"),name:"South-west meadow (combat demo)",chance:0.18,cells:cells,
   entries:[{battlerId:sprout?sprout.id:"",weight:10,minLvl:2,maxLvl:4},
    {battlerId:pebb?pebb.id:"",weight:6,minLvl:2,maxLvl:3}]}];
  if(!Array.isArray(p.scenes)||!p.scenes.length)
-  p.scenes=[{id:uid("s"),name:p.place,place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,npcs:p.npcs,collision:p.collision,elevation:p.elevation,rotations:p.rotations,roofs:p.roofs,encounters:p.encounters,spawn:{x:p.spawn.x,y:p.spawn.y}}];
+  p.scenes=[{id:uid("s"),name:p.place,place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,npcs:p.npcs,collision:p.collision,elevation:p.elevation,rotations:p.rotations,roofs:p.roofs,encounters:p.encounters,fishingZones:p.fishingZones,spawn:{x:p.spawn.x,y:p.spawn.y}}];
  if(!Array.isArray(p.warps))p.warps=[];
  var caveW=14,caveH=11,caveTiles=[];
  for(var cvy=0;cvy<caveH;cvy++)for(var cvx=0;cvx<caveW;cvx++)
@@ -3374,9 +3448,10 @@ function sampleProject(){
   encounters:[{id:uid("z"),name:"Bramble Cave wilds",chance:0.16,cells:caveCells,
    entries:[{battlerId:pebb?pebb.id:"",weight:10,minLvl:2,maxLvl:4},
     {battlerId:thorn?thorn.id:"",weight:5,minLvl:3,maxLvl:5}]}],
+  fishingZones:[],
   spawn:{x:7,y:9}};
  p.scenes.push(caveScene);
- if(p.scenes[0]){p.scenes[0].encounters=p.encounters;p.scenes[0].spawn={x:p.spawn.x,y:p.spawn.y}}
+ if(p.scenes[0]){p.scenes[0].encounters=p.encounters;p.scenes[0].fishingZones=p.fishingZones;p.scenes[0].spawn={x:p.spawn.x,y:p.spawn.y}}
  p.warps.push(
   {id:uid("w"),sceneId:p.scenes[0].id,x:2,y:2,targetSceneId:caveScene.id,targetX:7,targetY:9,facing:"up"},
   {id:uid("w"),sceneId:caveScene.id,x:7,y:9,targetSceneId:p.scenes[0].id,targetX:2,targetY:3,facing:"down"});
@@ -3632,8 +3707,92 @@ function sanitizeShop(raw){
    .map(function(r){return{item:String(r.item).slice(0,48),
     price:(r.price==null||r.price==="")?null:clampInt(r.price,0,99999,0),
     qty:(r.qty==null||r.qty==="")?null:clampInt(r.qty,0,999,0)}})}}
+/* ---------- 🎣 fishing / 🍳 cooking / 🏠 recruitment (Phase 5b) ----------
+   One home each, per the relook plan: fishing settings + zones in
+   the 🎣 Fishing tab (zones painted like encounter zones, stored
+   per scene), recipes on the Item itself, recruitment on the
+   person's own card with the home flagged on a placed thing in
+   Inspect. All three systems default OFF in existing projects;
+   the data below is inert until ticked in Project → Systems. */
+function sanitizeRecruit(raw){
+ var r=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ var perk=(r.perk&&typeof r.perk==="object"&&!Array.isArray(r.perk))?r.perk:{};
+ return{enabled:!!r.enabled,
+  condition:["quest","coins","item","home","always"].indexOf(r.condition)>=0?r.condition:"quest",
+  questId:String(r.questId||"").slice(0,64),
+  amount:clampInt(r.amount,0,99999,50),
+  item:String(r.item||"").slice(0,48),
+  count:clampInt(r.count,1,99,1),
+  homeId:String(r.homeId||"").slice(0,64),
+  perk:{kind:["none","item","coins"].indexOf(perk.kind)>=0?perk.kind:"none",
+   item:String(perk.item||"").slice(0,48),
+   count:clampInt(perk.count,1,99,1),
+   coins:clampInt(perk.coins,0,9999,5)},
+  inviteText:String(r.inviteText||"").slice(0,240),
+  movedText:String(r.movedText||"").slice(0,240)}}
+function recruitOf(n){return sanitizeRecruit(n?n.recruit:null)}
+/* a recipe lives on the dish Item: ingredient items + quantities,
+   an optional station (a placed thing type "type:fireplace", a
+   placed sprite thing "asset:<id>", or "anywhere"), cook seconds
+   (0 = instant) and how many dishes one cook makes */
+function sanitizeRecipe(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+ var ings=(Array.isArray(raw.ingredients)?raw.ingredients:[]).slice(0,8)
+  .filter(function(g){return g&&typeof g==="object"&&g.item})
+  .map(function(g){return{item:String(g.item).slice(0,48),
+   count:clampInt(g.count,1,99,1)}});
+ if(!ings.length)return null;
+ var st=String(raw.station||"anywhere");
+ if(st!=="anywhere"&&!/^(type|asset):.+/.test(st))st="anywhere";
+ var secs=parseFloat(raw.cookSecs);if(isNaN(secs))secs=0;
+ return{ingredients:ings,station:st.slice(0,80),
+  cookSecs:Math.max(0,Math.min(30,Math.round(secs*10)/10)),
+  makes:clampInt(raw.makes,1,99,1)}}
+function recipeOf(item){return item?sanitizeRecipe(item.recipe):null}
+/* fishing settings: one home, the 🎣 Fishing tab. Bite timing in
+   real seconds; night/rain bonuses multiply creature-entry odds
+   (better catches after dark / in the rain, ×1 = no effect). */
+function sanitizeFishing(raw){
+ var f=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ function secs(v,dflt,lo,hi){var n=parseFloat(v);if(isNaN(n))n=dflt;
+  return Math.max(lo,Math.min(hi,Math.round(n*10)/10))}
+ function mult(v){var n=parseFloat(v);if(isNaN(n))n=1;
+  return Math.max(0,Math.min(5,Math.round(n*100)/100))}
+ var waitMin=secs(f.waitMin,1.5,0.2,60),waitMax=secs(f.waitMax,5,0.2,120);
+ if(waitMax<waitMin)waitMax=waitMin;
+ return{waitMin:waitMin,waitMax:waitMax,
+  biteWindow:secs(f.biteWindow,0.9,0.2,10),
+  creatureMode:f.creatureMode==="party"?"party":"battle",
+  nightBonus:mult(f.nightBonus),rainBonus:mult(f.rainBonus)}}
+function fishingSettings(){
+ return sanitizeFishing(typeof project!=="undefined"&&project?project.fishing:null)}
+/* one fishing zone: painted cells + a catch table. Entries are
+   items, creatures (Collector games) or junk (the old-boot slot;
+   junk may carry an item or nothing). minRod gates an entry
+   behind a rod tier. */
+function sanitizeFishZone(z){
+ if(!z||typeof z!=="object")return null;
+ var cells={};
+ if(z.cells&&typeof z.cells==="object"){
+  Object.keys(z.cells).slice(0,200000).forEach(function(k){
+   if(/^\d+,\d+$/.test(k))cells[k]=1});
+ }
+ return{id:String(z.id||uid("fz")),name:String(z.name||"Fishing spot").slice(0,48),
+  cells:cells,
+  entries:(Array.isArray(z.entries)?z.entries:[]).slice(0,16)
+   .filter(function(e){return e&&typeof e==="object"})
+   .map(function(e){
+    var kind=["item","creature","junk"].indexOf(e.kind)>=0?e.kind:"item";
+    var minLvl=clampInt(e.minLvl,1,100,2),maxLvl=clampInt(e.maxLvl,1,100,5);
+    return{kind:kind,
+     item:String(e.item||"").slice(0,48),
+     battlerId:String(e.battlerId||"").slice(0,64),
+     weight:clampInt(e.weight,1,1000,10),
+     minLvl:minLvl,maxLvl:Math.max(minLvl,maxLvl),
+     minRod:clampInt(e.minRod,0,5,0)}})}}
 function normalizeNpc(n){
  n.shop=sanitizeShop(n.shop);
+ n.recruit=sanitizeRecruit(n.recruit);
  if(!Array.isArray(n.quests))n.quests=n.quest?[defaultQuest(n.quest)]:[];
  n.quests=n.quests.map(function(q){return defaultQuest(q)});
  n.questOrder=n.questOrder==null?true:!!n.questOrder;
@@ -3695,7 +3854,8 @@ var SFX_CATEGORIES=[
  {id:"talk",label:"Dialogue blip",test:"talk"},
  {id:"goal",label:"Goal / quest complete",test:"goal"},
  {id:"select",label:"UI select",test:"select"},
- {id:"bounce",label:"Bounce",test:"bounce"}];
+ {id:"bounce",label:"Bounce",test:"bounce"},
+ {id:"fishing",label:"Fishing",test:"bite"}];
 function sanitizeSound(src){
  var s=(src&&typeof src==="object"&&!Array.isArray(src))?src:{};
  var fxSrc=(s.fx&&typeof s.fx==="object"&&!Array.isArray(s.fx))?s.fx:{};
@@ -3823,7 +3983,9 @@ function combatMode(){return project&&project.player&&COMBAT_MODES.indexOf(proje
 function combatOn(){return combatMode()!=="off"}
 /* ---------- game SYSTEMS (the designer's checkboxes) ----------
    project.systems = {creatures, farming, health, storage,
-   quests, xp, shops} — xp/shops default ON for older projects:
+   quests, xp, shops, fishing, cooking, recruitment} —
+   xp/shops default ON for older projects, the Phase 5b three
+   (fishing/cooking/recruitment) default OFF there:
    battle XP already existed (on preserves pacing), and a shop
    with no stock changes nothing until a designer stocks one.
    booleans; Combat's "checkbox" IS the combat dial on the Player
@@ -3842,13 +4004,24 @@ var SYSTEM_DEFS=[
  {key:"storage",label:"🧺 Storage & Bag",line:"Chests, the slotted bag and the hotbar. Off: item givers are hidden and inert in play — coins still work."},
  {key:"quests",label:"📜 Quests",line:"People's quests, the journal, tracker and generated jobs. NPC dialogue still works."},
  {key:"xp",label:"⭐ XP & leveling",line:"Battles and quests award XP; level-ups grow stats and unlock learnset moves. Off: levels stay exactly as set on the cards."},
- {key:"shops",label:"🛒 Shops",line:"Merchant shops on a person's own card — stock, prices, buy & sell in play. Off hides shop UI; stock is kept."}];
-function defaultSystems(){return{creatures:true,farming:true,health:true,storage:true,quests:true,xp:true,shops:true}}
+ {key:"shops",label:"🛒 Shops",line:"Merchant shops on a person's own card — stock, prices, buy & sell in play. Off hides shop UI; stock is kept."},
+ {key:"fishing",label:"🎣 Fishing",line:"Rod items, painted fishing zones with catch tables, and the bite-window minigame. Off hides the Fishing tab and tool; zones are kept."},
+ {key:"cooking",label:"🍳 Cooking",line:"Recipes on Items — ingredients, an optional station (campfire, fireplace…), cooked dishes. Off hides recipe editors and cooking in play; recipes are kept."},
+ {key:"recruitment",label:"🏠 Recruitment",line:"People can move into a home you flag for them once their condition is met — quest done, coins, an item, or a free house. Off hides it; settings are kept."}];
+/* 🎣🍳🏠 Phase 5b systems default OFF here: defaultSystems() is
+   also the migration fill for projects saved before a system
+   existed, and fishing / cooking / recruitment must stay off in
+   existing projects until the designer ticks them (no visual
+   change). The wizard pre-ticks them for new Open / Scene games
+   explicitly; Platform leaves them off, like Farming. */
+function defaultSystems(){return{creatures:true,farming:true,health:true,storage:true,quests:true,xp:true,shops:true,fishing:false,cooking:false,recruitment:false}}
 function sysOn(key){
  if(key==="combat")return combatOn();
  if(typeof project==="undefined"||!project)return true;
  var s=project.systems;
- return !s||s[key]!==false}
+ if(!s)return key!=="fishing"&&key!=="cooking"&&key!=="recruitment";
+ if(s[key]==null&&(key==="fishing"||key==="cooking"||key==="recruitment"))return false;
+ return s[key]!==false}
 function sysSet(key,on){
  if(!project)return;
  if(!project.systems||typeof project.systems!=="object")project.systems=defaultSystems();
@@ -3870,10 +4043,12 @@ function sysSet(key,on){
  refreshSystemsVisibility();autosave();
  /* ⭐/🛒 fields live on cards across tabs — refresh them so the
     toggle is visible immediately, not on the next tab visit */
- if((key==="xp"||key==="shops")&&typeof renderNpcs==="function"&&project.npcs){
+ if((key==="xp"||key==="shops"||key==="fishing"||key==="cooking"||key==="recruitment")&&typeof renderNpcs==="function"&&project.npcs){
   try{renderNpcs()}catch(e){}
   try{if(typeof renderHeroTab==="function")renderHeroTab()}catch(e){}
-  try{if(typeof renderCreaturesTab==="function")renderCreaturesTab()}catch(e){}}
+  try{if(typeof renderCreaturesTab==="function")renderCreaturesTab()}catch(e){}
+  try{if(typeof renderItems==="function")renderItems()}catch(e){}
+  try{if(typeof renderFishingTab==="function")renderFishingTab()}catch(e){}}
 }
 function defaultTypeChart(){
  var chart={};
@@ -4650,6 +4825,7 @@ function assignSceneToProject(p,sc){
  p.mapW=sc.mapW;p.mapH=sc.mapH;p.tiles=sc.tiles;p.objects=sc.objects;
  p.npcs=sc.npcs;p.collision=sc.collision;p.elevation=sc.elevation;
  p.rotations=sc.rotations;p.roofs=sc.roofs;p.bgTiles=sc.bgTiles||{};p.encounters=sc.encounters;
+ p.fishingZones=sc.fishingZones||[];
  p.spawn={x:sc.spawn.x,y:sc.spawn.y};p.place=sc.place||sc.name;
  p.goalCells=sc.goalCells||{};p.goalDest=sc.goalDest||"next";p.goalTargetId=sc.goalTargetId||"";
  p.noCollide=sc.noCollide||{};p.dmgCells=sc.dmgCells||{};
@@ -4664,6 +4840,7 @@ function captureActiveScene(){
  sc.rotations=project.rotations;sc.roofs=project.roofs;
  sc.bgTiles=project.bgTiles||{};
  sc.encounters=project.encounters;
+ sc.fishingZones=project.fishingZones||[];
  sc.spawn={x:project.spawn.x,y:project.spawn.y};
  sc.place=project.place;
  sc.goalCells=project.goalCells||{};sc.goalDest=project.goalDest||"next";
@@ -4723,6 +4900,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
    amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200),
    stepHealth:clampInt(o.stepHealth,-10,10,0),healInteract:clampInt(o.healInteract,0,99,0)};
   if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
+  if(o.home)out.home=true; /* 🏠 recruitment home flag (Inspect) */
   var d=objDef(o.type);
   if(d.storage&&o.type!=="custom"){
    out.storeName=String(o.storeName||d.name).slice(0,48);
@@ -4754,6 +4932,15 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
    var m=/^(\d+),(\d+)$/.exec(k);
    if(m&&parseInt(m[1],10)<w&&parseInt(m[2],10)<h)zc[k]=1});
   z.cells=zc});
+ var fishZones=(Array.isArray(raw.fishingZones)?raw.fishingZones:[])
+  .map(sanitizeFishZone).filter(function(z){return !!z}).slice(0,40);
+ fishZones.forEach(function(z){
+  z.entries=z.entries.filter(function(e){
+   return e.kind!=="creature"||battlerIds[e.battlerId]});
+  var fc={};Object.keys(z.cells).forEach(function(k){
+   var m=/^(\d+),(\d+)$/.exec(k);
+   if(m&&parseInt(m[1],10)<w&&parseInt(m[2],10)<h)fc[k]=1});
+  z.cells=fc});
  var sp=(raw.spawn&&typeof raw.spawn==="object")?raw.spawn:{};
  return{id:String(raw.id||uid("s")),
   name:String(raw.name||"Scene").slice(0,48)||"Scene",
@@ -4774,7 +4961,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
   titleText:String(raw.titleText||"").slice(0,64),
   skipTitle:!!raw.skipTitle,
   weather:["clear","rain","snow","off"].indexOf(raw.weather)>=0?raw.weather:"",
-  roofs:roofs,bgTiles:bgTiles,encounters:zones,
+  roofs:roofs,bgTiles:bgTiles,encounters:zones,fishingZones:fishZones,
   spawn:{x:clampInt(sp.x,0,w-1,1),y:clampInt(sp.y,0,h-1,1)}};
 }
 function warpAt(sceneId,x,y){
@@ -4898,6 +5085,7 @@ function normalizeProject(p){
    amount:clampInt(o.amount,0,9999,0),text:String(o.text||""),popupText:String(o.popupText||"").slice(0,200),
    stepHealth:clampInt(o.stepHealth,-10,10,0),healInteract:clampInt(o.healInteract,0,99,0)};
   if(COLLIDERS.indexOf(o.collider)>=0)out.collider=o.collider;
+  if(o.home)out.home=true; /* 🏠 recruitment home flag (Inspect) */
   var d=objDef(o.type);
   if(d.storage&&o.type!=="custom"){
    out.storeName=String(o.storeName||d.name).slice(0,48);
@@ -4915,7 +5103,8 @@ function normalizeProject(p){
    iconId:assetIds[it.iconId]?String(it.iconId):"",
    category:migratedItemCategory(it),
    useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),popupText:String(it.popupText||"").slice(0,200),heal:clampInt(it.heal,0,999,0),
-   value:clampInt(it.value,0,99999,0)}});
+   value:clampInt(it.value,0,99999,0),
+   rod:clampInt(it.rod,0,5,0),recipe:sanitizeRecipe(it.recipe)}});
  /* 🌱 crops: designer-defined growth data, shared across scenes */
  p.crops=(Array.isArray(p.crops)?p.crops:[]).slice(0,100)
   .map(function(c){return sanitizeCrop(c,assetIds)}).filter(function(c){return !!c});
@@ -4956,6 +5145,16 @@ function normalizeProject(p){
   .filter(function(z){return !!z}).slice(0,40);
  p.encounters.forEach(function(z){
   z.entries=z.entries.filter(function(e){return battlerIds[e.battlerId]})});
+ /* 🎣 fishing: settings + per-scene zones (mirrored like
+    encounters). Projects from before fishing gain defaults and
+    no zones — and the system itself stays off (see
+    defaultSystems) until the designer ticks it. */
+ p.fishing=sanitizeFishing(p.fishing);
+ p.fishingZones=(Array.isArray(p.fishingZones)?p.fishingZones:[])
+  .map(sanitizeFishZone).filter(function(z){return !!z}).slice(0,40);
+ p.fishingZones.forEach(function(z){
+  z.entries=z.entries.filter(function(e){
+   return e.kind!=="creature"||battlerIds[e.battlerId]})});
  p.player=defaultPlayer(p.player);
  /* Battlers saved before disposition existed: Collector games
     default them to Trainable (so catching keeps working exactly
@@ -5016,6 +5215,7 @@ function normalizeProject(p){
    npcs:p.npcs,collision:p.collision,elevation:p.elevation,
    rotations:p.rotations,goalCells:p.goalCells,noCollide:p.noCollide,dmgCells:p.dmgCells,bounceCells:p.bounceCells,goalDest:p.goalDest,
    goalTargetId:p.goalTargetId,roofs:p.roofs,bgTiles:p.bgTiles,encounters:p.encounters,
+   fishingZones:p.fishingZones,
    spawn:{x:p.spawn.x,y:p.spawn.y}}];
  }else{
   p.scenes=p.scenes.slice(0,64).map(function(rs){
@@ -5596,6 +5796,9 @@ var CHECKS=[
  ["levelup","⭐ XP: win a battle (or finish a quest with XP set) and watch a battler level up — growth and learnset moves ride along"],
  ["shop","🛒 Shops: give a Merchant a shop on their People card (stock + prices), then buy and sell in playtest"],
  ["weather","🌦 Weather: set Project → World weather to rain or snow and playtest under it (rain never waters crops)"],
+ ["fishing","🎣 Fishing: tick Fishing in Project → Systems, flag a rod item, paint a fishing zone on water, then cast in playtest and reel in on the !"],
+ ["cooking","🍳 Cooking: tick Cooking, give an item a recipe (Items tab), then cook it at its station — or from the bag for anywhere recipes"],
+ ["recruitment","🏠 Recruitment: tick Recruitment, flag a bed or house as a home in Inspect, set a person's condition on their card, then invite them to move in during playtest"],
  ["saved","Save the project file"],
  ["exported","Export the standalone game file"]
 ];
@@ -5634,6 +5837,7 @@ function setMode(m){mode=m;
 /* ---------- editor state ---------- */
 var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,selPlayer=false,inspected=null,undoStack=[],actionSeq=0;
 var selBattlerId=null,selMoveId=null,selZoneId=null,chartAttacker="Leaf",encMode="paint";
+var selFishZoneId=null,fishMode="paint";
 var collisionMode="pass",elevLevel=1,goalMode="paint";
 var selRoofTile=13,roofMode="paint",roofView="translucent",paintRotation=0;
 var scatterTiles=[0,1,2,3],scatterDensity=1,scatterFill=false;
@@ -5777,7 +5981,7 @@ function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+",
    paint stroke never clones the whole sprite library. This is the
    safety net that lets Delete buttons act immediately, with no
    confirmation dialogs. (Pixel edits have their own Undo stroke.) */
-var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","bgTiles","rotations","goalCells","noCollide","dmgCells","bounceCells","goalDest","goalTargetId","scenes","warps","activeSceneId","startSceneId","gameKind","worldStyle"];
+var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","bgTiles","rotations","goalCells","noCollide","dmgCells","bounceCells","goalDest","goalTargetId","scenes","warps","fishingZones","activeSceneId","startSceneId","gameKind","worldStyle"];
 var UNDO_ASSETS=["assets","folders","activeFolderId"];
 function updateUndoButtons(){
  var top=undoStack[undoStack.length-1];
@@ -6319,6 +6523,7 @@ function drawEditor(){
   drawGoalOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
   drawPlatPaintOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
   drawEncounterOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
+  drawFishingOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
  }
  drawMoveOverlay(cell,camX,camY);
  if(inspected&&inView(inspected.x,inspected.y)){
@@ -6599,6 +6804,67 @@ if(encNewEl)encNewEl.onclick=function(){
  project.encounters.push(nz);selZoneId=nz.id;
  renderEncZoneSelect();drawEditor();autosave();
  toast("Zone “"+nz.name+"” created — paint its tiles now, then ⚔ Edit this zone to say who lives there")};
+/* 🎣 fishing zones paint exactly like encounter zones: definition
+   in the 🎣 Fishing tab, painting here, echo in the tool panel */
+function fishZones(){if(!project)return[];
+ if(!Array.isArray(project.fishingZones))project.fishingZones=[];
+ return project.fishingZones}
+function selFishZone(){return fishZones().filter(function(z){return z.id===selFishZoneId})[0]||null}
+function fishEntryLabel(e){
+ if(e.kind==="creature"){var d=battlerById(e.battlerId);
+  return (d?d.name:"?")+" Lv "+e.minLvl+"–"+e.maxLvl}
+ if(e.kind==="junk")return (e.item||"junk")+" (junk)";
+ return e.item||"?"}
+function drawFishingOverlay(cell,camX,camY,tx0,ty0,tx1,ty1){
+ if(!project||!sysOn("fishing")||!fishZones().length)return;
+ var active=tool==="fishing";
+ fishZones().forEach(function(z){
+  var sel=z.id===selFishZoneId;
+  Object.keys(z.cells).forEach(function(k){
+   var parts=k.split(","),x=parseInt(parts[0],10),y=parseInt(parts[1],10);
+   if(x<tx0||x>tx1||y<ty0||y>ty1)return;
+   var px=(x-camX)*cell,py=(y-camY)*cell;
+   edCtx.fillStyle="rgba(46,138,158,"+(active?(sel?0.45:0.24):0.16)+")";
+   edCtx.fillRect(px,py,cell,cell);
+   if(active&&sel){edCtx.strokeStyle="rgba(190,240,250,0.85)";edCtx.lineWidth=1;
+    edCtx.strokeRect(px+0.5,py+0.5,cell-1,cell-1)}
+  });
+ });
+}
+function renderFishZoneSelect(){
+ var sel=$("fishZoneSelect");if(!sel||!project)return;
+ var zones=fishZones();
+ if(zones.length&&!zones.some(function(z){return z.id===selFishZoneId}))
+  selFishZoneId=zones[0].id;
+ sel.innerHTML=zones.length?zones.map(function(z){
+  return '<option value="'+esc(z.id)+'"'+(z.id===selFishZoneId?" selected":"")+">"+esc(z.name)+" ("+Object.keys(z.cells).length+" tiles)</option>"}).join("")
+  :'<option value="">No zones yet — + New zone below</option>';
+ sel.value=selFishZoneId||"";
+ var echo=$("fishZoneEcho"),z=selFishZone();
+ if(echo)echo.innerHTML=z?
+  "Painting <b>"+esc(z.name)+"</b> — "+Object.keys(z.cells).length+" tiles · "+
+  (z.entries.length?z.entries.map(function(e){return esc(fishEntryLabel(e))}).join(", ")
+   :"empty catch table — 🎣 Edit this zone to stock it")+".":
+  "No fishing zones yet — <b>+ New zone</b> makes one and arms the brush; its catch table is set in the 🎣 Fishing tab.";
+ var eb=$("fishEditZone");if(eb)eb.disabled=!z;
+}
+document.querySelectorAll("#fishModes .tool").forEach(function(b){
+ b.onclick=function(){fishMode=b.getAttribute("data-fishmode");
+  document.querySelectorAll("#fishModes .tool").forEach(function(q){q.classList.toggle("active",q===b)});
+  toast(fishMode==="erase"?"Erasing fishing tiles":"Painting fishing tiles — drag over the water")}});
+var fishSelEl=$("fishZoneSelect");
+if(fishSelEl)fishSelEl.addEventListener("change",function(){selFishZoneId=this.value;renderFishZoneSelect();drawEditor()});
+var fishEditEl=$("fishEditZone");
+if(fishEditEl)fishEditEl.onclick=function(){
+ var b=document.querySelector('.tabs .btn[data-tab="fishing"]');
+ if(b)b.click()};
+var fishNewEl=$("fishNewZone");
+if(fishNewEl)fishNewEl.onclick=function(){
+ if(!project)return;
+ var nz={id:uid("fz"),name:"Fishing spot "+(fishZones().length+1),cells:{},entries:[]};
+ fishZones().push(nz);selFishZoneId=nz.id;
+ renderFishZoneSelect();drawEditor();autosave();
+ toast("Zone “"+nz.name+"” created — paint its water now, then 🎣 Edit this zone to stock the catch table")};
 /* ---------- roof tool + paint rotation wiring ---------- */
 function syncRoofPanel(){
  var nm=$("roofTileName");if(nm)nm.textContent=tileDisplayName(selRoofTile);
@@ -7032,6 +7298,8 @@ function setTool(t,keepLayer){tool=t;document.querySelectorAll("#toolGrid .tool"
  if(t==="roof")syncRoofPanel();
  var ep=$("encounterPanel");if(ep)ep.classList.toggle("hidden",t!=="encounter");
  if(t==="encounter")renderEncZoneSelect();
+ var fp=$("fishingPanel");if(fp)fp.classList.toggle("hidden",t!=="fishing");
+ if(t==="fishing")renderFishZoneSelect();
  if(t==="scatter")renderScatterPanel();
  if(project&&mode==="editor"){buildPalettes();drawEditor()}}
 document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){setTool(b.getAttribute("data-tool"))}});
@@ -7211,6 +7479,8 @@ function eraseTargetAt(x,y){
  if(levelAt(x,y)>0)spared.push("elevation level "+levelAt(x,y)+" stays (⛰ Elevation tool, paint 0)");
  var inZone=(project.encounters||[]).some(function(z){return z.cells[cellKey(x,y)]});
  if(inZone)spared.push("encounter zone stays (⚔ Encounters tool)");
+ var inFish=sysOn("fishing")&&(project.fishingZones||[]).some(function(z){return z.cells[cellKey(x,y)]});
+ if(inFish)spared.push("fishing zone stays (🎣 Fishing tool)");
  function T(kind,label){return{kind:kind,label:label,spared:spared}}
  if(paletteLayer==="background"){
   var bg=bgAt(x,y);
@@ -7358,6 +7628,17 @@ function applyTool(cell,first){
    else zone.cells[cellKey(ex,ey)]=1;
   }
   drawEditor();return;
+ }
+ if(tool==="fishing"){
+  var fzone=selFishZone();
+  if(!fzone){if(first)toast("No zone to paint — + New zone in the Fishing panel makes one");return}
+  var halfF=Math.floor(brush/2);
+  for(var fy2=y-halfF;fy2<=y+halfF;fy2++)for(var fx2=x-halfF;fx2<=x+halfF;fx2++){
+   if(fx2<0||fy2<0||fx2>=project.mapW||fy2>=project.mapH)continue;
+   if(fishMode==="erase")delete fzone.cells[cellKey(fx2,fy2)];
+   else fzone.cells[cellKey(fx2,fy2)]=1;
+  }
+  markTest("fishing");drawEditor();return;
  }
  if(tool==="nocollide"){
   if(!project.noCollide)project.noCollide={};
@@ -7733,6 +8014,8 @@ function showInspector(x,y){
  $("inspNormal").classList.toggle("hidden",isStorage(o)&&sysOn("storage"));
  $("inspStorage").classList.toggle("hidden",!(isStorage(o)&&sysOn("storage")));
  var ihr=$("inspHealthRow");if(ihr)ihr.classList.toggle("hidden",!sysOn("health"));
+ var ihome=$("inspHomeRow");if(ihome){ihome.classList.toggle("hidden",!sysOn("recruitment"));
+  if($("inspHome"))$("inspHome").checked=!!o.home}
  var iyr=$("inspYieldRow");if(iyr)iyr.classList.toggle("hidden",!sysOn("storage"));
  if(isStorage(o)&&sysOn("storage")){
   $("inspStoreName").value=o.storeName||objDef(o.type).name;
@@ -7814,6 +8097,8 @@ if(thReset)thReset.onclick=function(){
  autosave();
  toast(tileDisplayName(t)+" is back to its built-in health default ("+(builtinTileHealth(t)>0?"+":"")+builtinTileHealth(t)+"/sec)")};
 $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
+ if(sysOn("recruitment")&&$("inspHome")){
+  if($("inspHome").checked)inspected.home=true;else delete inspected.home}
  var colSel=$("inspCollider").value;
  if(COLLIDERS.indexOf(colSel)>=0)inspected.collider=colSel;
  else delete inspected.collider;
@@ -7854,9 +8139,12 @@ var npcUiState={};
 function npcUi(n){
  if(!npcUiState[n.id])
   npcUiState[n.id]={sections:{basics:true,individual:true,dialogue:false,movement:false,quests:true,generated:false,trainer:true,
-   shop:!!((n.shop&&n.shop.enabled)||/merchant|trader|seller|shop/i.test(n.role||""))},quests:{}};
+   shop:!!((n.shop&&n.shop.enabled)||/merchant|trader|seller|shop/i.test(n.role||"")),
+   recruitment:!!(n.recruit&&n.recruit.enabled)},quests:{}};
  if(npcUiState[n.id].sections.shop==null)
   npcUiState[n.id].sections.shop=!!((n.shop&&n.shop.enabled)||/merchant|trader|seller|shop/i.test(n.role||""));
+ if(npcUiState[n.id].sections.recruitment==null)
+  npcUiState[n.id].sections.recruitment=!!(n.recruit&&n.recruit.enabled);
  return npcUiState[n.id];
 }
 function shopSectionHtml(n){
@@ -7901,6 +8189,90 @@ function collectShopForm(n){
   sellMult:Math.max(0,Math.min(5,parseFloat($("shopSellMult").value)||0)),
   restock:$("shopRestock")?$("shopRestock").value:"never",
   stock:stock.slice(0,36)}}
+/* ---------- 🏠 recruitment on a person (Phase 5b) ----------
+   The condition + home link + daily perk live on the person's
+   own card; the home itself is a placed thing flagged 🏠 in
+   Inspect. In play, meeting the condition adds an invite to
+   their dialogue; moving in re-homes their wander area. */
+function homeThings(){
+ captureActiveScene();
+ var out=[];
+ (project.scenes||[]).forEach(function(sc){
+  (sc.objects||[]).forEach(function(o){
+   if(o.home)out.push({obj:o,scene:sc})})});
+ return out}
+function homeOptions(selected){
+ var homes=homeThings();
+ var h='<option value=""'+(!selected?" selected":"")+'>Any free home — first unclaimed 🏠 thing</option>';
+ homes.forEach(function(entry){
+  h+='<option value="'+esc(entry.obj.id)+'"'+(selected===entry.obj.id?" selected":"")+">🏠 "+
+   esc(objDisplayName(entry.obj))+" — "+esc(entry.scene.name)+" ("+entry.obj.x+", "+entry.obj.y+")</option>"});
+ if(selected&&!homes.some(function(e){return e.obj.id===selected}))
+  h+='<option value="'+esc(selected)+'" selected>🏠 (home thing was deleted — pick another)</option>';
+ return h}
+function recruitSummary(n){
+ var r=recruitOf(n);
+ if(!r.enabled)return "off";
+ var cond=r.condition==="quest"?"after their quest":
+  r.condition==="coins"?r.amount+" coins":
+  r.condition==="item"?r.item+" ×"+r.count:
+  r.condition==="home"?"a free home":"any time";
+ return "can move in · "+cond+(r.perk.kind!=="none"?" · daily perk":"")}
+function recruitSectionHtml(n){
+ var r=recruitOf(n);
+ var h='<label class="checkline" style="margin-top:0"><input type="checkbox" id="recruitEnabled"'+(r.enabled?" checked":"")+'><span><b>'+esc(n.name)+' can move in</b><small>Once their condition is met, talking to them offers 🏠 Invite to move in. They relocate to their home and wander around it from then on (saved per slot).</small></span></label>';
+ h+='<label class="f">Condition to invite them</label><select id="recruitCondition">'+
+  [["quest","A quest of theirs is completed"],
+   ["coins","Pay coins"],
+   ["item","Give them an item"],
+   ["home","A free home is available (no other cost)"],
+   ["always","Any time (just ask)"]].map(function(o){
+   return '<option value="'+o[0]+'"'+(r.condition===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>";
+ if(r.condition==="quest"){
+  var qs=(n.quests||[]).filter(function(q){return q.enabled});
+  h+='<label class="f">Which quest</label><select id="recruitQuest">'+
+   (qs.length?qs.map(function(q){
+     return '<option value="'+esc(q.id)+'"'+(r.questId===q.id?" selected":"")+">"+esc(q.title)+"</option>"}).join("")
+    :'<option value="">(no enabled quests — add one in Quests above)</option>')+"</select>"+
+   (sysOn("quests")?"":'<p class="hint">📜 Quests is <b>off</b> — a quest condition can never be met until it is ticked (Project → Systems).</p>');
+ }
+ if(r.condition==="coins")
+  h+='<label class="f">Coins to move in</label><input type="number" id="recruitAmount" min="0" max="99999" value="'+r.amount+'">';
+ if(r.condition==="item")
+  h+='<div class="row"><div style="flex:2"><label class="f">Item they want</label><select id="recruitItem">'+itemNameOptions(r.item)+'</select></div>'+
+   '<div><label class="f">How many</label><input type="number" id="recruitCount" min="1" max="99" value="'+r.count+'"></div></div>';
+ h+='<label class="f">Their home</label><select id="recruitHome">'+homeOptions(r.homeId)+"</select>"+
+  '<p class="hint">Flag a bed or house thing as a home with the <b>Inspect tool</b> (🏠 This is a home). Moving in always needs a free home — if theirs is taken or none exists, they will say so and nothing is spent.</p>';
+ h+='<label class="f">Daily perk once moved in</label><select id="recruitPerkKind">'+
+  [["none","None — just a neighbour"],
+   ["item","Gives an item every morning"],
+   ["coins","Pays coins every morning"]].map(function(o){
+   return '<option value="'+o[0]+'"'+(r.perk.kind===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>";
+ if(r.perk.kind==="item")
+  h+='<div class="row"><div style="flex:2"><label class="f">Perk item</label><select id="recruitPerkItem">'+itemNameOptions(r.perk.item)+'</select></div>'+
+   '<div><label class="f">How many</label><input type="number" id="recruitPerkCount" min="1" max="99" value="'+r.perk.count+'"></div></div>';
+ if(r.perk.kind==="coins")
+  h+='<label class="f">Perk coins</label><input type="number" id="recruitPerkCoins" min="0" max="9999" value="'+r.perk.coins+'">';
+ h+='<label class="f">Invite line (blank = default)</label><input type="text" id="recruitInvite" maxlength="240" value="'+esc(r.inviteText)+'" placeholder="e.g. This village feels like home already…">'+
+  '<label class="f">Moved-in line (blank = default)</label><input type="text" id="recruitMoved" maxlength="240" value="'+esc(r.movedText)+'" placeholder="e.g. I live just over there now — pop by any time!">';
+ return h}
+function collectRecruitForm(n){
+ if(!$("recruitEnabled"))return;
+ var old=recruitOf(n);
+ n.recruit=sanitizeRecruit({
+  enabled:$("recruitEnabled").checked,
+  condition:$("recruitCondition")?$("recruitCondition").value:old.condition,
+  questId:$("recruitQuest")?$("recruitQuest").value:old.questId,
+  amount:$("recruitAmount")?$("recruitAmount").value:old.amount,
+  item:$("recruitItem")?$("recruitItem").value:old.item,
+  count:$("recruitCount")?$("recruitCount").value:old.count,
+  homeId:$("recruitHome")?$("recruitHome").value:old.homeId,
+  perk:{kind:$("recruitPerkKind")?$("recruitPerkKind").value:old.perk.kind,
+   item:$("recruitPerkItem")?$("recruitPerkItem").value:old.perk.item,
+   count:$("recruitPerkCount")?$("recruitPerkCount").value:old.perk.count,
+   coins:$("recruitPerkCoins")?$("recruitPerkCoins").value:old.perk.coins},
+  inviteText:$("recruitInvite")?$("recruitInvite").value:old.inviteText,
+  movedText:$("recruitMoved")?$("recruitMoved").value:old.movedText})}
 function questOpen(n,q){
  var ui=npcUi(n);
  if(ui.quests[q.id]!=null)return !!ui.quests[q.id];
@@ -8957,6 +9329,139 @@ function collectZoneForm(){
  if(document.querySelector("#combatRoot .zEntryB"))z.entries=entries;
  z.entries.forEach(function(e){if(e.maxLvl<e.minLvl)e.maxLvl=e.minLvl});
 }
+/* ---------- 🎣 Fishing tab: settings, rods echo, zones ---------- */
+function rodItems(){return (project.items||[]).filter(function(it){return (it.rod||0)>0})}
+function collectFishForm(){
+ var z=selFishZone();
+ if($("fishWaitMin")){
+  project.fishing=sanitizeFishing({
+   waitMin:$("fishWaitMin").value,waitMax:$("fishWaitMax").value,
+   biteWindow:$("fishBiteWindow").value,
+   creatureMode:$("fishCreatureMode")?$("fishCreatureMode").value:"battle",
+   nightBonus:$("fishNightBonus")?$("fishNightBonus").value:1,
+   rainBonus:$("fishRainBonus")?$("fishRainBonus").value:1});
+ }
+ if(!z||!$("fzName"))return;
+ z.name=$("fzName").value.trim()||"Fishing spot";
+ var entries=[],root=$("fishingRoot");
+ root.querySelectorAll(".fzKind").forEach(function(sel,i){
+  var kind=sel.value;
+  var itemEl=root.querySelectorAll(".fzItem")[i];
+  var batEl=root.querySelectorAll(".fzBattler")[i];
+  var wEl=root.querySelectorAll(".fzW")[i];
+  var mnEl=root.querySelectorAll(".fzMin")[i];
+  var mxEl=root.querySelectorAll(".fzMax")[i];
+  var rodEl=root.querySelectorAll(".fzRod")[i];
+  entries.push({kind:kind,
+   item:itemEl?itemEl.value:"",
+   battlerId:batEl?batEl.value:"",
+   weight:Math.max(1,Math.min(1000,parseInt(wEl?wEl.value:"10",10)||10)),
+   minLvl:Math.max(1,Math.min(100,parseInt(mnEl?mnEl.value:"2",10)||2)),
+   maxLvl:Math.max(1,Math.min(100,parseInt(mxEl?mxEl.value:"5",10)||5)),
+   minRod:Math.max(0,Math.min(5,parseInt(rodEl?rodEl.value:"0",10)||0))})});
+ if(root.querySelector(".fzKind"))z.entries=entries;
+ z.entries.forEach(function(e){if(e.maxLvl<e.minLvl)e.maxLvl=e.minLvl});
+}
+function renderFishingTab(){
+ var root=$("fishingRoot");if(!root||!project)return;
+ if(!sysOn("fishing")){root.innerHTML='<p class="hint">Fishing is off for this game — turn it on in Project → Systems in this game. Zones and rods are kept.</p>';return}
+ var zones=fishZones();
+ if(zones.length&&!selFishZone())selFishZoneId=zones[0].id;
+ var f=fishingSettings(),rods=rodItems();
+ var h='<div class="questcard"><b>🎣 Bite &amp; catch settings</b>'+
+  '<div class="row"><div><label class="f">Wait for a bite — at least (seconds)</label><input type="number" id="fishWaitMin" min="0.2" max="60" step="0.1" value="'+f.waitMin+'"></div>'+
+  '<div><label class="f">Wait — at most (seconds)</label><input type="number" id="fishWaitMax" min="0.2" max="120" step="0.1" value="'+f.waitMax+'"></div>'+
+  '<div><label class="f">Bite window (seconds to press A)</label><input type="number" id="fishBiteWindow" min="0.2" max="10" step="0.1" value="'+f.biteWindow+'"></div></div>'+
+  '<label class="f">When a creature bites (Creature Collector games)</label><select id="fishCreatureMode">'+
+  '<option value="battle"'+(f.creatureMode!=="party"?" selected":"")+'>Battle it — catch it with your catching item, like a wild encounter</option>'+
+  '<option value="party"'+(f.creatureMode==="party"?" selected":"")+'>Straight to the party — no battle (if the party is full, it battles instead)</option></select>'+
+  '<div class="row"><div><label class="f">🌙 Night creature odds ×</label><input type="number" id="fishNightBonus" min="0" max="5" step="0.1" value="'+f.nightBonus+'"></div>'+
+  '<div><label class="f">🌧 Rain/snow creature odds ×</label><input type="number" id="fishRainBonus" min="0" max="5" step="0.1" value="'+f.rainBonus+'"></div></div>'+
+  '<p class="hint">The bonuses multiply creature entries’ odds after dark and in rain or snow (×1 = no effect, ×2 = twice as likely). Item and junk odds never change. Weather itself is set in Project → 🌦 World &amp; weather.</p>'+
+  '<div class="row" style="margin-top:6px"><button class="btn small primary" id="fishSaveSettings">Save fishing settings</button></div></div>';
+ h+='<div class="questcard"><b>🎣 Rods</b>'+
+  (rods.length?'<p class="hint" style="margin-top:6px">'+rods.map(function(it){
+    return "<b>"+esc(it.name)+"</b> (tier "+it.rod+")"}).join(" · ")+
+   ' — any of these in the bag lets the player fish; catch-table entries can demand a minimum tier.</p>'
+   :'<p class="hint" style="margin-top:6px">⚠ No rod items yet — nobody can fish. Flag an item as a rod in the <b>Items tab</b> (🎣 Fishing rod tier), then sell it in a shop or put it in the starting bag (🦸 Hero).</p>')+
+  (sysOn("storage")?"":'<p class="hint">🧺 Storage &amp; Bag is <b>off</b>, so there is no bag to carry a rod in — fishing stays dormant in play until it is ticked (Project → Systems).</p>')+
+  '<div class="btnrow"><button class="btn small" type="button" data-goto-tab="items">Items tab — flag a rod</button></div></div>';
+ h+="<h4>Fishing zones ("+zones.length+") — this scene</h4>";
+ zones.forEach(function(z){
+  h+='<button class="listitem'+(z.id===selFishZoneId?" active":"")+'" data-fishzone="'+esc(z.id)+'"><span><b>'+esc(z.name)+"</b><small>"+Object.keys(z.cells).length+" tiles · "+z.entries.length+" catch entr"+(z.entries.length===1?"y":"ies")+"</small></span></button>"});
+ h+='<button class="btn small primary" id="btnAddFishZone">+ Add a fishing zone</button>';
+ var z=selFishZone();
+ if(z){
+  var hasCreature=z.entries.some(function(e){return e.kind==="creature"});
+  h+='<div class="questcard"><b>Editing: '+esc(z.name)+"</b>"+
+   '<label class="f">Zone name</label><input type="text" id="fzName" value="'+esc(z.name)+'">'+
+   '<label class="f">Catch table — kind · what · odds weight · levels · min rod tier</label><div id="fzEntryRows">'+
+   z.entries.map(function(e,i){
+    var kindSel='<select class="fzKind" data-i="'+i+'" style="flex:1 1 92px;min-width:0" aria-label="Catch kind">'+
+     [["item","🎁 Item"],["creature","🐾 Creature"],["junk","🗑 Junk"]].map(function(o){
+      return '<option value="'+o[0]+'"'+(e.kind===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>";
+    var what=e.kind==="creature"
+     ?'<select class="fzBattler" data-i="'+i+'" style="flex:2 1 130px;min-width:0" aria-label="Species">'+battlerOptions(e.battlerId,"— pick a species —")+"</select>"+
+      '<input type="hidden" class="fzItem" data-i="'+i+'" value="">'
+     :'<select class="fzItem" data-i="'+i+'" style="flex:2 1 130px;min-width:0" aria-label="Item">'+itemNameOptions(e.item,e.kind==="junk")+"</select>"+
+      '<input type="hidden" class="fzBattler" data-i="'+i+'" value="">';
+    return '<div class="row" style="margin-bottom:5px;flex-wrap:wrap">'+kindSel+what+
+     '<input type="number" class="fzW" data-i="'+i+'" style="flex:1 1 52px;min-width:0" min="1" max="1000" value="'+e.weight+'" aria-label="Odds weight" title="Odds weight">'+
+     (e.kind==="creature"
+      ?'<input type="number" class="fzMin" data-i="'+i+'" style="flex:1 1 44px;min-width:0" min="1" max="100" value="'+e.minLvl+'" aria-label="Min level" title="Min level">'+
+       '<input type="number" class="fzMax" data-i="'+i+'" style="flex:1 1 44px;min-width:0" min="1" max="100" value="'+e.maxLvl+'" aria-label="Max level" title="Max level">'
+      :'<input type="hidden" class="fzMin" data-i="'+i+'" value="'+e.minLvl+'"><input type="hidden" class="fzMax" data-i="'+i+'" value="'+e.maxLvl+'">')+
+     '<input type="number" class="fzRod" data-i="'+i+'" style="flex:1 1 44px;min-width:0" min="0" max="5" value="'+e.minRod+'" aria-label="Minimum rod tier" title="Minimum rod tier (0 = any rod)">'+
+     '<button class="btn small danger fzDel" data-i="'+i+'" style="flex:none" aria-label="Remove catch entry">✕</button></div>'}).join("")+
+   '</div><p class="hint">Odds are weights against each other (50 vs 10 = five times as likely). <b>Junk</b> is the old-boot slot — give it an item or leave it blank for weeds and disappointment. <b>Min rod tier</b> 0 fishes with any rod; higher tiers gate the good stuff behind better rods.</p>'+
+   (hasCreature&&combatMode()!=="collector"
+    ?'<p class="hint">⚠ This zone lists creatures, but the game is not a Creature Collector (combat mode: '+esc(COMBAT_LABEL[combatMode()])+') — creature entries are skipped in play and only items/junk bite. Switch the mode in Project → Systems to fish up battlers.</p>':"")+
+   '<div class="btnrow"><button class="btn small" id="fzAddItem">+ Item</button>'+
+   '<button class="btn small" id="fzAddCreature">+ Creature</button>'+
+   '<button class="btn small" id="fzAddJunk">+ Junk</button></div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn small primary" id="fzSave">Save zone</button>'+
+   '<button class="btn small" id="fzPaint">🖌 Paint on map</button>'+
+   '<button class="btn small danger" id="fzDelete">🗑 Delete</button></div>'+
+   '<p class="hint">'+Object.keys(z.cells).length+' tiles painted in this scene. Paint the water itself — the player faces a painted tile from the shore.</p></div>';
+ }
+ root.innerHTML=h;
+ root.querySelectorAll("[data-fishzone]").forEach(function(el){
+  el.onclick=function(){collectFishForm();selFishZoneId=el.getAttribute("data-fishzone");renderFishingTab()}});
+ var fs=$("fishSaveSettings");
+ if(fs)fs.onclick=function(){collectFishForm();renderFishingTab();autosave();
+  toast("Fishing settings saved — bite in "+fishingSettings().waitMin+"–"+fishingSettings().waitMax+"s, "+fishingSettings().biteWindow+"s to reel")};
+ var az=$("btnAddFishZone");
+ if(az)az.onclick=function(){collectFishForm();
+  var nz={id:uid("fz"),name:"Fishing spot "+(zones.length+1),cells:{},entries:[]};
+  zones.push(nz);selFishZoneId=nz.id;renderFishingTab();autosave();
+  toast("Zone added — stock its catch table, then Paint on map to choose its water")};
+ function addEntry(entry){collectFishForm();var zz=selFishZone();
+  if(zz){zz.entries.push(entry);renderFishingTab();autosave()}}
+ var ai=$("fzAddItem");
+ if(ai)ai.onclick=function(){addEntry({kind:"item",item:(project.items[0]||{}).name||"",battlerId:"",weight:10,minLvl:2,maxLvl:5,minRod:0})};
+ var ac=$("fzAddCreature");
+ if(ac)ac.onclick=function(){addEntry({kind:"creature",item:"",battlerId:(project.battlers[0]||{}).id||"",weight:10,minLvl:2,maxLvl:5,minRod:0})};
+ var aj=$("fzAddJunk");
+ if(aj)aj.onclick=function(){addEntry({kind:"junk",item:"",battlerId:"",weight:10,minLvl:2,maxLvl:5,minRod:0})};
+ root.querySelectorAll(".fzKind").forEach(function(sel){
+  sel.onchange=function(){collectFishForm();renderFishingTab();autosave()}});
+ root.querySelectorAll(".fzDel").forEach(function(el){
+  el.onclick=function(){collectFishForm();var zz=selFishZone();
+   if(zz){zz.entries.splice(parseInt(el.getAttribute("data-i"),10),1);renderFishingTab();autosave()}}});
+ var zs=$("fzSave");
+ if(zs)zs.onclick=function(){collectFishForm();renderFishingTab();autosave();
+  toast("Zone saved — "+Object.keys((selFishZone()||{cells:{}}).cells).length+" tiles painted")};
+ var zp=$("fzPaint");
+ if(zp)zp.onclick=function(){collectFishForm();autosave();
+  setTool("fishing");renderFishZoneSelect();
+  toast("Painting “"+(selFishZone()||{}).name+"” — drag over the water where it lives")};
+ var zd=$("fzDelete");
+ if(zd)zd.onclick=function(){var zz=selFishZone();if(!zz)return;
+  pushUndo("deleting fishing zone "+zz.name,["fishingZones","scenes"]);
+  project.fishingZones=zones.filter(function(x){return x!==zz});
+  selFishZoneId=project.fishingZones.length?project.fishingZones[0].id:null;
+  renderFishingTab();drawEditor();autosave();toast("Zone deleted — Undo brings it back")};
+}
 function collectChartForm(){
  var atk=$("chartAtk");if(!atk||!project.typeChart)return;
  var row={};
@@ -9021,6 +9526,7 @@ function renderNpcs(){
    (n.quests.length?"":'<p class="hint">No preset quests yet — add one below, or just turn on generated quests and let their job do the asking.</p>')+
    '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>'):"")+
   (sysOn("shops")?npcSection(n,"shop","🛒 Shop",shopSummary(n),shopSectionHtml(n)):"")+
+  (sysOn("recruitment")?npcSection(n,"recruitment","🏠 Recruitment",recruitSummary(n),recruitSectionHtml(n)):"")+
   (combatOn()?npcSection(n,"trainer","⚔ Trainer team",
    n.trainer&&n.trainer.enabled?("team of "+n.trainer.team.length+" · "+(n.trainer.reward||0)+" coins"):"not a trainer",
    trainerHtml(n)):"")+
@@ -9066,12 +9572,12 @@ function renderNpcs(){
    var card=tog.closest(".questcard");
    setQuestOpen(card,card.classList.contains("closed"))}});
  $("npcCollapseAll").onclick=function(){
-  ["basics","individual","dialogue","movement","quests","shop","generated","trainer"].forEach(function(id){
+  ["basics","individual","dialogue","movement","quests","shop","recruitment","generated","trainer"].forEach(function(id){
    setSectionOpen(id,false)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,false)})};
  $("npcExpandAll").onclick=function(){
-  ["basics","individual","dialogue","movement","quests","shop","generated","trainer"].forEach(function(id){
+  ["basics","individual","dialogue","movement","quests","shop","recruitment","generated","trainer"].forEach(function(id){
    setSectionOpen(id,true)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,true)})};
@@ -9214,6 +9720,12 @@ function renderNpcs(){
    renderNpcs();autosave()}});
  document.querySelectorAll("#npcEditor .shopItem").forEach(function(sel){
   sel.onchange=function(){collectNpcForm(n);renderNpcs();autosave()}});
+ var recTgl=$("recruitEnabled");
+ if(recTgl)recTgl.onchange=function(){collectNpcForm(n);npcUi(n).sections.recruitment=true;renderNpcs();autosave();
+  toast(recTgl.checked?n.name+" can move in now — set their condition and home below"
+   :n.name+" won't be recruitable — settings are kept")};
+ ["recruitCondition","recruitPerkKind"].forEach(function(id){
+  var el=$(id);if(el)el.onchange=function(){collectNpcForm(n);renderNpcs();autosave()}});
  var shopTgl=$("shopEnabled");
  if(shopTgl)shopTgl.onchange=function(){collectNpcForm(n);renderNpcs();autosave();
   toast(shopTgl.checked?n.name+" runs a shop now — add stock below, then talk to them in Playtest"
@@ -9468,6 +9980,7 @@ function collectNpcForm(n){
  }
  collectTrainerForm(n);
  collectShopForm(n);
+ collectRecruitForm(n);
  n.name=$("npcName").value.trim()||"Villager";n.role=$("npcRole").value.trim();
  n.color=$("npcColor").value;n.dialogue=$("npcDialogue").value;
  n.spriteId=$("npcSprite")?$("npcSprite").value:"";
@@ -9702,6 +10215,45 @@ function buildIconPicker(cfg){
  refresh();
  return api}
 
+/* 🍳 cooking stations: a recipe's station is "anywhere", a
+   built-in thing type ("type:fireplace") or a placed sprite
+   thing ("asset:<id>") — the designer picks from things that
+   exist, and any placed copy of it works as the stove. */
+function stationOptions(selected){
+ var h='<option value="anywhere"'+(selected==="anywhere"?" selected":"")+'>🍳 Anywhere — cook from the bag</option>';
+ h+='<optgroup label="At a built-in thing">';
+ OBJECTS.forEach(function(d){
+  var v="type:"+d.type;
+  h+='<option value="'+esc(v)+'"'+(selected===v?" selected":"")+">"+esc(d.name)+"</option>"});
+ h+="</optgroup>";
+ var assets=(project.assets||[]).filter(function(a){return a.kind==="object"});
+ if(assets.length){
+  h+='<optgroup label="At one of your things">';
+  assets.forEach(function(a){
+   var v="asset:"+a.id;
+   h+='<option value="'+esc(v)+'"'+(selected===v?" selected":"")+">"+esc(a.name)+"</option>"});
+  h+="</optgroup>"}
+ if(selected&&selected!=="anywhere"&&h.indexOf('value="'+esc(selected)+'"')<0)
+  h+='<option value="'+esc(selected)+'" selected>'+esc(stationLabel(selected))+" (missing thing)</option>";
+ return h}
+function stationLabel(station){
+ if(!station||station==="anywhere")return "anywhere";
+ if(station.indexOf("type:")===0)return objDef(station.slice(5)).name;
+ if(station.indexOf("asset:")===0){
+  var a=assetById(station.slice(6));return a?a.name:"a placed thing"}
+ return station}
+function thingMatchesStation(o,station){
+ if(!o||!station||station==="anywhere")return false;
+ if(station.indexOf("type:")===0)return o.type===station.slice(5);
+ if(station.indexOf("asset:")===0)return o.type==="custom"&&o.assetId===station.slice(6);
+ return false}
+function recipesForStation(o){
+ return (project.items||[]).filter(function(it){
+  var r=recipeOf(it);if(!r)return false;
+  return r.station==="anywhere"||(o&&thingMatchesStation(o,r.station))})}
+function anywhereRecipes(){
+ return (project.items||[]).filter(function(it){
+  var r=recipeOf(it);return r&&r.station==="anywhere"})}
 /* ---------- items ---------- */
 function renderItems(){
  var el=$("itemList");
@@ -9822,6 +10374,76 @@ function renderItems(){
   popText.onchange=function(){it.popupText=popText.value.trim();autosave()};
   popRow.appendChild(popLab);popRow.appendChild(popText);
   d.appendChild(popRow);
+  /* 🎣 rod flag: any item can be a fishing rod, tier 1–5 */
+  if(sysOn("fishing")){
+   var rodRow=document.createElement("div");rodRow.className="row";rodRow.style.flex="1 1 100%";
+   rodRow.innerHTML='<span class="hint" style="align-self:center">🎣 Fishing rod tier (0 = not a rod)</span>';
+   var rodIn=document.createElement("input");rodIn.type="number";rodIn.min="0";rodIn.max="5";rodIn.step="1";
+   rodIn.value=it.rod||0;rodIn.style.flex="0 0 74px";
+   rodIn.setAttribute("aria-label","Fishing rod tier for "+it.name+" (0 means not a rod)");
+   rodIn.onchange=function(){it.rod=Math.max(0,Math.min(5,parseInt(rodIn.value,10)||0));autosave();
+    toast(it.rod?it.name+" is now a tier "+it.rod+" fishing rod — sell it in a shop or start the hero with it"
+     :it.name+" is no longer a fishing rod")};
+   rodRow.appendChild(rodIn);d.appendChild(rodRow);
+  }
+  /* 🍳 recipe: this item as a cooked dish */
+  if(sysOn("cooking")){
+   var recWrap=document.createElement("div");recWrap.style.flex="1 1 100%";
+   var rec=recipeOf(it);
+   var recHtml='<label class="checkline"><input type="checkbox" class="recOn"'+(rec?" checked":"")+'><span><b>🍳 This is a cooked dish</b><small>Players cook it from its ingredients'+(rec?(rec.station==="anywhere"?" — anywhere, from the bag":" — at a "+esc(stationLabel(rec.station))):"")+'. Healing and effects come from “When used” above.</small></span></label>';
+   if(rec){
+    recHtml+='<label class="f">Ingredients</label><div class="recIngs">'+
+     rec.ingredients.map(function(g,gi){
+      return '<div class="row" style="margin-bottom:5px;align-items:end"><div style="flex:2"><select class="recIngItem" data-i="'+gi+'">'+itemNameOptions(g.item)+'</select></div>'+
+       '<div><input type="number" class="recIngCount" data-i="'+gi+'" min="1" max="99" value="'+g.count+'" aria-label="How many needed"></div>'+
+       '<button class="btn small danger recIngDel" data-i="'+gi+'" style="flex:none" aria-label="Remove ingredient">✕</button></div>'}).join("")+
+     '</div><button class="btn small recIngAdd" type="button">+ Add ingredient</button>'+
+     '<div class="row"><div><label class="f">Cooking station</label><select class="recStation">'+stationOptions(rec.station)+'</select></div>'+
+     '<div><label class="f">Cook time (seconds, 0 = instant)</label><input type="number" class="recSecs" min="0" max="30" step="0.5" value="'+rec.cookSecs+'"></div>'+
+     '<div><label class="f">Makes (dishes per cook)</label><input type="number" class="recMakes" min="1" max="99" value="'+rec.makes+'"></div></div>'+
+     (sysOn("storage")?"":'<p class="hint">🧺 Storage &amp; Bag is <b>off</b> — cooking stays dormant in play until it is ticked (Project → Systems).</p>');
+   }
+   recWrap.innerHTML=recHtml;
+   d.appendChild(recWrap);
+   (function(it2,wrap){
+    function collectRecipe(){
+     var ings=[];
+     wrap.querySelectorAll(".recIngItem").forEach(function(sel,gi){
+      var cEl=wrap.querySelectorAll(".recIngCount")[gi];
+      if(sel.value)ings.push({item:sel.value,
+       count:Math.max(1,Math.min(99,parseInt(cEl?cEl.value:"1",10)||1))})});
+     var stEl=wrap.querySelector(".recStation");
+     var secEl=wrap.querySelector(".recSecs");
+     var mkEl=wrap.querySelector(".recMakes");
+     it2.recipe=sanitizeRecipe({ingredients:ings,
+      station:stEl?stEl.value:"anywhere",
+      cookSecs:secEl?parseFloat(secEl.value)||0:0,
+      makes:mkEl?parseInt(mkEl.value,10)||1:1});
+    }
+    var onEl=wrap.querySelector(".recOn");
+    if(onEl)onEl.onchange=function(){
+     if(onEl.checked){
+      var firstIng=(project.items||[]).filter(function(q){return q!==it2})[0];
+      it2.recipe={ingredients:[{item:firstIng?firstIng.name:"Wheat",count:1}],
+       station:"anywhere",cookSecs:0,makes:1};
+      toast(it2.name+" is a cooked dish now — set its ingredients below");
+     }else{it2.recipe=null;toast(it2.name+" is no longer a cooked dish — recipe removed")}
+     autosave();renderItems()};
+    wrap.querySelectorAll(".recIngItem,.recIngCount,.recStation,.recSecs,.recMakes")
+     .forEach(function(el2){el2.onchange=function(){collectRecipe();autosave()}});
+    var addBtn=wrap.querySelector(".recIngAdd");
+    if(addBtn)addBtn.onclick=function(){collectRecipe();
+     if(!it2.recipe)it2.recipe={ingredients:[],station:"anywhere",cookSecs:0,makes:1};
+     var firstIng2=(project.items||[]).filter(function(q){return q!==it2})[0];
+     it2.recipe.ingredients.push({item:firstIng2?firstIng2.name:"Wheat",count:1});
+     autosave();renderItems()};
+    wrap.querySelectorAll(".recIngDel").forEach(function(btn){
+     btn.onclick=function(){collectRecipe();
+      if(it2.recipe)it2.recipe.ingredients.splice(parseInt(btn.getAttribute("data-i"),10),1);
+      if(it2.recipe&&!it2.recipe.ingredients.length)it2.recipe=null;
+      autosave();renderItems()}});
+   })(it,recWrap);
+  }
   el.appendChild(d);
  });
  if(newItemPicker)newItemPicker.refresh();
@@ -10116,6 +10738,7 @@ function resizeMap(newW,newH,offX,offY){
  project.rotations=shiftCellMap(project.rotations);
  roofRev++;
  (project.encounters||[]).forEach(function(z){z.cells=shiftCellMap(z.cells)});
+ (project.fishingZones||[]).forEach(function(z){z.cells=shiftCellMap(z.cells)});
  project.tiles=nt;project.mapW=newW;project.mapH=newH;
  project.objects=project.objects.filter(function(o){
   o.x+=offX;o.y+=offY;return o.x>=0&&o.y>=0&&o.x<newW&&o.y<newH});
@@ -10190,12 +10813,13 @@ $("btnUndo").onclick=doUndo;
 $("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
  document.querySelectorAll(".tabs .btn").forEach(function(q){q.classList.toggle("active",q===b)});
- ["people","hero","creatures","combat","items","crops","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
+ ["people","hero","creatures","combat","items","crops","fishing","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
  if(b.getAttribute("data-tab")==="test")renderChecklist();
  if(b.getAttribute("data-tab")==="hero")renderHeroTab();
  if(b.getAttribute("data-tab")==="creatures")renderCreaturesTab();
  if(b.getAttribute("data-tab")==="combat")renderCombatTab();
  if(b.getAttribute("data-tab")==="crops")renderCropsTab();
+ if(b.getAttribute("data-tab")==="fishing")renderFishingTab();
 }});
 /* pointer/echo cards jump to a setting's one editable home */
 function gotoTab(name){
@@ -10224,7 +10848,7 @@ function refreshCombatVisibility(){
    size. Play: hotbar + Bag, journal + tracker, hearts. Data is
    never touched here — hiding only. */
 function activatePeopleTab(){
- ["people","hero","creatures","combat","items","crops","project","test"].forEach(function(t){
+ ["people","hero","creatures","combat","items","crops","fishing","project","test"].forEach(function(t){
   var p=$("tab-"+t);if(p)p.classList.toggle("hidden",t!=="people")});
  document.querySelectorAll(".tabs .btn").forEach(function(q){
   q.classList.toggle("active",q.getAttribute("data-tab")==="people")});
@@ -10234,8 +10858,11 @@ function refreshSystemsVisibility(){
  refreshCombatVisibility();
  var tc=$("tabBtnCreatures");if(tc)tc.classList.toggle("hidden",!sysOn("creatures"));
  var tf=$("tabBtnCrops");if(tf)tf.classList.toggle("hidden",!sysOn("farming"));
+ var tfi=$("tabBtnFishing");if(tfi)tfi.classList.toggle("hidden",!sysOn("fishing"));
+ var tfo=$("toolFishing");if(tfo)tfo.classList.toggle("hidden",!sysOn("fishing"));
+ if(!sysOn("fishing")&&tool==="fishing")setTool("paint");
  /* if the open tab belongs to a system just switched off, land on People */
- [["creatures","creatures"],["crops","farming"],["combat","combat"]].forEach(function(pair){
+ [["creatures","creatures"],["crops","farming"],["combat","combat"],["fishing","fishing"]].forEach(function(pair){
   var p=$("tab-"+pair[0]);
   if(p&&!p.classList.contains("hidden")&&!sysOn(pair[1]))activatePeopleTab()});
  var hb=$("hazardHealthBlock");if(hb)hb.classList.toggle("hidden",!sysOn("health"));
@@ -10255,8 +10882,8 @@ function applyPlaySystemsVisibility(){
  var he=$("health");if(he)he.style.display=health?"":"none";
  if(typeof play!=="undefined"&&play&&play.ui){
   var k=play.ui.kind;
-  if((!storage&&(k==="bag"||k==="storage"||k==="shop"))||(!quests&&k==="quests")||
-     (k==="shop"&&!sysOn("shops"))){
+  if((!storage&&(k==="bag"||k==="storage"||k==="shop"||k==="cook"))||(!quests&&k==="quests")||
+     (k==="shop"&&!sysOn("shops"))||(k==="cook"&&!sysOn("cooking"))){
    play.ui=null;play.held=null;
    var pn=$("panel");if(pn)pn.classList.remove("open");
   }
@@ -10433,12 +11060,12 @@ function buildSceneData(name,w,h,template){
   return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
    objects:objects,npcs:[],collision:colS,elevation:{},rotations:{},
    goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
-   roofs:{},bgTiles:{},encounters:[],spawn:layS.spawn};
+   roofs:{},bgTiles:{},encounters:[],fishingZones:[],spawn:layS.spawn};
  }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
   objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
   goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
-  roofs:{},bgTiles:{},encounters:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
+  roofs:{},bgTiles:{},encounters:[],fishingZones:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
 }
 $("btnSceneModalOk").onclick=function(){
  var name=$("sceneName").value.trim();
@@ -10778,11 +11405,11 @@ var WIZ_TITLES=["What kind of game is it?","Systems — what can players do?","W
    to tick) and Creatures follows Combat. */
 var wizSystems=defaultSystems(),wizCombatMode="collector";
 function wizKindDefaults(kind){
- if(kind==="open")return{systems:{creatures:true,farming:true,health:true,storage:true,quests:true,xp:true,shops:true},combat:true};
- if(kind==="scene")return{systems:{creatures:true,farming:false,health:true,storage:true,quests:true,xp:true,shops:true},combat:true};
- return{systems:{creatures:false,farming:false,health:true,storage:false,quests:false,xp:true,shops:false},combat:false}}
+ if(kind==="open")return{systems:{creatures:true,farming:true,health:true,storage:true,quests:true,xp:true,shops:true,fishing:true,cooking:true,recruitment:true},combat:true};
+ if(kind==="scene")return{systems:{creatures:true,farming:false,health:true,storage:true,quests:true,xp:true,shops:true,fishing:true,cooking:true,recruitment:true},combat:true};
+ return{systems:{creatures:false,farming:false,health:true,storage:false,quests:false,xp:true,shops:false,fishing:false,cooking:false,recruitment:false},combat:false}}
 function syncWizSystemsUI(){
- var m={creatures:"wizSysCreatures",farming:"wizSysFarming",health:"wizSysHealth",storage:"wizSysStorage",quests:"wizSysQuests",xp:"wizSysXp",shops:"wizSysShops"};
+ var m={creatures:"wizSysCreatures",farming:"wizSysFarming",health:"wizSysHealth",storage:"wizSysStorage",quests:"wizSysQuests",xp:"wizSysXp",shops:"wizSysShops",fishing:"wizSysFishing",cooking:"wizSysCooking",recruitment:"wizSysRecruitment"};
  Object.keys(m).forEach(function(k){var el=$(m[k]);if(el)el.checked=!!wizSystems[k]});
  var cb=$("wizSysCombat"),sel=$("newCombat");
  if(sel)sel.disabled=!(cb&&cb.checked)}
@@ -10790,7 +11417,7 @@ function applyWizKindDefaults(){
  var d=wizKindDefaults(wizKind);wizSystems=d.systems;
  var cb=$("wizSysCombat");if(cb)cb.checked=d.combat;
  syncWizSystemsUI()}
-[["wizSysCreatures","creatures"],["wizSysFarming","farming"],["wizSysHealth","health"],["wizSysStorage","storage"],["wizSysQuests","quests"],["wizSysXp","xp"],["wizSysShops","shops"]].forEach(function(pair){
+[["wizSysCreatures","creatures"],["wizSysFarming","farming"],["wizSysHealth","health"],["wizSysStorage","storage"],["wizSysQuests","quests"],["wizSysXp","xp"],["wizSysShops","shops"],["wizSysFishing","fishing"],["wizSysCooking","cooking"],["wizSysRecruitment","recruitment"]].forEach(function(pair){
  var el=$(pair[0]);if(el)el.addEventListener("change",function(){wizSystems[pair[1]]=el.checked})});
 var wizCombatEl=$("wizSysCombat");
 if(wizCombatEl)wizCombatEl.addEventListener("change",function(){
@@ -10803,7 +11430,7 @@ function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="pl
 function wizSystemsSummary(){
  var names=[];
  if($("wizSysCombat")&&$("wizSysCombat").checked)names.push("⚔️ Combat");
- [["wizSysCreatures","🐾 Creatures"],["wizSysFarming","🌾 Farming"],["wizSysHealth","❤️ Health"],["wizSysStorage","🧺 Storage & Bag"],["wizSysQuests","📜 Quests"],["wizSysXp","⭐ XP"],["wizSysShops","🛒 Shops"]].forEach(function(pair){
+ [["wizSysCreatures","🐾 Creatures"],["wizSysFarming","🌾 Farming"],["wizSysHealth","❤️ Health"],["wizSysStorage","🧺 Storage & Bag"],["wizSysQuests","📜 Quests"],["wizSysXp","⭐ XP"],["wizSysShops","🛒 Shops"],["wizSysFishing","🎣 Fishing"],["wizSysCooking","🍳 Cooking"],["wizSysRecruitment","🏠 Recruitment"]].forEach(function(pair){
   var el=$(pair[0]);if(el&&el.checked)names.push(pair[1])});
  return names.length?names.join(" · "):"none — just People & Items"}
 function updateWizSummary(){
@@ -10888,7 +11515,10 @@ $("btnCreate").onclick=function(){
   storage:!$("wizSysStorage")||$("wizSysStorage").checked,
   quests:!$("wizSysQuests")||$("wizSysQuests").checked,
   xp:!$("wizSysXp")||$("wizSysXp").checked,
-  shops:!$("wizSysShops")||$("wizSysShops").checked};
+  shops:!$("wizSysShops")||$("wizSysShops").checked,
+  fishing:!!($("wizSysFishing")&&$("wizSysFishing").checked),
+  cooking:!!($("wizSysCooking")&&$("wizSysCooking").checked),
+  recruitment:!!($("wizSysRecruitment")&&$("wizSysRecruitment").checked)};
  var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   project.systems.creatures=true;
@@ -11028,7 +11658,11 @@ var SFX_DEFS={
  quest:{cat:"goal",play:function(){blip(523,.1);blip(659,.1,.1);blip(784,.1,.2);blip(1047,.2,.3)}},
  levelup:{cat:"goal",play:function(){blip(659,.09);blip(880,.09,.08);blip(1175,.16,.16);blip(1568,.22,.26)}},
  select:{cat:"select",play:function(){blip(880,.045,0,"square",0,.7)}},
- advance:{cat:"select",play:function(){blip(880,.05,0,"square",0,.7)}}
+ advance:{cat:"select",play:function(){blip(880,.05,0,"square",0,.7)}},
+ cast:{cat:"fishing",play:function(){blip(520,.18,0,"sine",980,.7);noiseBurst(.1,.16,.35)}},
+ bite:{cat:"fishing",play:function(){blip(1175,.09,0,"square",0,.9);blip(1175,.12,.11,"square",0,.9)}},
+ splash:{cat:"fishing",play:function(){noiseBurst(.22,0,.8);blip(392,.16,.05,"sine",196,.6)}},
+ cook:{cat:"pickup",play:function(){noiseBurst(.3,0,.4);blip(659,.1,.24,"triangle");blip(880,.16,.33,"triangle")}}
 };
 function sfx(n){
  var def=SFX_DEFS[n];if(!def)return;
@@ -11129,7 +11763,8 @@ function startPlay(opts){
   pinned:null,trackerCollapsed:false,doneLog:[],journalTab:"active",
   waitingSeen:{},announced:{},lastMinute:-1,
   taken:{},opened:{},appleDay:{},gateOpen:{},planted:{},particles:[],dlg:null,sleeping:false,view:project.view||"gba",
-  npcs:project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,level:levelAt(n.x,n.y),dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}})};
+  npcs:[]};
+ play.recruited={};play.npcs=buildPlayNpcs();
  if(sysOn("storage"))project.objects.forEach(function(o){
   if(!isStorage(o))return;
   var slots=emptySlots(o.storeSize||12);
@@ -11141,6 +11776,7 @@ function startPlay(opts){
   if(sysOn("storage"))(project.player.startItems||[]).forEach(function(c){slotsAdd(play.bag,c.item,c.count)});
  }
  play.sceneId=project.activeSceneId;play.warpArmed=true;play.warpBusy=false;
+ play.fishing=null;play.recruited={};
  play.begun=false;play.noSave=!!opts.noSave;play.startScreen=null;
  play.activeSlot=Math.max(1,Math.min(saveSlotCount(),
   parseInt(opts.slot,10)||readSaveFile().lastSlot||1));
@@ -11206,7 +11842,28 @@ $("btnRestartPlay").onclick=function(){
    wake up, its chests keep whatever the session stored in them
    (play.storage is keyed by thing id, shared across scenes). */
 function buildPlayNpcs(){
- var list=project.npcs.map(function(n){return{ref:n,x:(n.x+0.5)*TILE,y:(n.y+0.85)*TILE,level:levelAt(n.x,n.y),dir:"down",moving:false,walkT:0,pause:1+hash(n.x,n.y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}});
+ function makePlayNpc(n,x,y){
+  return{ref:n,x:(x+0.5)*TILE,y:(y+0.85)*TILE,level:levelAt(x,y),dir:"down",
+   moving:false,walkT:0,pause:1+hash(x,y)*2,tx:null,ty:null,wp:0,wpDir:1,wpBest:1e9,wpTimer:0}}
+ var list=[];
+ var recruited=(play&&play.recruited)||{};
+ project.npcs.forEach(function(n){
+  var rec=recruited[n.id];
+  if(rec&&sysOn("recruitment")){
+   if(rec.sceneId!==project.activeSceneId)return; /* moved away */
+   var homeNpc=makePlayNpc(n,rec.x,rec.y);
+   homeNpc.homeArea=homeAreaFor(rec.x,rec.y);
+   list.push(homeNpc);return}
+  list.push(makePlayNpc(n,n.x,n.y))});
+ /* 🏠 people who moved INTO this scene from another one */
+ if(sysOn("recruitment"))Object.keys(recruited).forEach(function(id){
+  var rec=recruited[id];
+  if(!rec||rec.sceneId!==project.activeSceneId)return;
+  if(project.npcs.some(function(n){return n.id===id}))return;
+  var found=findNpcDef(id);if(!found)return;
+  var movedNpc=makePlayNpc(found.npc,rec.x,rec.y);
+  movedNpc.homeArea=homeAreaFor(rec.x,rec.y);
+  list.push(movedNpc)});
  initNpcOwHp(list);
  if(isPlatform()&&play)list.forEach(function(npc){platSettleNpc(npc)});
  return list;
@@ -11223,6 +11880,7 @@ function initPlayStorage(){
 function loadPlayScene(sceneId,tx,ty,facing,noTitle){
  captureActiveScene();
  if(!loadScene(sceneId))return false;
+ play.fishing=null;
  play.sceneId=sceneId;
  play.npcs=buildPlayNpcs();
  initPlayStorage();
@@ -11418,6 +12076,7 @@ function serializePlaySave(){
   gateOpen:play.gateOpen,planted:play.planted,
   party:play.party,trainersDone:play.trainersDone,npcHp:npcHp,
   shopStock:play.shopStock||{},weather:play.weather,weatherDay:play.weatherDay||0,
+  recruited:play.recruited||{},
   view:play.view}}
 function writeActiveSlotSave(){
  if(!play||!play.begun||play.noSave||play.startScreen)return false;
@@ -11471,6 +12130,17 @@ function applyPlaySave(data){
   play.shopStock[String(id).slice(0,64)]=out});
  play.weather=["clear","rain","snow"].indexOf(data.weather)>=0?data.weather:null;
  play.weatherDay=Math.max(0,parseInt(data.weatherDay,10)||0);
+ play.recruited={};
+ Object.keys(plainObj(data.recruited)).slice(0,200).forEach(function(id){
+  var rec=plainObj(data.recruited[id]);
+  if(!rec.homeId||!rec.sceneId)return;
+  play.recruited[String(id).slice(0,64)]={
+   homeId:String(rec.homeId).slice(0,64),
+   sceneId:String(rec.sceneId).slice(0,64),
+   x:Math.max(0,Math.min(1023,parseInt(rec.x,10)||0)),
+   y:Math.max(0,Math.min(1023,parseInt(rec.y,10)||0)),
+   day:Math.max(1,parseInt(rec.day,10)||1),
+   lastPerkDay:Math.max(0,parseInt(rec.lastPerkDay,10)||0)}});
  if(Array.isArray(data.party)&&data.party.length&&
     data.party.every(function(m){return m&&typeof m==="object"&&m.defId}))
   play.party=data.party.slice(0,6);
@@ -11840,6 +12510,7 @@ function onNewDay(){
    (sc.npcs||[]).forEach(function(n){
     if(n.shop&&n.shop.restock==="daily")delete play.shopStock[n.id]})});
  }
+ grantRecruitPerks();
  refreshWeather(true);
  updateTracker();checkQuestPopups();
 }
@@ -12037,20 +12708,141 @@ function completeEntry(e,npc){
  updateTracker();checkQuestPopups();
  say(lines);
 }
+/* ---------- 🏠 recruitment in play (Phase 5b) ----------
+   State lives in play.recruited[npcId] = {homeId, sceneId, x, y,
+   day, lastPerkDay} and rides the save slots. The designed NPC
+   never moves in the project — play rebuilds their position and
+   wander area around the claimed home, across scenes too. */
+function findNpcDef(id){
+ captureActiveScene();
+ var found=null;
+ (project.scenes||[]).forEach(function(sc){
+  (sc.npcs||[]).forEach(function(n){if(!found&&n.id===id)found={npc:n,scene:sc}})});
+ return found}
+function findHomeThing(id){
+ if(!id)return null;
+ captureActiveScene();
+ var found=null;
+ (project.scenes||[]).forEach(function(sc){
+  (sc.objects||[]).forEach(function(o){
+   if(!found&&o.id===id&&o.home)found={obj:o,scene:sc}})});
+ return found}
+function claimedHomeIds(){
+ var claimed={};
+ if(play&&play.recruited)Object.keys(play.recruited).forEach(function(id){
+  if(play.recruited[id]&&play.recruited[id].homeId)
+   claimed[play.recruited[id].homeId]=id});
+ return claimed}
+function freeHomeFor(n,r){
+ var claimed=claimedHomeIds();
+ if(r.homeId){
+  var assigned=findHomeThing(r.homeId);
+  if(assigned&&!claimed[r.homeId])return assigned;
+  return null}
+ var homes=homeThings();
+ for(var i=0;i<homes.length;i++)
+  if(!claimed[homes[i].obj.id])return homes[i];
+ return null}
+function recruitStatus(n){
+ if(!sysOn("recruitment"))return{state:"off"};
+ var r=recruitOf(n);
+ if(!r.enabled)return{state:"off"};
+ if(play&&play.recruited&&play.recruited[n.id])return{state:"done",r:r};
+ var home=freeHomeFor(n,r);
+ function blocked(reason){return{state:"blocked",r:r,reason:reason,home:home}}
+ if(r.condition==="quest"){
+  var qid=r.questId;
+  if(!qid){var qs=(n.quests||[]).filter(function(q){return q.enabled});
+   qid=qs.length?qs[0].id:""}
+  var q=(n.quests||[]).filter(function(x){return x.id===qid})[0];
+  if(!q)return blocked(n.name+" would move in after a quest — but no quest is set for them yet.");
+  var rec=play?play.quests[q.id]:null;
+  if(!rec||rec.st!=="done")
+   return blocked(n.name+" might move in once “"+q.title+"” is done. Talk to them about it first.");
+ }
+ if(r.condition==="coins"&&play.coins<r.amount)
+  return blocked(n.name+" needs "+r.amount+" coins to move in — you have "+play.coins+".");
+ if(r.condition==="item"&&invCount(r.item)<r.count)
+  return blocked(n.name+" would move in for "+r.item+" ×"+r.count+" — you have "+invCount(r.item)+".");
+ if(!home)
+  return blocked(r.homeId
+   ?n.name+"'s home is taken or gone — flag another 🏠 home for them (Inspect tool) and ask again."
+   :"There is no free home for "+n.name+" to move into — flag a bed or house as 🏠 home (Inspect tool) first.");
+ return{state:"ready",r:r,home:home}}
+function homeAreaFor(x,y){
+ return{x0:Math.max(0,x-2),y0:Math.max(0,y-2),
+  x1:Math.min(project.mapW-1,x+2),y1:Math.min(project.mapH-1,y+2)}}
+function doRecruit(npc){
+ var n=npc.ref,st=recruitStatus(n);
+ if(st.state!=="ready"){
+  say([{who:"",text:st.reason||(n.name+" can't move in just yet.")}],
+   function(){talkNpcChat(npc)});
+  return}
+ var r=st.r,home=st.home;
+ var costLine=r.condition==="coins"?" It will cost "+r.amount+" coins.":
+  r.condition==="item"?" They ask for "+r.item+" ×"+r.count+".":"";
+ say([{who:n.name,text:(r.inviteText||"This place feels like home already. Shall I move in?")+costLine,
+   choice:["🏠 Move in!","Not just yet."],
+   onPick:function(pick){
+    if(pick!==0){say([{who:n.name,text:"No rush. I'll be here when you're ready."}]);return}
+    if(r.condition==="coins")play.coins-=r.amount;
+    if(r.condition==="item")slotsRemove(play.bag,r.item,r.count);
+    if(!play.recruited)play.recruited={};
+    play.recruited[n.id]={homeId:home.obj.id,sceneId:home.scene.id,
+     x:home.obj.x,y:home.obj.y,day:play.day,lastPerkDay:play.day};
+    sfx("quest");markTest("recruitment");
+    if(home.scene.id===play.sceneId){
+     npc.x=(home.obj.x+0.5)*TILE;npc.y=(home.obj.y+0.85)*TILE;
+     npc.level=levelAt(home.obj.x,home.obj.y);
+     npc.tx=null;npc.ty=null;npc.homeArea=homeAreaFor(home.obj.x,home.obj.y);
+     sparkle(npc.x,npc.y-14,"#ffd97a");
+    }else{
+     play.npcs=play.npcs.filter(function(q){return q!==npc});
+    }
+    updateTracker();writeActiveSlotSave();
+    say([{who:n.name,text:r.movedText||
+      ("It's settled — I live at the "+objDisplayName(home.obj)+" now. Come and see me any time!")},
+     {who:"",text:"🏠 "+n.name+" moved in!"+(r.perk.kind!=="none"?" They will have something for you each morning.":"")}]);
+   }}])}
+function grantRecruitPerks(){
+ if(!play||!sysOn("recruitment")||!play.recruited)return;
+ var notes=[];
+ Object.keys(play.recruited).forEach(function(id){
+  var rec=play.recruited[id];if(!rec)return;
+  if(rec.lastPerkDay!=null&&rec.lastPerkDay>=play.day)return;
+  var found=findNpcDef(id);if(!found)return;
+  var r=recruitOf(found.npc);
+  rec.lastPerkDay=play.day;
+  if(r.perk.kind==="coins"&&r.perk.coins>0){
+   play.coins+=r.perk.coins;
+   notes.push(found.npc.name+" left "+r.perk.coins+" coins")}
+  else if(r.perk.kind==="item"&&r.perk.item){
+   var added=slotsAdd(play.bag,r.perk.item,r.perk.count);
+   notes.push(added>=r.perk.count
+    ?found.npc.name+" left "+r.perk.item+" ×"+r.perk.count
+    :found.npc.name+" had "+r.perk.item+" for you, but your bag was full")}
+ });
+ if(notes.length){toast("🏠 "+notes.join(" · "));sfx("coin");updateTracker()}
+}
 function talkNpc(npc){
  var n=npc.ref;markTest("talked");
  if(combatOn()&&n.trainer&&n.trainer.enabled&&n.trainer.team.length&&
     play&&!play.trainersDone[n.id]&&play.party&&play.party.some(function(i){return i.hp>0})){
   startTrainerBattle(npc);return}
- /* 🛒 a shopkeeper offers the shop first; Chat runs the normal
-    quest/dialogue flow untouched */
- if(shopActive(n)){
+ /* 🛒🏠 shop and/or recruitment offers come first; Chat runs
+    the normal quest/dialogue flow untouched */
+ var rst=recruitStatus(n);
+ var offers=[];
+ if(shopActive(n))offers.push({label:"🛒 Shop",fn:function(){openShop(n)}});
+ if(rst.state==="ready"||rst.state==="blocked")
+  offers.push({label:"🏠 Invite to move in",fn:function(){doRecruit(npc)}});
+ if(offers.length){
   var fdx0=play.x-npc.x,fdy0=play.y-npc.y;
   npc.dir=dirFromVector(Math.abs(fdx0)>6?Math.sign(fdx0):0,Math.abs(fdy0)>6?Math.sign(fdy0):0)||"down";
-  say([{who:n.name,text:n.dialogue||"Welcome in! Have a look at my wares.",
-   choice:["🛒 Shop","💬 Chat"],
-   onPick:function(pick){
-    if(pick===0)openShop(n);else talkNpcChat(npc)}}]);
+  offers.push({label:"💬 Chat",fn:function(){talkNpcChat(npc)}});
+  say([{who:n.name,text:n.dialogue||"Hello!",
+   choice:offers.map(function(o){return o.label}),
+   onPick:function(pick){offers[pick].fn()}}]);
   return}
  talkNpcChat(npc)}
 function talkNpcChat(npc){
@@ -12115,6 +12907,8 @@ function interactObject(o){
   toast(play.gateOpen[o.id]?"The gate swings open":"The gate clicks shut");
   updatePrompt();return}
  if(o.type==="bed"){sleepUntilMorning();return}
+ if(sysOn("cooking")&&sysOn("storage")&&stationRecipes(o).length){
+  openCook(o);return}
  if(o.healInteract>0&&sysOn("health")){
   var gotH=healHero(o.healInteract);
   say([{who:"",text:gotH?("The "+objDisplayName(o)+" restores "+gotH+" HP — you feel steadier. ("+play.health+" / "+maxHealth()+")"):
@@ -12162,8 +12956,14 @@ function sleepUntilMorning(){if(play.sleeping)return;play.sleeping=true;sfx("sle
   setTimeout(function(){if(!play)return;$("fade").style.opacity="0";play.sleeping=false;
    play.health=maxHealth();updateHealthHud();
    showPlace("Day "+play.day,"a new morning — fully healed");say([{who:"",text:"You sleep soundly and wake at dawn. Day "+play.day+"."}])},650)},650)}
+function stationRecipes(o){
+ if(!o||!sysOn("cooking"))return[];
+ return (project.items||[]).filter(function(it){
+  var r=recipeOf(it);return r&&thingMatchesStation(o,r.station)})}
 function targetLabel(o){
  if(o.type==="gate")return (play&&play.gateOpen&&play.gateOpen[o.id])?"Close the gate":"Open the gate";
+ if(sysOn("cooking")&&sysOn("storage")&&stationRecipes(o).length)
+  return "🍳 Cook at the "+objDisplayName(o);
  return isStorage(o)?"Open "+storeName(o):(o.label||"")}
 function currentTarget(){
  var i,npc,dx,dy;
@@ -12204,6 +13004,10 @@ function currentTarget(){
   if(dd<gBestD){gBestD=dd;gBest=ob}});
  if(gBest)return{kind:"obj",obj:gBest,label:targetLabel(gBest)};
  if(o&&targetLabel(o)&&!play.taken[o.id])return{kind:"obj",obj:o,label:targetLabel(o)};
+ /* 🎣 fishing: the faced tile first, then the tile underfoot
+    (a zone painted on a dock or shore you stand on) */
+ var ft=fishingTargetAt(cx2,cy2)||fishingTargetAt(fx,fy);
+ if(ft)return ft;
  var best=null,bestD=24*24;
  project.objects.forEach(function(ob){if(!targetLabel(ob)||play.taken[ob.id])return;
   var ox=ob.x*TILE+8-play.x,oy=ob.y*TILE+10-(play.y-4),dd=ox*ox+oy*oy;
@@ -12212,16 +13016,145 @@ function currentTarget(){
 }
 var lastPrompt="";
 function updatePrompt(){if(!play)return;
+ if(play.fishing){
+  var fl=play.fishing.state==="bite"
+   ?"! Press "+promptKeyLabel()+" to reel in!"
+   :"🎣 Fishing… wait for the ! ("+promptKeyLabel()+" reels in early)";
+  if(fl!==lastPrompt){lastPrompt=fl;
+   $("prompt").innerHTML="<span class='key'>"+esc(promptKeyLabel())+"</span>"+esc(fl);
+   $("prompt").style.display="block"}
+  return}
  var t=(!play.dlg&&!play.sleeping&&!play.ui)?currentTarget():null,label=t?t.label:"";
  if(label===lastPrompt)return;lastPrompt=label;
  if(label){$("prompt").innerHTML="<span class='key'>"+esc(promptKeyLabel())+"</span>"+esc(label);$("prompt").style.display="block"}
  else $("prompt").style.display="none"}
+/* ---------- 🎣 fishing in play (Phase 5b) ----------
+   Face a painted fishing tile with a rod in the bag and press A:
+   cast → wait (random inside the designer's range) → "!" bite →
+   press A inside the bite window to reel in. Pressing A early,
+   or walking away, reels in empty. The roll respects rod tier,
+   and creature entries only bite in Collector games (other modes
+   catch items/junk); night and rain multiply creature odds. */
+function bestRod(){
+ if(!play||!sysOn("storage"))return null;
+ var best=null;
+ play.bag.forEach(function(sl){
+  if(!sl)return;var d=itemDef(sl.item);
+  if(d&&(d.rod||0)>0&&(!best||d.rod>best.tier))
+   best={name:sl.item,tier:d.rod}});
+ return best}
+function fishZoneAt(x,y){
+ if(!sysOn("fishing"))return null;
+ var key=x+","+y,found=null;
+ fishZones().forEach(function(z){if(!found&&z.cells[key])found=z});
+ return found}
+function fishingTargetAt(cx,cy){
+ var zone=fishZoneAt(cx,cy);
+ if(!zone)return null;
+ var rod=bestRod();
+ return{kind:"fish",zone:zone,x:cx,y:cy,rod:rod,
+  label:rod?"🎣 Fish here ("+zone.name+")":"🎣 "+zone.name+" — needs a fishing rod"}}
+/* the catch roll, kept pure for headless verification:
+   entries + rod tier + context in, one entry (or null) out */
+function rollCatch(entries,rodTier,ctx){
+ ctx=ctx||{};
+ var pool=[];
+ (entries||[]).forEach(function(e){
+  if((e.minRod||0)>rodTier)return;
+  if(e.kind==="creature"&&!ctx.creatures)return;
+  if(e.kind!=="junk"&&e.kind!=="creature"&&!e.item)return;
+  var w=e.weight||10;
+  if(e.kind==="creature"){
+   if(ctx.night)w*=ctx.nightBonus==null?1:ctx.nightBonus;
+   if(ctx.wet)w*=ctx.rainBonus==null?1:ctx.rainBonus;
+  }
+  if(w>0)pool.push({entry:e,w:w})});
+ if(!pool.length)return null;
+ var total=0;pool.forEach(function(p){total+=p.w});
+ var roll=(ctx.rand==null?Math.random():ctx.rand)*total;
+ for(var i=0;i<pool.length;i++){roll-=pool[i].w;
+  if(roll<=0)return pool[i].entry}
+ return pool[pool.length-1].entry}
+function castLine(t){
+ if(!t.rod){
+  say([{who:"",text:"The water ripples invitingly — but you have no fishing rod. A rod in your bag and this spot would be perfect."}]);
+  return}
+ if(!t.zone.entries.length){
+  say([{who:"",text:"You cast into "+t.zone.name+"… nothing here seems to bite. (The designer hasn't stocked this zone's catch table yet.)"}]);
+  return}
+ var f=fishingSettings();
+ var wait=f.waitMin+Math.random()*Math.max(0,f.waitMax-f.waitMin);
+ play.fishing={state:"wait",t:0,wait:wait,window:f.biteWindow,
+  zone:t.zone,x:t.x,y:t.y,rodName:t.rod.name,rodTier:t.rod.tier};
+ sfx("cast");markTest("fishing");updatePrompt()}
+function cancelFishing(msg){
+ if(!play||!play.fishing)return;
+ play.fishing=null;
+ if(msg)toast(msg);
+ updatePrompt()}
+function updateFishing(dt){
+ var F=play.fishing;if(!F)return;
+ F.t+=dt;
+ if(F.state==="wait"&&F.t>=F.wait){
+  F.state="bite";F.t=0;sfx("bite");updatePrompt();
+ }else if(F.state==="bite"&&F.t>=F.window){
+  play.fishing=null;sfx("splash");
+  toast("🎣 It slipped away — press "+promptKeyLabel()+" the moment you see the !");
+  updatePrompt();
+ }
+}
+function reelIn(){
+ var F=play.fishing;if(!F)return;
+ if(F.state!=="bite"){
+  cancelFishing("🎣 Reeled in — nothing yet. Patience…");
+  return}
+ play.fishing=null;
+ var f=fishingSettings();
+ var entry=rollCatch(F.zone.entries,F.rodTier,{
+  creatures:combatMode()==="collector",
+  night:isNight(),wet:currentWeather()!=="clear",
+  nightBonus:f.nightBonus,rainBonus:f.rainBonus});
+ updatePrompt();
+ if(!entry){
+  sfx("splash");
+  say([{who:"",text:"A nibble… then nothing. Whatever lives in "+F.zone.name+" wants a better rod, or a different kind of game."}]);
+  return}
+ if(entry.kind==="creature"){
+  var def=battlerById(entry.battlerId);
+  if(!def){toast("🎣 It slipped away…");return}
+  var lvl=entry.minLvl+Math.floor(Math.random()*(Math.max(entry.minLvl,entry.maxLvl)-entry.minLvl+1));
+  sfx("splash");sparkle(F.x*TILE+8,F.y*TILE+8,"#9adbe8");
+  if(f.creatureMode==="party"&&play.party.length<Math.max(1,project.player.partySize||6)){
+   var inst=makeInstance(def,lvl,rolledInd(def,lvl));
+   play.party.push(inst);sfx("quest");markTest("fishing");
+   say([{who:"",text:"🎣 You reeled in a wild "+def.name+" (Lv "+lvl+") — it joins your party!"}]);
+   updateTracker();writeActiveSlotSave();return}
+  if(f.creatureMode==="party")
+   toast("🎣 A wild "+def.name+" — your party is full, so it fights!");
+  startWildBattle(def,lvl,F.zone);
+  return}
+ if(entry.kind==="junk"&&!entry.item){
+  sfx("splash");
+  say([{who:"",text:"🎣 Just weeds and a soggy leaf. The fish are laughing at you."}]);
+  return}
+ var added=slotsAdd(play.bag,entry.item,1);
+ sfx(entry.kind==="junk"?"splash":"pickup");
+ sparkle(F.x*TILE+8,F.y*TILE+8,entry.kind==="junk"?"#b8a888":"#f6d96a");
+ if(!added){
+  say([{who:"",text:"🎣 You hooked a "+entry.item+" — but your bag is full, and it flops back into the water!"}]);
+  return}
+ markTest("fishing");updateTracker();
+ say([{who:"",text:(entry.kind==="junk"?"🎣 You reeled in… ":"🎣 Caught ")+
+  entry.item+"! (have "+invCount(entry.item)+")"}]);
+}
 function pressAction(){if(!play||play.startScreen||play.sleeping||play.ui||play.battle||play.goalBusy)return;
+ if(play.fishing){reelIn();return}
  if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
  var t=currentTarget();if(!t)return;
  if(t.kind==="npc"){if(!heroOverworldStrike(t.npc))talkNpc(t.npc)}
  else if(t.kind==="plant")plantCrop(t);
  else if(t.kind==="crop")interactPlanted(t);
+ else if(t.kind==="fish")castLine(t);
  else interactObject(t.obj);
  updatePrompt()}
 function plantCrop(t){
@@ -12779,7 +13712,8 @@ function advanceWaypoint(npc,mv){
  npc.wpBest=1e9;npc.wpTimer=0;
 }
 function updateNpcMovement(npc,dt,t){
- var mv=npcMove(npc.ref);
+ var mv=npc.homeArea?{mode:"wander",area:npc.homeArea,path:[],pathMode:"loop",pathPause:1}
+  :npcMove(npc.ref);
  if(mv.mode==="stay")return;
  if(npc.pause>0){npc.pause-=dt;return}
  if(mv.mode==="path"){
@@ -12940,6 +13874,7 @@ function updatePlay(dt,t){
   return}
  if(play.battle){pollGamepad();return}
  if(play.ui){pollGamepad();return}
+ if(play.fishing&&!play.dlg)updateFishing(dt);
  if(!play.dlg&&!play.sleeping){play.hour+=dt*24/DAY_SECONDS;
   if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();
   var minute=Math.floor(absHour()*60);
@@ -12956,13 +13891,21 @@ function updatePlay(dt,t){
  var pad=pollGamepad();
  var plat=isPlatform();
  play.moving=false;
+ /* 🎣 walking away reels in empty; the hero stands still while
+    the line is out (people and the clock carry on) */
+ if(play.fishing){
+  var wantMove=keys.left||keys.right||keys.up||keys.down||
+   touchKeys.left||touchKeys.right||touchKeys.up||touchKeys.down||pad.x||pad.y;
+  if(wantMove)cancelFishing("🎣 Reeled in — the fish keep their secrets today.");
+  else if(plat&&!play.onGround)cancelFishing(null);
+ }
  if(plat){
-  updatePlatform(dt,pad);
+  if(!play.fishing)updatePlatform(dt,pad);
  }else{
   var mx=((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+pad.x;
   var my=((keys.down||touchKeys.down)?1:0)-((keys.up||touchKeys.up)?1:0)+pad.y;
   mx=Math.max(-1,Math.min(1,mx));my=Math.max(-1,Math.min(1,my));
-  if(!play.dlg&&!play.sleeping&&!play.goalBusy&&(mx||my)){
+  if(!play.dlg&&!play.sleeping&&!play.goalBusy&&!play.fishing&&(mx||my)){
    play.dir=dirFromVector(mx,my);
    var speed=((keys.run||pad.run)?112:74)*weatherSpeedMult(),len=Math.sqrt(mx*mx+my*my);
    var vx=mx/len*speed*dt,vy=my/len*speed*dt;
@@ -13256,6 +14199,25 @@ function drawPlay(t){
      rotationAt(rx6,ry6),roofMaskFor(rx6,ry6,rt6));
     ctx.restore();
    }
+  }
+ }
+ /* 🎣 the line, bobber and bite ! over the hero's fishing tile */
+ if(play.fishing){
+  var FF=play.fishing;
+  var bx=FF.x*TILE+8-camX,by=FF.y*TILE+9-camY-elevOffset(levelAt(FF.x,FF.y));
+  var bobY=by+Math.sin(t*(FF.state==="bite"?22:3))*1.2;
+  ctx.strokeStyle="rgba(240,248,255,0.75)";ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(play.x-camX,play.y-camY-elevOffset(heroLvl)-12);
+  ctx.quadraticCurveTo((play.x-camX+bx)/2,Math.min(play.y-camY-14,bobY)-7,bx,bobY);
+  ctx.stroke();
+  ctx.fillStyle="#e84545";ctx.fillRect(Math.round(bx)-1,Math.round(bobY)-2,3,2);
+  ctx.fillStyle="#fdf6df";ctx.fillRect(Math.round(bx)-1,Math.round(bobY),3,2);
+  if(FF.state==="bite"){
+   var bb2=Math.sin(t*16)*1.5;
+   ctx.font="bold 13px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
+   ctx.fillStyle="#2b1a05";ctx.fillText("!",play.x-camX+1,play.y-camY-elevOffset(heroLvl)-21+bb2);
+   ctx.fillStyle="#ffd97a";ctx.fillText("!",play.x-camX,play.y-camY-elevOffset(heroLvl)-22+bb2);
   }
  }
  play.particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life*1.8);
@@ -13887,11 +14849,12 @@ function openPanel(kind,obj){
  play.ui={kind:kind,obj:obj||null};
  $("panel").classList.add("open");
  sfx("advance");renderPanel();updatePrompt();
- var first=$("panelBody").querySelector("button.slot,button.qrow,.ptabs .btn,.shopbtn:not([disabled])");
+ var first=$("panelBody").querySelector("button.slot,button.qrow,.ptabs .btn,.shopbtn:not([disabled]),.cookbtn:not([disabled])");
  if(first)first.focus();
 }
 function openBag(){openPanel("bag")}
 function openShop(n){markTest("shop");openPanel("shop",n)}
+function openCook(o){openPanel("cook",o||null)}
 function openStorage(o){markTest("storage");openPanel("storage",o)}
 function openJournal(){markTest("journal");openPanel("quests")}
 function toggleBag(){
@@ -13904,6 +14867,7 @@ function toggleJournal(){
 }
 function closePanel(){
  if(!play||!play.ui)return;
+ if(play.ui.cookTimer){clearTimeout(play.ui.cookTimer);play.ui.cookTimer=null}
  if(play.held&&!returnHeld()){toast("No room to put that back — place it in a slot first");return}
  play.ui=null;$("panel").classList.remove("open");
  sfx("advance");updateTracker();updatePrompt();
@@ -14027,6 +14991,9 @@ function renderPanel(focus){
  }else if(ui.kind==="shop"){
   $("panelTitle").textContent="🛒 "+ui.obj.name+"'s Shop";
   renderShop(body,ui.obj);
+ }else if(ui.kind==="cook"){
+  $("panelTitle").textContent=ui.obj?"🍳 Cook at the "+objDisplayName(ui.obj):"🍳 Cooking";
+  renderCook(body,ui.obj);
  }else if(ui.kind==="quests"){
   $("panelTitle").textContent="📜 Quest Journal";
   renderJournal(body);
@@ -14070,6 +15037,14 @@ function renderPanel(focus){
    body.appendChild(chips);
   }else play.bagFilter="All";
   body.appendChild(slotGrid("bag",play.bag,play.bagFilter));
+  if(sysOn("cooking")&&anywhereRecipes().length){
+   var cookRow=document.createElement("div");cookRow.className="btnrow";
+   var cookBtn=document.createElement("button");
+   cookBtn.className="btn small primary cookbtn";cookBtn.type="button";
+   cookBtn.textContent="🍳 Cook (anywhere recipes)";
+   cookBtn.onclick=function(){openCook(null)};
+   cookRow.appendChild(cookBtn);body.appendChild(cookRow);
+  }
   body.appendChild(detailStrip());
  }
  if(focus){
@@ -14161,6 +15136,76 @@ function shopSell(n,item,qty){
  play.coins+=price;
  play.ui.msg="Sold "+item+" ×"+qty+" for ● "+price+".";
  sfx("coin");markTest("shop");renderPanel();updateTracker()}
+/* 🍳 the cooking panel: recipes for this station (plus anywhere
+   recipes), have/need per ingredient, one Cook button each.
+   Ingredients are consumed when the dish finishes; closing the
+   panel mid-cook cancels with nothing spent. */
+function recipeCanCook(r){
+ return r.ingredients.every(function(g){return invCount(g.item)>=g.count})}
+function renderCook(body,o){
+ var recipes=recipesForStation(o);
+ if(play.ui.msg){
+  var msg=document.createElement("p");msg.className="hint";
+  msg.style.fontSize="13.5px";msg.textContent=play.ui.msg;body.appendChild(msg)}
+ if(o&&(o.text||objDef(o.type).text)){
+  var flav=document.createElement("p");flav.className="hint";
+  flav.textContent=o.text||objDef(o.type).text;body.appendChild(flav)}
+ if(!recipes.length){
+  var p0=document.createElement("p");p0.className="hint";
+  p0.textContent=o?"No recipes for this station yet — a designer adds them on Items (🍳 This is a cooked dish)."
+   :"No anywhere recipes yet — a designer adds them on Items (🍳 This is a cooked dish).";
+  body.appendChild(p0);return}
+ var cooking=play.ui.cooking||null;
+ body.appendChild(sectLabel(o?"Recipes — "+objDisplayName(o)+" & anywhere":"Recipes — anywhere"));
+ recipes.forEach(function(it){
+  var r=recipeOf(it),can=recipeCanCook(r);
+  var div=document.createElement("div");div.className="qrow";
+  var ingLine=r.ingredients.map(function(g){
+   var have=invCount(g.item);
+   return (have>=g.count?"✓ ":"✗ ")+g.item+" "+have+"/"+g.count}).join(" · ");
+  div.innerHTML='<span class="qtitle">🍳 '+esc(it.name)+(r.makes>1?" ×"+r.makes:"")+"</span> "+
+   '<span class="qsub">'+esc(ingLine)+"</span>"+
+   (it.desc?'<div class="qsub">'+esc(it.desc)+"</div>":"")+
+   '<div class="qsub">'+(r.station==="anywhere"?"Cook anywhere":"Needs a "+esc(stationLabel(r.station)))+
+   (r.cookSecs>0?" · "+r.cookSecs+"s":" · instant")+
+   ((it.heal||0)>0?" · heals "+it.heal+" HP when eaten":"")+"</div>";
+  var btns=document.createElement("div");btns.className="btnrow";
+  var b=document.createElement("button");
+  b.className="btn small cookbtn";b.type="button";
+  b.textContent=cooking&&cooking.name===it.name?"🍳 Cooking…":"Cook "+it.name;
+  b.disabled=!can||!!cooking;
+  b.title=cooking?"Already cooking":can?"Cook "+it.name:"Missing ingredients";
+  b.onclick=function(){cookDish(it)};
+  btns.appendChild(b);div.appendChild(btns);body.appendChild(div)});
+ var hint=document.createElement("p");hint.className="hint";
+ hint.textContent="Cooked dishes go in your bag — eat them from the hotbar or bag for their healing and effects.";
+ body.appendChild(hint);
+}
+function cookDish(it){
+ if(!play||!play.ui||play.ui.kind!=="cook"||play.ui.cooking)return;
+ var r=recipeOf(it);if(!r)return;
+ if(!recipeCanCook(r)){play.ui.msg="Missing ingredients for "+it.name+".";renderPanel();return}
+ var finish=function(){
+  if(!play||!play.ui||play.ui.kind!=="cook")return;
+  play.ui.cooking=null;play.ui.cookTimer=null;
+  if(!recipeCanCook(r)){play.ui.msg="The ingredients for "+it.name+" are gone — nothing cooked.";renderPanel();return}
+  r.ingredients.forEach(function(g){slotsRemove(play.bag,g.item,g.count)});
+  var added=slotsAdd(play.bag,it.name,r.makes);
+  if(added<r.makes){
+   /* bag filled mid-cook: refund what could not be carried */
+   r.ingredients.forEach(function(g){slotsAdd(play.bag,g.item,g.count)});
+   if(added>0)slotsRemove(play.bag,it.name,added);
+   play.ui.msg="Your bag is full — "+it.name+" couldn't be carried, ingredients returned.";
+   sfx("advance");renderPanel();updateTracker();return}
+  play.ui.msg="🍳 Cooked "+it.name+(r.makes>1?" ×"+r.makes:"")+"! (have "+invCount(it.name)+")";
+  sfx("cook");markTest("cooking");renderPanel();updateTracker();writeActiveSlotSave()};
+ if(r.cookSecs>0){
+  play.ui.cooking={name:it.name};
+  play.ui.msg="Cooking "+it.name+"…";
+  renderPanel();
+  play.ui.cookTimer=setTimeout(finish,r.cookSecs*1000);
+ }else finish();
+}
 function questRow(e,icon,sub,pinnable){
  var row=document.createElement(pinnable?"button":"div");
  row.className="qrow"+(play.pinned===questKey(e)?" pinned":"");
