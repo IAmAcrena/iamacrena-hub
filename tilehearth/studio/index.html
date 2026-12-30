@@ -239,6 +239,11 @@ button.qrow{cursor:pointer}
    games keep top positions inside the compact top-HUD; a bottom
    position moves the health pill alone down there. */
 #health{font-size:calc(12.5px*var(--ps)*var(--hs,1));z-index:7}
+/* 🔫 action-combat weapon chip: current weapon + energy, under coins */
+#weaponHud{top:calc(42px*var(--ps));left:calc(8px*var(--ps));white-space:nowrap;display:none}
+#frame.plat #weaponHud{top:calc(32px*var(--psp));left:6px;font-size:calc(10.5px*var(--psp));padding:2px 8px;border-radius:14px}
+#weaponHud .wpnbar{display:inline-block;width:44px;height:7px;border-radius:4px;background:rgba(253,246,223,.25);vertical-align:0;margin:0 4px;overflow:hidden}
+#weaponHud .wpnbar i{display:block;height:100%;background:#4ab8e8;border-radius:4px}
 #frame.plat #health{font-size:calc(10.5px*var(--psp)*var(--hs,1))}
 #health.hp-tl{top:calc(42px*var(--ps));left:calc(8px*var(--ps));right:auto;bottom:auto;text-align:left;transform:none}
 #health.hp-tr{top:calc(42px*var(--ps));right:calc(8px*var(--ps));left:auto;bottom:auto;text-align:right;transform:none}
@@ -626,6 +631,8 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
  #btnA{position:fixed;z-index:30;right:22px;bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:72px;height:72px;border-radius:50%;background:rgba(232,163,61,.95);color:#2b1a05;font-size:24px;border-color:var(--brown)}
  #btnBag{position:fixed;z-index:30;right:106px;bottom:calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:54px;height:54px;border-radius:50%;font-size:22px}
  #btnQuests{position:fixed;z-index:30;right:106px;bottom:calc(134px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:54px;height:54px;border-radius:50%;font-size:22px}
+ #btnB{position:fixed;z-index:30;right:106px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:64px;border-radius:50%;background:rgba(74,144,194,.95);color:#fdf6df;font-size:24px;border-color:var(--brown)}
+ #btnWpn{position:fixed;z-index:30;right:26px;bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:54px;height:54px;border-radius:50%;font-size:20px}
  .hud{font-size:calc(11px*var(--ps,1))}
 }
 @media(prefers-reduced-motion:reduce){#place,#fade,.toast{transition:none}.hero .logo{animation:none}}
@@ -745,9 +752,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
-      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
+      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
-      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
+      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat is turn-based by default — or switch on <b>🔫 Action combat</b> in the 🦸 Hero tab for real-time run-and-shoot with boss weapons. People stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Systems, your way</b> — tick only what your game uses (Project → Systems, or the wizard): combat, creatures, farming, health, storage, quests, XP, shops, 🎣 fishing, 🍳 cooking and 🏠 recruitment each add their own editor surfaces, tools or play features where they belong — unticked systems stay out of your way and their data is kept.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
@@ -1149,7 +1156,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <label class="f">Author</label><input type="text" id="setAuthor">
         <label class="f">Place name shown on entry (this scene)</label><input type="text" id="setPlace">
         <label class="f">Kind of game</label><select id="setGameKind"><option value="open">Open — seamless open world (one big map)</option><option value="scene">Scene — multiple linked maps with warps</option><option value="platform">Platform — side-view platformer (gravity, jumping, one-way ledges)</option></select>
-        <p class="hint" id="platformNote">This game plays from the side: gravity, running and jumping, one-way ledges, hazards and goal flags. Plain Grass tiles are the sky backdrop in play — ground needs a solid collider. People stand on their ground and stay put; combat stays turn-based. Switching kind only changes how Playtest moves — your maps, people and quests are untouched. Platform paints live in the editor toolbar: 🚫 No-collider strips a cell's collision in play (fall through solid ground, exactly there), 🗡 Damage stamps a per-cell damage value that ticks while the hero stands on it, and 🌀 Bounce paints springy cells of adjustable strength on any surface. Slope pieces collide as ramps the hero walks up and down (steep ones can slide — the dial is under 🎮 Start screen &amp; save slots below).</p>
+        <p class="hint" id="platformNote">This game plays from the side: gravity, running and jumping, one-way ledges, hazards and goal flags. Plain Grass tiles are the sky backdrop in play — ground needs a solid collider. People stand on their ground and stay put; combat is turn-based by default, with optional 🔫 Action combat (🦸 Hero tab) for real-time shooting and boss weapons. Switching kind only changes how Playtest moves — your maps, people and quests are untouched. Platform paints live in the editor toolbar: 🚫 No-collider strips a cell's collision in play (fall through solid ground, exactly there), 🗡 Damage stamps a per-cell damage value that ticks while the hero stands on it, and 🌀 Bounce paints springy cells of adjustable strength on any surface. Slope pieces collide as ramps the hero walks up and down (steep ones can slide — the dial is under 🎮 Start screen &amp; save slots below).</p>
         <label class="f">Start scene (where a new game begins)</label><select id="setStartScene"></select>
         <div id="titleScreensRow">
           <label class="checkline"><input type="checkbox" id="setTitleScreens"><span><b>🎬 Title screens</b><small>Show a title card when a level / scene is entered in play — at the start, after a Goal, and through warps. Each scene can carry its own card text, or skip its card, in the 🎬 Scenes bar (Add scene / Rename). Platform and Scene games only.</small></span></label>
@@ -1459,6 +1466,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <button class="hud" id="tracker" title="Quest tracker — tap to shrink or expand"></button>
       <div class="hud" id="clock"></div>
       <div class="hud" id="health" title="Overworld health — damage tiles, hazards and hostile creatures (Party/Solo/Platform) chip it; beds, springs and healing items restore it">♥♥♥♥♥</div>
+      <div class="hud" id="weaponHud" title="Current weapon"></div>
       <div id="dmgflash"></div><div id="heropop"></div>
       <div id="hotbar" aria-label="Hotbar. Number keys or tap to select; X uses the selected item."></div>
       <div id="panel" role="dialog" aria-label="Bag, storage and quest journal">
@@ -1511,6 +1519,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button class="touchbtn" id="btnBag" aria-label="Open your bag">🎒</button>
         <button class="touchbtn" id="btnQuests" aria-label="Open the quest journal">📜</button>
         <button class="touchbtn" id="btnA" aria-label="Talk or interact">A</button>
+        <button class="touchbtn" id="btnB" aria-label="Attack — shoot or swing; hold to charge" style="display:none">B</button>
+        <button class="touchbtn" id="btnWpn" aria-label="Switch weapon" style="display:none">🔫</button>
       </div>
      </div>
     </div>
@@ -1603,6 +1613,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <option value="village">Village starter</option>
         <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option>
         <option value="platform">🕹 Platform starter level — ground, ledges, treasure, spikes &amp; goal flag</option>
+        <option value="action">🔫 Action starter — run, jump &amp; shoot; beat bosses, steal their weapons</option>
         <option value="tactics">♟ Tactics starter — hero + 2 allies vs 3 enemies on a battle map</option></select>
       <div class="row hidden" id="seedRow">
         <div style="flex:2"><label class="f">World seed — the same seed always grows the same world, so you can share it</label><input type="text" id="newSeed" maxlength="40" placeholder="e.g. ember-4177"></div>
@@ -1814,6 +1825,8 @@ var CONTROL_ACTIONS=[
  {id:"left",label:"Move Left"},{id:"right",label:"Move Right"},
  {id:"interact",label:"Interact / Talk (A)"},
  {id:"run",label:"Run / Cancel (B)"},
+ {id:"attack",label:"Attack — shoot / swing (Platform action combat)"},
+ {id:"weapon",label:"Switch weapon (Platform action combat)"},
  {id:"use",label:"Use Item (X)"},
  {id:"bag",label:"Bag"},{id:"journal",label:"Quest Journal"},
  {id:"menu",label:"Menu / Pause"},
@@ -1822,6 +1835,7 @@ var BUILTIN_CONTROLS={
  up:{kb:"ArrowUp",pad:12},down:{kb:"ArrowDown",pad:13},
  left:{kb:"ArrowLeft",pad:14},right:{kb:"ArrowRight",pad:15},
  interact:{kb:"KeyZ",pad:0},run:{kb:"ShiftLeft",pad:2},
+ attack:{kb:"KeyC",pad:1},weapon:{kb:"KeyV",pad:5},
  use:{kb:"KeyX",pad:3},bag:{kb:"KeyI",pad:9},
  journal:{kb:"KeyQ",pad:8},menu:{kb:"Escape",pad:-1},
  mute:{kb:"KeyM",pad:-1}};
@@ -1830,10 +1844,12 @@ var CONTROL_PRESETS={
  modern:{label:"Modern — WASD + E style",binds:{
   up:{kb:"KeyW",pad:12},down:{kb:"KeyS",pad:13},left:{kb:"KeyA",pad:14},right:{kb:"KeyD",pad:15},
   interact:{kb:"KeyE",pad:0},run:{kb:"ShiftLeft",pad:2},use:{kb:"KeyF",pad:3},
+  attack:{kb:"KeyK",pad:1},weapon:{kb:"KeyL",pad:5},
   bag:{kb:"Tab",pad:9},journal:{kb:"KeyJ",pad:8},menu:{kb:"Escape",pad:-1},mute:{kb:"KeyM",pad:-1}}},
  controller:{label:"Controller first — B runs, X uses",binds:{
   up:{kb:"ArrowUp",pad:12},down:{kb:"ArrowDown",pad:13},left:{kb:"ArrowLeft",pad:14},right:{kb:"ArrowRight",pad:15},
   interact:{kb:"KeyZ",pad:0},run:{kb:"ShiftLeft",pad:1},use:{kb:"KeyX",pad:2},
+  attack:{kb:"KeyC",pad:3},weapon:{kb:"KeyV",pad:5},
   bag:{kb:"KeyI",pad:9},journal:{kb:"KeyQ",pad:8},menu:{kb:"Escape",pad:-1},mute:{kb:"KeyM",pad:-1}}}};
 function cloneControls(c){var o={};CONTROL_ACTIONS.forEach(function(a){
  o[a.id]={kb:c&&c[a.id]?String(c[a.id].kb||""):"",pad:c&&c[a.id]&&c[a.id].pad!=null?c[a.id].pad:-1}});return o}
@@ -2034,8 +2050,10 @@ function controlsHelpLine(){
  var bagBit2=(typeof sysOn==="function"&&!sysOn("storage"))?"":" · <b>1–9</b> hotbar · <b>"+esc(keyName(e.use.kb))+"</b> use selected item · <b>"+esc(keyName(e.bag.kb))+"</b> bag";
  var jBit=(typeof sysOn==="function"&&!sysOn("quests"))?"":" · <b>"+esc(keyName(e.journal.kb))+"</b> journal";
  var jBit2=(typeof sysOn==="function"&&!sysOn("quests"))?"":" · <b>"+esc(keyName(e.journal.kb))+"</b> quest journal";
- if(isPlatform())
-  return "<b>"+esc(keyName(e.left.kb))+" "+esc(keyName(e.right.kb))+"</b> run · <b>"+esc(keyName(e.run.kb))+"</b> run faster · <b>Space / "+esc(keyName(e.up.kb))+"</b> jump — hold for higher, ↓+jump drops through one-way ledges · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact"+bagBit+jBit+" · gamepad: stick/D-pad run, "+esc(padName(e.interact.pad))+" jump, "+esc(padName(e.run.pad))+" talk";
+ if(isPlatform()){
+  var actBit=(typeof actionActive==="function"&&actionActive())
+   ?" · <b>"+esc(keyName(e.attack.kb))+"</b> attack"+(actionSettings().style==="melee"?" (swing)":" — hold to charge")+" · <b>"+esc(keyName(e.weapon.kb))+"</b> switch weapon":"";
+  return "<b>"+esc(keyName(e.left.kb))+" "+esc(keyName(e.right.kb))+"</b> run · <b>"+esc(keyName(e.run.kb))+"</b> run faster · <b>Space / "+esc(keyName(e.up.kb))+"</b> jump — hold for higher, ↓+jump drops through one-way ledges"+actBit+" · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact"+bagBit+jBit+" · gamepad: stick/D-pad run, "+esc(padName(e.interact.pad))+" jump, "+esc(padName(e.run.pad))+" talk"+(actBit?", "+esc(padName(e.attack.pad))+" attack, "+esc(padName(e.weapon.pad))+" weapon":"")}
  return "<b>"+esc(move)+" / Arrows/WASD</b> walk · <b>"+esc(keyName(e.run.kb))+"</b> hurry · <b>"+esc(promptKeyLabel())+"</b> talk &amp; interact"+bagBit2+jBit2+" · <b>T</b> +1 hour · <b>"+esc(keyName(e.mute.kb))+"</b> mute · gamepad works too"}
 function refreshKeysLine(){var kl=$("keysLine");if(kl&&typeof play!=="undefined"&&play)kl.innerHTML=controlsHelpLine()}
 window.TilehearthControls={actions:CONTROL_ACTIONS,builtin:BUILTIN_CONTROLS,presets:CONTROL_PRESETS,
@@ -2243,19 +2261,7 @@ function heroOverworldStrike(npc){
   npc.owHp=Math.max(0,npc.owHp-dmg);
   pushFloater(npc.x,npc.y-24,"−"+dmg,"#ff9a8a");sfx("hit");
   for(var i=0;i<5;i++)play.particles.push({x:npc.x+(Math.random()-0.5)*10,y:npc.y-8,vx:(Math.random()-0.5)*24,vy:-Math.random()*20,life:0.35,col:"#e85a4a"});
-  if(npc.owHp<=0){
-   var idx=play.npcs.indexOf(npc);if(idx>=0)play.npcs.splice(idx,1);
-   for(var j=0;j<9;j++)play.particles.push({x:npc.x+(Math.random()-0.5)*14,y:npc.y-6,vx:(Math.random()-0.5)*30,vy:-Math.random()*26,life:0.5,col:j%2?"#ffd97a":"#e85a4a"});
-   sfx("quest");markTest("combat");
-   if(sysOn("xp")){
-    var owGain=Math.max(1,Math.round((def.xpYield==null?60:def.xpYield)*(def.level||1)/5));
-    if(def.isBoss)owGain*=2;
-    if(awardPartyXp(owGain,def.name+" fainted"))markTest("levelup")}
-   var dropMsg="";
-   if(def.dropItem&&Math.random()*100<(def.dropChance||0)&&sysOn("storage")){
-    if(slotsAdd(play.bag,def.dropItem,1))dropMsg=" It dropped "+def.dropItem+"!"}
-   toast(def.name+" fainted!"+dropMsg);
-  }
+  if(npc.owHp<=0)killCreatureOw(npc,def,{});
  }else{
   pushFloater(npc.x,npc.y-24,"Miss!","#e8e4da");sfx("advance");
  }
@@ -2867,7 +2873,7 @@ function makeProject(name,author,template,w,h,view,cart){
   p.tiles=new Array(w*h).fill(0);p.items=[];
   return normalizeProject(p);
  }
- if(template==="platform"){
+ if(template==="platform"||template==="action"){
   /* 🕹 Platform starter level — a small side-view level that is
      playable the second it opens: grass-topped solid ground (Stone/
      Soil tiles + Solid collision paint, the same collider data the
@@ -2887,7 +2893,9 @@ function makeProject(name,author,template,w,h,view,cart){
   /* the layout itself is shared with the Add-scene platform
      template: run-right levels on Long maps, a climbing tower of
      zigzag one-way ledges on Tall ones */
-  var lay=layoutPlatformLevel(w,h,pset,pcol,padd,{
+  var lay=layoutPlatformLevel(w,h,pset,pcol,padd,template==="action"?{
+   wide:"🔫 Action starter — run ← →, jump Space / ↑, ATTACK with C (hold C to charge a piercing shot, release to fire it). Thorn Crabs patrol the ground; the Tide Warden shoots back — beat it and its Tide Jet is yours (V switches weapons). The Ember Warden by the flag is weak to Aqua… and Leaf crabs melt under Flame. Mind the spikes, grab ⚡ capsules to refill weapon energy, reach the flag!",
+   tall:"🔫 Action tower — climb the one-way ledges, ATTACK with C (hold to charge). Beat the Tide Warden for its Tide Jet (V switches), soak the Ember Warden by the summit flag — Aqua beats Flame — and mind the ⚡ energy capsules."}:{
    wide:"🕹 Platform starter level — run with ← → (or A/D), jump with Space / ↑ / W. Hold jump for a higher leap, tap it for a short hop. ↓ + jump drops through a one-way ledge. Touch treasure to collect it, mind the spikes (they cost a heart now), and reach the Goal flag! Past the low step, a Thorn Crab hunts heroes who wander into its range — watch your ❤ hearts up top.",
    tall:"🗼 Platform tower — a climbing level! Run with ← → (or A/D), jump with Space / ↑ / W and HOLD for a higher leap. The pale ledges are one-way: jump up through them and land on top, zigzagging all the way to the summit. ↓ + jump drops through a ledge. Touch treasure to collect it, mind the spikes at the bottom (they cost a heart), and reach the Goal flag at the very top! A Thorn Crab patrols the ground floor — watch your ❤ hearts up top."});
   var gy=lay.gy,stepX=lay.stepX;
@@ -2912,6 +2920,57 @@ function makeProject(name,author,template,w,h,view,cart){
    move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
    dialogue:lay.tall?"Welcome to your first climbing tower! The pale ledges are one-way — jump up through them and land on top, zigzagging to the summit. The flag at the very top finishes the level. Falling just pops you back to the start — but spikes and the Thorn Crab cost hearts (watch the ❤ pill). A bed, a tonic or a healing spot mends you.":"Welcome to your first platform level! The pale ledges are one-way — jump up through them and land on top. The flag at the far end finishes the level. Falling just pops you back to the start — but spikes and the Thorn Crab cost hearts (watch the ❤ pill). A bed, a tonic or a healing spot mends you.",
    questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]});
+  if(template==="action"){
+   /* 🔫 Action starter cast: Leaf crabs on patrol, a shooting
+      Tide Warden (Aqua) granting the Tide Jet, and a chasing
+      Ember Warden (Flame) by the flag granting the Ember Cannon
+      — the weakness wheel in miniature: Aqua soaks Flame,
+      Flame melts Leaf. Action combat ON, energy meter on so
+      ⚡ capsules matter; Combat Solo Hero so the dial agrees. */
+   crab.types=["Leaf"];crab.behaviour="patrol";crab.atkRange=3;
+   p.npcs.forEach(function(n){if(n.name==="Pip")
+    n.dialogue="Run and jump like always — but now you fight back! C shoots (hold C to charge), V switches weapons once a boss gives you one. The Tide Warden ahead shoots back; beat it, take its Tide Jet, and soak the Ember Warden by the flag. Watch your ❤ hearts and the weapon chip!"});
+   var tideJet=sanitizeWeapon({name:"Tide Jet",icon:"💧",type:"Aqua",
+    kind:"projectile",damage:14,speed:300,fireRate:3,range:11,
+    energyMax:28,energyCost:1,color:"#4a90c2"});
+   var emberCannon=sanitizeWeapon({name:"Ember Cannon",icon:"🔥",
+    type:"Flame",kind:"projectile",damage:16,speed:290,fireRate:3,
+    range:11,energyMax:28,energyCost:1,color:"#e8763a"});
+   p.weapons=[tideJet,emberCannon];
+   var tide=defaultBattler({name:"Tide Warden",disposition:"hostile",
+    types:["Aqua"],archetype:"tank",color:"#2e6a9e",level:6,
+    atkHit:80,atkRange:5,atkDmg:1,isBoss:true,behaviour:"shoot",
+    weaponId:tideJet.id,dropItem:"Gem",dropChance:100,learnset:[]});
+   var ember=defaultBattler({name:"Ember Warden",disposition:"hostile",
+    types:["Flame"],archetype:"tank",color:"#b04a2a",level:7,
+    atkHit:80,atkRange:4,atkDmg:1,isBoss:true,behaviour:"chase",
+    weaponId:emberCannon.id,dropItem:"Gem",dropChance:100,learnset:[]});
+   p.battlers.push(tide,ember);
+   function placeFoe(def,x,y,dialogue){
+    p.npcs.push({id:uid("n"),name:def.name,role:"Creature",
+     x:Math.max(2,Math.min(w-2,x)),y:y,color:def.color,wander:false,
+     spriteId:def===crab&&crabA?crabA.id:"",battlerId:def.id,
+     ind:setInd(def.level),
+     move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
+     dialogue:dialogue,questOrder:true,
+     generated:{enabled:false,delay:"nextMorning"},quests:[]})}
+   placeFoe(crab,lay.tall?6:Math.floor(w*0.8),gy-1,
+    "The Thorn Crab patrols its beat, snapping at anything close. (Leaf type — Flame melts it.)");
+   placeFoe(tide,lay.tall?w-4:Math.floor(w*0.55),gy-1,
+    "The Tide Warden levels its jet at you. Beat it and the Tide Jet is yours!");
+   placeFoe(ember,lay.tall?lay.flag.x-3:w-5,lay.tall?lay.flag.y:gy-1,
+    "The Ember Warden guards the flag, wreathed in flame. Aqua is its weakness…");
+   p.action=sanitizeAction({enabled:true,style:"projectile",
+    charge:true,energy:"meter",baseName:"Blaster",baseIcon:"🔫",
+    baseType:"Normal",projSpeed:270,fireRate:4,projRange:12,
+    meleeRange:1.2});
+   p.player=defaultPlayer({combat:"solo",heroLevel:5,
+    heroAtkHit:85,heroAtkRange:3,heroAtkDmg:8,
+    overheadHealth:true,overheadStyle:"bar",overheadMode:"damaged"});
+   p.systems={creatures:true,farming:false,health:true,storage:true,
+    quests:false,xp:true,shops:false,fishing:false,cooking:false,
+    recruitment:false};
+  }
   return normalizeProject(p);
  }
  function set(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
@@ -4019,7 +4078,8 @@ var SFX_CATEGORIES=[
  {id:"goal",label:"Goal / quest complete",test:"goal"},
  {id:"select",label:"UI select",test:"select"},
  {id:"bounce",label:"Bounce",test:"bounce"},
- {id:"fishing",label:"Fishing",test:"bite"}];
+ {id:"fishing",label:"Fishing",test:"bite"},
+ {id:"action",label:"Action combat — shots, swings & weapons",test:"shoot"}];
 function sanitizeSound(src){
  var s=(src&&typeof src==="object"&&!Array.isArray(src))?src:{};
  var fxSrc=(s.fx&&typeof s.fx==="object"&&!Array.isArray(s.fx))?s.fx:{};
@@ -4299,6 +4359,11 @@ function defaultBattler(part){part=part||{};
   growth:sanitizeGrowth(part.growth,arch),
   xpYield:clampInt(part.xpYield,0,1000,(ARCHETYPES[arch]||ARCHETYPES.balanced).xpYield),
   catchable:part.catchable!==false,isBoss:!!part.isBoss,
+  /* 🔫 action combat: in-world behaviour + boss weapon grant
+     (species-level; individuals inherit through mergedDef) */
+  behaviour:["chase","patrol","shoot","guard"].indexOf(part.behaviour)>=0?
+   part.behaviour:"chase",
+  weaponId:String(part.weaponId||""),
   disposition:DISPOSITIONS.indexOf(part.disposition)>=0?part.disposition:
    ((typeof combatMode==="function"&&combatMode()==="collector")?"trainable":"hostile")}}
 function defaultPlayer(part){
@@ -4635,7 +4700,7 @@ function kindAsDef(kind,npc){
   xpYield:kind.xpYield==null?60:kind.xpYield,
   dropItem:"",dropChance:0,atkHit:kind.atkHit,atkRange:kind.atkRange,
   atkDmg:kind.atkDmg,moveTiles:kind.moveTiles||5,
-  catchable:false,isBoss:false,
+  catchable:false,isBoss:false,behaviour:"chase",weaponId:"",
   disposition:kind.disposition,_kind:kind}}
 function npcSpriteId(n){
  if(!n)return "";
@@ -4918,6 +4983,526 @@ function sanitizeSceneTactics(raw){
    ?raw.objective:"rout",
   surviveTurns:clampInt(raw.surviveTurns,1,99,5),
   repeat:raw.repeat==="always"?"always":"once"}}
+
+/* ---------- 🔫 action combat (Phase 6b — Mega Man style) ----------
+   Real-time run-and-shoot combat for PLATFORM games. One home:
+   the 🦸 Hero tab's Action combat section (style, base weapon,
+   charge, energy dial, and the weapons list editor). It is a
+   Platform-mode behaviour layered on the combat dial: it runs
+   only in a Platform game with Combat set to Solo Hero or Party
+   RPG (turn battles from zones/trainers still work alongside),
+   and only when the designer switches it ON — existing Platform
+   games gain it OFF and play exactly as before. The hero's
+   Damage per hit is the base weapon's damage; Hit Rate is
+   honestly ignored here (aim is the player's skill, not a dice
+   roll) and still governs turn battles + the overworld strike.
+   Boss-flagged species can grant a weapon on defeat (set on the
+   species in 🐾 Creatures); owned weapons + energy ride the
+   save slots. The type chart doubles as the weakness wheel:
+   weapon type vs creature types, same multipliers as moves. */
+var ACTION_STYLES=["projectile","melee","both"];
+var CREATURE_BEHAVIOURS=["chase","patrol","shoot","guard"];
+var BEHAVIOUR_LABEL={chase:"Chase & strike (classic)",
+ patrol:"Patrol — walk a beat, strike on contact",
+ shoot:"Shoot — stand & fire at the hero",
+ guard:"Guard — hold position, strike on contact"};
+function sanitizeAction(raw){
+ var a=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ function tiles(v,lo,hi,d){var n=parseFloat(v);
+  return isNaN(n)?d:Math.max(lo,Math.min(hi,Math.round(n*10)/10))}
+ return{enabled:!!a.enabled,
+  style:ACTION_STYLES.indexOf(a.style)>=0?a.style:"projectile",
+  charge:a.charge==null?true:!!a.charge,
+  energy:a.energy==="meter"?"meter":"infinite",
+  baseName:String(a.baseName||"Blaster").slice(0,32)||"Blaster",
+  baseIcon:String(a.baseIcon||"🔫").slice(0,4)||"🔫",
+  baseType:BATTLER_TYPES.indexOf(a.baseType)>=0?a.baseType:"Normal",
+  baseColor:/^#[0-9a-f]{6}$/i.test(a.baseColor||"")?a.baseColor:"#ffd97a",
+  projSpeed:clampInt(a.projSpeed,80,600,270),
+  fireRate:clampInt(a.fireRate,1,12,4),
+  projRange:tiles(a.projRange,2,30,12),
+  meleeRange:tiles(a.meleeRange,0.6,3,1.2)}}
+function actionSettings(){
+ return sanitizeAction(typeof project!=="undefined"&&project?project.action:null)}
+function sanitizeWeapon(raw){
+ var w=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ function tiles(v,lo,hi,d){var n=parseFloat(v);
+  return isNaN(n)?d:Math.max(lo,Math.min(hi,Math.round(n*10)/10))}
+ return{id:String(w.id||uid("w")),
+  name:String(w.name||"New weapon").slice(0,32)||"New weapon",
+  icon:String(w.icon||"✨").slice(0,4)||"✨",
+  type:BATTLER_TYPES.indexOf(w.type)>=0?w.type:"Normal",
+  kind:w.kind==="melee"?"melee":"projectile",
+  damage:clampInt(w.damage,1,250,14),
+  speed:clampInt(w.speed,80,600,270),
+  fireRate:clampInt(w.fireRate,1,12,3),
+  range:tiles(w.range,0.6,30,10),
+  energyMax:clampInt(w.energyMax,1,99,28),
+  energyCost:clampInt(w.energyCost,1,20,1),
+  color:/^#[0-9a-f]{6}$/i.test(w.color||"")?w.color:"#e8763a"}}
+function weaponById(id){
+ var list=(typeof project!=="undefined"&&project&&project.weapons)||[];
+ for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];
+ return null}
+function weaponOptions(selected){
+ var h='<option value="">— no weapon granted —</option>';
+ ((project&&project.weapons)||[]).forEach(function(w){
+  h+='<option value="'+esc(w.id)+'"'+(w.id===selected?" selected":"")+">"+
+   esc(w.icon+" "+w.name)+" ("+esc(w.type)+", "+w.kind+", dmg "+w.damage+")</option>"});
+ return h}
+/* the gate, in one place: Platform kind + designer switch ON +
+   combat dial Solo/Party. Anything else = dormant, labelled. */
+function actionActive(){
+ if(typeof project==="undefined"||!project)return false;
+ if(typeof isPlatform!=="function"||!isPlatform())return false;
+ if(!actionSettings().enabled)return false;
+ var m=typeof combatMode==="function"?combatMode():"off";
+ return m==="solo"||m==="party"}
+function actionDormantReason(){
+ if(typeof isPlatform!=="function"||!isPlatform())
+  return "this is not a Platform game — action combat is a Platform-mode behaviour";
+ var m=typeof combatMode==="function"?combatMode():"off";
+ if(m!=="solo"&&m!=="party")
+  return "the combat dial is "+(COMBAT_LABEL[m]||m)+" — action combat runs with Combat set to Solo Hero or Party RPG (Project → Systems); turn battles from encounter zones and trainers still work alongside it";
+ if(!actionSettings().enabled)return "switched off below";
+ return ""}
+/* the hero's starting weapon, built from the Hero tab settings +
+   the hero's Damage per hit (Hit Rate does not apply here) */
+function baseWeaponDef(){
+ var a=actionSettings(),pl=(project&&project.player)||{};
+ return{id:"base",name:a.baseName,icon:a.baseIcon,type:a.baseType,
+  kind:a.style==="melee"?"melee":"projectile",
+  damage:Math.max(1,pl.heroAtkDmg||8),speed:a.projSpeed,
+  fireRate:a.fireRate,range:a.style==="melee"?a.meleeRange:a.projRange,
+  energyMax:0,energyCost:0,color:a.baseColor,base:true}}
+function initActionState(){
+ if(!play)return;
+ if(!play.action||typeof play.action!=="object")
+  play.action={owned:[],energy:{},current:"base"};
+ var A=play.action;
+ if(!Array.isArray(A.owned))A.owned=[];
+ if(!A.energy||typeof A.energy!=="object")A.energy={};
+ A.shots=A.shots||[];A.eshots=A.eshots||[];A.pickups=A.pickups||[];
+ /* transient fields are only defaulted, never reset here — this
+    runs every frame via currentWeaponDef(), and resetting _held
+    or chargeT would break hold-to-charge */
+ A.cd=A.cd||0;
+ if(A.chargeT==null)A.chargeT=0;
+ if(A._held==null)A._held=false;
+ if(A._chargeSfx==null)A._chargeSfx=false;
+ if(A.bufferT==null)A.bufferT=0;
+ A.swing=A.swing||null;
+ if(A.current!=="base"&&!weaponById(A.current))A.current="base";
+ if(A.current!=="base"&&A.owned.indexOf(A.current)<0)A.current="base";
+}
+function currentWeaponDef(){
+ initActionState();
+ if(play&&play.action.current!=="base"){
+  var w=weaponById(play.action.current);
+  if(w)return w}
+ return baseWeaponDef()}
+function ownedWeaponDefs(){
+ initActionState();
+ var out=[baseWeaponDef()];
+ (play?play.action.owned:[]).forEach(function(id){
+  var w=weaponById(id);if(w)out.push(w)});
+ return out}
+function weaponEnergyLeft(w){
+ if(!w||w.base||actionSettings().energy!=="meter")return null;
+ initActionState();
+ var v=play.action.energy[w.id];
+ return v==null?w.energyMax:Math.max(0,Math.min(w.energyMax,v))}
+function equipWeapon(id,quiet){
+ initActionState();if(!play)return false;
+ if(id!=="base"&&(play.action.owned.indexOf(id)<0||!weaponById(id)))
+  return false;
+ play.action.current=id;play.action.chargeT=0;
+ updateWeaponHud();
+ if(!quiet){var w=currentWeaponDef();sfx("select");
+  pushFloater(play.x,play.y-26,w.icon+" "+w.name,"#fdf6df")}
+ return true}
+function cycleWeapon(){
+ if(!play||!actionActive())return;
+ var list=ownedWeaponDefs();
+ if(list.length<2){toast("No boss weapons yet — defeat a boss that grants one");return}
+ var cur=currentWeaponDef().id,idx=0;
+ list.forEach(function(w,i){if(w.id===cur)idx=i});
+ equipWeapon(list[(idx+1)%list.length].id)}
+function grantWeapon(weaponId,bossName){
+ var w=weaponById(weaponId);if(!w||!play)return false;
+ initActionState();
+ var A=play.action;
+ if(A.owned.indexOf(w.id)>=0){
+  A.energy[w.id]=w.energyMax;updateWeaponHud();
+  toast(w.icon+" "+w.name+" energy refilled — you already carry it");
+  return true}
+ A.owned.push(w.id);A.energy[w.id]=w.energyMax;
+ sfx("weaponGet");markTest("action");
+ toast("🔫 Weapon get: "+w.icon+" "+w.name+" ("+w.type+" "+w.kind+
+  ", dmg "+w.damage+") — press "+keyName(effectiveControls().weapon.kb)+
+  " to switch weapons. Bosses weak to "+w.type+" will feel it!");
+ updateWeaponHud();writeActiveSlotSave();
+ return true}
+/* shared overworld-creature death: XP, item drop, toast — plus,
+   in Platform games, the boss weapon grant and (action mode)
+   energy/health capsule drops. heroOverworldStrike and action
+   hits both land here so rewards can never drift apart. */
+function killCreatureOw(npc,def,opts){
+ opts=opts||{};
+ var idx=play.npcs.indexOf(npc);if(idx>=0)play.npcs.splice(idx,1);
+ for(var j=0;j<9;j++)play.particles.push({x:npc.x+(Math.random()-0.5)*14,
+  y:npc.y-6,vx:(Math.random()-0.5)*30,vy:-Math.random()*26,life:0.5,
+  col:j%2?"#ffd97a":"#e85a4a"});
+ sfx(opts.action?"enemyDie":"quest");markTest("combat");
+ if(sysOn("xp")){
+  var owGain=Math.max(1,Math.round(
+   (def.xpYield==null?60:def.xpYield)*(def.level||1)/5));
+  if(def.isBoss)owGain*=2;
+  if(awardPartyXp(owGain,def.name+" fainted"))markTest("levelup")}
+ var dropMsg="";
+ if(def.dropItem&&Math.random()*100<(def.dropChance||0)&&sysOn("storage")){
+  if(slotsAdd(play.bag,def.dropItem,1))dropMsg=" It dropped "+def.dropItem+"!"}
+ toast(def.name+" fainted!"+dropMsg);
+ if(isPlatform()&&def.isBoss&&def.weaponId)
+  grantWeapon(def.weaponId,def.name);
+ if(actionActive()){
+  initActionState();
+  var roll=Math.random();
+  if(actionSettings().energy==="meter"&&ownedWeaponDefs().length>1&&roll<0.38)
+   play.action.pickups.push({x:npc.x,y:npc.y-8,vy:-46,kind:"energy",
+    amount:6,life:9});
+  else if(sysOn("health")&&play.health<maxHealth()&&roll<0.55)
+   play.action.pickups.push({x:npc.x,y:npc.y-8,vy:-46,kind:"health",
+    amount:1,life:9});
+ }
+}
+/* one action hit on a creature: weakness wheel, flash,
+   knockback-lite, death. Returns {dealt,mult,died}. */
+function damageCreatureAction(npc,def,rawDmg,type,dirX,opts){
+ opts=opts||{};
+ var mult=typeEffectiveness(type,def.types||["Normal"],
+  project?project.typeChart:null);
+ if(mult<=0){
+  pushFloater(npc.x,npc.y-24,"No effect!","#e8e4da");sfx("advance");
+  return{dealt:0,mult:0,died:false}}
+ var dealt=Math.max(1,Math.round(rawDmg*mult));
+ npc.owHp=Math.max(0,(npc.owHp||0)-dealt);
+ npc.flashT=0.14;
+ var kb=(opts.knock==null?52:opts.knock)*(def.isBoss?0.25:1);
+ npc.kbX=(npc.kbX||0)+(dirX||1)*kb;
+ pushFloater(npc.x,npc.y-24,"−"+dealt+(mult>1?" weak!":mult<1?" resisted":""),
+  mult>1?"#ffd97a":"#ff9a8a");
+ sfx("hit");markTest("action");
+ for(var i=0;i<5;i++)play.particles.push({x:npc.x+(Math.random()-0.5)*10,
+  y:npc.y-8,vx:(Math.random()-0.5)*24,vy:-Math.random()*20,life:0.35,
+  col:"#e85a4a"});
+ var died=npc.owHp<=0;
+ if(died)killCreatureOw(npc,def,{action:true});
+ return{dealt:dealt,mult:mult,died:died}}
+function heroFacingDir(){
+ return play&&play.dir&&play.dir.indexOf("left")>=0?-1:1}
+function spendWeaponEnergy(w,mult){
+ var left=weaponEnergyLeft(w);
+ if(left==null)return true;
+ var cost=(w.energyCost||1)*(mult||1);
+ if(left<cost){
+  sfx("noEnergy");
+  pushFloater(play.x,play.y-26,"No energy!","#ff9a8a");
+  return false}
+ play.action.energy[w.id]=left-cost;updateWeaponHud();
+ return true}
+function heroShoot(w,charged){
+ if(!spendWeaponEnergy(w,charged?3:1))return false;
+ var dir=heroFacingDir(),a=actionSettings();
+ initActionState();
+ play.action.shots.push({x:play.x+dir*8,y:play.y-10,
+  vx:dir*w.speed*(charged?1.25:1),vy:0,
+  dmg:w.damage*(charged?3:1),type:w.type,color:w.color,
+  life:(w.range*TILE)/w.speed,charged:!!charged,hit:[]});
+ sfx(charged?"chargedShoot":"shoot");
+ return true}
+function heroSwing(w){
+ if(!spendWeaponEnergy(w,1))return false;
+ var dir=heroFacingDir(),a=actionSettings();
+ var rangePx=(w.base?a.meleeRange:Math.max(0.6,w.range))*TILE;
+ initActionState();
+ play.action.swing={t:0.16,dir:dir,range:rangePx,color:w.color};
+ sfx("swing");
+ play.npcs.slice().forEach(function(npc){
+  if(npc.owHp==null)return;
+  var def=battlerDefForNpc(npc.ref);
+  if(!def||dispositionOf(def)!=="hostile")return;
+  var dx=npc.x-play.x,dy=npc.y-play.y;
+  if(Math.sign(dx||dir)===dir&&Math.abs(dx)<=rangePx+8&&Math.abs(dy)<=22)
+   damageCreatureAction(npc,def,w.damage,w.type,dir,{knock:95})});
+ return true}
+function heroTryAttack(w){
+ var a=actionSettings();
+ play.action.cd=1/Math.max(1,w.fireRate||3);
+ if(w.kind==="melee"||a.style==="melee")return heroSwing(w);
+ if(a.style==="both"){
+  /* close quarters: a hostile right in front gets the swing,
+     anything farther gets the shot — one button, both tools */
+  var dir=heroFacingDir(),close=false;
+  play.npcs.forEach(function(npc){
+   if(close||npc.owHp==null)return;
+   var def=battlerDefForNpc(npc.ref);
+   if(!def||dispositionOf(def)!=="hostile")return;
+   var dx=npc.x-play.x;
+   if(Math.sign(dx||dir)===dir&&Math.abs(dx)<=a.meleeRange*TILE+8&&
+      Math.abs(npc.y-play.y)<=22)close=true});
+  if(close)return heroSwing(w);
+ }
+ return heroShoot(w,false)}
+/* enemy behaviours in action mode (Platform): patrol / shoot /
+   guard join the classic chase. Contact strike keeps the
+   existing hostileStrike pacing, with a vertical-overlap check
+   so creatures on another floor can't bite through it. */
+function updateHostilePlatAction(npc,def,dt){
+ npc.atkCd=Math.max(0,(npc.atkCd||0)-dt);
+ npc.shootCd=Math.max(0,(npc.shootCd||0)-dt);
+ var homeX=(npc.ref.x+0.5)*TILE;
+ var dx=play.x-npc.x,dy=play.y-npc.y;
+ var range=Math.max(1,def.atkRange||3);
+ var homeDist=Math.abs(npc.x-homeX)/TILE;
+ var beh=CREATURE_BEHAVIOURS.indexOf(def.behaviour)>=0?def.behaviour:"chase";
+ if(Math.abs(dx)<=15&&Math.abs(dy)<=20){
+  npc.dir=dx<0?"left":"right";hostileStrike(npc,def);return}
+ if(beh==="patrol"){
+  if(!npc.patDir)npc.patDir=1;
+  var lo=homeX-range*TILE,hi=homeX+range*TILE;
+  var nx=npc.x+npc.patDir*36*dt;
+  var aheadTx=Math.floor((nx+npc.patDir*8)/TILE);
+  var footTy=Math.floor((npc.y-1)/TILE);
+  var wall=platCellKind(aheadTx,footTy)==="solid"||
+   platCellKind(aheadTx,footTy-1)==="solid";
+  var groundAhead=platCellKind(aheadTx,footTy+1);
+  var ledge=!(groundAhead==="solid"||groundAhead==="oneway"||
+   groundAhead==="slope");
+  if(nx<lo||nx>hi||wall||ledge){npc.patDir*=-1}
+  else{npc.x=nx;npc.moving=true;npc.walkT+=dt*0.6}
+  npc.dir=npc.patDir<0?"left":"right";
+  platSettleNpc(npc);return}
+ if(beh==="shoot"){
+  npc.dir=dx<0?"left":"right";
+  if(Math.abs(dx)<=(range+3)*TILE&&Math.abs(dy)<=30&&npc.shootCd<=0){
+   npc.shootCd=1.7;
+   initActionState();
+   var dirS=dx<0?-1:1;
+   play.action.eshots.push({x:npc.x+dirS*8,y:npc.y-10,
+    vx:dirS*135,vy:Math.max(-60,Math.min(60,
+     (play.y-10-(npc.y-10))*135/Math.max(24,Math.abs(dx)))),
+    dmg:Math.max(1,def.atkDmg||1),life:3});
+   sfx("eshoot");
+  }
+  return}
+ if(beh==="guard"){
+  if(homeDist>0.3){
+   npc.x+=Math.sign(homeX-npc.x)*Math.min(Math.abs(homeX-npc.x),30*dt);
+   npc.moving=true;platSettleNpc(npc)}
+  npc.dir=dx<0?"left":"right";return}
+ /* chase (classic), action-mode vertical sanity */
+ if(Math.abs(dx)/TILE<=range&&homeDist<=range*2+1&&Math.abs(dy)<=48){
+  npc.x+=Math.sign(dx)*Math.min(Math.abs(dx),48*dt);
+  npc.dir=dx<0?"left":"right";npc.moving=true;npc.walkT+=dt*0.6;
+  platSettleNpc(npc);
+ }else if(homeDist>0.3){
+  npc.x+=Math.sign(homeX-npc.x)*Math.min(Math.abs(homeX-npc.x),30*dt);
+  npc.moving=true;platSettleNpc(npc);
+ }
+}
+/* per-frame action runtime: attack input (tap / hold-charge /
+   autofire), projectiles both ways, knockback decay, pickups */
+function updateActionCombat(dt,pad){
+ if(!play||!actionActive())return;
+ initActionState();
+ var A=play.action,a=actionSettings(),w=currentWeaponDef();
+ var frozen=play.dlg||play.ui||play.battle||play.sleeping||
+  play.goalBusy||play.fainting||play.startScreen||play.titleCard;
+ A.cd=Math.max(0,(A.cd||0)-dt);
+ if(A.swing){A.swing.t-=dt;if(A.swing.t<=0)A.swing=null}
+ var held=!frozen&&!!(keys.attack||touchKeys.attack||(pad&&pad.attack));
+ A.bufferT=Math.max(0,(A.bufferT||0)-dt);
+ if(held&&!A._held){
+  if(A.cd<=0)heroTryAttack(w);
+  else A.bufferT=0.18; /* tap during cooldown still counts */
+  A.chargeT=0;A._chargeSfx=false;
+ }
+ if(A.bufferT>0&&A.cd<=0&&!frozen){
+  A.bufferT=0;heroTryAttack(w)}
+ if(held){
+  A.chargeT=(A.chargeT||0)+dt;
+  if(a.charge&&w.kind==="projectile"&&a.style!=="melee"){
+   if(A.chargeT>0.15&&!A._chargeSfx){A._chargeSfx=true;sfx("charge")}
+  }else if(A.cd<=0)heroTryAttack(w);
+ }else{
+  if(A._held&&a.charge&&w.kind==="projectile"&&a.style!=="melee"&&
+     (A.chargeT||0)>=0.45&&!frozen)
+   heroShoot(w,true);
+  A.chargeT=0;A._chargeSfx=false;
+ }
+ A._held=held;
+ /* knockback + hit-flash decay for every creature */
+ play.npcs.forEach(function(npc){
+  if(npc.flashT>0)npc.flashT-=dt;
+  if(npc.kbX){
+   var nx2=npc.x+npc.kbX*dt;
+   var tx2=Math.floor(nx2/TILE),ty2=Math.floor((npc.y-1)/TILE);
+   if(platCellKind(tx2,ty2)!=="solid"&&platCellKind(tx2,ty2-1)!=="solid")
+    npc.x=nx2;
+   npc.kbX*=Math.max(0,1-dt*9);
+   if(Math.abs(npc.kbX)<4)npc.kbX=0;
+   platSettleNpc(npc);
+  }});
+ /* hero projectiles (sub-stepped so fast shots can't tunnel) */
+ for(var si=A.shots.length-1;si>=0;si--){
+  var s=A.shots[si];s.life-=dt;
+  var dead=s.life<=0,steps=Math.max(1,Math.ceil(Math.abs(s.vx)*dt/4));
+  for(var st2=0;st2<steps&&!dead;st2++){
+   s.x+=s.vx*dt/steps;s.y+=(s.vy||0)*dt/steps;
+   var stx=Math.floor(s.x/TILE),sty=Math.floor(s.y/TILE);
+   if(platCellKind(stx,sty)==="solid"){
+    for(var pi=0;pi<3;pi++)play.particles.push({x:s.x,y:s.y,
+     vx:(Math.random()-0.5)*26,vy:-Math.random()*16,life:0.25,
+     col:s.color});
+    dead=true;break}
+   for(var ni=0;ni<play.npcs.length;ni++){
+    var npc2=play.npcs[ni];
+    if(npc2.owHp==null||s.hit.indexOf(npc2)>=0)continue;
+    var def2=battlerDefForNpc(npc2.ref);
+    if(!def2||dispositionOf(def2)!=="hostile")continue;
+    var halfW=def2.isBoss?12:9,topY=npc2.y-(def2.isBoss?24:19);
+    if(Math.abs(s.x-npc2.x)<=halfW&&s.y>=topY&&s.y<=npc2.y+1){
+     s.hit.push(npc2);
+     damageCreatureAction(npc2,def2,s.dmg,s.type,
+      s.vx<0?-1:1,{knock:s.charged?80:52});
+     if(!s.charged){dead=true}
+     break;
+    }
+   }
+  }
+  if(dead)A.shots.splice(si,1);
+ }
+ /* enemy projectiles */
+ for(var ei=A.eshots.length-1;ei>=0;ei--){
+  var e=A.eshots[ei];e.life-=dt;e.x+=e.vx*dt;e.y+=e.vy*dt;
+  var eDead=e.life<=0;
+  if(!eDead&&platCellKind(Math.floor(e.x/TILE),Math.floor(e.y/TILE))==="solid")
+   eDead=true;
+  if(!eDead&&Math.abs(e.x-play.x)<=7&&e.y>=play.y-16&&e.y<=play.y){
+   damageHero(e.dmg);eDead=true}
+  if(eDead)A.eshots.splice(ei,1);
+ }
+ /* capsule drops: fall, rest on ground, collect on touch */
+ for(var ki=A.pickups.length-1;ki>=0;ki--){
+  var pk=A.pickups[ki];pk.life-=dt;
+  if(pk.life<=0){A.pickups.splice(ki,1);continue}
+  pk.vy=Math.min(150,(pk.vy||0)+420*dt);
+  var ny3=pk.y+pk.vy*dt;
+  var gk=platCellKind(Math.floor(pk.x/TILE),Math.floor((ny3+4)/TILE));
+  if(pk.vy>0&&(gk==="solid"||gk==="oneway"||gk==="slope")){
+   pk.y=Math.floor((ny3+4)/TILE)*TILE-4;pk.vy=0}
+  else pk.y=ny3;
+  if(Math.abs(pk.x-play.x)<=10&&Math.abs(pk.y-(play.y-8))<=16){
+   if(pk.kind==="energy"){
+    var target=null,worst=2;
+    ownedWeaponDefs().forEach(function(ow){
+     if(ow.base)return;
+     var left=weaponEnergyLeft(ow);
+     if(left!=null&&left/ow.energyMax<worst){
+      worst=left/ow.energyMax;target=ow}});
+    if(target){
+     A.energy[target.id]=Math.min(target.energyMax,
+      (weaponEnergyLeft(target)||0)+pk.amount);
+     sfx("energyUp");
+     pushFloater(play.x,play.y-24,"⚡ +"+pk.amount+" "+target.name,"#9adbe8");
+     updateWeaponHud();
+    }
+   }else if(pk.kind==="health"){
+    if(healHero(pk.amount)>0)sfx("heal");
+   }
+   A.pickups.splice(ki,1);
+  }
+ }
+}
+function drawActionCombat(camX,camY,t){
+ if(!play||!play.action)return;
+ var A=play.action;
+ (A.pickups||[]).forEach(function(pk){
+  if(pk.life<2&&Math.floor(t*10)%2===0)return;
+  var x=Math.round(pk.x-camX),y=Math.round(pk.y-camY)+
+   Math.round(Math.sin(t*4+pk.x)*1);
+  ctx.fillStyle="rgba(10,19,13,0.85)";ctx.fillRect(x-4,y-5,8,10);
+  ctx.fillStyle=pk.kind==="energy"?"#2e8ac2":"#e85a7a";
+  ctx.fillRect(x-3,y-4,6,8);
+  ctx.fillStyle="#fdf6df";
+  if(pk.kind==="energy"){ctx.fillRect(x,y-3,2,3);ctx.fillRect(x-1,y,2,3)}
+  else{ctx.fillRect(x-1,y-3,2,6);ctx.fillRect(x-3,y-1,6,2)}
+ });
+ (A.shots||[]).forEach(function(s){
+  var x=s.x-camX,y=s.y-camY,r=s.charged?5:2.6;
+  ctx.globalAlpha=0.35;ctx.fillStyle=s.color;
+  ctx.beginPath();ctx.arc(x,y,r+2.4,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle=s.color;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fdf6df";
+  ctx.beginPath();ctx.arc(x,y,r*0.45,0,Math.PI*2);ctx.fill();
+ });
+ (A.eshots||[]).forEach(function(e){
+  var x2=e.x-camX,y2=e.y-camY;
+  ctx.globalAlpha=0.35;ctx.fillStyle="#e84545";
+  ctx.beginPath();ctx.arc(x2,y2,5,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle="#e84545";
+  ctx.beginPath();ctx.arc(x2,y2,2.8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffd97a";
+  ctx.beginPath();ctx.arc(x2,y2,1.2,0,Math.PI*2);ctx.fill();
+ });
+ if(A.swing&&A.swing.t>0){
+  var sw=A.swing,cx=play.x-camX,cy=play.y-camY-9;
+  var frac=1-sw.t/0.16;
+  var a0=sw.dir>0?-1.15+frac*1.7:Math.PI+1.15-frac*1.7;
+  ctx.globalAlpha=0.5*(1-frac*0.6);
+  ctx.strokeStyle=sw.color;ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(cx,cy,sw.range,a0,a0+sw.dir*0.9,
+   sw.dir<0);ctx.stroke();
+  ctx.globalAlpha=1;
+ }
+ if(actionActive()&&A.chargeT>0.15&&A._held){
+  var full=A.chargeT>=0.45;
+  var hx=play.x-camX,hy=play.y-camY-9;
+  ctx.globalAlpha=full?0.85:0.45;
+  ctx.strokeStyle=full?"#ffd97a":"#9adbe8";ctx.lineWidth=full?2:1;
+  ctx.beginPath();
+  ctx.arc(hx,hy,11+Math.sin(t*18)*1.6,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=1;
+ }
+}
+function updateWeaponHud(){
+ var el=$("weaponHud");if(!el)return;
+ if(typeof play==="undefined"||!play||!actionActive()){
+  el.style.display="none";
+  var bb0=$("btnB");if(bb0)bb0.style.display="none";
+  var bw0=$("btnWpn");if(bw0)bw0.style.display="none";
+  return}
+ initActionState();
+ var w=currentWeaponDef(),left=weaponEnergyLeft(w);
+ el.style.display="block";
+ var bar=left==null?"∞":
+  '<span class="wpnbar"><i style="width:'+
+  Math.round(left/w.energyMax*100)+'%"></i></span>'+left+"/"+w.energyMax;
+ el.innerHTML=esc(w.icon+" "+w.name)+" · "+bar;
+ el.title="Current weapon — "+keyName(effectiveControls().weapon.kb)+
+  " switches"+(left==null?"":" · energy refills from ⚡ capsules enemies drop");
+ var bb=$("btnB");if(bb)bb.style.display="";
+ var bw=$("btnWpn");if(bw)bw.style.display=
+  ownedWeaponDefs().length>1?"":"none";
+}
+window.TilehearthAction={settings:actionSettings,active:actionActive,
+ sanitizeAction:sanitizeAction,sanitizeWeapon:sanitizeWeapon,
+ baseWeapon:baseWeaponDef,currentWeapon:currentWeaponDef,
+ cycleWeapon:cycleWeapon,equipWeapon:equipWeapon,
+ grantWeapon:grantWeapon,damageCreature:damageCreatureAction,
+ update:updateActionCombat};
 
 /* ---------- 🌦 weather (Phase 5a) ----------
    One home: Project -> World. Modes: off / fixed / cycle /
@@ -5440,6 +6025,17 @@ function normalizeProject(p){
     before tactics gain the defaults; with combat not set to
     Tactics they sit dormant and nothing changes. */
  p.tactics=sanitizeTactics(p.tactics);
+ /* 🔫 action combat (Hero tab) + boss weapons list: projects from
+    before Phase 6b gain it OFF with an empty weapons list, so
+    existing Platform games play exactly as before until the
+    designer switches it on. Species weapon grants pointing at a
+    deleted weapon are cleared, never left dangling. */
+ p.action=sanitizeAction(p.action);
+ p.weapons=(Array.isArray(p.weapons)?p.weapons:[])
+  .filter(function(w){return w&&typeof w==="object"}).slice(0,40)
+  .map(sanitizeWeapon);
+ var weaponIds={};p.weapons.forEach(function(w){weaponIds[w.id]=1});
+ p.battlers.forEach(function(b){if(b.weaponId&&!weaponIds[b.weaponId])b.weaponId=""});
  /* 🕹 slope sliding dial: steep slopes slide by default */
  p.slopeSlide=["off","steep","all"].indexOf(p.slopeSlide)>=0?p.slopeSlide:"steep";
  /* systems migration: no systems field = a project from before
@@ -6043,6 +6639,7 @@ var CHECKS=[
  ["fishing","🎣 Fishing: tick Fishing in Project → Systems, flag a rod item, paint a fishing zone on water, then cast in playtest and reel in on the !"],
  ["cooking","🍳 Cooking: tick Cooking, give an item a recipe (Items tab), then cook it at its station — or from the bag for anywhere recipes"],
  ["recruitment","🏠 Recruitment: tick Recruitment, flag a bed or house as a home in Inspect, set a person's condition on their card, then invite them to move in during playtest"],
+ ["action","🔫 Action combat: in a Platform game (Combat Solo/Party), switch it on in 🦸 Hero → Action combat — or pick the wizard's Action starter — then shoot a creature, beat a boss and switch to its weapon"],
  ["saved","Save the project file"],
  ["exported","Export the standalone game file"]
 ];
@@ -8701,6 +9298,58 @@ function renderHeroTab(){
    '<option value="damaged"'+(pl.overheadMode!=="always"?" selected":"")+">Only when damaged</option>"+
    '<option value="always"'+(pl.overheadMode==="always"?" selected":"")+">Always</option></select></div></div>"+
   '<p class="hint">Preview: picture a bar about as wide as the creature itself and 3 px tall, hovering just above its head — full and green while healthy, draining through yellow to red as hits land. “Only when damaged” (the default) keeps the world uncluttered until a fight starts. Creature health in the overworld exists in Solo Hero, Party RPG and Platform games — the modes where creatures hunt and can be struck.</p>';
+ /* 🔫 action combat section (Phase 6b): the one home for the
+    style/base-weapon/energy dials AND the boss-weapons list */
+ var act=actionSettings();
+ var actReason=actionDormantReason();
+ var wpnRows=((project.weapons)||[]).map(function(w){
+  return '<div class="questcard wpnRow" data-wid="'+esc(w.id)+'">'+
+   '<div class="row"><div style="flex:0 0 52px"><label class="f">Icon</label>'+
+   '<input type="text" class="wpnIcon" maxlength="4" value="'+esc(w.icon)+'" aria-label="Weapon icon"></div>'+
+   '<div style="flex:2"><label class="f">Weapon name</label>'+
+   '<input type="text" class="wpnName" maxlength="32" value="'+esc(w.name)+'"></div>'+
+   '<div><label class="f">Type (weakness wheel)</label><select class="wpnType">'+typeOptions(w.type)+'</select></div>'+
+   '<div><label class="f">Kind</label><select class="wpnKind">'+
+   '<option value="projectile"'+(w.kind==="projectile"?" selected":"")+'>Projectile</option>'+
+   '<option value="melee"'+(w.kind==="melee"?" selected":"")+'>Melee swing</option></select></div></div>'+
+   '<div class="row"><div><label class="f">Damage</label><input type="number" class="wpnDamage" min="1" max="250" value="'+w.damage+'"></div>'+
+   '<div><label class="f">Shot speed px/s</label><input type="number" class="wpnSpeed" min="80" max="600" value="'+w.speed+'"></div>'+
+   '<div><label class="f">Fire rate /s</label><input type="number" class="wpnFireRate" min="1" max="12" value="'+w.fireRate+'"></div>'+
+   '<div><label class="f">Range (tiles)</label><input type="number" class="wpnRange" min="0.6" max="30" step="0.1" value="'+w.range+'"></div></div>'+
+   '<div class="row"><div><label class="f">Energy max (meter)</label><input type="number" class="wpnEnergyMax" min="1" max="99" value="'+w.energyMax+'"></div>'+
+   '<div><label class="f">Energy / shot</label><input type="number" class="wpnEnergyCost" min="1" max="20" value="'+w.energyCost+'"></div>'+
+   '<div><label class="f">Shot colour</label><input type="color" class="wpnColor" value="'+esc(w.color)+'"></div>'+
+   '<div style="align-self:end"><button class="btn small danger wpnDel" type="button">✕ Delete weapon</button></div></div>'+
+   '<p class="hint" style="margin:4px 0 0">Grant it from a boss species in 🐾 Creatures (“Weapon granted on defeat”). '+
+   esc(w.type)+' hits use the type chart as the weakness wheel — creatures weak to '+esc(w.type)+' take double.</p></div>'}).join("");
+ var actionBody=
+  '<label class="checkline"><input type="checkbox" id="actEnabled"'+(act.enabled?" checked":"")+'><span><b>🔫 Action combat ON</b><small>Real-time run-and-shoot in Platform play: the Attack button ('+
+  esc(keyName(effectiveControls().attack.kb))+' by default, rebindable in Project → Controls) fires or swings in the facing direction; '+
+  esc(keyName(effectiveControls().weapon.kb))+' switches weapons. Hostile creatures take hits in the world, flash, knock back and die with drops/XP; bosses can grant their weapon. Off (the default for existing games) changes nothing.</small></span></label>'+
+  (actReason?'<p class="hint">⚠ Currently dormant: '+esc(actReason)+'.</p>':
+   '<p class="hint">✅ Live in this game: Platform + Combat '+esc(COMBAT_LABEL[combatMode()])+'. Turn battles from encounter zones and trainers still work alongside the shooting.</p>')+
+  '<div class="row"><div><label class="f">Attack style</label><select id="actStyle">'+
+  '<option value="projectile"'+(act.style==="projectile"?" selected":"")+'>Projectile — blaster shots</option>'+
+  '<option value="melee"'+(act.style==="melee"?" selected":"")+'>Melee — swing arc</option>'+
+  '<option value="both"'+(act.style==="both"?" selected":"")+'>Both — swing up close, shoot at range</option></select></div>'+
+  '<div><label class="f">Weapon energy</label><select id="actEnergy">'+
+  '<option value="infinite"'+(act.energy==="infinite"?" selected":"")+'>Infinite — fire freely</option>'+
+  '<option value="meter"'+(act.energy==="meter"?" selected":"")+'>Energy meter — boss weapons drain, ⚡ capsules refill</option></select></div></div>'+
+  '<label class="checkline"><input type="checkbox" id="actCharge"'+(act.charge?" checked":"")+'><span><b>Charge shot</b> — hold Attack to charge, release for a piercing ×3 shot (projectile weapons; costs ×3 energy on the meter)</span></label>'+
+  '<h4>Base weapon (the hero starts with this)</h4>'+
+  '<div class="row"><div style="flex:0 0 52px"><label class="f">Icon</label><input type="text" id="actBaseIcon" maxlength="4" value="'+esc(act.baseIcon)+'" aria-label="Base weapon icon"></div>'+
+  '<div style="flex:2"><label class="f">Name</label><input type="text" id="actBaseName" maxlength="32" value="'+esc(act.baseName)+'"></div>'+
+  '<div><label class="f">Type</label><select id="actBaseType">'+typeOptions(act.baseType)+'</select></div>'+
+  '<div><label class="f">Shot colour</label><input type="color" id="actBaseColor" value="'+esc(act.baseColor)+'"></div></div>'+
+  '<div class="row"><div><label class="f">Shot speed px/s</label><input type="number" id="actProjSpeed" min="80" max="600" value="'+act.projSpeed+'"></div>'+
+  '<div><label class="f">Fire rate /s</label><input type="number" id="actFireRate" min="1" max="12" value="'+act.fireRate+'"></div>'+
+  '<div><label class="f">Shot range (tiles)</label><input type="number" id="actProjRange" min="2" max="30" step="0.5" value="'+act.projRange+'"></div>'+
+  '<div><label class="f">Melee range (tiles)</label><input type="number" id="actMeleeRange" min="0.6" max="3" step="0.1" value="'+act.meleeRange+'"></div></div>'+
+  '<p class="hint">Base-weapon damage is the hero\'s <b>Damage per hit</b> ('+pl.heroAtkDmg+', ⚔ Hero attack above). <b>Hit Rate is ignored in action combat</b> — aim is the player\'s skill; Hit Rate still governs turn battles and the overworld strike. The base weapon never runs out of energy. Friendly creatures can\'t be shot; only Hostile ones take hits.</p>'+
+  '<h4>Boss weapons ('+((project.weapons)||[]).length+')</h4>'+
+  '<p class="hint">Designer-defined weapons a defeated boss grants permanently (saved in the save slots). Set which boss grants which on the species in 🐾 Creatures. Order the bosses so each weapon is the next boss\'s weakness and the type chart becomes the classic weakness wheel.</p>'+
+  wpnRows+
+  '<div class="btnrow"><button class="btn small primary" id="wpnAdd" type="button">+ Add a boss weapon</button></div>';
  root.innerHTML=
   '<div class="npctools"><button class="btn small" id="plCollapseAll">▸ Collapse all</button>'+
   '<button class="btn small" id="plExpandAll">▾ Expand all</button></div>'+
@@ -8729,6 +9378,9 @@ function renderHeroTab(){
   npcSection(PLAYER_UI,"pattack","⚔ Hero attack",
    attackStatsVisible()?("hit "+pl.heroAtkHit+"% · range "+pl.heroAtkRange+" · damage "+pl.heroAtkDmg):(on&&combatMode()==="collector"?"dormant in Creature Collector":"stored — dormant"),
    attackBody)+
+  npcSection(PLAYER_UI,"paction","🔫 Action combat (Platform)",
+   act.enabled?(actReason?"on — dormant":"on · "+act.style+" · "+act.baseIcon+" "+act.baseName+" · "+((project.weapons)||[]).length+" boss weapon(s)"):"off — Platform run-and-shoot, boss weapons",
+   actionBody)+
   npcSection(PLAYER_UI,"pcombat","⚔ Combat &amp; hero battler",
    combatSummary(),
    '<div class="pointercard"><p class="hint">Combat mode: <b>'+esc(COMBAT_LABEL[combatMode()])+'</b> — the dial is a game-wide system choice, edited in <b>Project → Systems in this game</b>. The hero\'s own battler card lives here.</p>'+
@@ -8779,7 +9431,7 @@ function renderHeroTab(){
  root.querySelectorAll("[data-secthead]").forEach(function(head){
   head.onclick=function(){var id=head.getAttribute("data-secthead");
    setPSectionOpen(id,!playerUiInit().sections[id])}});
- var PSECT=["pbasics","pmove","pstart","phealth","pattack","pcombat","pparty"];
+ var PSECT=["pbasics","pmove","pstart","phealth","pattack","paction","pcombat","pparty"];
  $("plCollapseAll").onclick=function(){
   PSECT.forEach(function(id){setPSectionOpen(id,false)})};
  $("plExpandAll").onclick=function(){
@@ -8845,6 +9497,33 @@ function renderHeroTab(){
  var oc=$("plOpenCombat");
  if(oc)oc.onclick=function(){
   document.querySelector('.tabs .btn[data-tab="combat"]').click()};
+ /* 🔫 boss weapons list: add / delete (fields collect on Save hero
+    and before any re-render, like every other Hero field) */
+ var wa=$("wpnAdd");
+ if(wa)wa.onclick=function(){
+  collectPlayerForm();
+  if(!Array.isArray(project.weapons))project.weapons=[];
+  var nw=sanitizeWeapon({name:"Weapon "+(project.weapons.length+1)});
+  project.weapons.push(nw);
+  renderHeroTab();autosave();
+  toast("Boss weapon added — name it, type it, then grant it from a boss species in 🐾 Creatures")};
+ root.querySelectorAll(".wpnRow .wpnDel").forEach(function(b){
+  b.onclick=function(){
+   var row=b.closest(".wpnRow"),wid=row?row.getAttribute("data-wid"):"";
+   collectPlayerForm();
+   var w=weaponById(wid);
+   project.weapons=(project.weapons||[]).filter(function(x){return x.id!==wid});
+   (project.battlers||[]).forEach(function(bt){
+    if(bt.weaponId===wid)bt.weaponId=""});
+   renderHeroTab();autosave();
+   toast("Weapon deleted"+(w?": "+w.name:"")+" — boss grants pointing at it were cleared")}});
+ var actEn=$("actEnabled");
+ if(actEn)actEn.onchange=function(){
+  collectPlayerForm();renderHeroTab();autosave();
+  toast(actEn.checked?
+   (actionDormantReason()?"Action combat on, but dormant: "+actionDormantReason():
+    "🔫 Action combat live — Playtest and press "+keyName(effectiveControls().attack.kb)+" to attack"):
+   "Action combat off — Platform play back to classic strikes") };
  /* 🕹 movement sync: tiles ⇄ velocity ⇄ readout, live as you type */
  function jumpReadoutSync(){
   var v=parseInt($("heroJumpVel")?$("heroJumpVel").value:"",10)||252;
@@ -8929,6 +9608,38 @@ function collectPlayerForm(){
  if($("heroGravity"))pl.heroGravity=Math.max(150,Math.min(1400,parseInt($("heroGravity").value,10)||640));
  if($("heroWalkSpeed"))pl.heroWalkSpeed=Math.max(30,Math.min(240,parseInt($("heroWalkSpeed").value,10)||96));
  if($("heroRunSpeed"))pl.heroRunSpeed=Math.max(40,Math.min(320,parseInt($("heroRunSpeed").value,10)||132));
+ /* 🔫 action combat settings + boss weapons (Hero tab section) */
+ if($("actEnabled")){
+  project.action=sanitizeAction({
+   enabled:$("actEnabled").checked,
+   style:$("actStyle")?$("actStyle").value:"projectile",
+   energy:$("actEnergy")?$("actEnergy").value:"infinite",
+   charge:$("actCharge")?$("actCharge").checked:true,
+   baseName:$("actBaseName")?$("actBaseName").value:"Blaster",
+   baseIcon:$("actBaseIcon")?$("actBaseIcon").value:"🔫",
+   baseType:$("actBaseType")?$("actBaseType").value:"Normal",
+   baseColor:$("actBaseColor")?$("actBaseColor").value:"#ffd97a",
+   projSpeed:parseInt($("actProjSpeed")?$("actProjSpeed").value:"",10),
+   fireRate:parseInt($("actFireRate")?$("actFireRate").value:"",10),
+   projRange:parseFloat($("actProjRange")?$("actProjRange").value:""),
+   meleeRange:parseFloat($("actMeleeRange")?$("actMeleeRange").value:"")});
+ }
+ if(document.querySelector("#heroRoot .wpnRow")){
+  var newWeapons=[];
+  document.querySelectorAll("#heroRoot .wpnRow").forEach(function(row){
+   function q(cls){var el=row.querySelector("."+cls);return el?el.value:""}
+   newWeapons.push(sanitizeWeapon({
+    id:row.getAttribute("data-wid"),
+    icon:q("wpnIcon"),name:q("wpnName"),type:q("wpnType"),
+    kind:q("wpnKind"),
+    damage:parseInt(q("wpnDamage"),10),speed:parseInt(q("wpnSpeed"),10),
+    fireRate:parseInt(q("wpnFireRate"),10),
+    range:parseFloat(q("wpnRange")),
+    energyMax:parseInt(q("wpnEnergyMax"),10),
+    energyCost:parseInt(q("wpnEnergyCost"),10),
+    color:q("wpnColor")}))});
+  project.weapons=newWeapons.slice(0,40);
+ }
  var items=[];
  document.querySelectorAll(".plStartItem").forEach(function(sel,i){
   var cnt=document.querySelectorAll(".plStartCount")[i];
@@ -9277,6 +9988,14 @@ function renderCreaturesTab(){
    '<p class="hint"><b>Hostile</b> appears in wild zones and must be fought — it can\'t be caught. <b>Friendly</b> never appears as a wild battle. <b>Both</b> and <b>Trainable</b> appear in wild zones and can be caught in Creature Collector games.</p>'+
    '<label class="checkline"><input type="checkbox" id="bCatch"'+(b.catchable?" checked":"")+'><span><b>Can be caught</b> (Creature Collector) — turning this off blocks catching even for Trainable / Both creatures</span></label>'+
    '<label class="checkline"><input type="checkbox" id="bBoss"'+(b.isBoss?" checked":"")+'><span><b>Boss</b> — can never be caught or run from</span></label>'+
+   ((isPlatform()||actionSettings().enabled||((project.weapons)||[]).length)?
+   '<div class="row"><div><label class="f">🔫 In-world behaviour (Platform action combat)</label><select id="bBehaviour">'+
+   CREATURE_BEHAVIOURS.map(function(bh){
+    return '<option value="'+bh+'"'+((b.behaviour||"chase")===bh?" selected":"")+">"+esc(BEHAVIOUR_LABEL[bh])+"</option>"}).join("")+
+   '</select></div>'+
+   '<div><label class="f">🔫 Weapon granted on defeat (boss)</label><select id="bWeapon">'+weaponOptions(b.weaponId||"")+'</select></div></div>'+
+   '<p class="hint">Behaviour drives Hostile creatures in 🔫 action combat (🦸 Hero tab): Patrol walks ±Targeting Range tiles from home, Shoot fires at the hero, Guard holds its tile. A boss with a weapon granted hands that weapon to the hero permanently when defeated in a Platform game — define weapons in 🦸 Hero → Action combat. '+
+   (b.isBoss?"":"Tick <b>Boss</b> above for the grant to fire.")+'</p>':"")+
    '<label class="f">Move pool (learnset) — moves learned at level</label><div id="bLearnRows">'+
     b.learnset.map(function(l,i){
      return '<div class="row" style="margin-bottom:5px"><input type="number" class="bLearnLvl" data-i="'+i+'" min="1" max="100" value="'+l.level+'" aria-label="Learn level">'+
@@ -9658,6 +10377,10 @@ function collectBattlerForm(){
  b.dropChance=Math.max(0,Math.min(100,parseInt($("bDropChance").value,10)||0));
  b.catchable=$("bCatch")?$("bCatch").checked:true;
  b.isBoss=$("bBoss")?$("bBoss").checked:false;
+ if($("bBehaviour"))b.behaviour=
+  CREATURE_BEHAVIOURS.indexOf($("bBehaviour").value)>=0?
+  $("bBehaviour").value:"chase";
+ if($("bWeapon"))b.weaponId=$("bWeapon").value||"";
  b.disposition=$("bDisposition")&&DISPOSITIONS.indexOf($("bDisposition").value)>=0?
   $("bDisposition").value:dispositionOf(b);
  var ls=[];
@@ -11244,6 +11967,7 @@ function applyPlaySystemsVisibility(){
  var tq=$("btnQuests");if(tq)tq.style.display=quests?"":"none";
  var tr=$("tracker");if(tr&&!quests)tr.style.display="none";
  var he=$("health");if(he)he.style.display=health?"":"none";
+ if(typeof updateWeaponHud==="function")updateWeaponHud();
  if(typeof play!=="undefined"&&play&&play.ui){
   var k=play.ui.kind;
   if((!storage&&(k==="bag"||k==="storage"||k==="shop"||k==="cook"))||(!quests&&k==="quests")||
@@ -11746,6 +12470,7 @@ function updateNewSizeHint(){
   if(cart==="gba"&&mapKB>4096)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 8,192 KB GBA budget.";
   if($("newTemplate").value==="blank")msg+=" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
   if($("newTemplate").value==="platform")msg+=" Starts as the <b>🕹 Platform starter level</b> — solid ground, one-way ledges, touch treasure, a spike pit and a Goal flag, playable instantly in Platform games.";
+  if($("newTemplate").value==="action")msg+=" Starts as the <b>🔫 Action starter</b> — a Platform level with action combat on: shoot patrolling crabs, beat the Tide Warden to steal its Tide Jet, soak the Ember Warden (Aqua beats Flame), reach the flag. Makes a Platform game with Combat on Solo Hero.";
   if(gen)msg+=" Grown from seed <b>“"+esc(($("newSeed").value||"").trim()||"tilehearth")+"”</b> — the same seed at the same size always grows the same world.";
  }
  $("newSizeHint").innerHTML=msg;
@@ -11865,6 +12590,8 @@ $("btnCreate").onclick=function(){
      the platform starter level — a top-down blank is no use to it */
   var tmpl=$("newTemplate").value;
   if(wizKind==="platform"&&(tmpl==="blank"||tmpl==="generated"||tmpl==="tactics"))tmpl="platform";
+  /* 🔫 the Action starter is a Platform game whatever kind was picked */
+  if(tmpl==="action")wizKind="platform";
   project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
    tmpl,wh[0],wh[1],$("newView").value,$("newCart").value);
  }
@@ -11892,9 +12619,19 @@ $("btnCreate").onclick=function(){
  var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
  /* ♟ the Tactics starter is a tactics game whatever the dial said */
  if($("newTemplate").value==="tactics"&&wizKind!=="platform")cmb="tactics";
+ /* 🔫 the Action starter: Combat Solo Hero + its systems, so the
+    shooting is live the second it opens (the template set them
+    too; the wizard's generic systems write above would undo them) */
+ if($("newTemplate").value==="action"){
+  cmb="solo";
+  project.systems={creatures:true,farming:false,health:true,
+   storage:true,quests:false,xp:true,shops:false,fishing:false,
+   cooking:false,recruitment:false};
+ }
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   project.systems.creatures=true;
-  if(!(project.player.starters||[]).length&&project.battlers.length){
+  if(!(project.player.starters||[]).length&&project.battlers.length&&
+     $("newTemplate").value!=="action"){
    project.player.starters=[{battlerId:project.battlers[0].id,
     ind:setInd(project.battlers[0].level)}];
    project.player.starterIds=[project.battlers[0].id]}
@@ -11923,6 +12660,7 @@ $("btnCreate").onclick=function(){
    wizKind==="platform"?"a 🕹 Platform game: side view, gravity and jumping — ":"")+
   ($("newTemplate").value==="blank"&&wizKind!=="platform"?"a blank canvas, ready to paint":
    $("newTemplate").value==="generated"&&wizKind!=="platform"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
+   $("newTemplate").value==="action"?"🔫 the Action starter is ready — press Playtest, run right, C to shoot (hold to charge), beat the Tide Warden and steal its weapon":
    wizKind==="platform"?"the starter level is ready — press Playtest and run right, Space to jump, reach the flag":
    $("newTemplate").value==="tactics"?"♟ Bramblefield is ready — press Playtest and the tactics battle begins (hero + 2 allies vs the Bramble King). Rules and terrain live in ⚔ Combat → ♟ Tactics":
    "paint, place, add people")+", then Playtest");
@@ -12052,7 +12790,17 @@ var SFX_DEFS={
  cast:{cat:"fishing",play:function(){blip(520,.18,0,"sine",980,.7);noiseBurst(.1,.16,.35)}},
  bite:{cat:"fishing",play:function(){blip(1175,.09,0,"square",0,.9);blip(1175,.12,.11,"square",0,.9)}},
  splash:{cat:"fishing",play:function(){noiseBurst(.22,0,.8);blip(392,.16,.05,"sine",196,.6)}},
- cook:{cat:"pickup",play:function(){noiseBurst(.3,0,.4);blip(659,.1,.24,"triangle");blip(880,.16,.33,"triangle")}}
+ cook:{cat:"pickup",play:function(){noiseBurst(.3,0,.4);blip(659,.1,.24,"triangle");blip(880,.16,.33,"triangle")}},
+ /* 🔫 action combat (Phase 6b) */
+ shoot:{cat:"action",play:function(){blip(1180,.09,0,"square",420,.75)}},
+ eshoot:{cat:"action",play:function(){blip(620,.1,0,"sawtooth",300,.55)}},
+ charge:{cat:"action",play:function(){blip(320,.34,0,"sawtooth",1240,.5)}},
+ chargedShoot:{cat:"action",play:function(){blip(1560,.16,0,"square",520,.95);noiseBurst(.1,0,.5)}},
+ swing:{cat:"action",play:function(){noiseBurst(.09,0,.65);blip(840,.07,0,"triangle",300,.5)}},
+ enemyDie:{cat:"action",play:function(){noiseBurst(.24,0,.9);blip(520,.22,0,"sawtooth",90,.8)}},
+ weaponGet:{cat:"action",play:function(){blip(659,.1);blip(880,.1,.09);blip(1047,.1,.18);blip(1319,.24,.27);blip(1568,.3,.4,"triangle",0,.8)}},
+ noEnergy:{cat:"action",play:function(){blip(196,.09,0,"square",0,.8);blip(196,.09,.11,"square",0,.8)}},
+ energyUp:{cat:"action",play:function(){blip(880,.07);blip(1175,.12,.06)}}
 };
 function sfx(n){
  var def=SFX_DEFS[n];if(!def)return;
@@ -12178,9 +12926,11 @@ function startPlay(opts){
  play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
  play.dropT=0;play.hazardCd=0;play._jumpHeld=false;play._jumpCutDone=true;play._groundIsOneway=false;
  play.heroAtkCd=0;play.floaters=[];initNpcOwHp(play.npcs);
+ play.action={owned:[],energy:{},current:"base",shots:[],eshots:[],
+  pickups:[],cd:0,chargeT:0,_held:false,swing:null};
  if(isPlatform())play.npcs.forEach(function(npc){platSettleNpc(npc)});
  refreshKeysLine();refreshPlaybarLabels();updateHealthHud();
- applyPlaySystemsVisibility();
+ applyPlaySystemsVisibility();updateWeaponHud();
  play.party=buildPartyInstances();
  play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
  play.tactics=null;play.tacticsCleared={};
@@ -12226,7 +12976,10 @@ function stopPlay(){
  var gbStop=$("goalbanner");if(gbStop)gbStop.classList.remove("show");
  var tcStop=$("titlecard");if(tcStop)tcStop.classList.remove("show");
  $("panel").classList.remove("open");
- var tacStop=$("tactics");if(tacStop)tacStop.classList.remove("open")}
+ var tacStop=$("tactics");if(tacStop)tacStop.classList.remove("open");
+ var whStop=$("weaponHud");if(whStop)whStop.style.display="none";
+ var bbStop=$("btnB");if(bbStop)bbStop.style.display="none";
+ var bwStop=$("btnWpn");if(bwStop)bwStop.style.display="none"}
 $("btnRestartPlay").onclick=function(){
  var slot=play?play.activeSlot:undefined;
  startPlay({skipStart:true,slot:slot});
@@ -12280,6 +13033,8 @@ function loadPlayScene(sceneId,tx,ty,facing,noTitle){
  if(play.tacSceneHold&&play.tacSceneHold!==sceneId)
   play.tacSceneHold=null; /* ♟ leaving re-arms a marked scene */
  play.sceneId=sceneId;
+ if(play.action){play.action.shots=[];play.action.eshots=[];
+  play.action.pickups=[];play.action.swing=null;play.action.chargeT=0}
  play.npcs=buildPlayNpcs();
  initPlayStorage();
  play.x=(tx+0.5)*TILE;play.y=(ty+0.85)*TILE;
@@ -12476,6 +13231,10 @@ function serializePlaySave(){
   shopStock:play.shopStock||{},weather:play.weather,weatherDay:play.weatherDay||0,
   recruited:play.recruited||{},
   tacticsCleared:play.tacticsCleared||{},
+  /* 🔫 owned boss weapons + energy + equipped weapon */
+  weapons:play.action?{owned:(play.action.owned||[]).slice(),
+   energy:Object.assign({},play.action.energy||{}),
+   current:play.action.current||"base"}:null,
   view:play.view}}
 function writeActiveSlotSave(){
  if(!play||!play.begun||play.noSave||play.startScreen)return false;
@@ -12522,6 +13281,22 @@ function applyPlaySave(data){
  play.planted=plainObj(data.planted);
  play.trainersDone=plainObj(data.trainersDone);
  play.tacticsCleared=plainObj(data.tacticsCleared);
+ /* 🔫 restore owned weapons (ids validated against this game's
+    weapons list — a save from another game grants nothing) */
+ initActionState();
+ var wSave=plainObj(data.weapons);
+ play.action.owned=(Array.isArray(wSave.owned)?wSave.owned:[])
+  .map(function(id){return String(id).slice(0,64)})
+  .filter(function(id,i,arr){return weaponById(id)&&arr.indexOf(id)===i})
+  .slice(0,40);
+ play.action.energy={};
+ play.action.owned.forEach(function(id){
+  var wd=weaponById(id),rawE=plainObj(wSave.energy)[id];
+  play.action.energy[id]=rawE==null?wd.energyMax:
+   Math.max(0,Math.min(wd.energyMax,parseInt(rawE,10)||0))});
+ play.action.current=(wSave.current&&
+  play.action.owned.indexOf(wSave.current)>=0)?wSave.current:"base";
+ updateWeaponHud();
  play.shopStock={};
  Object.keys(plainObj(data.shopStock)).slice(0,200).forEach(function(id){
   var rows=plainObj(data.shopStock[id]),out={};
@@ -14193,6 +14968,8 @@ function updateHostileNpc(npc,def,dt,plat){
  var distT=Math.sqrt(dx*dx+dy*dy)/TILE;
  var homeDist=Math.sqrt((npc.x-homeX)*(npc.x-homeX)+(npc.y-homeY)*(npc.y-homeY))/TILE;
  var range=Math.max(1,def.atkRange||3);
+ if(plat&&typeof actionActive==="function"&&actionActive()){
+  updateHostilePlatAction(npc,def,dt);return}
  if(plat){
   if(Math.abs(dx)/TILE<=range&&homeDist<=range*2+1){
    if(Math.abs(dx)>15){
@@ -14281,15 +15058,19 @@ function pollGamepad(){
   if(eff.interact.pad>=0&&eBtn(eff.interact.pad))pressAction();
   if(eff.run.pad>=0)eBtn(eff.run.pad);
  }
- if(edge("lb",4)){play.hotSel=(play.hotSel+Math.min(9,play.bag.length)-1)%Math.min(9,play.bag.length);renderHotbar()}
- if(edge("rb",5)){play.hotSel=(play.hotSel+1)%Math.min(9,play.bag.length);renderHotbar()}
+ /* 🔫 attack held state + weapon cycle (action combat); a pad
+    button bound to Switch weapon wins over the hotbar shoulder */
+ var atkHeld=!!(eff.attack&&eff.attack.pad>=0&&btn(eff.attack.pad));
+ if(eff.weapon&&eff.weapon.pad>=0&&eBtn(eff.weapon.pad))cycleWeapon();
+ if(edge("lb",4)&&!(eff.weapon&&eff.weapon.pad===4)){play.hotSel=(play.hotSel+Math.min(9,play.bag.length)-1)%Math.min(9,play.bag.length);renderHotbar()}
+ if(edge("rb",5)&&!(eff.weapon&&eff.weapon.pad===5)){play.hotSel=(play.hotSel+1)%Math.min(9,play.bag.length);renderHotbar()}
  if(eff.use.pad>=0&&eBtn(eff.use.pad))useHotbar();
  if(eff.bag.pad>=0&&eBtn(eff.bag.pad))toggleBag();
  if(eff.journal.pad>=0&&eBtn(eff.journal.pad))toggleJournal();
  if(eff.menu.pad>=0&&eBtn(eff.menu.pad))menuAction();
  if(eff.up.pad>=0)eBtn(eff.up.pad);if(eff.down.pad>=0)eBtn(eff.down.pad);
  if(eff.left.pad>=0)eBtn(eff.left.pad);if(eff.right.pad>=0)eBtn(eff.right.pad);
- return{x:x,y:y,run:btn(eff.run.pad),jump:aHeld||btn(eff.up.pad)};
+ return{x:x,y:y,run:btn(eff.run.pad),jump:aHeld||btn(eff.up.pad),attack:atkHeld};
 }
 function updatePlay(dt,t){
  /* 🎮 start screen up: the world waits behind it */
@@ -14358,6 +15139,8 @@ function updatePlay(dt,t){
   }
  }
  if(!play.dlg&&!play.sleeping)checkTrainerSight(dt);
+ /* 🔫 action combat: attack input, projectiles, capsules */
+ if(plat)updateActionCombat(dt,pad);
  /* roof fade: the connected patch the hero is inside eases away to
     reveal the interior (people included); every other patch eases
     back on. Runs even mid-conversation so stepping in mid-chat
@@ -14594,6 +15377,10 @@ function drawPlay(t){
   else if(d.npc){
    var npcDy=elevOffset(d.npc.level);
    drawPerson(d.npc.x-camX,d.npc.y-camY-npcDy,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,npcSpriteId(d.npc.ref));
+   if(d.npc.flashT>0){ctx.globalAlpha=Math.min(0.75,d.npc.flashT*5);
+    ctx.fillStyle="#ffffff";
+    ctx.fillRect(d.npc.x-camX-7,d.npc.y-camY-npcDy-19,14,19);
+    ctx.globalAlpha=1}
    var n=d.npc.ref,marker="",entries=questEntries(n);
    if(entries.some(function(e){return e.status==="available"}))marker="!";
    else if(entries.some(entryCompletable))marker="?";
@@ -14669,6 +15456,7 @@ function drawPlay(t){
    ctx.fillStyle="#ffd97a";ctx.fillText("!",play.x-camX,play.y-camY-elevOffset(heroLvl)-22+bb2);
   }
  }
+ drawActionCombat(camX,camY,t);
  play.particles.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life*1.8);
   ctx.fillStyle=p.col;ctx.fillRect(p.x-camX-1,p.y-camY-elevOffset(heroLvl)-1,2,2)});
  if(play.floaters)play.floaters.forEach(function(f){
@@ -16917,6 +17705,23 @@ function renderPanel(focus){
   body.appendChild(detailStrip());
  }else{
   $("panelTitle").textContent="🎒 Your Bag";
+  /* 🔫 weapons row: equip from the pause menu too, not only the
+     cycle key — energy shown when the meter dial is on */
+  if(typeof actionActive==="function"&&actionActive()){
+   body.appendChild(sectLabel("🔫 Weapons — tap to equip ("+
+    keyName(effectiveControls().weapon.kb)+" cycles in play)"));
+   var wRow=document.createElement("div");wRow.className="btnrow";
+   ownedWeaponDefs().forEach(function(wd){
+    var wb=document.createElement("button");
+    wb.type="button";
+    wb.className="btn small wpnbtn"+(currentWeaponDef().id===wd.id?" active":"");
+    var wl=weaponEnergyLeft(wd);
+    wb.textContent=wd.icon+" "+wd.name+" · "+wd.type+" · dmg "+wd.damage+
+     (wl==null?"":" · ⚡"+wl+"/"+wd.energyMax);
+    wb.onclick=function(){equipWeapon(wd.id,true);renderPanel()};
+    wRow.appendChild(wb)});
+   body.appendChild(wRow);
+  }
   var used=play.bag.filter(function(sl){return !!sl}).length;
   body.appendChild(sectLabel("Bag · "+used+"/"+play.bag.length+" slots used"));
   /* Category filter chips — only when the bag actually holds
@@ -17298,6 +18103,9 @@ document.addEventListener("keydown",function(ev){
   else if(mapCodeToKeys(ev.code)||ev.code==="Space")ev.preventDefault();
   return;
  }
+ /* 🔫 attack is a held key (charge shots), weapon an edge */
+ if(eff.attack&&ev.code===eff.attack.kb){keys.attack=true;ev.preventDefault();return}
+ if(!ev.repeat&&eff.weapon&&ev.code===eff.weapon.kb){cycleWeapon();ev.preventDefault();return}
  var mk=mapCodeToKeys(ev.code);
  if(mk){mk.forEach(function(k){keys[k]=true});
   if(play.dlg&&(mk.indexOf("left")>=0))moveChoice(-1);
@@ -17318,6 +18126,8 @@ document.addEventListener("keydown",function(ev){
  else if(ev.code===eff.menu.kb){menuAction();ev.preventDefault()}
 });
 document.addEventListener("keyup",function(ev){if(ev.code==="Space")jumpSpaceHeld=false;
+ var eff2=effectiveControls();
+ if(eff2.attack&&ev.code===eff2.attack.kb)keys.attack=false;
  var mk2=mapCodeToKeys(ev.code);if(mk2)mk2.forEach(function(k){keys[k]=false})});
 window.addEventListener("blur",function(){keys={};jumpSpaceHeld=false;touchJumpHeld=false});
 function bindTouch(id,keyList){var el=$(id),active=false;
@@ -17340,6 +18150,14 @@ bindTouch("btnDownLeft",["down","left"]);bindTouch("btnDownRight",["down","right
  el.addEventListener("pointerup",aUp);
  el.addEventListener("pointerleave",aUp);
  el.addEventListener("pointercancel",aUp)})();
+/* 🔫 touch attack (B, held for charge) + weapon switch — shown
+   only while action combat is live (updateWeaponHud) */
+bindTouch("btnB",["attack"]);
+(function(){var el=$("btnWpn");if(!el)return;
+ el.addEventListener("pointerdown",function(ev){ev.preventDefault();
+  el.classList.add("on");cycleWeapon()});
+ ["pointerup","pointerleave","pointercancel"].forEach(function(n){
+  el.addEventListener(n,function(){el.classList.remove("on")})})})();
 function tacMenuFocus(delta){
  var els=Array.prototype.slice.call(
   $("tacMenu").querySelectorAll("button:not([disabled])"));
