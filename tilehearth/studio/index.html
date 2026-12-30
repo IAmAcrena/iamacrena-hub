@@ -506,6 +506,46 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 #battle .bmenu{display:flex;gap:6px;flex-wrap:wrap;background:#20301c;padding:8px}
 #battle .bmenu .btn{flex:1 1 30%;min-height:44px}
 #battle .bmenu .btn small{display:block;font-weight:600;opacity:.8;font-size:11px}
+/* ♟ tactics overlay: chrome around the live map — the map itself
+   stays clickable, only the panels take pointer events */
+#tactics{position:absolute;inset:0;z-index:12;display:none;pointer-events:none;color:#20301c;line-height:1.35}
+#tactics.open{display:block}
+#tactics .tacbar{position:absolute;top:6px;left:6px;right:6px;display:flex;gap:6px;align-items:flex-start;pointer-events:none}
+#tacHead{background:rgba(253,246,223,.96);border:3px solid var(--brown);border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 3px 0 rgba(10,19,13,.4);pointer-events:auto;max-width:78%}
+#tacHead b{display:block;font-size:14.5px}
+#tacHead small{display:block;font-weight:700;color:#6b4d22;font-size:11.5px}
+#tacBanner{margin-left:auto;background:rgba(32,48,28,.94);color:#fdf6df;border:3px solid var(--amber);border-radius:10px;padding:6px 12px;text-align:center;opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none;max-width:60%}
+#tacBanner.show{opacity:1;transform:none}
+#tacBanner b{display:block;font-size:16px;color:#ffd97a}
+#tacBanner small{display:block;font-size:11.5px;font-weight:700}
+#tactics .tacbottom{position:absolute;left:6px;right:6px;bottom:6px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#tacForecast{display:none;background:rgba(253,246,223,.97);border:3px solid #b23a3a;border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 3px 0 rgba(10,19,13,.4);pointer-events:auto;align-self:flex-start;max-width:92%}
+#tacForecast.show{display:block}
+#tacForecast small{display:block;font-weight:700;color:#6b4d22;font-size:11.5px}
+#tacForecast .tacfcrow{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:2px 0}
+#tactics .tacrow{display:flex;gap:6px;align-items:stretch}
+#tacCard{flex:1 1 46%;min-width:0;background:rgba(253,246,223,.96);border:3px solid var(--brown);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 3px 0 rgba(10,19,13,.4);pointer-events:auto}
+#tacCard small{display:block;font-weight:700;color:#6b4d22;font-size:11.5px}
+#tacCard .bhp{height:9px;background:#d8c9a6;border:2px solid var(--brown);border-radius:6px;overflow:hidden;margin:3px 0}
+#tacCard .bhp i{display:block;height:100%;background:#549646;transition:width .4s}
+#tacCard .bhp i.low{background:#c25a52}
+#tacMenu{flex:1 1 54%;display:flex;gap:6px;flex-wrap:wrap;align-content:stretch;pointer-events:auto}
+#tacMenu .btn{flex:1 1 30%;min-height:46px;padding:5px 8px}
+#tacMenu .btn small{display:block;font-weight:600;opacity:.85;font-size:10.5px}
+#tacLog{background:rgba(253,246,223,.94);border:2px solid var(--brown);border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:700;pointer-events:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){
+ /* phone: keep card + menu side by side so the map stays visible */
+ #tacCard{flex:1 1 42%;font-size:12px;padding:5px 8px}
+ #tacMenu{flex:1 1 58%}
+ #tacMenu .btn{flex:1 1 44%;min-height:42px;font-size:12.5px;padding:4px 6px}
+ #tacHead{max-width:58%;font-size:12px;padding:4px 8px}
+ #tacHead b{font-size:13px}
+ #tacBanner{padding:4px 8px}
+ #tacBanner b{font-size:13px}
+ #tacLog{font-size:11.5px;padding:3px 8px}
+ #tacForecast{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#tacBanner{transition:none}#tacCard .bhp i{transition:none}}
 .bshake{animation:bshake .4s}
 @keyframes bshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.bshake{animation:none}.binfo .bhp i{transition:none}}
@@ -705,7 +745,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
-      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
+      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
       <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
@@ -1435,6 +1475,20 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <div class="blog" id="bLog" aria-live="polite"></div>
         <div class="bmenu" id="bMenu"></div>
       </div>
+      <div id="tactics" role="dialog" aria-label="Tactics battle">
+        <div class="tacbar">
+          <div id="tacHead"></div>
+          <div id="tacBanner" aria-live="polite"></div>
+        </div>
+        <div class="tacbottom">
+          <div id="tacForecast" aria-live="polite"></div>
+          <div class="tacrow">
+            <div id="tacCard"></div>
+            <div id="tacMenu"></div>
+          </div>
+          <div id="tacLog" aria-live="polite"></div>
+        </div>
+      </div>
       <div id="place"><svg class="logo" aria-hidden="true"><use href="#th-logo"/></svg><div class="name"></div><div class="sub"></div></div>
       <div class="hud" id="prompt"></div>
       <div id="dialogue" role="dialog" aria-live="polite"><div class="who"></div><div class="text"></div><div id="choices"></div><div class="more" id="dlgMore">▼ A / Z</div></div>
@@ -1495,6 +1549,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <option value="collector">Creature Collector — catch &amp; battle wild battlers</option>
         <option value="solo">Solo Hero — the hero fights personally</option>
         <option value="party">Party RPG — hero + companions fight together</option>
+        <option value="tactics">♟ Tactics — grid battles on the map, Fire Emblem style</option>
       </select></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysCreatures"><span><b>🐾 Creatures</b><small>Monsters, creatures and animals — with or without combat. Combat needs Creatures, so ticking Combat keeps this on.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysFarming"><span><b>🌾 Farming</b><small>Crops, planting and watering.</small></span></label>
@@ -1547,7 +1602,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <option value="generated">🎲 Generate a world — seeded islands &amp; biomes</option>
         <option value="village">Village starter</option>
         <option value="farm">Farm starter</option><option value="woods">Woods &amp; pond</option>
-        <option value="platform">🕹 Platform starter level — ground, ledges, treasure, spikes &amp; goal flag</option></select>
+        <option value="platform">🕹 Platform starter level — ground, ledges, treasure, spikes &amp; goal flag</option>
+        <option value="tactics">♟ Tactics starter — hero + 2 allies vs 3 enemies on a battle map</option></select>
       <div class="row hidden" id="seedRow">
         <div style="flex:2"><label class="f">World seed — the same seed always grows the same world, so you can share it</label><input type="text" id="newSeed" maxlength="40" placeholder="e.g. ember-4177"></div>
         <div style="flex:none;align-self:end"><button class="btn" id="btnSeedDice" type="button">🎲 Random seed</button></div>
@@ -2114,13 +2170,16 @@ function attackStatsActive(){
  if(typeof project==="undefined"||!project)return false;
  var m=typeof combatMode==="function"?combatMode():"off";
  if(m==="collector")return false;
- return m==="party"||m==="solo"||(typeof isPlatform==="function"&&isPlatform())}
+ return m==="party"||m==="solo"||m==="tactics"||(typeof isPlatform==="function"&&isPlatform())}
 function attackStatsVisible(){return attackStatsActive()}
 var ATTACK_DEFAULTS={balanced:{hit:85,range:3,dmg:8},tank:{hit:80,range:2,dmg:11},
  speedy:{hit:92,range:4,dmg:6},glass:{hit:88,range:3,dmg:13}};
 function attackDefaultsFor(arch){return ATTACK_DEFAULTS[arch]||ATTACK_DEFAULTS.balanced}
 function hostileDefForNpc(ref){
  if(!ref||!attackStatsActive())return null;
+ /* ♟ Tactics: hostile creatures hold their ground in the
+    overworld — they fight on the grid, not by chasing you */
+ if(typeof combatMode==="function"&&combatMode()==="tactics")return null;
  if(ref.trainer&&ref.trainer.enabled)return null;
  var def=battlerDefForNpc(ref);
  if(def&&dispositionOf(def)==="hostile")return def;
@@ -2155,6 +2214,7 @@ function battlerDefForNpc(ref){
 function npcOwMaxHp(def){return Math.floor(def.stats.hp*def.level/50)+def.level+10}
 function initNpcOwHp(list){
  if(!attackStatsActive())return;
+ if(typeof combatMode==="function"&&combatMode()==="tactics")return;
  (list||[]).forEach(function(npc){
   if(npc.ref&&npc.ref.trainer&&npc.ref.trainer.enabled)return;
   var def=battlerDefForNpc(npc.ref);if(!def)return;
@@ -2909,6 +2969,110 @@ function makeProject(name,author,template,w,h,view,cart){
      progress:"Five sheaves from the farm, same as before. They've grown back nicely, haven't they?",
      done:"Look at that golden pile! Everyone eats well tonight, thanks to you."}
    ]});
+ }else if(template==="tactics"){
+  /* ♟ Tactics starter — a ready-to-play grid battle on the live
+     map: hero + 2 allies deploy west, 2 Thornwolves and the
+     Bramble King (boss) hold the east. The scene is marked as a
+     tactics battle (Combat tab → ♟ Tactics), so Playtest drops
+     straight into it. Forest cover, a river + bridge, a stone
+     fort that heals, and a hill for height advantage all show
+     the terrain table at work. */
+  var rx=Math.max(8,Math.floor(w*0.55));
+  /* river with sandy banks and one bridge */
+  rect(rx,1,rx+1,h-2,8);
+  rect(rx-1,1,rx-1,h-2,9);rect(rx+2,1,rx+2,h-2,9);
+  set(rx,cy,14);set(rx+1,cy,14);
+  /* road from deployment to the fort */
+  rect(2,cy,w-3,cy,4);set(rx,cy,14);set(rx+1,cy,14);
+  /* forest cover west of the river (tall grass + trees) */
+  rect(5,3,9,6,3);rect(5,h-7,9,h-4,3);
+  [[6,4],[8,5],[6,h-5],[8,h-6],[11,4],[11,h-5]].forEach(function(s){
+   add("tree",s[0],s[1])});
+  add("appletree",4,cy-4);add("flowers",4,cy+3);
+  /* bramble patch guarding the bridge's east end */
+  rect(rx+4,cy-1,rx+5,cy+1,19);set(rx+4,cy,4);set(rx+5,cy,4);
+  /* stone fort in the east — heals whoever holds it */
+  rect(w-8,cy-3,w-4,cy+3,5);
+  add("well",w-6,cy-2);add("lamp",w-8,cy-3);add("lamp",w-4,cy+3);
+  /* hill north-east for height advantage, stairs at its foot */
+  if(w>=26&&h>=18){
+   for(var hy3=2;hy3<=5;hy3++)for(var hx3=w-9;hx3<=w-5;hx3++){
+    if(p.tiles[hy3*w+hx3]!==8){set(hx3,hy3,1);
+     p.elevation[hx3+","+hy3]=1}}
+   set(w-7,6,16);
+   add("tree",w-5,2);
+  }
+  add("sign",4,cy+1,{text:"Bramblefield — hold the fort, rout the wolves. Forest hides you, stone heals you, high ground hits harder."});
+  p.spawn={x:3,y:cy};
+  /* moves + species: two allies, two wolves, one boss */
+  var mvT={};
+  [["Tackle","Normal",45,100,30,"damage"],
+   ["Vine Lash","Leaf",65,95,20,"damage"],
+   ["Splash Jet","Aqua",65,95,20,"damage"],
+   ["Soothe","Normal",0,100,10,"heal"],
+   ["Thorn Bite","Leaf",45,88,20,"damageStatus"],
+   ["Bramble Slam","Leaf",60,82,15,"damage"]].forEach(function(r){
+   var m=defaultMove({name:r[0],type:r[1],power:r[2],accuracy:r[3],
+    uses:r[4],effectKind:r[5],
+    status:r[0]==="Thorn Bite"?"poison":"",
+    statusChance:r[0]==="Thorn Bite"?25:30});
+   p.moves.push(m);mvT[r[0]]=m.id});
+  function tls(){var out=[];for(var i=0;i<arguments.length;i+=2)
+   out.push({level:arguments[i],moveId:mvT[arguments[i+1]]||""});return out}
+  var sproutle=defaultBattler({name:"Sproutle",disposition:"trainable",
+   types:["Leaf"],archetype:"balanced",color:"#549646",level:6,
+   atkHit:90,atkRange:1,atkDmg:14,dropItem:"Herb",dropChance:30,
+   learnset:tls(1,"Tackle",1,"Vine Lash",6,"Soothe")});
+  var driplet=defaultBattler({name:"Driplet",disposition:"trainable",
+   types:["Aqua"],archetype:"speedy",color:"#4a90c2",level:6,
+   atkHit:88,atkRange:3,atkDmg:13,dropItem:"Apple",dropChance:25,
+   learnset:tls(1,"Tackle",1,"Splash Jet",6,"Soothe")});
+  var wolf=defaultBattler({name:"Thornwolf",disposition:"hostile",
+   types:["Leaf"],archetype:"balanced",color:"#5b7a3a",level:3,
+   atkHit:82,atkRange:1,atkDmg:8,dropItem:"Herb",dropChance:35,
+   learnset:tls(1,"Tackle",1,"Thorn Bite")});
+  var king=defaultBattler({name:"Bramble King",disposition:"hostile",
+   types:["Leaf"],archetype:"tank",color:"#3a5a2a",level:4,
+   atkHit:78,atkRange:2,atkDmg:10,isBoss:true,
+   dropItem:"Gem",dropChance:100,
+   learnset:tls(1,"Thorn Bite",1,"Bramble Slam")});
+  p.battlers.push(sproutle,driplet,wolf,king);
+  if(!p.items.some(function(i){return i.name==="Tonic"}))
+   p.items.push({id:uid("i"),name:"Tonic",
+    desc:"A bitter-sweet tonic. Restores 30 HP in battle.",
+    category:"Food & drink",useCoins:0,useText:"",heal:30,value:25});
+  p.player=defaultPlayer({combat:"tactics",heroLevel:6,
+   heroAtkHit:92,heroAtkRange:2,heroAtkDmg:15,heroMoveTiles:5,
+   heroMoveIds:[mvT["Tackle"],mvT["Vine Lash"]],startCoins:50,
+   startItems:[{item:"Tonic",count:4}],
+   starters:[{battlerId:sproutle.id,ind:setInd(6)},
+             {battlerId:driplet.id,ind:setInd(6)}],
+   starterIds:[sproutle.id,driplet.id]});
+  function foe(def,name,x,y,color){
+   p.npcs.push({id:uid("n"),name:name,role:"Creature",x:x,y:y,
+    color:color,wander:false,spriteId:"",battlerId:def.id,
+    ind:setInd(def.level),
+    move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
+    dialogue:"The "+name+" bristles — it will fight on the grid.",
+    questOrder:true,generated:{enabled:false,delay:"nextMorning"},
+    quests:[]});
+  }
+  foe(wolf,"Thornwolf",Math.min(w-4,rx+6),Math.max(2,cy-4),"#5b7a3a");
+  foe(wolf,"Thornwolf",Math.min(w-4,rx+6),Math.min(h-3,cy+4),"#5b7a3a");
+  foe(king,"Bramble King",w-5,cy,"#3a5a2a");
+  p.npcs.push({id:uid("n"),name:"Captain Wren",role:"Greeter",
+   x:3,y:Math.max(2,cy-2),color:"#4a7a9e",wander:false,
+   move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
+   dialogue:"The Bramble King has taken the fort, and his wolves hold the bridge. You lead Sproutle and Driplet — move each unit, then strike. Forest cover blunts their bites, the fort mends whoever stands on it, and high ground hits harder. Rout them all, and mind the forecast before you commit!",
+   questOrder:true,generated:{enabled:false,delay:"nextMorning"},
+   quests:[]});
+  var np=normalizeProject(p);
+  if(np.scenes&&np.scenes.length){
+   np.scenes[0].name="Bramblefield";
+   np.scenes[0].tactics={enabled:true,objective:"rout",
+    surviveTurns:5,repeat:"once"};
+  }
+  return np;
  }else if(template==="farm"){
   rect(2,cy,w-3,cy,4);rect(cx,2,cx,h-3,4);
   rect(3,3,cx-3,cy-3,6);rect(cx+3,3,w-4,cy-3,7);rect(3,cy+3,cx-3,h-4,7);rect(cx+3,cy+3,w-4,h-4,6);
@@ -3905,22 +4069,25 @@ function sanitizeAsset(a){
    home is Project → Systems, stored on project.player.combat) ----------
    Combat lives on project.player.combat: "off" (peaceful — no
    battles, no combat editors, no encounters, nothing in playtest),
-   "collector", "solo" or "party". Turning it off never deletes
+   "collector", "solo", "party" or "tactics" (♟ grid battles on
+   the live map — Fire Emblem base, FFT dials). Turning it off never deletes
    battlers/moves/zones/trainers; they just go inactive. One engine
    underneath: a battler is a sprite + 1-2 types + stats + up to 4
    moves learned by level. */
-var COMBAT_MODES=["off","collector","solo","party"];
-var COMBAT_LABEL={off:"Off — peaceful, no battles",collector:"Creature Collector",solo:"Solo Hero",party:"Party RPG"};
+var COMBAT_MODES=["off","collector","solo","party","tactics"];
+var COMBAT_LABEL={off:"Off — peaceful, no battles",collector:"Creature Collector",solo:"Solo Hero",party:"Party RPG",tactics:"♟ Tactics"};
 var BATTLER_TYPES=["Normal","Leaf","Flame","Aqua","Spark","Stone","Frost","Shade"];
 var ARCHETYPES={
- balanced:{label:"Balanced",hp:50,atk:50,def:50,spd:50,
+ balanced:{label:"Balanced",hp:50,atk:50,def:50,spd:50,moveTiles:5,
   growth:{hp:2,atk:2,def:2,spd:2},xpYield:60},
- tank:{label:"Tank — big HP & defence, slow",hp:78,atk:46,def:72,spd:28,
+ tank:{label:"Tank — big HP & defence, slow",hp:78,atk:46,def:72,spd:28,moveTiles:4,
   growth:{hp:3,atk:1,def:3,spd:1},xpYield:80},
- speedy:{label:"Speedy — fast, lighter hits",hp:44,atk:52,def:40,spd:80,
+ speedy:{label:"Speedy — fast, lighter hits",hp:44,atk:52,def:40,spd:80,moveTiles:6,
   growth:{hp:1,atk:2,def:1,spd:3},xpYield:55},
- glass:{label:"Glass cannon — huge attack, fragile",hp:38,atk:82,def:34,spd:58,
+ glass:{label:"Glass cannon — huge attack, fragile",hp:38,atk:82,def:34,spd:58,moveTiles:5,
   growth:{hp:1,atk:3,def:1,spd:2},xpYield:70}};
+function moveTilesForArchetype(key){
+ var a=ARCHETYPES[key]||ARCHETYPES.balanced;return a.moveTiles||5}
 /* ⭐ XP / leveling (Phase 5a): what a level grows is the
    designer's choice — per-stat growth points added to the base
    stat on every level-up, defaulted from the archetype. The
@@ -4128,6 +4295,7 @@ function defaultBattler(part){part=part||{};
   atkHit:clampInt(part.atkHit,1,100,attackDefaultsFor(arch).hit),
   atkRange:clampInt(part.atkRange,1,12,attackDefaultsFor(arch).range),
   atkDmg:clampInt(part.atkDmg,1,250,attackDefaultsFor(arch).dmg),
+  moveTiles:clampInt(part.moveTiles,1,12,moveTilesForArchetype(arch)),
   growth:sanitizeGrowth(part.growth,arch),
   xpYield:clampInt(part.xpYield,0,1000,(ARCHETYPES[arch]||ARCHETYPES.balanced).xpYield),
   catchable:part.catchable!==false,isBoss:!!part.isBoss,
@@ -4170,6 +4338,7 @@ function defaultPlayer(part){
   heroAtkHit:clampInt(part.heroAtkHit,1,100,attackDefaultsFor(part.heroArchetype).hit),
   heroAtkRange:clampInt(part.heroAtkRange,1,12,attackDefaultsFor(part.heroArchetype).range),
   heroAtkDmg:clampInt(part.heroAtkDmg,1,250,attackDefaultsFor(part.heroArchetype).dmg),
+  heroMoveTiles:clampInt(part.heroMoveTiles,1,12,moveTilesForArchetype(part.heroArchetype)),
   /* 🕹 platform movement (Hero tab): defaults are exactly the
      engine's original constants, so existing games play
      identically until a designer changes them */
@@ -4226,11 +4395,12 @@ function ensureCombatSeeds(p){
  if(!p.battlers.length){
   var mv={};p.moves.forEach(function(m){mv[m.name]=m.id});
   function ls(){var out=[];for(var i=0;i<arguments.length;i+=2)out.push({level:arguments[i],moveId:mv[arguments[i+1]]||""});return out}
+  var seedDisp=(p.player&&p.player.combat==="tactics")?"hostile":"trainable";
   p.battlers.push(
-   defaultBattler({name:"Sproutle",disposition:"trainable",types:["Leaf"],archetype:"balanced",color:"#549646",level:5,dropItem:"Herb",dropChance:30,learnset:ls(1,"Tackle",1,"Vine Lash",6,"Sleepy Spores",8,"Soothe")}),
-   defaultBattler({name:"Embercub",disposition:"trainable",types:["Flame"],archetype:"glass",color:"#e8763a",level:5,dropItem:"Gem",dropChance:15,learnset:ls(1,"Tackle",1,"Ember Nip",7,"Vine Lash")}),
-   defaultBattler({name:"Pebblit",disposition:"trainable",types:["Stone"],archetype:"tank",color:"#8d8d94",level:4,dropItem:"Gem",dropChance:20,learnset:ls(1,"Tackle",1,"Pebble Toss",5,"Harden")}),
-   defaultBattler({name:"Driplet",disposition:"trainable",types:["Aqua"],archetype:"speedy",color:"#4a90c2",level:4,dropItem:"Apple",dropChance:25,learnset:ls(1,"Tackle",1,"Splash Jet",6,"Soothe")}));
+   defaultBattler({name:"Sproutle",disposition:seedDisp,types:["Leaf"],archetype:"balanced",color:"#549646",level:5,dropItem:"Herb",dropChance:30,learnset:ls(1,"Tackle",1,"Vine Lash",6,"Sleepy Spores",8,"Soothe")}),
+   defaultBattler({name:"Embercub",disposition:seedDisp,types:["Flame"],archetype:"glass",color:"#e8763a",level:5,dropItem:"Gem",dropChance:15,learnset:ls(1,"Tackle",1,"Ember Nip",7,"Vine Lash")}),
+   defaultBattler({name:"Pebblit",disposition:seedDisp,types:["Stone"],archetype:"tank",color:"#8d8d94",level:4,dropItem:"Gem",dropChance:20,learnset:ls(1,"Tackle",1,"Pebble Toss",5,"Harden")}),
+   defaultBattler({name:"Driplet",disposition:seedDisp,types:["Aqua"],archetype:"speedy",color:"#4a90c2",level:4,dropItem:"Apple",dropChance:25,learnset:ls(1,"Tackle",1,"Splash Jet",6,"Soothe")}));
  }
  if(!p.typeChart||typeof p.typeChart!=="object")p.typeChart=defaultTypeChart();
  if(!Array.isArray(p.encounters))p.encounters=[];
@@ -4312,6 +4482,7 @@ function defaultInd(level,opts){
   atkHit:opts.atkHit==null?null:clampInt(opts.atkHit,1,100,85),
   atkRange:opts.atkRange==null?null:clampInt(opts.atkRange,1,12,3),
   atkDmg:opts.atkDmg==null?null:clampInt(opts.atkDmg,1,250,8),
+  moveTiles:opts.moveTiles==null?null:clampInt(opts.moveTiles,1,12,5),
   heldItem:String(opts.heldItem||"").slice(0,48),
   canFight:!!opts.canFight,
   disposition:DISPOSITIONS.indexOf(opts.disposition)>=0?opts.disposition:""}}
@@ -4332,7 +4503,7 @@ function sanitizeInd(raw,moveIds,defLevel){
   nickname:String(raw.nickname||"").slice(0,32),
   variance:variance,moves:moves,
   atkHit:ov(raw.atkHit,1,100),atkRange:ov(raw.atkRange,1,12),
-  atkDmg:ov(raw.atkDmg,1,250),
+  atkDmg:ov(raw.atkDmg,1,250),moveTiles:ov(raw.moveTiles,1,12),
   heldItem:String(raw.heldItem||"").slice(0,48),
   canFight:!!raw.canFight,
   disposition:DISPOSITIONS.indexOf(raw.disposition)>=0?raw.disposition:""}}
@@ -4384,6 +4555,7 @@ function mergedDef(def,ind,nameOverride){
   if(ind.atkHit!=null)out.atkHit=ind.atkHit;
   if(ind.atkRange!=null)out.atkRange=ind.atkRange;
   if(ind.atkDmg!=null)out.atkDmg=ind.atkDmg;
+  if(ind.moveTiles!=null)out.moveTiles=ind.moveTiles;
   if(ind.nickname)out.name=ind.nickname;
   if(ind.disposition)out.disposition=ind.disposition;
  }
@@ -4412,7 +4584,8 @@ function kindDefaultsForRole(role){
   xpYield:(ARCHETYPES[arch]||ARCHETYPES.balanced).xpYield,
   types:["Normal"],level:level,learnset:[],spriteId:"",
   disposition:"friendly",canFight:canFight,
-  atkHit:atk.hit,atkRange:atk.range,atkDmg:atk.dmg}}
+  atkHit:atk.hit,atkRange:atk.range,atkDmg:atk.dmg,
+  moveTiles:moveTilesForArchetype(arch)}}
 function sanitizeNpcKind(raw,moveIds,assetIds){
  if(!raw||typeof raw!=="object")return null;
  var role=cleanRoleName(raw.role);if(!role)return null;
@@ -4436,7 +4609,8 @@ function sanitizeNpcKind(raw,moveIds,assetIds){
   canFight:raw.canFight==null?d.canFight:!!raw.canFight,
   atkHit:clampInt(raw.atkHit,1,100,d.atkHit),
   atkRange:clampInt(raw.atkRange,1,12,d.atkRange),
-  atkDmg:clampInt(raw.atkDmg,1,250,d.atkDmg)}}
+  atkDmg:clampInt(raw.atkDmg,1,250,d.atkDmg),
+  moveTiles:clampInt(raw.moveTiles,1,12,d.moveTiles)}}
 function npcKindFor(role,create){
  var r=cleanRoleName(role)||"Villager";
  if(project&&Array.isArray(project.npcKinds)){
@@ -4460,7 +4634,8 @@ function kindAsDef(kind,npc){
   growth:kind.growth||growthForArchetype(kind.archetype),
   xpYield:kind.xpYield==null?60:kind.xpYield,
   dropItem:"",dropChance:0,atkHit:kind.atkHit,atkRange:kind.atkRange,
-  atkDmg:kind.atkDmg,catchable:false,isBoss:false,
+  atkDmg:kind.atkDmg,moveTiles:kind.moveTiles||5,
+  catchable:false,isBoss:false,
   disposition:kind.disposition,_kind:kind}}
 function npcSpriteId(n){
  if(!n)return "";
@@ -4546,6 +4721,12 @@ function indCardHtml(ctx){
   '<div><input type="number" class="indAtkHit" min="1" max="100" value="'+atkVal(ind.atkHit,atkDef.hit)+'" placeholder="'+atkDef.hit+'" aria-label="Attack hit rate percent"'+dis+'></div>'+
   '<div><input type="number" class="indAtkRange" min="1" max="12" value="'+atkVal(ind.atkRange,atkDef.range)+'" placeholder="'+atkDef.range+'" aria-label="Targeting range in tiles"'+dis+'></div>'+
   '<div><input type="number" class="indAtkDmg" min="1" max="250" value="'+atkVal(ind.atkDmg,atkDef.dmg)+'" placeholder="'+atkDef.dmg+'" aria-label="Damage per hit"'+dis+'></div></div>';
+ var moveDef=def.moveTiles==null?5:def.moveTiles;
+ h+='<label class="f">♟ Movement — tiles per turn in Tactics battles'+
+  (hero?"":" (blank = template default "+moveDef+")")+"</label>"+
+  '<div class="row"><div><input type="number" class="indMoveTiles" min="1" max="12" value="'+
+  (hero?(ind.moveTiles==null?moveDef:ind.moveTiles):(ind.moveTiles==null?"":ind.moveTiles))+
+  '" placeholder="'+moveDef+'" aria-label="Movement tiles per turn"'+dis+"></div></div>";
  h+='<label class="f">Moves known (up to 4)</label>';
  for(var i=0;i<4;i++){
   h+='<div class="indmoverow"><select class="indMove" data-i="'+i+'"'+dis+'>'+
@@ -4577,6 +4758,7 @@ function collectIndCard(card,ind){
  ind.atkHit=ov("indAtkHit",1,100);
  ind.atkRange=ov("indAtkRange",1,12);
  ind.atkDmg=ov("indAtkDmg",1,250);
+ ind.moveTiles=ov("indMoveTiles",1,12);
  if(card.getAttribute("data-moves-mode")==="explicit"){
   var moves=[];
   card.querySelectorAll(".indMove").forEach(function(sel){
@@ -4679,6 +4861,63 @@ function bagSpaceFor(item){
   if(!sl)space+=STACK_MAX;
   else if(sl.item===item)space+=Math.max(0,STACK_MAX-sl.count)});
  return space}
+
+/* ---------- ♟ tactics settings + terrain (Phase 6a) ----------
+   One home: the ⚔ Combat tab's Tactics section. Fire Emblem is
+   the base (square grid, player/enemy phases, terrain bonuses,
+   battle forecast, counterattacks); FFT ingredients are dials —
+   height advantage from the existing elevation 0–3, and
+   speed-based turn order instead of phases. Permadeath is a
+   designer dial, default OFF. The terrain table is the
+   designer's: evasion (hit% a defender on that terrain sheds),
+   defence (damage shaved off), heal % of max HP at turn start
+   (negative = it bites), and movement cost to enter (0 =
+   impassable). Existing projects gain the defaults and, with
+   combat not set to Tactics, nothing about them changes. */
+var TAC_TERRAIN=[
+ {key:"forest",label:"🌲 Forest — trees & tall grass",
+  evade:20,def:1,heal:0,cost:2},
+ {key:"fort",label:"🏰 Fort — stone tiles, wells, hearths, beds",
+  evade:10,def:2,heal:20,cost:1},
+ {key:"water",label:"🌊 Water",
+  evade:0,def:0,heal:0,cost:0},
+ {key:"sand",label:"🏖 Sand",
+  evade:0,def:0,heal:0,cost:2},
+ {key:"snow",label:"❄ Snow",
+  evade:0,def:0,heal:0,cost:2},
+ {key:"bramble",label:"🌵 Bramble & lava",
+  evade:10,def:0,heal:-10,cost:2}];
+function sanitizeTactics(raw){
+ var t=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ var terrSrc=(t.terrain&&typeof t.terrain==="object"&&!Array.isArray(t.terrain))
+  ?t.terrain:{};
+ var terrain={};
+ TAC_TERRAIN.forEach(function(d){
+  var r=(terrSrc[d.key]&&typeof terrSrc[d.key]==="object")?terrSrc[d.key]:{};
+  terrain[d.key]={evade:clampInt(r.evade,-50,80,d.evade),
+   def:clampInt(r.def,-5,20,d.def),
+   heal:clampInt(r.heal,-50,100,d.heal),
+   cost:clampInt(r.cost,0,9,d.cost)}});
+ return{turnOrder:t.turnOrder==="speed"?"speed":"phase",
+  heightAdvantage:t.heightAdvantage==null?true:!!t.heightAdvantage,
+  counterattacks:t.counterattacks==null?true:!!t.counterattacks,
+  permadeath:!!t.permadeath,
+  terrain:terrain}}
+function tacticsSettings(){
+ return sanitizeTactics(typeof project!=="undefined"&&project?project.tactics:null)}
+/* a scene marked as a tactics battle (Combat tab, per scene):
+   entering it starts a grid battle on its own map against the
+   hostile creatures placed there. Objective: rout everyone,
+   defeat the boss (★), or survive N turns. Repeat: once per
+   play session (default) or every entry. */
+function sanitizeSceneTactics(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+ if(!raw.enabled)return null;
+ return{enabled:true,
+  objective:["rout","boss","survive"].indexOf(raw.objective)>=0
+   ?raw.objective:"rout",
+  surviveTurns:clampInt(raw.surviveTurns,1,99,5),
+  repeat:raw.repeat==="always"?"always":"once"}}
 
 /* ---------- 🌦 weather (Phase 5a) ----------
    One home: Project -> World. Modes: off / fixed / cycle /
@@ -4962,6 +5201,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
   skipTitle:!!raw.skipTitle,
   weather:["clear","rain","snow","off"].indexOf(raw.weather)>=0?raw.weather:"",
   roofs:roofs,bgTiles:bgTiles,encounters:zones,fishingZones:fishZones,
+  tactics:sanitizeSceneTactics(raw.tactics),
   spawn:{x:clampInt(sp.x,0,w-1,1),y:clampInt(sp.y,0,h-1,1)}};
 }
 function warpAt(sceneId,x,y){
@@ -5196,6 +5436,10 @@ function normalizeProject(p){
     never waters crops (David's ruling); weather is visual plus
     the designer's encounter/speed dials, both default x1. */
  p.weather=sanitizeWeather(p.weather);
+ /* ♟ tactics dials + terrain table (Combat tab): projects from
+    before tactics gain the defaults; with combat not set to
+    Tactics they sit dormant and nothing changes. */
+ p.tactics=sanitizeTactics(p.tactics);
  /* 🕹 slope sliding dial: steep slopes slide by default */
  p.slopeSlide=["off","steep","all"].indexOf(p.slopeSlide)>=0?p.slopeSlide:"steep";
  /* systems migration: no systems field = a project from before
@@ -5215,7 +5459,7 @@ function normalizeProject(p){
    npcs:p.npcs,collision:p.collision,elevation:p.elevation,
    rotations:p.rotations,goalCells:p.goalCells,noCollide:p.noCollide,dmgCells:p.dmgCells,bounceCells:p.bounceCells,goalDest:p.goalDest,
    goalTargetId:p.goalTargetId,roofs:p.roofs,bgTiles:p.bgTiles,encounters:p.encounters,
-   fishingZones:p.fishingZones,
+   fishingZones:p.fishingZones,tactics:null,
    spawn:{x:p.spawn.x,y:p.spawn.y}}];
  }else{
   p.scenes=p.scenes.slice(0,64).map(function(rs){
@@ -8309,6 +8553,7 @@ function combatSummary(){
  var nStart=(project.player.starters||[]).length;
  if(m==="collector")return "⚔ Collector · party of "+nStart+" starter(s)";
  if(m==="solo")return "⚔ Solo Hero · Lv "+project.player.heroLevel;
+ if(m==="tactics")return "♟ Tactics · hero + "+nStart+" ally unit(s)";
  return "⚔ Party RPG · "+(nStart+1)+" in party";
 }
 function renderPlayerEditor(ed){
@@ -8344,6 +8589,8 @@ function applyHeroCardInd(){
  var pl=project.player;
  pl.heroLevel=clampInt(heroCardInd.level,1,100,pl.heroLevel);
  pl.heroXp=clampInt(heroCardInd.xp,0,99999,pl.heroXp||0);
+ if(heroCardInd.moveTiles!=null)
+  pl.heroMoveTiles=clampInt(heroCardInd.moveTiles,1,12,pl.heroMoveTiles||5);
  if(Array.isArray(heroCardInd.moves))pl.heroMoveIds=heroCardInd.moves.slice(0,4);
  else pl.heroMoveIds=[];
  if(heroCardInd.variance&&(heroCardInd.variance.hp||heroCardInd.variance.atk||
@@ -8383,10 +8630,12 @@ function renderHeroTab(){
      effective stats are the hero's own, typed directly. */
   heroCardInd={level:pl.heroLevel,xp:pl.heroXp||0,nickname:"",variance:zeroVariance(),
    moves:pl.heroMoveIds.slice(),atkHit:pl.heroAtkHit,
-   atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg,heldItem:""};
+   atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg,
+   moveTiles:pl.heroMoveTiles||5,heldItem:""};
   var heroDef={name:pl.name,color:"#2e8a7a",types:["Normal"],
    stats:pl.heroStats,level:pl.heroLevel,learnset:[],
-   atkHit:pl.heroAtkHit,atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg};
+   atkHit:pl.heroAtkHit,atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg,
+   moveTiles:pl.heroMoveTiles||5};
   heroBattlerHtml='<label class="f">Hero archetype (the hero\u2019s template — fills the base stats, tweak freely)</label>'+
    '<select id="plHeroArch">'+Object.keys(ARCHETYPES).map(function(k){
     return '<option value="'+k+'"'+(pl.heroArchetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
@@ -8418,7 +8667,7 @@ function renderHeroTab(){
    '<div class="row"><div><input type="number" id="plAtkHit" min="1" max="100" value="'+pl.heroAtkHit+'" aria-label="Hero attack hit rate percent"></div>'+
    '<div><input type="number" id="plAtkRange" min="1" max="12" value="'+pl.heroAtkRange+'" aria-label="Hero targeting range in tiles"></div>'+
    '<div><input type="number" id="plAtkDmg" min="1" max="250" value="'+pl.heroAtkDmg+'" aria-label="Hero damage per hit"></div></div>'+
-   '<p class="hint">In turn battles this is the hero\'s basic <b>⚔ Attack</b> command: Damage is its power, Hit Rate its accuracy (the same numbers the hero\'s battler record carries into Test battle). In the overworld of Solo / Party / Platform games, walk up to a <b>hostile</b> creature and press the Action button to strike it — Damage per hit at Hit Rate, and its above-head health readout (Health section) shows every hit land.</p>';
+   '<p class="hint">In turn battles this is the hero\'s basic <b>⚔ Attack</b> command: Damage is its power, Hit Rate its accuracy (the same numbers the hero\'s battler record carries into Test battle). In ♟ Tactics games these are the hero unit\'s Attack command on the grid (Range = tiles it can strike across). In the overworld of Solo / Party / Platform games, walk up to a <b>hostile</b> creature and press the Action button to strike it — Damage per hit at Hit Rate, and its above-head health readout (Health section) shows every hit land.</p>';
  }else if(on&&combatMode()==="collector"){
   attackBody='<p class="hint">This game is a <b>Creature Collector</b> game: its creatures fight with their moves, so the hero\'s basic-attack numbers (Hit Rate '+pl.heroAtkHit+'% · Range '+pl.heroAtkRange+' · Damage '+pl.heroAtkDmg+') are dormant — kept on the hero exactly as set, and they take effect the moment the game becomes Solo Hero, Party RPG or Platform. The same dormancy note lives on every creature in the 🐾 Creatures tab.</p>';
  }else{
@@ -8514,7 +8763,8 @@ function renderHeroTab(){
     '<label class="f">Catching item</label><select id="plCatchItem">'+itemNameOptions(pl.catchItem,true)+"</select>"+
     '<p class="hint">In a wild battle, “Catch” throws one of these from the bag. Weaker battlers are easier to catch; bosses can never be caught, and neither can Hostile creatures — only Trainable and Both dispositions can be caught (set on each battler in the 🐾 Creatures tab).</p>':"")+
    starterRows+
-   (combatMode()==="solo"?'<p class="hint">Solo Hero: the hero fights personally (stats in Combat &amp; hero battler above) — party slots are ignored.</p>':"")+
+   (combatMode()==="solo"?'<p class="hint">Solo Hero: the hero fights personally (stats in Combat &amp; hero battler above) — party slots are ignored.</p>':
+    combatMode()==="tactics"?'<p class="hint">♟ Tactics: the hero leads and each party slot is an <b>ally unit</b> on the grid. Mark a scene as a tactics battle, give a trainer a team, or paint an encounter zone in the ⚔ Combat tab — battles play out on the map itself.</p>':"")+
    '<div class="btnrow"><button class="btn small primary" id="plOpenCombat">⚔ Open the Combat tab</button></div>'
   ):"")+
   '<div class="row" style="margin-top:12px"><button class="btn small primary" id="plSave">Save hero</button></div>';
@@ -8717,6 +8967,8 @@ function collectPlayerForm(){
   if(ah&&ah.value!=="")pl.heroAtkHit=Math.max(1,Math.min(100,parseInt(ah.value,10)||85));
   if(ar&&ar.value!=="")pl.heroAtkRange=Math.max(1,Math.min(12,parseInt(ar.value,10)||3));
   if(ad&&ad.value!=="")pl.heroAtkDmg=Math.max(1,Math.min(250,parseInt(ad.value,10)||8));
+  var am=heroCardEl.querySelector(".indMoveTiles");
+  if(am&&am.value!=="")pl.heroMoveTiles=Math.max(1,Math.min(12,parseInt(am.value,10)||5));
  }
  if(document.querySelector(".plStarter")){
   /* first read each slot's card into its stored individual */
@@ -8806,10 +9058,11 @@ function kindEditorHtml(n){
   '<div class="row"><div><label class="f">Type 1</label><select id="kType1">'+typeOptions(kind.types[0])+"</select></div>"+
   '<div><label class="f">Type 2</label><select id="kType2"><option value="">— none —</option>'+typeOptions(kind.types[1]||"")+"</select></div>"+
   '<div><label class="f">Default level</label><input type="number" id="kLevel" min="1" max="100" value="'+kind.level+'"></div></div>'+
-  '<label class="f">Basic Attack defaults — Hit % · Range · Damage</label>'+
+  '<label class="f">Basic Attack defaults — Hit % · Range · Damage · ♟ Movement (Tactics)</label>'+
   '<div class="row"><div><input type="number" id="kAtkHit" min="1" max="100" value="'+kind.atkHit+'" aria-label="Kind attack hit rate"></div>'+
   '<div><input type="number" id="kAtkRange" min="1" max="12" value="'+kind.atkRange+'" aria-label="Kind targeting range"></div>'+
-  '<div><input type="number" id="kAtkDmg" min="1" max="250" value="'+kind.atkDmg+'" aria-label="Kind damage per hit"></div></div>'+
+  '<div><input type="number" id="kAtkDmg" min="1" max="250" value="'+kind.atkDmg+'" aria-label="Kind damage per hit"></div>'+
+  '<div><input type="number" id="kMoveTiles" min="1" max="12" value="'+(kind.moveTiles||5)+'" aria-label="Kind movement tiles per turn"></div></div>'+
   (sysOn("xp")?
   '<label class="f">⭐ Growth per level-up (HP · ATK · DEF · SPD) · XP yield</label>'+
   '<div class="row">'+IND_STATS.map(function(k){
@@ -8842,6 +9095,7 @@ function collectKindForm(n){
  kind.atkHit=clampInt($("kAtkHit").value,1,100,kind.atkHit);
  kind.atkRange=clampInt($("kAtkRange").value,1,12,kind.atkRange);
  kind.atkDmg=clampInt($("kAtkDmg").value,1,250,kind.atkDmg);
+ if($("kMoveTiles"))kind.moveTiles=clampInt($("kMoveTiles").value,1,12,kind.moveTiles||5);
  if($("kXpYield"))kind.xpYield=clampInt($("kXpYield").value,0,1000,kind.xpYield==null?60:kind.xpYield);
  var kgr={};document.querySelectorAll("#npcEditor .kGrowth").forEach(function(inp){
   kgr[inp.getAttribute("data-stat")]=clampInt(inp.value,0,20,0)});
@@ -8971,10 +9225,10 @@ function renderCreaturesTab(){
  if(attackStatsVisible()&&(project.battlers||[]).length){
   h+='<h4 style="margin-top:2px">⚔ Roster overview — basic Attack defaults (read-only)</h4>'+
    '<div class="rotable"><div class="row" style="margin-bottom:2px"><span style="flex:2"><label class="f">Species</label></span>'+
-   '<div><label class="f">Hit %</label></div><div><label class="f">Range</label></div><div><label class="f">Damage</label></div></div>';
+   '<div><label class="f">Hit %</label></div><div><label class="f">Range</label></div><div><label class="f">Damage</label></div><div><label class="f">♟ Move</label></div></div>';
   (project.battlers||[]).filter(speciesMatchesSearch).forEach(function(b){
    h+='<div class="row" style="margin-bottom:2px;align-items:center"><span style="flex:2"><b>'+esc(b.name)+'</b> <small style="color:var(--mut)">Lv '+b.level+" · "+esc(b.types.join("/"))+'</small></span>'+
-    '<div class="roval">'+b.atkHit+'</div><div class="roval">'+b.atkRange+'</div><div class="roval">'+b.atkDmg+'</div>'+
+    '<div class="roval">'+b.atkHit+'</div><div class="roval">'+b.atkRange+'</div><div class="roval">'+b.atkDmg+'</div><div class="roval">'+(b.moveTiles||5)+'</div>'+
     '<button class="btn small" type="button" data-placespecies="'+esc(b.id)+'" title="Place a '+esc(b.name)+' in the world — click a tile on the map" aria-label="Place '+esc(b.name)+' in the world" style="flex:none">📍</button></div>';});
   h+='</div><p class="hint">Species defaults at a glance. Edit them on the species template below — or override Hit / Range / Damage for one creature on its individual card (placed creature, trainer slot, party slot), where they win over these defaults.</p>';
  }else if(combatOn()&&combatMode()==="collector"){
@@ -9003,10 +9257,11 @@ function renderCreaturesTab(){
     Object.keys(ARCHETYPES).map(function(k){return '<option value="'+k+'"'+(b.archetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
    '<div class="statgrid">'+["hp","atk","def","spd"].map(function(k){
     return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="bStat" data-stat="'+k+'" min="5" max="250" value="'+b.stats[k]+'"></div>'}).join("")+"</div>"+
-   (attackStatsVisible()?'<label class="f">Basic Attack defaults — Hit Rate % · Targeting Range (tiles) · Damage per hit (individuals override on their card)</label>'+
+   (attackStatsVisible()?'<label class="f">Basic Attack defaults — Hit Rate % · Targeting Range (tiles) · Damage per hit · ♟ Movement (tiles/turn, Tactics) — individuals override on their card</label>'+
    '<div class="row"><div><input type="number" id="bAtkHit" min="1" max="100" value="'+b.atkHit+'" aria-label="Attack hit rate percent"></div>'+
    '<div><input type="number" id="bAtkRange" min="1" max="12" value="'+b.atkRange+'" aria-label="Targeting range in tiles"></div>'+
-   '<div><input type="number" id="bAtkDmg" min="1" max="250" value="'+b.atkDmg+'" aria-label="Damage per hit"></div></div>'+
+   '<div><input type="number" id="bAtkDmg" min="1" max="250" value="'+b.atkDmg+'" aria-label="Damage per hit"></div>'+
+   '<div><input type="number" id="bMoveTiles" min="1" max="12" value="'+(b.moveTiles||5)+'" aria-label="Movement tiles per turn in Tactics"></div></div>'+
    '<p class="hint">Turn battles: the basic “Attack” hits with this Damage (as its power) and Hit Rate (as its accuracy); moves keep their own numbers. Overworld: a <b>Hostile</b> creature placed in the world notices the hero inside its Targeting Range, gives chase (leash ≈ 2× range from home), and strikes about once a second. Applies in Party RPG, Solo Hero and Platform games only — never in Creature Collector.</p>':
    '<p class="hint">Basic-attack stats (Hit Rate / Range / Damage) and overworld attacks apply only in Party RPG, Solo Hero and Platform games — this game is '+(combatMode()==="collector"?"a Creature Collector game, so its creatures use their moves exactly as always. The stats are kept on the battler and take effect if the game type changes.":"peaceful (combat Off), so they stay dormant until combat is switched to Solo Hero or Party RPG.")+'</p>')+
    (sysOn("xp")?
@@ -9106,6 +9361,111 @@ function renderCreaturesTab(){
  /* roster table is read-only now — attack defaults edit on the
     species template, per-creature values on the individual card */
 }
+/* ---------- ♟ Tactics editor (Combat tab section) ----------
+   The one home for tactics rules: turn-order / height /
+   counterattack / permadeath dials, the terrain table, and
+   marking the ACTIVE scene as a tactics battle. Shown whenever
+   combat is on; in other modes it explains itself and the
+   dials wait dormant, like every other system's data. */
+function tacticsEditorHtml(){
+ var ts=tacticsSettings(),mode=combatMode();
+ captureActiveScene();
+ var sc=sceneById(project.activeSceneId);
+ var st=sc?sc.tactics:null;
+ var hostiles=(project.npcs||[]).filter(function(n){
+  var d=battlerDefForNpc(n);
+  return d&&dispositionOf(d)==="hostile"&&!(n.trainer&&n.trainer.enabled)}).length;
+ var h='<h4>♟ Tactics battles</h4>';
+ if(mode!=="tactics")
+  h+='<p class="hint">This game is <b>'+esc(COMBAT_LABEL[mode])+'</b>. Switch the combat dial to <b>♟ Tactics</b> in Project → Systems and battles become grid battles on the map itself — hero + party as units, movement and attack ranges, terrain bonuses, a battle forecast. The dials below are kept either way.</p>';
+ else
+  h+='<p class="hint">Battles play out <b>on the live map</b>: mark a scene below (its placed Hostile creatures become the enemy), give a person a trainer team in People, or paint an encounter zone — stepping in starts the grid battle. Pressing A on a Hostile creature starts one too. Your units are the hero + party slots (🦸 Hero tab); each unit moves within its ♟ Movement, then attacks, uses a move or item, or waits.</p>';
+ h+='<div class="questcard"><b>♟ Tactics rules</b>'+
+  '<label class="f">Turn order</label><select id="tacTurnOrder">'+
+  '<option value="phase"'+(ts.turnOrder==="phase"?" selected":"")+'>Player phase / enemy phase — Fire Emblem style</option>'+
+  '<option value="speed"'+(ts.turnOrder==="speed"?" selected":"")+'>Speed-based — fastest units act most often (FFT style)</option></select>'+
+  '<label class="checkline"><input type="checkbox" id="tacHeight"'+(ts.heightAdvantage?" checked":"")+'><span><b>Height advantage</b><small>Attacking downhill (higher elevation) hits truer and harder; uphill, the reverse. Uses the Elevation tool\u2019s levels 0–3.</small></span></label>'+
+  '<label class="checkline"><input type="checkbox" id="tacCounter"'+(ts.counterattacks?" checked":"")+'><span><b>Counterattacks</b><small>A defender who survives and has the attacker in range strikes back — the forecast shows it before you commit.</small></span></label>'+
+  '<label class="checkline"><input type="checkbox" id="tacPerma"'+(ts.permadeath?" checked":"")+'><span><b>Permadeath</b><small>Fallen party members are gone for good (the hero falling still loses the battle). Off: they return at 1 HP after the battle.</small></span></label>'+
+  '<label class="f">Terrain — evasion % · defence · heal %/turn · move cost (0 = impassable)</label>';
+ TAC_TERRAIN.forEach(function(d){
+  var r=ts.terrain[d.key];
+  h+='<div class="row" style="margin-bottom:5px;flex-wrap:wrap;align-items:center">'+
+   '<span style="flex:2 1 150px;min-width:0;font-weight:700;font-size:13px">'+esc(d.label)+'</span>'+
+   ["evade","def","heal","cost"].map(function(k){
+    return '<input type="number" class="tacTerr" data-terr="'+d.key+'" data-k="'+k+
+     '" style="flex:1 1 52px;min-width:0" value="'+r[k]+'" aria-label="'+
+     esc(d.label)+" "+k+'" title="'+k+'">'}).join("")+"</div>"});
+ h+='<p class="hint">Evasion is hit% the defender sheds; defence shaves damage; heal % of max HP lands at the start of the unit\u2019s turn (negative bites — bramble, lava); move cost is what entering the tile costs from a unit\u2019s Movement. Forest is trees and tall grass, fort is stone tiles, wells, hearths and beds.</p>'+
+  '<div class="btnrow"><button class="btn small primary" id="tacSave" type="button">Save tactics rules</button>'+
+  (mode==="tactics"
+   ?'<button class="btn small" id="tacTest" type="button">▶ Test tactics battle</button>':"")+
+  "</div></div>";
+ /* mark the active scene */
+ h+='<div class="questcard"><b>♟ This scene: '+esc(sc?sc.name:"")+'</b>'+
+  '<label class="checkline"><input type="checkbox" id="tacSceneOn"'+(st?" checked":"")+
+  '><span><b>Tactics battle scene</b><small>Entering this scene starts a grid battle against its placed Hostile creatures ('+
+  hostiles+" here now), at the spots you placed them. Your units deploy around the hero\u2019s entry tile.</small></span></label>"+
+  '<div id="tacSceneFields"'+(st?"":' class="hidden"')+">"+
+  '<label class="f">Objective</label><select id="tacObjective">'+
+  [["rout","Rout — defeat every enemy"],
+   ["boss","Defeat the boss (★) — other enemies may stand"],
+   ["survive","Survive — hold out for N turns"]].map(function(o){
+   return '<option value="'+o[0]+'"'+(st&&st.objective===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>"+
+  '<div class="row"><div><label class="f">Survive turns</label><input type="number" id="tacSurvive" min="1" max="99" value="'+(st?st.surviveTurns:5)+'"></div>'+
+  '<div><label class="f">Repeats</label><select id="tacRepeat">'+
+  '<option value="once"'+(!st||st.repeat!=="always"?" selected":"")+'>Once per play session</option>'+
+  '<option value="always"'+(st&&st.repeat==="always"?" selected":"")+'>Every time you enter</option></select></div></div>'+
+  "</div>"+
+  '<p class="hint">Losing is the hero falling (or the whole party) — the usual faint penalty from 🦸 Hero → Party &amp; battle rules applies. Switch scenes above the map to mark another one; each scene keeps its own marking.</p></div>';
+ return h;
+}
+function collectTacticsEditor(){
+ if(!$("tacTurnOrder"))return;
+ var ts=tacticsSettings();
+ ts.turnOrder=$("tacTurnOrder").value==="speed"?"speed":"phase";
+ ts.heightAdvantage=$("tacHeight")?$("tacHeight").checked:true;
+ ts.counterattacks=$("tacCounter")?$("tacCounter").checked:true;
+ ts.permadeath=$("tacPerma")?$("tacPerma").checked:false;
+ document.querySelectorAll(".tacTerr").forEach(function(inp){
+  var row=ts.terrain[inp.getAttribute("data-terr")];
+  if(row)row[inp.getAttribute("data-k")]=parseInt(inp.value,10)||0});
+ project.tactics=sanitizeTactics(ts);
+ captureActiveScene();
+ var sc=sceneById(project.activeSceneId);
+ if(sc&&$("tacSceneOn")){
+  sc.tactics=$("tacSceneOn").checked?sanitizeSceneTactics({enabled:true,
+   objective:$("tacObjective")?$("tacObjective").value:"rout",
+   surviveTurns:$("tacSurvive")?parseInt($("tacSurvive").value,10):5,
+   repeat:$("tacRepeat")?$("tacRepeat").value:"once"}):null;
+ }
+}
+function wireTacticsEditor(root){
+ var on=$("tacSceneOn");
+ if(on)on.onchange=function(){
+  var f=$("tacSceneFields");if(f)f.classList.toggle("hidden",!on.checked);
+  collectTacticsEditor();autosave();
+  toast(on.checked
+   ?"♟ This scene is a tactics battle — entering it in play starts the grid battle"
+   :"Scene unmarked — it plays as a normal map again")};
+ ["tacTurnOrder","tacHeight","tacCounter","tacPerma","tacObjective","tacSurvive","tacRepeat"]
+ .forEach(function(id){var el=$(id);
+  if(el)el.addEventListener("change",function(){
+   collectTacticsEditor();autosave()})});
+ root.querySelectorAll(".tacTerr").forEach(function(inp){
+  inp.addEventListener("change",function(){
+   collectTacticsEditor();autosave()})});
+ var sv=$("tacSave");
+ if(sv)sv.onclick=function(){collectTacticsEditor();renderCombatTab();autosave();
+  toast("♟ Tactics rules saved")};
+ var tt=$("tacTest");
+ if(tt)tt.onclick=function(){
+  collectTacticsEditor();autosave();markTest("combat");
+  window.__pendingTacticsTest=true;
+  startPlay({skipStart:true,noSave:true});
+  toast("♟ Test tactics battle — your units deploy around the hero start")};
+}
+
 var wildPreview=null;
 function renderCombatTab(){
  var root=$("combatRoot");if(!root||!project)return;
@@ -9119,7 +9479,8 @@ function renderCombatTab(){
   '<div style="flex:2"><label class="f">Enemy battler</label><select id="tbEnemy">'+battlerOptions(selBattlerId||"","— pick a battler —")+'</select></div>'+
   '<div><label class="f">Level</label><input type="number" id="tbLevel" min="1" max="100" value="5"></div>'+
   '<button class="btn small primary" id="tbGo" style="flex:none">▶ Test battle</button></div>'+
-  '<p class="hint">Drops you into Playtest, straight into a battle against that battler with your current party — the fastest way to feel out balance.</p>';
+  '<p class="hint">Drops you into Playtest, straight into a battle against that battler with your current party — the fastest way to feel out balance.'+
+  (combatMode()==="tactics"?" In ♟ Tactics mode this still opens the turn-battle screen for checking numbers — the grid-battle test is in the ♟ Tactics section at the bottom of this tab.":"")+'</p>';
  h+='<p class="hint">🐾 <b>Creatures live in the 🐾 Creatures tab now</b> — battlers, their dispositions and attack settings moved there; this tab keeps moves, the type chart, encounter zones and Test battle.</p>';
  /* moves */
  h+="<h4>Moves ("+(project.moves||[]).length+")</h4>";
@@ -9190,8 +9551,10 @@ function renderCombatTab(){
    '<button class="btn small" id="zPaint">🖌 Paint on map</button>'+
    '<button class="btn small danger" id="zDelete">🗑 Delete</button></div></div>';
  }
+ h+=tacticsEditorHtml();
  root.innerHTML=h;
  /* wiring */
+ wireTacticsEditor(root);
  root.querySelectorAll("[data-move]").forEach(function(el){
   el.onclick=function(){collectMoveForm();selMoveId=el.getAttribute("data-move");renderCombatTab()}});
  root.querySelectorAll("[data-zone]").forEach(function(el){
@@ -9286,6 +9649,7 @@ function collectBattlerForm(){
  if($("bAtkHit"))b.atkHit=Math.max(1,Math.min(100,parseInt($("bAtkHit").value,10)||85));
  if($("bAtkRange"))b.atkRange=Math.max(1,Math.min(12,parseInt($("bAtkRange").value,10)||3));
  if($("bAtkDmg"))b.atkDmg=Math.max(1,Math.min(250,parseInt($("bAtkDmg").value,10)||8));
+ if($("bMoveTiles"))b.moveTiles=Math.max(1,Math.min(12,parseInt($("bMoveTiles").value,10)||5));
  if($("bXpYield"))b.xpYield=Math.max(0,Math.min(1000,parseInt($("bXpYield").value,10)||0));
  var grw={};document.querySelectorAll("#creaturesRoot .bGrowth").forEach(function(inp){
   grw[inp.getAttribute("data-stat")]=Math.max(0,Math.min(20,parseInt(inp.value,10)||0))});
@@ -10897,7 +11261,7 @@ function renderSystemsPanel(){
   if(d.key==="combat"){
    var m=combatOn()?combatMode():"collector";
    extra='<select data-sysmode aria-label="Combat mode"'+(on?"":" disabled")+">"+
-    ["collector","solo","party"].map(function(mm){
+    ["collector","solo","party","tactics"].map(function(mm){
      return '<option value="'+mm+'"'+(m===mm?" selected":"")+">"+esc(COMBAT_LABEL[mm])+"</option>"}).join("")+"</select>";
   }
   if(d.key==="creatures"&&on&&!combatOn())
@@ -10968,6 +11332,8 @@ function openSceneModal(mode){
   "Rename the scene you're editing. Its warps, people and tiles are untouched.":
   isLevel?"A new level is a new scene, added at the END of the level order with the Platform level template, ready to reshape. Because a Goal set to “Next scene” follows the scene order, the previous level's Goal paint (or flag) now leads straight into this level — no extra setup.":
   "A scene is its own little map — an interior, a cave, a dungeon floor — linked to the rest of your game with 🚪 Warps. Everything else (items, the Player, battlers, your sprites) is shared across all scenes.";
+ if(typeof combatMode==="function"&&combatMode()==="tactics")
+  $("sceneModalHint").textContent+=" ♟ This is a Tactics game: mark a scene as a grid battle (objective, repeat) in ⚔ Combat → ♟ Tactics — entering it then starts the battle against its placed Hostile creatures.";
  $("sceneSizeRows").classList.toggle("hidden",isRename);
  $("btnSceneModalOk").textContent=isRename?"Rename":isLevel?"Add level & edit it":"Add scene & edit it";
  /* 🎬 title card fields: rename edits the active scene's; add /
@@ -11060,12 +11426,12 @@ function buildSceneData(name,w,h,template){
   return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
    objects:objects,npcs:[],collision:colS,elevation:{},rotations:{},
    goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
-   roofs:{},bgTiles:{},encounters:[],fishingZones:[],spawn:layS.spawn};
+   roofs:{},bgTiles:{},encounters:[],fishingZones:[],tactics:null,spawn:layS.spawn};
  }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
   objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
   goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
-  roofs:{},bgTiles:{},encounters:[],fishingZones:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
+  roofs:{},bgTiles:{},encounters:[],fishingZones:[],tactics:null,spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
 }
 $("btnSceneModalOk").onclick=function(){
  var name=$("sceneName").value.trim();
@@ -11278,6 +11644,8 @@ function exportGame(){
  var smodal2=clone.querySelector("#smartModal");
  if(smodal2){smodal2.classList.remove("open");var sg2=smodal2.querySelector("#smartGrid");if(sg2)sg2.innerHTML=""}
  cleanCloneBanner(clone);cleanCloneStartScreen(clone);
+ var tacClone=clone.querySelector("#tactics");
+ if(tacClone)tacClone.classList.remove("open");
  var foot=clone.querySelector("#siteFoot");if(foot)foot.classList.add("hidden");
  var script=clone.querySelector("#appScript");
  var inject=document.createElement("script");inject.id="tilehearthExportData";
@@ -11301,6 +11669,8 @@ function downloadStudio(){
  var smodal=clone.querySelector("#smartModal");
  if(smodal){smodal.classList.remove("open");var sg=smodal.querySelector("#smartGrid");if(sg)sg.innerHTML=""}
  cleanCloneBanner(clone);cleanCloneStartScreen(clone);
+ var tacClone=clone.querySelector("#tactics");
+ if(tacClone)tacClone.classList.remove("open");
  var header=clone.querySelector("header");if(header)header.removeAttribute("style");
  var back=clone.querySelector("#btnBackEditor");if(back)back.removeAttribute("style");
  ["homeView","editorView","spriteView","playView"].forEach(function(id){
@@ -11494,7 +11864,7 @@ $("btnCreate").onclick=function(){
   /* a Platform kind with a blank/generated pick still starts from
      the platform starter level — a top-down blank is no use to it */
   var tmpl=$("newTemplate").value;
-  if(wizKind==="platform"&&(tmpl==="blank"||tmpl==="generated"))tmpl="platform";
+  if(wizKind==="platform"&&(tmpl==="blank"||tmpl==="generated"||tmpl==="tactics"))tmpl="platform";
   project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
    tmpl,wh[0],wh[1],$("newView").value,$("newCart").value);
  }
@@ -11520,12 +11890,31 @@ $("btnCreate").onclick=function(){
   cooking:!!($("wizSysCooking")&&$("wizSysCooking").checked),
   recruitment:!!($("wizSysRecruitment")&&$("wizSysRecruitment").checked)};
  var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
+ /* ♟ the Tactics starter is a tactics game whatever the dial said */
+ if($("newTemplate").value==="tactics"&&wizKind!=="platform")cmb="tactics";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   project.systems.creatures=true;
   if(!(project.player.starters||[]).length&&project.battlers.length){
    project.player.starters=[{battlerId:project.battlers[0].id,
     ind:setInd(project.battlers[0].level)}];
-   project.player.starterIds=[project.battlers[0].id]}}
+   project.player.starterIds=[project.battlers[0].id]}
+  /* ♟ tactics fields a squad: hero + allies, so top the party
+     slots up to two from the seeded species */
+  if(cmb==="tactics"){
+   project.player.starters=project.player.starters||[];
+   var have={};
+   project.player.starters.forEach(function(s){have[s.battlerId]=1});
+   for(var bi=0;bi<project.battlers.length&&
+       project.player.starters.length<2;bi++){
+    var bd=project.battlers[bi];
+    if(have[bd.id])continue;
+    project.player.starters.push({battlerId:bd.id,
+     ind:setInd(bd.level)});
+    have[bd.id]=1;
+   }
+   project.player.starterIds=project.player.starters.map(
+    function(s){return s.battlerId});
+  }}
  selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];paintedCount=0;inspected=null;
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
  closeNew();autosave();markTest("created");setMode("editor");
@@ -11535,6 +11924,7 @@ $("btnCreate").onclick=function(){
   ($("newTemplate").value==="blank"&&wizKind!=="platform"?"a blank canvas, ready to paint":
    $("newTemplate").value==="generated"&&wizKind!=="platform"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
    wizKind==="platform"?"the starter level is ready — press Playtest and run right, Space to jump, reach the flag":
+   $("newTemplate").value==="tactics"?"♟ Bramblefield is ready — press Playtest and the tactics battle begins (hero + 2 allies vs the Bramble King). Rules and terrain live in ⚔ Combat → ♟ Tactics":
    "paint, place, add people")+", then Playtest");
 };
 $("btnCancelNew").onclick=closeNew;
@@ -11793,11 +12183,16 @@ function startPlay(opts){
  applyPlaySystemsVisibility();
  play.party=buildPartyInstances();
  play.trainersDone={};play.battle=null;play.encCooldown=0;play.trainerCd=0;
+ play.tactics=null;play.tacticsCleared={};
  play._lastTile=project.spawn.x+","+project.spawn.y;
  play.roofAlpha={};play.roofInside=null; /* per-patch roof fade, 1 = fully on */
  if(window.__pendingTestBattle){
   var ptb=window.__pendingTestBattle;window.__pendingTestBattle=null;
   setTimeout(function(){if(play)startTestBattle(ptb)},400);
+ }
+ if(window.__pendingTacticsTest){
+  window.__pendingTacticsTest=null;
+  setTimeout(function(){if(play)startTacticsTest()},450);
  }
  $("frame").classList.toggle("plat",isPlatform());
  setMode("play");markTest("playtest");
@@ -11830,7 +12225,8 @@ function stopPlay(){
  $("tilepop").classList.remove("show");
  var gbStop=$("goalbanner");if(gbStop)gbStop.classList.remove("show");
  var tcStop=$("titlecard");if(tcStop)tcStop.classList.remove("show");
- $("panel").classList.remove("open")}
+ $("panel").classList.remove("open");
+ var tacStop=$("tactics");if(tacStop)tacStop.classList.remove("open")}
 $("btnRestartPlay").onclick=function(){
  var slot=play?play.activeSlot:undefined;
  startPlay({skipStart:true,slot:slot});
@@ -11881,6 +12277,8 @@ function loadPlayScene(sceneId,tx,ty,facing,noTitle){
  captureActiveScene();
  if(!loadScene(sceneId))return false;
  play.fishing=null;
+ if(play.tacSceneHold&&play.tacSceneHold!==sceneId)
+  play.tacSceneHold=null; /* ♟ leaving re-arms a marked scene */
  play.sceneId=sceneId;
  play.npcs=buildPlayNpcs();
  initPlayStorage();
@@ -12077,6 +12475,7 @@ function serializePlaySave(){
   party:play.party,trainersDone:play.trainersDone,npcHp:npcHp,
   shopStock:play.shopStock||{},weather:play.weather,weatherDay:play.weatherDay||0,
   recruited:play.recruited||{},
+  tacticsCleared:play.tacticsCleared||{},
   view:play.view}}
 function writeActiveSlotSave(){
  if(!play||!play.begun||play.noSave||play.startScreen)return false;
@@ -12122,6 +12521,7 @@ function applyPlaySave(data){
  play.gateOpen=plainObj(data.gateOpen);
  play.planted=plainObj(data.planted);
  play.trainersDone=plainObj(data.trainersDone);
+ play.tacticsCleared=plainObj(data.tacticsCleared);
  play.shopStock={};
  Object.keys(plainObj(data.shopStock)).slice(0,200).forEach(function(id){
   var rows=plainObj(data.shopStock[id]),out={};
@@ -12828,7 +13228,9 @@ function talkNpc(npc){
  var n=npc.ref;markTest("talked");
  if(combatOn()&&n.trainer&&n.trainer.enabled&&n.trainer.team.length&&
     play&&!play.trainersDone[n.id]&&play.party&&play.party.some(function(i){return i.hp>0})){
-  startTrainerBattle(npc);return}
+  if(combatMode()==="tactics")startTacticsTrainer(npc);
+  else startTrainerBattle(npc);
+  return}
  /* 🛒🏠 shop and/or recruitment offers come first; Chat runs
     the normal quest/dialogue flow untouched */
  var rst=recruitStatus(n);
@@ -12968,7 +13370,13 @@ function targetLabel(o){
 function currentTarget(){
  var i,npc,dx,dy;
  for(i=0;i<play.npcs.length;i++){npc=play.npcs[i];dx=npc.x-play.x;dy=npc.y-(play.y-4);
-  if(dx*dx+dy*dy<26*26)return{kind:"npc",npc:npc,label:"Talk to "+npc.ref.name}}
+  if(dx*dx+dy*dy<26*26){
+   var tdef=combatMode()==="tactics"?battlerDefForNpc(npc.ref):null;
+   if(tdef&&dispositionOf(tdef)==="hostile"&&
+      !(npc.ref.trainer&&npc.ref.trainer.enabled))
+    return{kind:"npc",npc:npc,hostile:true,
+     label:"♟ Battle the "+npc.ref.name};
+   return{kind:"npc",npc:npc,label:"Talk to "+npc.ref.name}}}
  var fx=Math.floor(play.x/TILE),fy=Math.floor((play.y-2)/TILE),fv=dirVector(play.dir);
  var cx2=fx+fv[0],cy2=fy+fv[1];
  /* 🌱 crops: a planted crop on the faced tile comes first; an
@@ -13016,6 +13424,7 @@ function currentTarget(){
 }
 var lastPrompt="";
 function updatePrompt(){if(!play)return;
+ if(play.tactics){$("prompt").style.display="none";lastPrompt="";return}
  if(play.fishing){
   var fl=play.fishing.state==="bite"
    ?"! Press "+promptKeyLabel()+" to reel in!"
@@ -13111,7 +13520,7 @@ function reelIn(){
  play.fishing=null;
  var f=fishingSettings();
  var entry=rollCatch(F.zone.entries,F.rodTier,{
-  creatures:combatMode()==="collector",
+  creatures:combatMode()==="collector"||combatMode()==="tactics",
   night:isNight(),wet:currentWeather()!=="clear",
   nightBonus:f.nightBonus,rainBonus:f.rainBonus});
  updatePrompt();
@@ -13131,7 +13540,12 @@ function reelIn(){
    updateTracker();writeActiveSlotSave();return}
   if(f.creatureMode==="party")
    toast("🎣 A wild "+def.name+" — your party is full, so it fights!");
-  startWildBattle(def,lvl,F.zone);
+  if(combatMode()==="tactics")
+   startTactics({kind:"zone",title:"♟ A wild "+def.name+" fights back!",
+    enemies:[{inst:makeInstance(def,lvl,rolledInd(def,lvl)),
+     deployX:Math.floor(play.x/TILE)+3,
+     deployY:Math.floor((play.y-2)/TILE)}]});
+  else startWildBattle(def,lvl,F.zone);
   return}
  if(entry.kind==="junk"&&!entry.item){
   sfx("splash");
@@ -13148,10 +13562,13 @@ function reelIn(){
   entry.item+"! (have "+invCount(entry.item)+")"}]);
 }
 function pressAction(){if(!play||play.startScreen||play.sleeping||play.ui||play.battle||play.goalBusy)return;
+ if(play.tactics){tacConfirm();return}
  if(play.fishing){reelIn();return}
  if(play.dlg){if(play.dlg.lines[play.dlg.i].choice&&lineFull())pickChoice(play.dlg.sel);else advanceDlg();return}
  var t=currentTarget();if(!t)return;
- if(t.kind==="npc"){if(!heroOverworldStrike(t.npc))talkNpc(t.npc)}
+ if(t.kind==="npc"){
+  if(combatMode()==="tactics"&&t.hostile){startTacticsPlaced()}
+  else if(!heroOverworldStrike(t.npc))talkNpc(t.npc)}
  else if(t.kind==="plant")plantCrop(t);
  else if(t.kind==="crop")interactPlanted(t);
  else if(t.kind==="fish")castLine(t);
@@ -13830,6 +14247,26 @@ function pollGamepad(){
     slotClick(ae2.dataset.kind,parseInt(ae2.dataset.idx,10),true)}
   return{x:0,y:0,run:false};
  }
+ if(play&&play.tactics){
+  var TT=play.tactics;
+  function padDir(dx,dy){
+   if(TT.state==="menu"||TT.state==="item")tacMenuFocus(dy||dx);
+   else tacCursorMove(dx,dy)}
+  if(eff.up.pad>=0&&eBtn(eff.up.pad))padDir(0,-1);
+  if(eff.down.pad>=0&&eBtn(eff.down.pad))padDir(0,1);
+  if(eff.left.pad>=0&&eBtn(eff.left.pad))padDir(-1,0);
+  if(eff.right.pad>=0&&eBtn(eff.right.pad))padDir(1,0);
+  if(eff.interact.pad>=0&&eBtn(eff.interact.pad)){
+   var ae3=document.activeElement;
+   if((TT.state==="menu"||TT.state==="item")&&ae3&&
+      ae3.tagName==="BUTTON"&&$("tactics").contains(ae3))ae3.click();
+   else tacConfirm()}
+  if(eBtn(1))tacCancel();
+  if(eff.run.pad>=0&&eff.run.pad!==1&&eBtn(eff.run.pad))tacCancel();
+  if(eff.journal.pad>=0&&eBtn(eff.journal.pad))tacCycleUnit();
+  if(eff.use.pad>=0&&eBtn(eff.use.pad))tacEndTurn();
+  return{x:0,y:0,run:false};
+ }
  var x=btn(eff.left.pad)?-1:btn(eff.right.pad)?1:0;
  var y=btn(eff.up.pad)?-1:btn(eff.down.pad)?1:0;
  var ax=gp.axes[0]||0,ay=gp.axes[1]||0;
@@ -13873,7 +14310,10 @@ function updatePlay(dt,t){
   if(anyKey||play.titleCard.left<=0)dismissTitleCard();
   return}
  if(play.battle){pollGamepad();return}
+ if(play.tactics){updateTactics(dt,t);return}
  if(play.ui){pollGamepad();return}
+ checkTacticsSceneTrigger();
+ if(play.tactics){updateTactics(dt,t);return}
  if(play.fishing&&!play.dlg)updateFishing(dt);
  if(!play.dlg&&!play.sleeping){play.hour+=dt*24/DAY_SECONDS;
   if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();
@@ -14136,10 +14576,17 @@ function drawPlay(t){
    var entry={y:(oo.y+1)*TILE-elevOffset(levelAt(oo.x,oo.y)),obj:oo};
    if(objOverdraw(oo))overList.push(entry);else list.push(entry);
   }
- play.npcs.forEach(function(n){
-  if(n.x<camX-32||n.x>camX+vw+32||n.y<camY-40||n.y>camY+vh+32)return;
-  list.push({y:n.y-elevOffset(n.level),npc:n})});
- list.push({y:play.y-elevOffset(heroLvl),hero:true});
+ if(play.tactics){
+  /* ♟ the battle stands on the map: units replace the wandering
+     people and the hero sprite for the duration */
+  play.tactics.units.forEach(function(u){
+   list.push({y:u.py-elevOffset(levelAt(u.x,u.y)),tacUnit:u})});
+ }else{
+  play.npcs.forEach(function(n){
+   if(n.x<camX-32||n.x>camX+vw+32||n.y<camY-40||n.y>camY+vh+32)return;
+   list.push({y:n.y-elevOffset(n.level),npc:n})});
+  list.push({y:play.y-elevOffset(heroLvl),hero:true});
+ }
  list.sort(function(a,b){return a.y-b.y});
  list.forEach(function(d){
   if(d.obj)drawObjectShape(ctx,d.obj,d.obj.x*TILE-camX,
@@ -14157,6 +14604,7 @@ function drawPlay(t){
     ctx.fillStyle="#2b1a05";ctx.fillText(marker,d.npc.x-camX+1,d.npc.y-camY-npcDy-19+bounce);
     ctx.fillStyle=marker==="♥"?"#e85a7a":marker==="◷"?"#bfe3ff":"#ffd97a";ctx.fillText(marker,d.npc.x-camX,d.npc.y-camY-npcDy-20+bounce)}
    drawOverheadHealth(d.npc,d.npc.x-camX,d.npc.y-camY-npcDy)}
+  else if(d.tacUnit)drawTacticsUnit(d.tacUnit,camX,camY,t);
   else{if(!(play.hurtFlash>0&&Math.floor(t*14)%2===0))
    drawPerson(play.x-camX,play.y-camY-elevOffset(heroLvl),play.dir,play.walkT,play.moving,"#2e8a7a",true,project.heroSpriteId)}
  });
@@ -14201,6 +14649,7 @@ function drawPlay(t){
    }
   }
  }
+ if(play.tactics)drawTacticsHighlights(camX,camY,t);
  /* 🎣 the line, bobber and bite ! over the hero's fishing tile */
  if(play.fishing){
   var FF=play.fishing;
@@ -14298,6 +14747,7 @@ function makeInstance(def,level,ind){
   atkHit:(ind&&ind.atkHit!=null)?ind.atkHit:(def.atkHit||85),
   atkRange:(ind&&ind.atkRange!=null)?ind.atkRange:(def.atkRange||3),
   atkDmg:(ind&&ind.atkDmg!=null)?ind.atkDmg:(def.atkDmg||8),
+  moveTiles:(ind&&ind.moveTiles!=null)?ind.moveTiles:(def.moveTiles||5),
   heldItem:(ind&&ind.heldItem)||"",
   status:null,statusTurns:0,stages:{atk:0,def:0,spd:0},participated:false,isHero:false};
  inst.maxHp=instMaxHp(inst);inst.hp=inst.maxHp;
@@ -14311,6 +14761,7 @@ function makeHeroInstance(){
  var inst=makeInstance(fake,pl.heroLevel,{level:pl.heroLevel,xp:pl.heroXp||0});
  inst.spriteId=project.heroSpriteId||"";inst.isHero=true;inst.defId="hero";
  inst.atkHit=pl.heroAtkHit||85;inst.atkRange=pl.heroAtkRange||3;inst.atkDmg=pl.heroAtkDmg||8;
+ inst.moveTiles=pl.heroMoveTiles||5;
  if(pl.heroMoveIds.length)
   inst.moves=pl.heroMoveIds.map(function(id){var m=moveById(id);
    return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x});
@@ -14325,7 +14776,7 @@ function buildPartyInstances(){
  (pl.starters||[]).forEach(function(slot){
   var d=battlerById(slot.battlerId);
   if(d)starters.push(makeInstance(d,slot.ind?slot.ind.level:d.level,slot.ind||null))});
- if(combatMode()==="party"){out.push(makeHeroInstance());size=Math.max(0,size-1)}
+ if(combatMode()==="party"||combatMode()==="tactics"){out.push(makeHeroInstance());size=Math.max(0,size-1)}
  return out.concat(starters).slice(0,Math.max(1,pl.partySize||6));
 }
 function activeInst(){var B=play.battle;if(!B)return null;
@@ -14483,7 +14934,7 @@ function startTestBattle(pt){
  startBattle({kind:"test",enemies:[makeInstance(d,pt.level)]});
 }
 function checkEncounterStep(){
- if(!combatOn()||!play||play.battle||play.dlg||play.ui||play.sleeping)return;
+ if(!combatOn()||!play||play.battle||play.tactics||play.dlg||play.ui||play.sleeping)return;
  var tx=Math.floor(play.x/TILE),ty=Math.floor((play.y-2)/TILE),key=tx+","+ty;
  if(key===play._lastTile)return;
  play._lastTile=key;
@@ -14498,6 +14949,7 @@ function checkEncounterStep(){
    var d=battlerById(e.battlerId);return d&&dispositionOf(d)!=="friendly"});
   if(el.length){zone=z;eligible=el}});
  if(!zone||Math.random()>Math.min(1,zone.chance*weatherEncounterMult()))return;
+ if(combatMode()==="tactics"){startTacticsZone(zone,eligible);return}
  var total=0;eligible.forEach(function(e){total+=e.weight});
  var roll=Math.random()*total,pick=eligible[eligible.length-1];
  for(var i=0;i<eligible.length;i++){roll-=eligible[i].weight;
@@ -14507,7 +14959,7 @@ function checkEncounterStep(){
  startWildBattle(def,lvl,zone);
 }
 function checkTrainerSight(dt){
- if(!play||!combatOn()||play.battle||play.dlg||play.ui||play.sleeping)return;
+ if(!play||!combatOn()||play.battle||play.tactics||play.dlg||play.ui||play.sleeping)return;
  play.trainerCd=(play.trainerCd||0)-dt;
  if(play.trainerCd>0)return;
  for(var i=0;i<play.npcs.length;i++){
@@ -14843,6 +15295,1458 @@ function returnHeld(){
  if(left>0){h.count=left;return false}
  play.held=null;return true;
 }
+/* ================================================================
+   ♟ TACTICS BATTLES (Phase 6a) — Fire Emblem base, FFT dials.
+   The battle happens ON the live scene map: player units are the
+   hero + party individuals, enemy units are placed Hostile
+   creatures / a trainer's team / rolled encounter-zone battlers.
+   Player phase / enemy phase by default; designer dials for
+   FFT-style speed turn order and height advantage, permadeath
+   (default off), counterattacks, and the terrain table.
+   Each unit: move within its ♟ Movement (terrain costs,
+   elevation scramble), then one action — basic Attack (Hit
+   Rate / Range / Damage), a move, a healing item, or Wait.
+   A battle forecast (hit% / damage / counter) shows before an
+   attack is confirmed. Enemy AI is simple and predictable:
+   take the best attack it can reach, else advance on the
+   nearest player unit. Win by the scene objective (rout /
+   defeat the boss / survive N turns); lose when the hero
+   falls. XP, drops, trainer rewards and the faint penalty
+   follow the existing battle rules (Phase 5a XP included).
+   ================================================================ */
+function tacTerrainKindAt(x,y){
+ var o=objAtCell(x,y);
+ if(o&&!(typeof play!=="undefined"&&play&&play.taken&&play.taken[o.id])){
+  if(o.type==="tree"||o.type==="appletree")return "forest";
+  if(o.type==="well"||o.type==="fireplace"||o.type==="bed")return "fort";
+  if(o.type==="custom"){
+   var a=assetById(o.assetId),nm=a?String(a.name||"").toLowerCase():"";
+   if(/tree|forest|woods|pine|oak/.test(nm))return "forest";
+   if(/fort|castle|throne|altar/.test(nm))return "fort";
+  }
+ }
+ var t=tileAt(x,y);
+ if(t===3)return "forest";
+ if(t===5)return "fort";
+ if(t===8)return "water";
+ if(t===9)return "sand";
+ if(t===15)return "snow";
+ if(t===18||t===19)return "bramble";
+ if(typeof t==="string"){
+  var ta=assetById(t),tn=ta?String(ta.name||"").toLowerCase():"";
+  if(/water|ocean|lake|river|pond/.test(tn))return "water";
+  if(/forest|woods|tree|tall grass/.test(tn))return "forest";
+  if(/sand|desert|beach/.test(tn))return "sand";
+  if(/snow|ice/.test(tn))return "snow";
+  if(/lava|bramble|thorn/.test(tn))return "bramble";
+  if(/fort|castle|stone floor/.test(tn))return "fort";
+ }
+ return null;
+}
+function tacTerrainAt(x,y,settings){
+ var kind=tacTerrainKindAt(x,y);
+ if(!kind)return{key:"plain",label:"Plain",evade:0,def:0,heal:0,cost:1};
+ var row=(settings||tacticsSettings()).terrain[kind];
+ var label=kind;
+ TAC_TERRAIN.forEach(function(d){if(d.key===kind)label=d.label});
+ return{key:kind,label:label,evade:row.evade,def:row.def,
+  heal:row.heal,cost:row.cost};
+}
+/* can a unit stand here at all (ignoring other units)? Terrain
+   table wins for its kinds (a forest tree is enterable, water
+   is impassable until the designer prices it); everything else
+   follows the world's colliders. */
+function tacStandable(x,y){
+ if(x<0||y<0||x>=project.mapW||y>=project.mapH)return false;
+ var ov=collisionAt(x,y);
+ if(ov==="solid")return false;
+ if(ov==="pass"||ov==="secret")return true;
+ var terr=tacTerrainAt(x,y);
+ if(terr.key!=="plain")return terr.cost>0;
+ if(tileAt(x,y)===-1)return false;
+ if(roofAt(x,y)!=null&&!roofPassable(x,y))return false;
+ if(isSolidTile(tileAt(x,y)))return false;
+ var o=objAtCell(x,y);
+ if(o&&!(play&&play.taken&&play.taken[o.id])){
+  if(o.type==="gate")return !!(play&&play.gateOpen&&play.gateOpen[o.id]);
+  if(objIsSolid(o))return false;
+ }
+ return true;
+}
+function tacEnterCost(x,y,fromX,fromY,settings){
+ var cost=tacTerrainAt(x,y,settings).cost;
+ if(cost<=0)cost=1;
+ var dl=Math.abs(levelAt(x,y)-levelAt(fromX,fromY));
+ if(dl===1)cost+=2; /* scramble up/down one level */
+ return cost;
+}
+/* Dijkstra movement range. Enemy units block passage; allies
+   can be passed through but not stopped on. A level change of
+   2+ is a cliff — impassable on the grid. */
+function tacReachable(T,unit){
+ var budget=Math.max(1,unit.inst.moveTiles||5);
+ var reach={},frontier=[{x:unit.x,y:unit.y,cost:0,prev:null}];
+ reach[unit.x+","+unit.y]=frontier[0];
+ while(frontier.length){
+  var bi=0;
+  for(var i=1;i<frontier.length;i++)
+   if(frontier[i].cost<frontier[bi].cost)bi=i;
+  var cur=frontier.splice(bi,1)[0];
+  if(reach[cur.x+","+cur.y].cost<cur.cost)continue;
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(var d=0;d<4;d++){
+   var nx=cur.x+dirs[d][0],ny=cur.y+dirs[d][1],key=nx+","+ny;
+   if(!tacStandable(nx,ny))continue;
+   if(Math.abs(levelAt(nx,ny)-levelAt(cur.x,cur.y))>1)continue;
+   var occ=tacUnitAt(T,nx,ny);
+   if(occ&&occ!==unit&&occ.side!==unit.side&&occ.inst.hp>0)continue;
+   var nc=cur.cost+tacEnterCost(nx,ny,cur.x,cur.y,T.settings);
+   if(nc>budget)continue;
+   if(reach[key]&&reach[key].cost<=nc)continue;
+   var node={x:nx,y:ny,cost:nc,prev:cur.x+","+cur.y};
+   reach[key]=node;frontier.push(node);
+  }
+ }
+ /* cannot stop on an ally */
+ Object.keys(reach).forEach(function(key){
+  var n=reach[key],occ=tacUnitAt(T,n.x,n.y);
+  if(occ&&occ!==unit&&occ.inst.hp>0)n.stop=false;
+  else n.stop=true;
+ });
+ return reach;
+}
+function tacPathTo(reach,x,y){
+ var path=[],key=x+","+y,guard=0;
+ while(key&&reach[key]&&guard++<200){
+  var n=reach[key];path.unshift({x:n.x,y:n.y});key=n.prev;
+ }
+ return path;
+}
+function tacUnitAt(T,x,y){
+ for(var i=0;i<T.units.length;i++){
+  var u=T.units[i];
+  if(u.x===x&&u.y===y&&u.inst.hp>0)return u;
+ }
+ return null;
+}
+function tacAlive(T,side){
+ return T.units.filter(function(u){
+  return u.inst.hp>0&&(!side||u.side===side)});
+}
+function tacDist(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)}
+function tacActionsFor(unit){
+ var acts=[{kind:"basic",label:"⚔ Attack",
+  sub:"basic · "+(unit.inst.atkDmg||8)+" pow · "+(unit.inst.atkHit||85)+
+   "% hit · range "+(unit.inst.atkRange||3)}];
+ (unit.inst.moves||[]).forEach(function(slot){
+  var m=moveById(slot.id);if(!m)return;
+  acts.push({kind:"move",slot:slot,move:m,label:m.name,
+   sub:m.type+" · "+(m.power?m.power+" pow · ":"")+
+    (m.effectKind==="heal"?"heals · ":m.effectKind==="stat"?"stat · ":"")+
+    slot.left+" left",disabled:slot.left<=0});
+ });
+ var heals=[];
+ if(play)play.bag.forEach(function(sl,i){
+  if(!sl)return;var d=itemDef(sl.item);
+  if(d&&d.heal>0)heals.push({bagIndex:i,name:sl.item,count:sl.count,heal:d.heal});
+ });
+ if(heals.length)acts.push({kind:"item",label:"🎒 Item",
+  sub:"healing items",heals:heals});
+ acts.push({kind:"wait",label:"⌛ Wait",sub:"end this unit's turn"});
+ return acts;
+}
+function tacActionSide(action){
+ if(action.kind==="basic")return "enemy";
+ if(action.kind==="move"){
+  if(action.move.effectKind==="heal")return "ally";
+  if(action.move.effectKind==="stat")
+   return action.move.statStages>=0?"ally":"enemy";
+  return "enemy";
+ }
+ return "self";
+}
+function tacTargetsFor(T,unit,action){
+ var side=tacActionSide(action),range=Math.max(1,unit.inst.atkRange||3);
+ return tacAlive(T).filter(function(u){
+  if(side==="enemy"&&u.side===unit.side)return false;
+  if(side==="ally"&&u.side!==unit.side)return false;
+  if(side==="self")return u===unit;
+  var d=tacDist(unit,u);
+  return side==="ally"?d<=range:(d>=1&&d<=range);
+ });
+}
+/* the FE signature: what will happen, before you commit.
+   Damage is the expected value (no crit, no variance roll);
+   terrain defence/evasion and the height dial are in. */
+function tacForecast(T,att,def,action,noCounter){
+ var ts=T.settings||tacticsSettings();
+ var isBasic=action.kind==="basic";
+ var power=isBasic?(att.inst.atkDmg||8):(action.move.power||0);
+ var acc=isBasic?(att.inst.atkHit||85):(action.move.accuracy||100);
+ var mtype=isBasic?((att.inst.types&&att.inst.types[0])||"Normal")
+  :action.move.type;
+ var terr=tacTerrainAt(def.x,def.y,ts);
+ var hDiff=levelAt(att.x,att.y)-levelAt(def.x,def.y);
+ var hit=acc-terr.evade+(ts.heightAdvantage?10*hDiff:0);
+ hit=Math.max(0,Math.min(100,Math.round(hit)));
+ var atk=instStat(att.inst,"atk"),dfn=instStat(def.inst,"def");
+ var base=Math.floor(((2*att.inst.level/5+2)*power*atk/dfn)/50)+2;
+ var eff=typeEffectiveness(mtype,def.inst.types,project.typeChart);
+ var stab=att.inst.types&&att.inst.types.indexOf(mtype)>=0?1.2:1;
+ var dmg=eff===0?0:Math.max(1,Math.floor(base*eff*stab)-terr.def+
+  (ts.heightAdvantage?hDiff:0));
+ var out={hit:hit,dmg:dmg,eff:eff,terrain:terr,heightDiff:hDiff,
+  lethal:dmg>=def.inst.hp,counter:null};
+ if(!noCounter&&ts.counterattacks&&def.inst.hp>dmg&&
+    tacDist(att,def)>=1&&tacDist(att,def)<=Math.max(1,def.inst.atkRange||3)){
+  out.counter=tacForecast(T,def,att,{kind:"basic"},true);
+ }
+ return out;
+}
+function tacLog(T,msg){
+ T.log.push(msg);if(T.log.length>40)T.log.shift();
+ var el=$("tacLog");if(el)el.textContent=msg;
+}
+function tacBanner(T,text,sub){
+ T.banner=text;T.bannerSub=sub||"";
+ var b=$("tacBanner");
+ if(b){b.innerHTML="<b>"+esc(text)+"</b>"+
+  (sub?"<small>"+esc(sub)+"</small>":"");
+  b.classList.add("show");
+  clearTimeout(T._bannerTimer);
+  T._bannerTimer=setTimeout(function(){
+   if(play&&play.tactics===T)b.classList.remove("show")},2200);}
+}
+/* ---- animation queue: steps consume dt in order, so a big dt
+   (or the headless harness) fast-forwards cleanly ---- */
+function tacQueue(T,dur,onTick,onDone){
+ T.queue.push({dur:Math.max(0.01,dur),t:0,onTick:onTick,onDone:onDone});
+}
+function tacProcessQueue(T,dt){
+ var left=dt,guard=0;
+ while(left>0&&T.queue.length&&guard++<500){
+  var step=T.queue[0];
+  var use=Math.min(left,step.dur-step.t);
+  step.t+=use;left-=use;
+  if(step.onTick)step.onTick(Math.min(1,step.t/step.dur));
+  if(step.t>=step.dur-0.0001){
+   T.queue.shift();
+   if(step.onDone)step.onDone();
+  }
+ }
+ return T.queue.length===0;
+}
+function tacMoveAnim(T,unit,path,done){
+ if(!path||path.length<2){unit.x=path&&path.length?path[0].x:unit.x;
+  unit.y=path&&path.length?path[0].y:unit.y;
+  unit.px=(unit.x+0.5)*TILE;unit.py=(unit.y+0.85)*TILE;
+  if(done)done();return}
+ var pts=path.map(function(p){return{x:(p.x+0.5)*TILE,y:(p.y+0.85)*TILE}});
+ var total=0,segs=[];
+ for(var i=1;i<pts.length;i++){
+  var dx=pts[i].x-pts[i-1].x,dy=pts[i].y-pts[i-1].y;
+  var len=Math.sqrt(dx*dx+dy*dy);segs.push(len);total+=len;
+ }
+ var speed=110; /* px per second along the path */
+ tacQueue(T,Math.max(0.12,total/speed),function(frac){
+  var want=total*frac,acc=0;
+  for(var j=0;j<segs.length;j++){
+   if(want<=acc+segs[j]||j===segs.length-1){
+    var f=segs[j]?Math.max(0,Math.min(1,(want-acc)/segs[j])):1;
+    unit.px=pts[j].x+(pts[j+1].x-pts[j].x)*f;
+    unit.py=pts[j].y+(pts[j+1].y-pts[j].y)*f;
+    var ddx=pts[j+1].x-pts[j].x,ddy=pts[j+1].y-pts[j].y;
+    unit.dir=Math.abs(ddx)>Math.abs(ddy)?(ddx<0?"left":"right")
+     :(ddy<0?"up":"down");
+    unit.moving=true;unit.walkT+=0.06;
+    break;
+   }
+   acc+=segs[j];
+  }
+ },function(){
+  var last=path[path.length-1];
+  unit.x=last.x;unit.y=last.y;
+  unit.px=(unit.x+0.5)*TILE;unit.py=(unit.y+0.85)*TILE;
+  unit.moving=false;
+  if(done)done();
+ });
+}
+function tacFloater(unit,text,col){
+ pushFloater(unit.px,unit.py-26,text,col||"#ffd97a");
+}
+/* resolve one attack action (basic or move) att -> def.
+   Returns via done() after animation + counterattack. */
+function tacResolveAttack(T,att,def,action,done){
+ att.inst.participated=true;
+ var isBasic=action.kind==="basic",m=isBasic?null:action.move;
+ var fc=tacForecast(T,att,def,action,true);
+ var ox=att.px,oy=att.py;
+ var lx=att.px+(def.px-att.px)*0.32,ly=att.py+(def.py-att.py)*0.32;
+ att.dir=Math.abs(def.x-att.x)>Math.abs(def.y-att.y)
+  ?(def.x<att.x?"left":"right"):(def.y<att.y?"up":"down");
+ tacQueue(T,0.16,function(f){
+  att.px=ox+(lx-ox)*f;att.py=oy+(ly-oy)*f;
+ },function(){
+  /* the strike lands */
+  var landed=false;
+  if(att.inst.status==="sleep"){
+   tacLog(T,att.inst.name+" is fast asleep.");
+  }else if(att.inst.status==="paralyze"&&Math.random()<0.25){
+   tacLog(T,att.inst.name+" is paralyzed and can't move!");
+  }else if(!isBasic&&action.slot.left<=0){
+   tacLog(T,att.inst.name+" has no uses left for "+m.name+"!");
+  }else{
+   if(!isBasic)action.slot.left--;
+   if(Math.random()*100>=fc.hit){
+    tacLog(T,att.inst.name+" used "+(isBasic?"Attack":m.name)+
+     " — it missed!");
+    tacFloater(def,"Miss!","#e8e4da");sfx("advance");
+   }else{
+    landed=true;
+    if(m&&m.effectKind==="heal"){
+     var amt=Math.max(1,Math.floor(def.inst.maxHp*0.3));
+     def.inst.hp=Math.min(def.inst.maxHp,def.inst.hp+amt);
+     tacLog(T,att.inst.name+" used "+m.name+" — "+def.inst.name+
+      " recovered "+amt+" HP.");
+     tacFloater(def,"+"+amt,"#8ce99a");sfx("heal");
+    }else if(m&&m.effectKind==="stat"){
+     var key=m.stat;
+     def.inst.stages[key]=Math.max(-2,Math.min(2,
+      (def.inst.stages[key]||0)+m.statStages));
+     tacLog(T,att.inst.name+" used "+m.name+" — "+def.inst.name+
+      "'s "+key.toUpperCase()+(m.statStages>=0?" rose!":" fell!"));
+     sfx("advance");
+    }else{
+     var crit=Math.random()<0.06?1.5:1;
+     var dmg=fc.eff===0?0:Math.max(1,
+      Math.floor(fc.dmg*crit*(0.85+Math.random()*0.15)));
+     def.inst.hp-=dmg;def.flash=0.35;
+     tacLog(T,att.inst.name+" used "+(isBasic?"Attack":m.name)+"! "+
+      (fc.eff===0?"It had no effect…":fc.eff>1?"It's super effective! "
+       :fc.eff<1?"It's not very effective… ":"")+
+      def.inst.name+" took "+dmg+" damage."+
+      (crit>1?" A critical hit!":""));
+     tacFloater(def,"−"+dmg,"#ff9a8a");sfx("hit");
+     if(m&&m.effectKind==="damageStatus"&&m.status&&
+        def.inst.hp>0&&!def.inst.status&&
+        Math.random()*100<m.statusChance){
+      def.inst.status=m.status;
+      def.inst.statusTurns=2+Math.floor(Math.random()*3);
+      tacLog(T,def.inst.name+" was "+(m.status==="poison"?"poisoned"
+       :m.status==="sleep"?"put to sleep":"paralyzed")+"!");
+     }
+    }
+   }
+  }
+  renderTactics();
+ });
+ tacQueue(T,0.22,function(f){
+  att.px=lx+(ox-lx)*f;att.py=ly+(oy-ly)*f;
+ },function(){
+  att.px=ox;att.py=oy;
+  tacAfterDamage(T,att,def,function(){
+   /* counterattack: defender survived, attacker in range */
+   var ts=T.settings||tacticsSettings();
+   if(ts.counterattacks&&def.inst.hp>0&&att.inst.hp>0&&
+      tacActionSide(action)==="enemy"&&
+      tacDist(att,def)>=1&&
+      tacDist(att,def)<=Math.max(1,def.inst.atkRange||3)&&
+      def.inst.status!=="sleep"){
+    tacLog(T,def.inst.name+" counterattacks!");
+    tacResolveCounter(T,def,att,done);
+   }else if(done)done();
+  });
+ });
+}
+function tacResolveCounter(T,att,def,done){
+ /* a counter is a basic attack that cannot itself be countered */
+ var fc=tacForecast(T,att,def,{kind:"basic"},true);
+ var ox=att.px,oy=att.py;
+ var lx=att.px+(def.px-att.px)*0.32,ly=att.py+(def.py-att.py)*0.32;
+ tacQueue(T,0.16,function(f){
+  att.px=ox+(lx-ox)*f;att.py=oy+(ly-oy)*f;
+ },function(){
+  if(att.inst.status==="paralyze"&&Math.random()<0.25){
+   tacLog(T,att.inst.name+" is paralyzed and can't move!");
+  }else if(Math.random()*100>=fc.hit){
+   tacLog(T,att.inst.name+"'s counter missed!");
+   tacFloater(def,"Miss!","#e8e4da");sfx("advance");
+  }else{
+   var crit=Math.random()<0.06?1.5:1;
+   var dmg=fc.eff===0?0:Math.max(1,
+    Math.floor(fc.dmg*crit*(0.85+Math.random()*0.15)));
+   def.inst.hp-=dmg;def.flash=0.35;
+   tacLog(T,att.inst.name+" struck back — "+def.inst.name+
+    " took "+dmg+" damage."+(crit>1?" A critical hit!":""));
+   tacFloater(def,"−"+dmg,"#ff9a8a");sfx("hit");
+  }
+  renderTactics();
+ });
+ tacQueue(T,0.22,function(f){
+  att.px=lx+(ox-lx)*f;att.py=ly+(oy-ly)*f;
+ },function(){
+  att.px=ox;att.py=oy;
+  tacAfterDamage(T,att,def,done);
+ });
+}
+/* deaths, XP, drops — after any damage lands */
+function tacAfterDamage(T,att,def,done){
+ [def,att].forEach(function(u){
+  if(u.inst.hp<=0&&!u.deadHandled){
+   u.deadHandled=true;
+   tacLog(T,u.inst.name+" fell!");
+   sfx("quest");
+   if(u.side==="enemy"){
+    tacAwardXp(T,u.inst);
+    if((T.kind==="scene"||T.kind==="placed"||T.kind==="zone")&&
+       sysOn("storage")){
+     var d=battlerById(u.inst.defId);
+     if(d&&d.dropItem&&Math.random()*100<d.dropChance){
+      if(slotsAdd(play.bag,d.dropItem,1))
+       tacLog(T,"The "+u.inst.name+" dropped "+d.dropItem+
+        " — into your bag!");
+      else tacLog(T,"The "+u.inst.name+" dropped "+d.dropItem+
+       ", but your bag is full.");
+     }
+    }
+    if(u.npcRef){
+     var idx=-1;
+     play.npcs.forEach(function(pn,i){if(pn.ref===u.npcRef)idx=i});
+     if(idx>=0)play.npcs.splice(idx,1);
+    }
+   }
+  }
+ });
+ renderTactics();
+ if(done)done();
+}
+function tacAwardXp(T,foe){
+ if(!sysOn("xp"))return;
+ var gain=Math.max(1,Math.round((foe.xpYield==null?60:foe.xpYield)*
+  foe.level/5));
+ if(foe.isBoss||foeIsBoss(foe))gain*=2;
+ var eligible=play.party.filter(function(i){
+  return project.player.xpShare==="all"||i.participated});
+ if(!eligible.length)
+  eligible=tacAlive(T,"player").map(function(u){return u.inst});
+ if(!eligible.length)return;
+ var each=Math.max(1,Math.floor(gain/eligible.length));
+ var ups=[];
+ eligible.forEach(function(inst){
+  if(inst.level>=xpMaxLevel())return;
+  tacLog(T,inst.name+" gained "+each+" XP.");
+  ups=ups.concat(gainXp(inst,each,function(msg){tacLog(T,msg)}));
+ });
+ if(ups.length){toast(ups.join(" "));markTest("levelup")}
+}
+/* turn-start terrain + poison for one unit; returns false if
+   the unit fell to it */
+function tacTurnStartEffects(T,unit){
+ var terr=tacTerrainAt(unit.x,unit.y,T.settings);
+ if(terr.heal&&unit.inst.hp>0){
+  var amt=Math.round(unit.inst.maxHp*terr.heal/100);
+  if(amt>0&&unit.inst.hp<unit.inst.maxHp){
+   amt=Math.min(amt,unit.inst.maxHp-unit.inst.hp);
+   unit.inst.hp+=amt;
+   tacLog(T,unit.inst.name+" rests on the "+terr.key+
+    " and recovers "+amt+" HP.");
+   tacFloater(unit,"+"+amt,"#8ce99a");sfx("heal");
+  }else if(amt<0){
+   unit.inst.hp+=amt;unit.flash=0.35;
+   tacLog(T,"The "+terr.key+" bites "+unit.inst.name+
+    " (−"+(-amt)+" HP).");
+   tacFloater(unit,"−"+(-amt),"#ff9a8a");
+  }
+ }
+ if(unit.inst.status==="poison"&&unit.inst.hp>0){
+  var pd=Math.max(1,Math.floor(unit.inst.maxHp/8));
+  unit.inst.hp-=pd;
+  tacLog(T,unit.inst.name+" is hurt by poison (−"+pd+").");
+  tacFloater(unit,"−"+pd,"#c9a0e8");
+ }
+ if(unit.inst.hp<=0&&!unit.deadHandled){
+  tacAfterDamage(T,unit,unit,null);
+  return false;
+ }
+ return unit.inst.hp>0;
+}
+function tacObjectiveText(T){
+ if(T.objective==="boss")return "Objective: defeat the boss ★";
+ if(T.objective==="survive")
+  return "Objective: survive "+T.surviveTurns+" turns (turn "+
+   Math.min(T.turn,T.surviveTurns)+")";
+ return "Objective: rout every enemy";
+}
+function tacCheckEnd(T){
+ if(T.over)return true;
+ var hero=T.units.filter(function(u){return u.inst.isHero})[0];
+ var players=tacAlive(T,"player"),enemies=tacAlive(T,"enemy");
+ if((hero&&hero.inst.hp<=0)||!players.length){
+  tacEndBattle(T,"lose");return true;
+ }
+ if(T.objective==="boss"){
+  var boss=T.units.filter(function(u){return u.isBoss})[0];
+  if(boss&&boss.inst.hp<=0){tacEndBattle(T,"win");return true}
+  if(!enemies.length){tacEndBattle(T,"win");return true}
+ }else if(T.objective==="survive"){
+  if(T.turn>T.surviveTurns){tacEndBattle(T,"win");return true}
+  if(!enemies.length){tacEndBattle(T,"win");return true}
+ }else if(!enemies.length){
+  tacEndBattle(T,"win");return true;
+ }
+ return false;
+}
+/* ---- deployment + battle start ---- */
+function tacDeployTiles(cx,cy,count,T){
+ var out=[],seen={},frontier=[{x:cx,y:cy,d:0}];
+ seen[cx+","+cy]=1;
+ while(frontier.length&&out.length<count){
+  frontier.sort(function(a,b){return a.d-b.d});
+  var cur=frontier.shift();
+  if(tacStandable(cur.x,cur.y)&&!tacUnitAt(T,cur.x,cur.y)&&
+     !out.some(function(p){return p.x===cur.x&&p.y===cur.y}))
+   out.push({x:cur.x,y:cur.y});
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+   var nx=cur.x+d[0],ny=cur.y+d[1],key=nx+","+ny;
+   if(seen[key]||nx<0||ny<0||nx>=project.mapW||ny>=project.mapH)return;
+   seen[key]=1;frontier.push({x:nx,y:ny,d:cur.d+1});
+  });
+  if(Object.keys(seen).length>4000)break;
+ }
+ return out;
+}
+function tacMakeUnit(inst,side,x,y,opts){
+ opts=opts||{};
+ return{inst:inst,side:side,x:x,y:y,
+  px:(x+0.5)*TILE,py:(y+0.85)*TILE,dir:side==="player"?"right":"left",
+  done:false,moved:false,origin:{x:x,y:y},flash:0,walkT:0,moving:false,
+  npcRef:opts.npcRef||null,isBoss:!!opts.isBoss,
+  person:!!opts.person,deadHandled:false,readyAt:0,
+  color:opts.color||inst.color||"#7a5aa0"};
+}
+function tacInstForNpc(n){
+ var species=n.battlerId?battlerById(n.battlerId):null;
+ if(species)return makeInstance(species,
+  n.ind?n.ind.level:species.level,n.ind||null);
+ var kind=npcKindFor(n.role,false);
+ return makeInstance(kindAsDef(kind,n),
+  n.ind?n.ind.level:kind.level,n.ind||null);
+}
+function startTactics(opts){
+ if(!play||play.tactics||play.battle)return false;
+ if(!play.party.length){
+  toast("Your party is empty — give the hero a starter battler first (🦸 Hero tab)");
+  return false;
+ }
+ if(firstAliveParty()<0)
+  play.party.forEach(function(i){i.hp=i.maxHp;i.status=null});
+ var heroInst=play.party.filter(function(i){return i.isHero})[0];
+ if(heroInst&&heroInst.hp<=0)heroInst.hp=1;
+ var T={kind:opts.kind||"placed",units:[],queue:[],
+  objective:opts.objective||"rout",
+  surviveTurns:opts.surviveTurns||5,
+  trainerRef:opts.trainerRef||null,sceneId:play.sceneId,
+  turn:1,phase:"player",state:"select",sel:null,reach:null,
+  cursor:{x:0,y:0},log:[],over:false,result:null,
+  settings:tacticsSettings(),activeUnit:null,clock:0,
+  inspect:null,pendingAction:null,pendingTarget:null,
+  cursorRepeat:0,title:opts.title||"♟ Tactics battle"};
+ play.tactics=T;
+ play.encCooldown=5;
+ /* player units deploy around the hero's tile */
+ var hx=Math.floor(play.x/TILE),hy=Math.floor((play.y-2)/TILE);
+ var partyAlive=play.party.filter(function(i){return i.hp>0});
+ var spots=tacDeployTiles(hx,hy,partyAlive.length,T);
+ partyAlive.forEach(function(inst,i){
+  var spot=spots[i]||{x:hx,y:hy};
+  inst.participated=false;
+  T.units.push(tacMakeUnit(inst,"player",spot.x,spot.y,
+   {person:!!inst.isHero}));
+ });
+ /* enemy units at their given positions (or deployed) */
+ (opts.enemies||[]).forEach(function(e){
+  var x=e.x,y=e.y;
+  if(x==null||!tacStandable(x,y)||tacUnitAt(T,x,y)){
+   var alt=tacDeployTiles(e.deployX!=null?e.deployX:hx+4,
+    e.deployY!=null?e.deployY:hy,1,T)[0];
+   if(alt){x=alt.x;y=alt.y}
+  }
+  if(x==null)return;
+  T.units.push(tacMakeUnit(e.inst,"enemy",x,y,
+   {npcRef:e.npcRef||null,isBoss:!!e.isBoss||!!e.inst.isBoss,
+    person:!!e.person,color:e.color}));
+ });
+ if(!tacAlive(T,"enemy").length){play.tactics=null;return false}
+ if(T.objective==="boss"&&
+    !T.units.some(function(u){return u.isBoss})){
+  T.objective="rout";
+  tacLog(T,"No boss stands here — rout every enemy instead.");
+ }
+ var first=tacAlive(T,"player")[0];
+ if(first){T.cursor={x:first.x,y:first.y};T.inspect=first}
+ $("tactics").classList.add("open");
+ $("panel").classList.remove("open");play.ui=null;
+ $("prompt").style.display="none";lastPrompt="";
+ var trk=$("tracker");if(trk)trk.style.display="none";
+ sfx("quest");markTest("combat");
+ tacBanner(T,T.title,tacObjectiveText(T));
+ tacLog(T,T.title+" — "+tacObjectiveText(T)+".");
+ tacLog(T,"Select a blue-ringed unit: arrows or tap move the cursor, confirm picks it up, cancel undoes, Q jumps to the next ready unit, X ends the turn.");
+ if(T.settings.turnOrder==="speed"){
+  T.units.forEach(function(u){
+   u.readyAt=100/Math.max(1,instStat(u.inst,"spd"))});
+  tacNextSpeedUnit(T);
+ }else{
+  tacBeginPhase(T,"player");
+ }
+ renderTactics();
+ return true;
+}
+function tacPlacedEnemies(){
+ var out=[];
+ (play.npcs||[]).forEach(function(pn){
+  var n=pn.ref;
+  if(n.trainer&&n.trainer.enabled)return;
+  var def=battlerDefForNpc(n);
+  if(!def||dispositionOf(def)!=="hostile")return;
+  out.push({inst:tacInstForNpc(n),
+   x:Math.floor(pn.x/TILE),y:Math.floor((pn.y-2)/TILE),
+   npcRef:n,person:!n.battlerId,color:n.color});
+ });
+ return out;
+}
+function startTacticsPlaced(){
+ var enemies=tacPlacedEnemies();
+ if(!enemies.length)return false;
+ return startTactics({kind:"placed",enemies:enemies,
+  title:"♟ Battle!"});
+}
+function startTacticsScene(sc){
+ var enemies=tacPlacedEnemies();
+ if(!enemies.length)return false;
+ var cfg=sc.tactics||{};
+ return startTactics({kind:"scene",enemies:enemies,
+  objective:cfg.objective||"rout",
+  surviveTurns:cfg.surviveTurns||5,
+  title:"♟ "+sc.name});
+}
+function startTacticsTrainer(playNpc){
+ var n=playNpc.ref;
+ var begin=function(){
+  var tx=Math.floor(playNpc.x/TILE),ty=Math.floor((playNpc.y-2)/TILE);
+  var enemies=n.trainer.team.map(function(t){
+   var d=battlerById(t.battlerId);
+   return d?{inst:makeInstance(d,t.ind?t.ind.level:t.level,t.ind||null),
+    deployX:tx,deployY:ty}:null;
+  }).filter(function(x){return !!x});
+  if(enemies.length&&enemies[0].inst)enemies[0].isBoss=false;
+  startTactics({kind:"trainer",enemies:enemies,trainerRef:n,
+   title:"♟ "+n.name+" wants to battle!"});
+ };
+ if(n.trainer.pre)say([{who:n.name,text:n.trainer.pre}],begin);
+ else begin();
+}
+function startTacticsZone(zone,eligible){
+ var enemies=[],count=3;
+ for(var i=0;i<count;i++){
+  var total=0;eligible.forEach(function(e){total+=e.weight});
+  var roll=Math.random()*total,pick=eligible[eligible.length-1];
+  for(var j=0;j<eligible.length;j++){roll-=eligible[j].weight;
+   if(roll<=0){pick=eligible[j];break}}
+  var def=battlerById(pick.battlerId);if(!def)continue;
+  var lvl=pick.minLvl+Math.floor(Math.random()*
+   (pick.maxLvl-pick.minLvl+1));
+  var hx=Math.floor(play.x/TILE),hy=Math.floor((play.y-2)/TILE);
+  var ang=(i/count)*Math.PI*2;
+  enemies.push({inst:makeInstance(def,lvl,rolledInd(def,lvl)),
+   deployX:hx+Math.round(Math.cos(ang)*4),
+   deployY:hy+Math.round(Math.sin(ang)*4)});
+ }
+ if(!enemies.length)return false;
+ return startTactics({kind:"zone",enemies:enemies,
+  title:"♟ Wild battlers ambush you!"});
+}
+function startTacticsTest(){
+ var enemies=tacPlacedEnemies();
+ if(!enemies.length){
+  var hx=Math.floor(play.x/TILE),hy=Math.floor((play.y-2)/TILE);
+  (project.battlers||[]).slice(0,3).forEach(function(def,i){
+   enemies.push({inst:makeInstance(def,def.level,
+     rolledInd(def,def.level)),
+    deployX:hx+5,deployY:hy-2+i*2});
+  });
+ }
+ if(!enemies.length){
+  toast("Add a species in 🐾 Creatures first — the test battle needs enemies");
+  return;
+ }
+ var sc=sceneById(play.sceneId),cfg=sc?sc.tactics:null;
+ startTactics({kind:"test",enemies:enemies,
+  objective:cfg?cfg.objective:"rout",
+  surviveTurns:cfg?cfg.surviveTurns:5,
+  title:"♟ Test tactics battle"});
+}
+/* entering a marked scene starts its battle (once per session
+   by default); checked from updatePlay so title cards, dialogue
+   and the start screen all finish first */
+function checkTacticsSceneTrigger(){
+ if(!play||!play.begun||play.tactics||play.battle||play.dlg||
+    play.ui||play.sleeping||play.titleCard||play.startScreen)return;
+ if(combatMode()!=="tactics"||isPlatform())return;
+ var sc=sceneById(play.sceneId);
+ if(!sc||!sc.tactics||!sc.tactics.enabled)return;
+ if(sc.tactics.repeat!=="always"&&
+    play.tacticsCleared&&play.tacticsCleared[sc.id])return;
+ /* just fought here (win or lose): no instant rematch — the
+    battle re-arms when the hero leaves and re-enters */
+ if(play.tacSceneHold===sc.id)return;
+ if(!tacPlacedEnemies().length)return;
+ startTacticsScene(sc);
+}
+/* ---- phase flow ---- */
+function tacBeginPhase(T,side){
+ T.phase=side;T.state=side==="player"?"select":"enemy";
+ T.sel=null;T.reach=null;T.pendingAction=null;T.pendingTarget=null;
+ tacAlive(T,side).forEach(function(u){
+  u.done=false;u.moved=false;u.origin={x:u.x,y:u.y};
+ });
+ tacBanner(T,side==="player"?"▶ Player Phase":"▶ Enemy Phase",
+  "Turn "+T.turn+" · "+tacObjectiveText(T));
+ tacLog(T,(side==="player"?"Player":"Enemy")+" phase — turn "+T.turn+".");
+ /* terrain + poison at phase start; sleepers sit the phase out */
+ tacAlive(T,side).slice().forEach(function(u){
+  if(u.inst.hp<=0)return;
+  if(!tacTurnStartEffects(T,u)){u.done=true;return}
+  if(u.inst.status==="sleep"){
+   u.inst.statusTurns--;
+   if(u.inst.statusTurns<=0&&Math.random()<0.6){
+    u.inst.status=null;tacLog(T,u.inst.name+" woke up!");
+   }else{
+    u.done=true;tacLog(T,u.inst.name+" is fast asleep.");
+   }
+  }
+ });
+ renderTactics();
+ if(tacCheckEnd(T))return;
+ if(side==="enemy")tacRunEnemyPhase(T);
+ else if(!tacAlive(T,"player").some(function(u){return !u.done}))
+  tacEndPlayerPhase(T);
+}
+function tacEndPlayerPhase(T){
+ if(T.over)return;
+ T.sel=null;T.reach=null;T.state="enemy";
+ renderTactics();
+ tacQueue(T,0.35,null,function(){
+  if(play&&play.tactics===T&&!T.over)tacBeginPhase(T,"enemy");
+ });
+}
+function tacAfterEnemyPhase(T){
+ T.turn++;
+ if(tacCheckEnd(T))return;
+ tacBeginPhase(T,"player");
+}
+/* ---- FFT speed order: each unit acts when its charge fills;
+   faster units lap slower ones ---- */
+function tacNextSpeedUnit(T){
+ if(T.over)return;
+ var alive=tacAlive(T);
+ if(!alive.length)return;
+ alive.sort(function(a,b){return a.readyAt-b.readyAt});
+ var unit=alive[0];
+ T.clock=unit.readyAt;
+ unit.readyAt+=100/Math.max(1,instStat(unit.inst,"spd"));
+ unit.done=false;unit.moved=false;unit.origin={x:unit.x,y:unit.y};
+ T.activeUnit=unit;T.phase=unit.side;
+ T.cursor={x:unit.x,y:unit.y};
+ if(unit.inst.isHero){
+  /* survive counts hero activations as turns */
+  T.heroTurns=(T.heroTurns||0)+1;
+  T.turn=T.heroTurns;
+ }
+ tacBanner(T,unit.side==="player"
+  ?"▶ "+unit.inst.name+"'s turn":"▶ Enemy: "+unit.inst.name,
+  tacObjectiveText(T));
+ if(!tacTurnStartEffects(T,unit)){
+  renderTactics();
+  if(!tacCheckEnd(T))
+   tacQueue(T,0.4,null,function(){tacNextSpeedUnit(T)});
+  return;
+ }
+ if(unit.inst.status==="sleep"){
+  unit.inst.statusTurns--;
+  if(unit.inst.statusTurns<=0&&Math.random()<0.6){
+   unit.inst.status=null;tacLog(T,unit.inst.name+" woke up!");
+  }else{
+   tacLog(T,unit.inst.name+" is fast asleep.");
+   renderTactics();
+   tacQueue(T,0.5,null,function(){
+    if(!tacCheckEnd(T))tacNextSpeedUnit(T)});
+   return;
+  }
+ }
+ renderTactics();
+ if(tacCheckEnd(T))return;
+ if(unit.side==="enemy"){
+  T.state="enemy";
+  tacQueue(T,0.45,null,function(){
+   tacAiAct(T,unit,function(){
+    if(!tacCheckEnd(T))tacNextSpeedUnit(T);
+   });
+  });
+ }else{
+  T.state="select";T.sel=null;T.reach=null;
+  renderTactics();
+ }
+}
+function tacFinishUnit(T,unit){
+ unit.done=true;T.sel=null;T.reach=null;
+ T.pendingAction=null;T.pendingTarget=null;
+ renderTactics();
+ if(tacCheckEnd(T))return;
+ if(T.settings.turnOrder==="speed"){
+  tacQueue(T,0.3,null,function(){
+   if(play&&play.tactics===T&&!T.over)tacNextSpeedUnit(T)});
+  return;
+ }
+ if(T.phase==="player"&&
+    !tacAlive(T,"player").some(function(u){return !u.done}))
+  tacEndPlayerPhase(T);
+ else T.state="select";
+ renderTactics();
+}
+/* ---- enemy AI: best reachable attack, else advance ---- */
+function tacAiPlan(T,unit){
+ var reach=tacReachable(T,unit);
+ var players=tacAlive(T,"player");
+ if(!players.length)return null;
+ var best=null;
+ Object.keys(reach).forEach(function(key){
+  var node=reach[key];
+  if(!node.stop)return;
+  var terr=tacTerrainAt(node.x,node.y,T.settings);
+  var ghost={x:node.x,y:node.y,inst:unit.inst,side:unit.side};
+  players.forEach(function(p){
+   var d=tacDist(ghost,p);
+   if(d<1||d>Math.max(1,unit.inst.atkRange||3))return;
+   /* pick the hardest-hitting usable action from here */
+   tacActionsFor(unit).forEach(function(action){
+    if(tacActionSide(action)!=="enemy"||action.disabled)return;
+    var fc=tacForecast(T,ghost,p,action);
+    var score=fc.dmg*fc.hit/100;
+    if(fc.lethal)score+=60;
+    if(fc.counter)score-=fc.counter.dmg*fc.counter.hit/100*0.7;
+    score+=terr.evade*0.05+terr.def*0.4-node.cost*0.05;
+    if(!best||score>best.score)
+     best={score:score,dest:{x:node.x,y:node.y},
+      action:action,target:p,reach:reach};
+   });
+  });
+ });
+ if(best)return best;
+ /* no attack reachable: advance on the nearest player unit,
+    preferring cover on the way */
+ var bestMove=null;
+ Object.keys(reach).forEach(function(key){
+  var node=reach[key];
+  if(!node.stop)return;
+  var nearest=1e9;
+  players.forEach(function(p){
+   nearest=Math.min(nearest,
+    Math.abs(node.x-p.x)+Math.abs(node.y-p.y))});
+  var terr=tacTerrainAt(node.x,node.y,T.settings);
+  var score=-nearest*10+terr.evade*0.1+terr.def*0.5-node.cost*0.1;
+  if(!bestMove||score>bestMove.score)
+   bestMove={score:score,dest:{x:node.x,y:node.y},
+    action:{kind:"wait"},target:null,reach:reach};
+ });
+ return bestMove;
+}
+function tacAiAct(T,unit,done){
+ if(unit.inst.hp<=0){if(done)done();return}
+ var plan=tacAiPlan(T,unit);
+ if(!plan){if(done)done();return}
+ T.cursor={x:unit.x,y:unit.y};
+ var path=tacPathTo(plan.reach,plan.dest.x,plan.dest.y);
+ tacMoveAnim(T,unit,path,function(){
+  unit.moved=true;
+  renderTactics();
+  if(plan.target&&plan.action.kind!=="wait"&&
+     plan.target.inst.hp>0){
+   tacQueue(T,0.3,null,function(){
+    tacResolveAttack(T,unit,plan.target,plan.action,function(){
+     unit.done=true;renderTactics();
+     if(done)done();
+    });
+   });
+  }else{
+   tacLog(T,unit.inst.name+" advances.");
+   unit.done=true;renderTactics();
+   tacQueue(T,0.3,null,function(){if(done)done()});
+  }
+ });
+}
+function tacRunEnemyPhase(T){
+ var foes=tacAlive(T,"enemy").filter(function(u){return !u.done});
+ var i=0;
+ function next(){
+  if(!play||play.tactics!==T||T.over)return;
+  if(tacCheckEnd(T))return;
+  while(i<foes.length&&foes[i].inst.hp<=0)i++;
+  if(i>=foes.length){tacAfterEnemyPhase(T);return}
+  var unit=foes[i++];
+  tacAiAct(T,unit,next);
+ }
+ tacQueue(T,0.5,null,next);
+}
+/* ---- player control ---- */
+function tacSelectable(T,unit){
+ if(!unit||unit.side!=="player"||unit.inst.hp<=0||unit.done)return false;
+ if(T.settings.turnOrder==="speed")return T.activeUnit===unit;
+ return T.phase==="player";
+}
+function tacSelectUnit(T,unit){
+ T.sel=unit;T.inspect=unit;
+ T.reach=tacReachable(T,unit);
+ T.state="move";T.cursor={x:unit.x,y:unit.y};
+ sfx("select");renderTactics();
+}
+function tacOpenMenu(T,unit){
+ T.state="menu";T.reach=null;
+ renderTactics();
+ var first=$("tacMenu").querySelector("button:not([disabled])");
+ if(first)first.focus();
+}
+function tacConfirm(){
+ var T=play&&play.tactics;if(!T)return;
+ if(T.over){tacClose();return}
+ if(T.queue.length)return;
+ var cx=T.cursor.x,cy=T.cursor.y;
+ var at=tacUnitAt(T,cx,cy);
+ if(T.state==="select"){
+  if(at&&tacSelectable(T,at)){tacSelectUnit(T,at);return}
+  T.inspect=at||null;sfx("select");renderTactics();return;
+ }
+ if(T.state==="move"&&T.sel){
+  var node=T.reach&&T.reach[cx+","+cy];
+  if(at&&at===T.sel){tacOpenMenu(T,T.sel);return}
+  if(node&&node.stop&&!at){
+   var unit=T.sel,path=tacPathTo(T.reach,cx,cy);
+   T.state="anim";T.reach=null;renderTactics();
+   tacMoveAnim(T,unit,path,function(){
+    unit.moved=true;T.cursor={x:unit.x,y:unit.y};
+    tacOpenMenu(T,unit);
+   });
+   return;
+  }
+  if(at){T.inspect=at;renderTactics()}
+  return;
+ }
+ if(T.state==="target"&&T.sel&&T.pendingAction){
+  var targets=tacTargetsFor(T,T.sel,T.pendingAction);
+  var pick=targets.filter(function(u){return u.x===cx&&u.y===cy})[0];
+  if(pick){
+   if(T.pendingTarget===pick){tacExecuteAction(T,pick)}
+   else{T.pendingTarget=pick;T.inspect=pick;sfx("select");
+    renderTactics()}
+  }
+  return;
+ }
+}
+function tacCancel(){
+ var T=play&&play.tactics;if(!T||T.over||T.queue.length)return;
+ if(T.state==="target"){
+  T.pendingTarget=null;T.state="menu";renderTactics();return;
+ }
+ if(T.state==="menu"&&T.sel){
+  /* undo the move, back to choosing */
+  var unit=T.sel;
+  unit.x=unit.origin.x;unit.y=unit.origin.y;
+  unit.px=(unit.x+0.5)*TILE;unit.py=(unit.y+0.85)*TILE;
+  unit.moved=false;
+  tacSelectUnit(T,unit);return;
+ }
+ if(T.state==="move"){
+  T.sel=null;T.reach=null;T.state="select";renderTactics();return;
+ }
+ if(T.state==="select"&&T.inspect){
+  T.inspect=null;renderTactics();return;
+ }
+}
+function tacChooseAction(T,action){
+ if(!T.sel||T.queue.length)return;
+ if(action.kind==="wait"){
+  tacLog(T,T.sel.inst.name+" waits.");
+  tacFinishUnit(T,T.sel);return;
+ }
+ if(action.kind==="item"){
+  T.state="item";T.pendingAction=action;renderTactics();return;
+ }
+ var targets=tacTargetsFor(T,T.sel,action);
+ if(!targets.length){
+  toast("No target in range for "+action.label);
+  return;
+ }
+ T.pendingAction=action;
+ T.pendingTarget=targets[0];
+ T.inspect=targets[0];
+ T.cursor={x:targets[0].x,y:targets[0].y};
+ T.state="target";sfx("select");renderTactics();
+}
+function tacUseItem(T,healRow){
+ var unit=T.sel;if(!unit)return;
+ var sl=play.bag[healRow.bagIndex];
+ if(!sl||sl.item!==healRow.name)return;
+ sl.count--;if(sl.count<=0)play.bag[healRow.bagIndex]=null;
+ unit.inst.hp=Math.min(unit.inst.maxHp,unit.inst.hp+healRow.heal);
+ unit.inst.participated=true;
+ tacLog(T,unit.inst.name+" used "+healRow.name+" and recovered "+
+  healRow.heal+" HP.");
+ tacFloater(unit,"+"+healRow.heal,"#8ce99a");
+ sfx("heal");updateTracker();
+ tacFinishUnit(T,unit);
+}
+function tacExecuteAction(T,target){
+ var unit=T.sel,action=T.pendingAction;
+ if(!unit||!action||!target)return;
+ T.state="anim";T.pendingTarget=null;renderTactics();
+ tacResolveAttack(T,unit,target,action,function(){
+  tacFinishUnit(T,unit);
+ });
+}
+function tacEndTurn(){
+ var T=play&&play.tactics;if(!T||T.over||T.queue.length)return;
+ if(T.settings.turnOrder==="speed"){
+  var unit=T.activeUnit;
+  if(unit&&unit.side==="player"&&T.state!=="enemy"){
+   if(T.sel&&T.state==="menu"){
+    /* keep the moved position, just wait */
+   }
+   tacLog(T,unit.inst.name+" waits.");
+   tacFinishUnit(T,unit);
+  }
+  return;
+ }
+ if(T.phase!=="player")return;
+ tacLog(T,"Player phase ends.");
+ tacEndPlayerPhase(T);
+}
+function tacCycleUnit(){
+ var T=play&&play.tactics;if(!T||T.over||T.queue.length)return;
+ if(T.settings.turnOrder==="speed"){
+  var u=T.activeUnit;
+  if(u){T.cursor={x:u.x,y:u.y};T.inspect=u;renderTactics()}
+  return;
+ }
+ var ready=tacAlive(T,"player").filter(function(u){return !u.done});
+ if(!ready.length)return;
+ var idx=0;
+ ready.forEach(function(u,i){
+  if(T.cursor.x===u.x&&T.cursor.y===u.y)idx=i+1});
+ var next=ready[idx%ready.length];
+ T.cursor={x:next.x,y:next.y};T.inspect=next;
+ if(T.state==="select")sfx("select");
+ renderTactics();
+}
+function tacCursorMove(dx,dy){
+ var T=play&&play.tactics;if(!T||T.over)return;
+ if(T.state==="target"&&T.sel&&T.pendingAction){
+  /* cycle targets with any direction */
+  var targets=tacTargetsFor(T,T.sel,T.pendingAction);
+  if(targets.length){
+   var idx=targets.indexOf(T.pendingTarget);
+   idx=(idx+(dx+dy>0?1:-1)+targets.length)%targets.length;
+   T.pendingTarget=targets[idx];T.inspect=targets[idx];
+   T.cursor={x:targets[idx].x,y:targets[idx].y};
+   sfx("select");renderTactics();
+  }
+  return;
+ }
+ if(T.state!=="select"&&T.state!=="move")return;
+ T.cursor.x=Math.max(0,Math.min(project.mapW-1,T.cursor.x+dx));
+ T.cursor.y=Math.max(0,Math.min(project.mapH-1,T.cursor.y+dy));
+ var at=tacUnitAt(T,T.cursor.x,T.cursor.y);
+ if(at)T.inspect=at;
+ renderTactics();
+}
+/* ---- battle end ---- */
+function tacEndBattle(T,result){
+ if(T.over)return;
+ T.over=true;T.result=result;T.state="over";
+ T.sel=null;T.reach=null;
+ play.encCooldown=5;
+ if(result==="win"){
+  if(T.kind==="scene"&&T.sceneId){
+   if(!play.tacticsCleared)play.tacticsCleared={};
+   play.tacticsCleared[T.sceneId]=1;
+  }
+  if(T.kind==="trainer"&&T.trainerRef){
+   play.trainersDone[T.trainerRef.id]=1;
+   var reward=T.trainerRef.trainer?T.trainerRef.trainer.reward||0:0;
+   play.coins+=reward;updateTracker();
+   tacLog(T,"Victory! "+T.trainerRef.name+" pays "+reward+" coins.");
+  }else tacLog(T,"Victory! The field is yours.");
+  tacBanner(T,"🏆 Victory!",tacObjectiveText(T));
+  sfx("quest");
+ }else{
+  tacLog(T,"Defeat… the party is beaten.");
+  tacBanner(T,"💀 Defeat","The hero has fallen");
+  sfx("hit");
+ }
+ renderTactics();
+}
+function tacClose(){
+ var T=play&&play.tactics;if(!T)return;
+ var result=T.result;
+ if(T.kind==="scene")play.tacSceneHold=T.sceneId;
+ if(T.kind==="trainer"&&result==="lose")play.trainerCd=3;
+ play.tactics=null;
+ $("tactics").classList.remove("open");
+ /* permadeath: fallen allies are gone; otherwise they return
+    at 1 HP so the party can march on */
+ var ts=T.settings;
+ var fallen=play.party.filter(function(i){
+  return !i.isHero&&i.hp<=0});
+ if(ts.permadeath&&fallen.length){
+  play.party=play.party.filter(function(i){
+   return i.isHero||i.hp>0});
+  toast("☠ Permadeath: "+fallen.map(function(i){return i.name})
+   .join(", ")+" will not return.");
+ }else if(fallen.length&&result==="win"){
+  fallen.forEach(function(i){i.hp=1;i.status=null});
+  toast(fallen.map(function(i){return i.name}).join(", ")+
+   " return"+(fallen.length===1?"s":"")+" at 1 HP — rest up.");
+ }
+ play.party.forEach(function(i){i.stages={atk:0,def:0,spd:0}});
+ if(result==="lose"){
+  var pl=project.player;
+  play.party.forEach(function(i){
+   i.hp=i.maxHp;i.status=null});
+  if(pl.losePenalty==="homeCoins"){
+   var lost=Math.floor(play.coins*0.1);play.coins-=lost;
+   if(lost)toast("You lost "+lost+" coins on the way back.");
+  }
+  if(pl.losePenalty!=="none"){
+   play.x=(project.spawn.x+0.5)*TILE;
+   play.y=(project.spawn.y+0.85)*TILE;
+   play.level=levelAt(project.spawn.x,project.spawn.y);
+   snapCam();
+   showPlace(project.place||project.name,"you wake up, healed");
+  }
+  toast("Your party is healed — the adventure goes on.");
+ }
+ if(result==="win"&&T.kind==="trainer"&&T.trainerRef&&
+    T.trainerRef.trainer&&T.trainerRef.trainer.post){
+  var n=T.trainerRef;
+  setTimeout(function(){
+   if(play)say([{who:n.name,text:n.trainer.post}])},60);
+ }
+ updateTracker();updatePrompt();writeActiveSlotSave();
+}
+/* ---- DOM overlay: banner, unit card, menu, forecast, log ---- */
+function tacUnitCardHtml(T,unit){
+ if(!unit){
+  var terr=tacTerrainAt(T.cursor.x,T.cursor.y);
+  var bits=[];
+  if(terr.evade)bits.push("evasion "+terr.evade+"%");
+  if(terr.def)bits.push("defence +"+terr.def);
+  if(terr.heal>0)bits.push("heals "+terr.heal+"%/turn");
+  if(terr.heal<0)bits.push("bites "+(-terr.heal)+"%/turn");
+  bits.push(terr.cost>0?"move cost "+terr.cost:"impassable");
+  var lvl=levelAt(T.cursor.x,T.cursor.y);
+  if(lvl)bits.push("elevation "+lvl);
+  return "<b>"+esc(terr.label)+"</b><small>"+
+   esc(bits.join(" · "))+"</small>";
+ }
+ var inst=unit.inst;
+ var pct=Math.max(0,Math.round(inst.hp/inst.maxHp*100));
+ var terr2=tacTerrainAt(unit.x,unit.y);
+ return "<b>"+(unit.isBoss?"★ ":"")+esc(inst.name)+"</b> Lv "+inst.level+
+  " <small>"+esc(inst.types.join("/"))+" · "+
+  (unit.side==="player"?"ally":"enemy")+
+  (unit.done?" · done":"")+"</small>"+
+  '<div class="bhp"><i class="'+(pct<=25?"low":"")+
+  '" style="width:'+pct+'%"></i></div>'+
+  "<small>HP "+Math.max(0,inst.hp)+" / "+inst.maxHp+
+  " · ♟ move "+(inst.moveTiles||5)+
+  " · range "+(inst.atkRange||3)+
+  (inst.status?" · "+esc(inst.status.toUpperCase()):"")+
+  (terr2.key!=="plain"?" · on "+esc(terr2.key):"")+
+  (sysOn("xp")&&unit.side==="player"
+   ?" · ⭐ "+(inst.xp||0)+"/"+xpNeed(inst.level):"")+"</small>";
+}
+function renderTactics(){
+ var T=play&&play.tactics;if(!T)return;
+ var head=$("tacHead");
+ if(head){
+  var phaseLabel=T.over?(T.result==="win"?"🏆 Victory":"💀 Defeat")
+   :T.settings.turnOrder==="speed"
+    ?(T.activeUnit?esc(T.activeUnit.inst.name)+"'s turn":"…")
+    :(T.phase==="player"?"▶ Player Phase":"▶ Enemy Phase")+
+     " · Turn "+T.turn;
+  head.innerHTML="<b>"+phaseLabel+"</b><small>"+
+   esc(tacObjectiveText(T))+" · "+
+   tacAlive(T,"player").length+" allies · "+
+   tacAlive(T,"enemy").length+" enemies</small>";
+ }
+ var card=$("tacCard");
+ if(card)card.innerHTML=tacUnitCardHtml(T,T.inspect||T.sel);
+ var fc=$("tacForecast");
+ if(fc){
+  if(T.state==="target"&&T.sel&&T.pendingAction&&T.pendingTarget){
+   var f=tacForecast(T,T.sel,T.pendingTarget,T.pendingAction);
+   var a=T.sel.inst,d=T.pendingTarget.inst;
+   var html="<b>"+esc(a.name)+" → "+esc(d.name)+"</b>"+
+    "<small>"+esc(T.pendingAction.label)+
+    (f.eff>1?" · super effective":f.eff<1&&f.eff>0
+     ?" · not very effective":f.eff===0?" · no effect":"")+
+    (f.terrain.key!=="plain"?" · "+esc(f.terrain.key)+" cover":"")+
+    (f.heightDiff?" · height "+(f.heightDiff>0?"+":"")+f.heightDiff:"")+
+    "</small><div class=\"tacfcrow\"><span>Hit <b>"+f.hit+"%</b></span>"+
+    "<span>Dmg <b>"+f.dmg+"</b></span>"+
+    "<span>"+esc(d.name)+" HP "+Math.max(0,d.hp)+" → <b>"+
+    Math.max(0,d.hp-f.dmg)+"</b>"+(f.lethal?" ☠":"")+"</span></div>";
+   if(f.counter)
+    html+="<small>Counter: hit "+f.counter.hit+"% · dmg "+
+     f.counter.dmg+" · "+esc(a.name)+" HP "+Math.max(0,a.hp)+
+     " → <b>"+Math.max(0,a.hp-f.counter.dmg)+"</b>"+
+     (f.counter.lethal?" ☠":"")+"</small>";
+   else if(tacActionSide(T.pendingAction)==="enemy")
+    html+="<small>No counterattack</small>";
+   html+="<small>Confirm again to strike · cancel to choose again</small>";
+   fc.innerHTML=html;fc.classList.add("show");
+  }else{
+   fc.classList.remove("show");fc.innerHTML="";
+  }
+ }
+ var menu=$("tacMenu");
+ if(menu){
+  menu.innerHTML="";
+  function addBtn(label,sub,fn,disabled,primary){
+   var b=document.createElement("button");
+   b.type="button";
+   b.className="btn small"+(primary?" primary":"");
+   b.innerHTML=esc(label)+(sub?"<small>"+esc(sub)+"</small>":"");
+   b.disabled=!!disabled;
+   b.onclick=function(){if(!b.disabled)fn()};
+   menu.appendChild(b);return b;
+  }
+  if(T.over){
+   addBtn("Continue","",function(){tacClose()},false,true);
+  }else if(T.state==="menu"&&T.sel){
+   tacActionsFor(T.sel).forEach(function(action){
+    addBtn(action.label,action.sub,function(){
+     tacChooseAction(T,action)},action.disabled,
+     action.kind==="basic");
+   });
+   addBtn("↩ Back","undo move",function(){tacCancel()});
+  }else if(T.state==="item"&&T.sel&&T.pendingAction){
+   (T.pendingAction.heals||[]).forEach(function(row){
+    addBtn(row.name+" ×"+row.count,"heals "+row.heal+" HP",
+     function(){tacUseItem(T,row)});
+   });
+   addBtn("↩ Back","",function(){
+    T.state="menu";T.pendingAction=null;renderTactics()});
+  }else if(T.state==="target"){
+   addBtn("⚔ Strike!","confirm the forecast",
+    function(){tacConfirm()},false,true);
+   addBtn("↩ Back","",function(){tacCancel()});
+  }else if(T.state==="move"&&T.sel){
+   addBtn("⌛ Wait here","act from this tile",
+    function(){tacOpenMenu(T,T.sel)});
+   addBtn("↩ Back","",function(){tacCancel()});
+  }else if(T.state==="select"){
+   var at=tacUnitAt(T,T.cursor.x,T.cursor.y);
+   if(at&&tacSelectable(T,at))
+    addBtn("♟ Move "+at.inst.name,"range "+(at.inst.moveTiles||5),
+     function(){tacSelectUnit(T,at)},false,true);
+   if(T.settings.turnOrder!=="speed")
+    addBtn("⏭ End Turn","enemy phase next",
+     function(){tacEndTurn()});
+   else if(T.activeUnit&&T.activeUnit.side==="player")
+    addBtn("⌛ Wait","end "+T.activeUnit.inst.name+"'s turn",
+     function(){tacEndTurn()});
+  }
+ }
+ var logEl=$("tacLog");
+ if(logEl&&T.log.length)logEl.textContent=T.log[T.log.length-1];
+}
+/* ---- per-frame update: animation, cursor repeat, camera ---- */
+function updateTactics(dt,t){
+ var T=play.tactics;if(!T)return;
+ pollGamepad();
+ if(play.begun){
+  play.playSeconds=(play.playSeconds||0)+dt;
+  play.saveTimer=(play.saveTimer||0)+dt;
+  if(play.saveTimer>=4)writeActiveSlotSave();
+ }
+ tacProcessQueue(T,dt);
+ T.units.forEach(function(u){
+  if(u.flash>0)u.flash-=dt;
+ });
+ /* held-key / touch-dpad cursor repeat */
+ var dx=((keys.right||touchKeys.right)?1:0)-
+        ((keys.left||touchKeys.left)?1:0);
+ var dy=((keys.down||touchKeys.down)?1:0)-
+        ((keys.up||touchKeys.up)?1:0);
+ if((dx||dy)&&!T.queue.length&&
+    (T.state==="select"||T.state==="move")){
+  T.cursorRepeat-=dt;
+  if(T.cursorRepeat<=0){
+   tacCursorMove(dx,dy);
+   T.cursorRepeat=T._cursorHeld?0.13:0.3;
+   T._cursorHeld=true;
+  }
+ }else{T.cursorRepeat=0;T._cursorHeld=false}
+ /* camera follows cursor / acting unit */
+ var focus=T.state==="enemy"||T.queue.length
+  ?(T.activeUnit||T.sel||{px:(T.cursor.x+0.5)*TILE,py:(T.cursor.y+0.85)*TILE})
+  :{px:(T.cursor.x+0.5)*TILE,py:(T.cursor.y+0.85)*TILE};
+ var wantX=clampCam(focus.px-canvas.width/2,
+  project.mapW*TILE-canvas.width);
+ var wantY=clampCam(focus.py-canvas.height/2,
+  project.mapH*TILE-canvas.height);
+ var k=Math.min(1,dt*7);
+ play.camX+=(wantX-play.camX)*k;
+ play.camY+=(wantY-play.camY)*k;
+ for(var i=play.particles.length-1;i>=0;i--){
+  var p=play.particles[i];
+  p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=55*dt;
+  if(p.life<=0)play.particles.splice(i,1);
+ }
+ if(play.floaters)for(var fi=play.floaters.length-1;fi>=0;fi--){
+  var fl=play.floaters[fi];
+  fl.life-=dt;fl.y-=14*dt;
+  if(fl.life<=0)play.floaters.splice(fi,1);
+ }
+}
+/* ---- canvas drawing: range highlights, cursor, units ---- */
+function drawTacticsHighlights(camX,camY,t){
+ var T=play.tactics;if(!T)return;
+ function cell(x,y,fill,stroke){
+  var px=x*TILE-camX,py=y*TILE-camY-elevOffset(levelAt(x,y));
+  ctx.fillStyle=fill;ctx.fillRect(px,py,TILE,TILE);
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;
+   ctx.strokeRect(px+0.5,py+0.5,TILE-1,TILE-1)}
+ }
+ if(T.state==="move"&&T.sel&&T.reach){
+  Object.keys(T.reach).forEach(function(key){
+   var n=T.reach[key];
+   if(n.stop)cell(n.x,n.y,"rgba(74,144,194,0.42)",
+    "rgba(180,220,255,0.55)");
+  });
+  /* attack reach from the cursor tile, FE danger tint */
+  var range=Math.max(1,T.sel.inst.atkRange||3);
+  for(var dy=-range;dy<=range;dy++)for(var dx=-range;dx<=range;dx++){
+   if(Math.abs(dx)+Math.abs(dy)>range||(!dx&&!dy))continue;
+   var tx=T.cursor.x+dx,ty=T.cursor.y+dy;
+   if(tx<0||ty<0||tx>=project.mapW||ty>=project.mapH)continue;
+   if(T.reach[tx+","+ty]&&T.reach[tx+","+ty].stop)continue;
+   cell(tx,ty,"rgba(232,69,69,0.20)",null);
+  }
+ }
+ if(T.state==="target"&&T.sel&&T.pendingAction){
+  tacTargetsFor(T,T.sel,T.pendingAction).forEach(function(u){
+   cell(u.x,u.y,"rgba(232,69,69,0.38)","rgba(255,160,140,0.8)");
+  });
+ }
+ if(T.state==="select"&&T.inspect&&T.inspect.side==="enemy"&&
+    T.inspect.inst.hp>0){
+  /* inspect an enemy: its move + attack threat */
+  var reach=tacReachable(T,T.inspect);
+  var r2=Math.max(1,T.inspect.inst.atkRange||3);
+  var threat={};
+  Object.keys(reach).forEach(function(key){
+   var n=reach[key];if(!n.stop)return;
+   for(var dy2=-r2;dy2<=r2;dy2++)for(var dx2=-r2;dx2<=r2;dx2++){
+    if(Math.abs(dx2)+Math.abs(dy2)>r2)continue;
+    threat[(n.x+dx2)+","+(n.y+dy2)]=1;
+   }
+  });
+  Object.keys(threat).forEach(function(key){
+   var parts=key.split(",");
+   var tx2=parseInt(parts[0],10),ty2=parseInt(parts[1],10);
+   if(tx2<0||ty2<0||tx2>=project.mapW||ty2>=project.mapH)return;
+   cell(tx2,ty2,"rgba(232,69,69,0.16)",null);
+  });
+ }
+ /* cursor */
+ if(!T.over){
+  var cx=T.cursor.x*TILE-camX;
+  var cy=T.cursor.y*TILE-camY-elevOffset(levelAt(T.cursor.x,T.cursor.y));
+  var pulse=0.65+Math.sin(t*6)*0.35;
+  ctx.strokeStyle="rgba(255,217,122,"+pulse+")";
+  ctx.lineWidth=2;
+  ctx.strokeRect(cx+1,cy+1,TILE-2,TILE-2);
+  ctx.strokeStyle="rgba(43,26,5,0.85)";ctx.lineWidth=1;
+  ctx.strokeRect(cx+2.5,cy+2.5,TILE-5,TILE-5);
+ }
+}
+function drawTacticsUnit(unit,camX,camY,t){
+ var inst=unit.inst;
+ var cx=unit.px-camX;
+ var feetY=unit.py-camY-elevOffset(levelAt(unit.x,unit.y));
+ var dead=inst.hp<=0;
+ ctx.save();
+ if(dead)ctx.globalAlpha=0.35;
+ else if(unit.done&&unit.side==="player")ctx.globalAlpha=0.62;
+ /* side ring */
+ ctx.beginPath();
+ ctx.ellipse(cx,feetY-1,7.5,2.6,0,0,Math.PI*2);
+ ctx.fillStyle=unit.side==="player"
+  ?"rgba(46,106,158,0.85)":"rgba(178,58,58,0.85)";
+ ctx.fill();
+ ctx.strokeStyle=unit.side==="player"?"#bfe3ff":"#ffc9c0";
+ ctx.lineWidth=1;ctx.stroke();
+ var spr=inst.spriteId?assetById(inst.spriteId):null;
+ if(unit.person||inst.isHero){
+  drawPerson(cx,feetY,unit.dir,unit.walkT,unit.moving,
+   unit.color||"#c25a52",!!inst.isHero,
+   inst.isHero?project.heroSpriteId:inst.spriteId);
+ }else if(spr){
+  var sc=TILE/(spr.base||16),dw=spr.w*sc,dh=spr.h*sc;
+  drawAssetImage(ctx,spr,assetFrameIndex(spr,t),
+   cx-dw/2,feetY-dh,dw,dh,unit.dir==="left");
+ }else{
+  /* friendly blob battler, as in the battle screen */
+  ctx.fillStyle=inst.color||"#7a5aa0";
+  ctx.beginPath();ctx.ellipse(cx,feetY-7,7,6,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,0.25)";
+  ctx.beginPath();ctx.ellipse(cx-2.5,feetY-9.5,2.6,1.8,-0.5,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle="#20301c";
+  ctx.beginPath();
+  ctx.arc(cx-2.2,feetY-7.5,1,0,Math.PI*2);
+  ctx.arc(cx+2.2,feetY-7.5,1,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fdf6df";
+  ctx.font="bold 6px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
+  ctx.fillText((inst.name||"?").charAt(0).toUpperCase(),cx,feetY-2.5);
+ }
+ if(unit.flash>0){
+  ctx.globalAlpha=Math.min(0.75,unit.flash*2);
+  ctx.fillStyle="#ffffff";
+  ctx.beginPath();ctx.ellipse(cx,feetY-8,8,9,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=dead?0.35:1;
+ }
+ ctx.restore();
+ if(dead)return;
+ /* HP bar + boss star */
+ var w=16,x=cx-w/2,y=feetY-24;
+ var frac=Math.max(0,Math.min(1,inst.hp/inst.maxHp));
+ ctx.fillStyle="rgba(10,19,13,0.8)";ctx.fillRect(x-1,y-1,w+2,5);
+ ctx.fillStyle="hsl("+healthHue(frac)+",72%,46%)";
+ if(frac>0)ctx.fillRect(x,y,Math.max(1,Math.round(w*frac)),3);
+ if(unit.isBoss){
+  ctx.font="bold 9px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
+  ctx.fillStyle="#2b1a05";ctx.fillText("★",cx+8.5,y-1);
+  ctx.fillStyle="#ffd97a";ctx.fillText("★",cx+8,y-2);
+ }
+ if(inst.status){
+  ctx.font="bold 6px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
+  ctx.fillStyle="#e8c9ff";
+  ctx.fillText(inst.status.slice(0,3).toUpperCase(),cx,y-3);
+ }
+}
+
 function openPanel(kind,obj){
  if(!play||play.startScreen||play.dlg||play.sleeping||play.battle)return;
  if(play.ui&&play.held&&!returnHeld()){toast("No room to put that back");return}
@@ -14858,11 +16762,11 @@ function openCook(o){openPanel("cook",o||null)}
 function openStorage(o){markTest("storage");openPanel("storage",o)}
 function openJournal(){markTest("journal");openPanel("quests")}
 function toggleBag(){
- if(!play||!sysOn("storage"))return;
+ if(!play||play.tactics||!sysOn("storage"))return;
  if(play.ui&&play.ui.kind==="bag")closePanel();else openBag();
 }
 function toggleJournal(){
- if(!play||!sysOn("quests"))return;
+ if(!play||play.tactics||!sysOn("quests"))return;
  if(play.ui&&play.ui.kind==="quests")closePanel();else openJournal();
 }
 function closePanel(){
@@ -15345,6 +17249,36 @@ document.addEventListener("keydown",function(ev){
    startScreenBack();
   ev.preventDefault();return}
  if(play.titleCard){dismissTitleCard();ev.preventDefault();return}
+ if(play.tactics){
+  var TT2=play.tactics;
+  var tmk=mapCodeToKeys(ev.code);
+  if(tmk){
+   tmk.forEach(function(k){keys[k]=true});
+   if(!ev.repeat){
+    if(TT2.state==="menu"||TT2.state==="item"){
+     if(tmk.indexOf("down")>=0||tmk.indexOf("right")>=0)tacMenuFocus(1);
+     else if(tmk.indexOf("up")>=0||tmk.indexOf("left")>=0)tacMenuFocus(-1);
+    }else{
+     tacCursorMove(
+      (tmk.indexOf("right")>=0?1:0)-(tmk.indexOf("left")>=0?1:0),
+      (tmk.indexOf("down")>=0?1:0)-(tmk.indexOf("up")>=0?1:0));
+     TT2.cursorRepeat=0.32;TT2._cursorHeld=true;
+    }
+   }
+   ev.preventDefault();return}
+  if(ev.repeat){ev.preventDefault();return}
+  if(ev.code===eff.interact.kb||ev.code==="Enter"||ev.code==="Space"){
+   var ae4=document.activeElement;
+   if((TT2.state==="menu"||TT2.state==="item")&&ae4&&
+      ae4.tagName==="BUTTON"&&$("tactics").contains(ae4))ae4.click();
+   else tacConfirm();
+  }
+  else if(ev.code==="Escape"||ev.code===eff.menu.kb||ev.code===eff.run.kb)
+   tacCancel();
+  else if(ev.code===eff.journal.kb||ev.code==="KeyJ")tacCycleUnit();
+  else if(ev.code===eff.use.kb)tacEndTurn();
+  ev.preventDefault();return;
+ }
  if(play.ui){
   if(ev.code==="Escape"||ev.code===eff.menu.kb){closePanel();ev.preventDefault()}
   else if(ev.code===eff.bag.kb||ev.code==="Tab"){toggleBag();ev.preventDefault()}
@@ -15406,6 +17340,44 @@ bindTouch("btnDownLeft",["down","left"]);bindTouch("btnDownRight",["down","right
  el.addEventListener("pointerup",aUp);
  el.addEventListener("pointerleave",aUp);
  el.addEventListener("pointercancel",aUp)})();
+function tacMenuFocus(delta){
+ var els=Array.prototype.slice.call(
+  $("tacMenu").querySelectorAll("button:not([disabled])"));
+ if(!els.length)return;
+ var i=els.indexOf(document.activeElement);
+ var j=i<0?0:Math.max(0,Math.min(els.length-1,i+delta));
+ els[j].focus();
+}
+/* ♟ tap/click a tile to move the cursor there and confirm;
+   mouse hover just moves the cursor */
+canvas.addEventListener("pointerdown",function(ev){
+ if(!play||!play.tactics||mode!=="play")return;
+ var T=play.tactics;
+ if(T.over||T.queue.length)return;
+ if(T.state!=="select"&&T.state!=="move"&&T.state!=="target")return;
+ var r=canvas.getBoundingClientRect();if(!r.width)return;
+ var px=(ev.clientX-r.left)/r.width*canvas.width+play.camX;
+ var py=(ev.clientY-r.top)/r.height*canvas.height+play.camY;
+ var tx=Math.floor(px/TILE),ty=Math.floor(py/TILE);
+ if(tx<0||ty<0||tx>=project.mapW||ty>=project.mapH)return;
+ T.cursor={x:tx,y:ty};
+ var at=tacUnitAt(T,tx,ty);if(at)T.inspect=at;
+ renderTactics();tacConfirm();
+});
+canvas.addEventListener("pointermove",function(ev){
+ if(!play||!play.tactics||mode!=="play"||ev.pointerType!=="mouse")return;
+ var T=play.tactics;
+ if(T.state!=="select"&&T.state!=="move")return;
+ var r=canvas.getBoundingClientRect();if(!r.width)return;
+ var px=(ev.clientX-r.left)/r.width*canvas.width+play.camX;
+ var py=(ev.clientY-r.top)/r.height*canvas.height+play.camY;
+ var tx=Math.floor(px/TILE),ty=Math.floor(py/TILE);
+ if(tx<0||ty<0||tx>=project.mapW||ty>=project.mapH)return;
+ if(tx===T.cursor.x&&ty===T.cursor.y)return;
+ T.cursor={x:tx,y:ty};
+ var at=tacUnitAt(T,tx,ty);if(at)T.inspect=at;
+ renderTactics();
+});
 [["btnBag",toggleBag],["btnQuests",toggleJournal]].forEach(function(pair){
  var el=$(pair[0]);if(!el)return;
  el.addEventListener("pointerdown",function(ev){
