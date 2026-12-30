@@ -349,6 +349,16 @@ button.qrow{cursor:pointer}
 .paltools{display:flex;gap:6px;margin:0 0 8px}
 .paltools .btn{flex:1}
 .palsearch{margin:0 0 8px}
+.toolgroup{margin-bottom:8px}
+.toolgroup>h5{margin:8px 0 5px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.toolgroup:first-child>h5{margin-top:0}
+.layerbar{display:grid;grid-template-columns:1fr auto;gap:5px;margin:0 0 6px}
+.layerbar .layerbtn{text-align:left}
+.layerbar .eyebtn{min-width:44px;padding:4px 6px}
+.layerbar .eyebtn.off{opacity:.45}
+.decorbadge{display:block;margin-top:2px;font-size:9px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:#2b1a05;background:var(--amber2);border-radius:4px;padding:1px 3px}
+.rolebadge{display:block;margin-top:2px;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--mut)}
+.tabsearch{margin:0 0 8px}
 .palempty{font-size:12.5px;color:var(--mut);line-height:1.45;padding:6px 2px 10px}
 .folderrename{display:flex;gap:5px;flex:1;min-width:0}
 .folderrename input{flex:1;min-width:0;padding:5px 8px}
@@ -656,7 +666,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
     <h3>How making a game works</h3>
     <ol>
       <li><b>New project</b> — name your game and set the dials: GBC / GBA / PC view, cartridge mode, and map size, from a 24×18 garden to a 512×512 world (custom sizes up to 1024×1024). You can grow the map later, in any direction, without losing work.</li>
-      <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles. The <b>Scatter</b> brush paints a random mix of tiles you pick — meadow variation in seconds, no one-tile-at-a-time. Then shape how it plays: the <b>Collision</b> tool paints solid, passable and secret-passage tiles, and the <b>Elevation</b> tool raises mountains and plateaus (levels 1–3) whose cliff edges block — stairs or a ramp are the only way up or down (unless you allow falling). Paths, walls, water and other edge-y tiles <b>corner themselves</b> as you paint, and <b>R</b> rotates what you paint next (Inspect re-spins anything placed). Houses get a roof with the <b>🏠 Roof</b> tool: paint it over the house on its own layer — in play it fades away the moment the hero steps inside, revealing the furniture and people underneath, and fades back when they leave.</li>
+      <li><b>Paint the world</b> — grass, paths, water, floors and walls, or drop in your own tile-map image and Tilehearth slices it into tiles. The <b>Scatter</b> brush paints a random mix of tiles you pick — meadow variation in seconds, no one-tile-at-a-time. Then shape how it plays: the <b>Collision</b> tool paints solid, passable and secret-passage tiles, and the <b>Elevation</b> tool raises mountains and plateaus (levels 1–3) whose cliff edges block — stairs or a ramp are the only way up or down (unless you allow falling). Paths, walls, water and other edge-y tiles <b>corner themselves</b> as you paint, and <b>R</b> rotates what you paint next (Inspect re-spins anything placed). Houses get a roof with the <b>🏠 Roof</b> tool: paint it over the house on its own layer — in play it fades away the moment the hero steps inside, revealing the furniture and people underneath, and fades back when they leave. Painting happens on <b>layers</b> — 🌄 Background scenery behind the playable 🌱 Ground, 🧺 Things &amp; people, and 🏠 Overhead roofs — with the same tiles pulled from the same sets for each, 👁 toggles to hide a layer while you work, and an Erase tool whose hover readout names exactly what it will remove.</li>
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
@@ -693,23 +703,32 @@ body.pane-mode .pixwrap .statusbar{flex:none}
   <div class="edgrid">
     <div class="panel">
       <h3>Tools</h3>
-      <div class="toolgrid" id="toolGrid">
-        <button class="tool active" data-tool="paint">Paint</button>
-        <button class="tool" data-tool="scatter">🎲 Scatter</button>
-        <button class="tool" data-tool="fill">Fill</button>
-        <button class="tool" data-tool="object">Place thing</button>
-        <button class="tool" data-tool="erase">Erase</button>
-        <button class="tool" data-tool="spawn">Hero start</button>
-        <button class="tool" data-tool="select">Inspect</button>
-        <button class="tool" data-tool="collision">🧱 Collision</button>
-        <button class="tool" data-tool="elevation">⛰ Elevation</button>
-        <button class="tool" data-tool="goal">🏁 Goal</button>
-        <button class="tool" data-tool="nocollide">🚫 No collider</button>
-        <button class="tool" data-tool="damage">🗡 Damage</button>
-        <button class="tool" data-tool="roof">🏠 Roof</button>
-        <button class="tool" data-tool="warp">🚪 Warp / Door</button>
-        <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
-        <button class="tool" data-tool="pan">✋ Pan — or right-drag / middle-drag anywhere on the map</button>
+      <div id="toolGrid">
+        <div class="toolgroup"><h5>Paint</h5><div class="toolgrid">
+          <button class="tool active" data-tool="paint">Paint</button>
+          <button class="tool" data-tool="scatter">🎲 Scatter</button>
+          <button class="tool" data-tool="fill">Fill</button>
+          <button class="tool" data-tool="erase">Erase</button>
+        </div></div>
+        <div class="toolgroup"><h5>Place</h5><div class="toolgrid">
+          <button class="tool" data-tool="object">Place thing</button>
+          <button class="tool" data-tool="spawn">Hero start</button>
+          <button class="tool" data-tool="warp">🚪 Warp / Door</button>
+        </div></div>
+        <div class="toolgroup"><h5>Overlays</h5><div class="toolgrid">
+          <button class="tool" data-tool="collision">🧱 Collision</button>
+          <button class="tool" data-tool="elevation">⛰ Elevation</button>
+          <button class="tool" data-tool="roof">🏠 Roof</button>
+          <button class="tool hidden" data-tool="encounter" id="toolEncounter">⚔ Encounters</button>
+          <button class="tool" data-tool="goal">🏁 Goal</button>
+          <button class="tool" data-tool="nocollide">🚫 No collider</button>
+          <button class="tool" data-tool="damage">🗡 Damage</button>
+        </div>
+        <button class="btn small hidden" id="showAllToolsBtn" type="button" style="width:100%;margin-top:6px">Show all tools</button></div>
+        <div class="toolgroup"><h5>Look</h5><div class="toolgrid">
+          <button class="tool" data-tool="select">Inspect</button>
+          <button class="tool" data-tool="pan">✋ Pan</button>
+        </div><p class="hint" style="margin:5px 0 0">Right-drag / middle-drag pans anywhere on the map.</p></div>
       </div>
       <div class="toolpanel hidden" id="scatterPanel">
         <h4>Scatter brush 🎲</h4>
@@ -810,6 +829,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <button class="tool active" data-roofmode="paint"><span class="legenddot" style="background:#b04a4a"></span>Paint roof</button>
           <button class="tool" data-roofmode="erase">Erase roof</button>
         </div>
+        <p class="hint" style="margin-top:0">The Roof tool paints the <b>🏠 Overhead layer</b> — the layer switch above the palette does the same job. Pick any tile from the palette to use as roof art.</p>
         <p class="hint" style="margin-bottom:4px">Roof tile: <b id="roofTileName">Roof</b></p>
         <div class="modegrid">
           <button class="tool" id="roofUseBuiltin">Use built-in Roof</button>
@@ -840,14 +860,32 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
       <label class="f">Paint rotation — for tiles, things &amp; roofs you paint next</label>
       <div class="row"><button class="btn small" id="rotBtn">↻ Rotate (R): <span id="rotLabel">0°</span></button><button class="btn small" id="rotReset">Reset 0°</button></div>
-      <h4>Tiles</h4>
+      <h4>Layers — painting on</h4>
+      <div class="layerbar" id="layerBar" role="group" aria-label="Active painting layer and layer visibility">
+        <button class="btn small layerbtn" type="button" data-layer="background">🌄 Background</button>
+        <button class="btn small eyebtn" type="button" data-eyelayer="background" aria-label="Show or hide the background layer in the editor" title="Show / hide background in the editor">👁</button>
+        <button class="btn small layerbtn active" type="button" data-layer="ground">🌱 Ground (playable)</button>
+        <button class="btn small eyebtn" type="button" data-eyelayer="ground" aria-label="Show or hide the ground layer in the editor" title="Show / hide ground in the editor">👁</button>
+        <button class="btn small layerbtn" type="button" data-layer="things">🧺 Things &amp; people</button>
+        <button class="btn small eyebtn" type="button" data-eyelayer="things" aria-label="Show or hide things and people in the editor" title="Show / hide things &amp; people in the editor">👁</button>
+        <button class="btn small layerbtn" type="button" data-layer="overhead">🏠 Overhead (roofs)</button>
+        <button class="btn small eyebtn" type="button" data-eyelayer="overhead" aria-label="Show or hide the overhead layer in the editor" title="Show / hide overhead / roofs in the editor">👁</button>
+        <span class="hint" style="align-self:center;padding-left:2px">Overlay paint (collision, elevation, goal…)</span>
+        <button class="btn small eyebtn" type="button" data-eyelayer="overlays" aria-label="Show or hide overlay paint in the editor" title="Show / hide overlay paint in the editor">👁</button>
+      </div>
+      <p class="hint" id="layerHint" style="margin-top:0"></p>
+      <div id="tilePalBlock">
+      <h4 id="tilePalTitle">Tiles</h4>
       <input type="text" class="palsearch" id="tileSearch" placeholder="Search tiles… (e.g. cliff, carpet, shore)" aria-label="Search tiles in the palette">
       <div class="paltools"><button class="btn small" id="tilesExpandAll" type="button">Expand all</button><button class="btn small" id="tilesCollapseAll" type="button">Collapse all</button></div>
       <div id="tilePalette"></div>
+      </div>
+      <div id="thingPalBlock" class="hidden">
       <h4>Things</h4>
       <input type="text" class="palsearch" id="objSearch" placeholder="Search things… (e.g. oak, chest, cow)" aria-label="Search things in the palette">
       <div class="paltools"><button class="btn small" id="objsExpandAll" type="button">Expand all</button><button class="btn small" id="objsCollapseAll" type="button">Collapse all</button></div>
       <div id="objPalette"></div>
+      </div>
       <h4>Your own tile map</h4>
       <p class="hint">Import a PNG/JPG sheet — sliced into 16×16 tiles.</p>
       <button class="btn small" id="btnTilesheet">Import tile sheet…</button>
@@ -945,8 +983,10 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       </div>
 
       <div id="tab-people">
+        <input type="text" class="tabsearch" id="peopleSearch" placeholder="Search people… (name or role)" aria-label="Search people in this tab">
         <div id="npcList"></div>
-        <button class="btn small primary" id="btnAddNpc">+ Add a person</button>
+        <div class="btnrow"><button class="btn small primary" id="btnAddNpc">+ Add a person</button>
+        <button class="btn small" id="btnPlaceNpc" type="button">📍 Place new person on map</button></div>
         <div id="npcEditor"></div>
       </div>
 
@@ -957,6 +997,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
 
       <div id="tab-creatures" class="hidden">
         <p class="hint">Every monster, creature and animal in your game starts here as a <b>species template</b> — sprite, types, base stats, move pool, drops, disposition and attack defaults. Every actual creature is an <b>individual</b> of a species with its own card (level, rolled variance, moves known, HP and attack values): placed creatures in People, trainer team slots, party slots in the 🦸 Hero tab, and wild encounters rolled on the spot. People work the same way, with a <b>kind template</b> per role. This tab exists even when combat is <b>Off</b> — the creatures still work as world animals, and their combat-only settings simply wait, dormant, until combat is switched on.</p>
+        <input type="text" class="tabsearch" id="creaturesSearch" placeholder="Search species… (name or type)" aria-label="Search species in this tab">
         <div id="creaturesRoot"></div>
       </div>
 
@@ -967,6 +1008,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
 
       <div id="tab-items" class="hidden">
         <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. Every item also has a <b>category</b> (Food, Weapon, Tool…) picked from the dropdown — add your own category and it joins the list for every item, and when a player's bag holds more than one category, the bag shows filter chips for them. Each item also has its own <b>Inventory / HUD icon</b> — the picture shown in bag slots, the hotbar and storage. Pick one from the pack's item icons, Seeds &amp; Produce art, or any sprite in Sprite Studio; leave it on <b>Auto</b> and the game uses the pack icon that matches the item's name, or the item's sprite if there is no match. The icon is inventory-only: things placed on the map keep their own sprite, whatever icon their item uses. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
+        <input type="text" class="tabsearch" id="itemsSearch" placeholder="Search items… (name, category…)" aria-label="Search items in this tab">
         <div id="itemList"></div>
         <label class="f">New item name</label><input type="text" id="newItemName" placeholder="e.g. Moonpetal">
         <label class="f">Description</label><input type="text" id="newItemDesc" placeholder="Glows faintly at dusk.">
@@ -2346,6 +2388,91 @@ function setCellRotation(x,y,rot){
  var k=cellKey(x,y);
  if(rot>=1&&rot<=3)project.rotations[k]=rot;
  else delete project.rotations[k]}
+/* ---------- 🌄 background tile layer + tile layer roles ----------
+   project.bgTiles is a sparse "x,y" -> tile id map (mirrored per
+   scene, exactly like roofs): decoration painted BEHIND the playable
+   ground layer, pulled from the same tile sets — no separate
+   background-only set. Background tiles never collide, never carry
+   health/encounters, and are drawn first in editor and play. They
+   show through wherever the ground layer lets them: an EMPTY ground
+   cell (tile id -1, painted with the Empty swatch or left by Erase
+   on the Ground layer), a transparent ground sprite, or — in
+   Platform games — the Grass sky cells. Painting background under
+   opaque ground is still useful staging: the editor dims the ground
+   while the Background layer is active so you can see your work.
+   Old projects have no bgTiles and no empty cells, so they look and
+   play exactly as before until a designer paints background.
+   Every tile carries layer ROLES (a tile can hold several):
+   "ground" (playable floor), "background" (scenery behind play),
+   "overhead" (roof-like, drawn over the hero), "solid" (wall /
+   fence / cliff piece — paints onto the Ground layer). The palette
+   layer switch filters by role; painting writes to the active
+   layer. Roles are derived from the catalogue (built-in id, pack
+   folder/group, a designer's own sprite collider), never stored,
+   so old projects need no role migration: their tiles simply are
+   Ground-role tiles already sitting on the ground layer. */
+function bgAt(x,y){
+ if(!project||!project.bgTiles)return null;
+ var v=project.bgTiles[cellKey(x,y)];
+ return v==null?null:v}
+function bgSet(x,y,t){
+ if(!project.bgTiles)project.bgTiles={};
+ project.bgTiles[cellKey(x,y)]=t}
+function bgDelete(x,y){
+ if(project&&project.bgTiles)delete project.bgTiles[cellKey(x,y)]}
+function builtinTileRoles(id){
+ if(id===-1)return["ground"]; /* Empty — show the background */
+ if(id===13)return["overhead","solid","background"]; /* Roof */
+ if(id===12)return["solid","background"]; /* Wall */
+ return["ground","background"]}
+function packTileRoles(e){
+ if(!e)return["ground","background"];
+ if(e.folder==="Roofs")return["overhead","solid","background"];
+ if(e.folder==="House Walls"||e.folder==="Windows & Doors"||
+    e.folder==="Walls & Fences")return["solid","background"];
+ if(e.folder&&e.folder.indexOf("Platformer")===0){
+  if(/hazard/i.test(e.folder))return["ground","solid"];
+  return["ground","background"]}
+ var g=(typeof packTileGroupKey==="function")?packTileGroupKey(e):"grass";
+ if(g==="cliffs"||g==="wallsfences"||g==="housewalls"||g==="windowsdoors")
+  return["solid","background"];
+ if(g==="roofs")return["overhead","solid","background"];
+ return["ground","background"]}
+function assetTileRoles(a){
+ if(!a)return["ground","background"];
+ if(a.packId&&typeof PACK_BY_ID!=="undefined"&&PACK_BY_ID[a.packId])
+  return packTileRoles(PACK_BY_ID[a.packId]);
+ var roles=["ground","background"];
+ var col=(typeof assetCollider==="function")?assetCollider(a):"pass";
+ if(col==="over")roles.push("overhead");
+ if(col==="solid")roles.push("solid");
+ return roles}
+function tileRolesFor(id){
+ if(typeof id==="number")return builtinTileRoles(id);
+ var a=(typeof assetById==="function")?assetById(id):null;
+ if(a)return assetTileRoles(a);
+ return["ground","background","overhead"]} /* designer's sliced tile: art unknown, allow every layer */
+function layerAcceptsRoles(layer,roles){
+ if(layer==="background")return roles.indexOf("background")>=0;
+ if(layer==="overhead")return roles.indexOf("overhead")>=0;
+ if(layer==="ground")return roles.indexOf("ground")>=0||roles.indexOf("solid")>=0;
+ return true}
+function roleBadgeText(roles){
+ var bits=[];
+ if(roles.indexOf("solid")>=0)bits.push("solid piece");
+ if(roles.indexOf("overhead")>=0)bits.push("overhead");
+ return bits.join(" · ")}
+/* Art that promises behaviour it doesn't have yet gets an honest
+   "decor" badge in the palette (ladders/vines can't be climbed,
+   the bounce mushroom doesn't bounce, portals don't warp) — the
+   section hints say the same in words. */
+function decorBadgeFor(name,folder){
+ var n=String(name||"");
+ if(/ladder/i.test(n))return"decor · no climbing yet";
+ if(/^vine( arch)?$/i.test(n))return"decor · no climbing yet";
+ if(/mushroom bounce/i.test(n))return"decor · no bounce yet";
+ if(/^portal/i.test(n))return"decor · doesn't warp";
+ return""}
 function roofPassable(x,y){
  var base=tileAt(x,y);
  if(isFloorTile(base))return true; /* Floor / Rug (or a pack floor) = inside */
@@ -2515,7 +2642,7 @@ function makeProject(name,author,template,w,h,view,cart){
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
   objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
-  collision:{},elevation:{},roofs:{},rotations:{},allowFall:false,
+  collision:{},elevation:{},roofs:{},bgTiles:{},rotations:{},allowFall:false,
   player:defaultPlayer({}),battlers:[],moves:[],typeChart:defaultTypeChart(),encounters:[],
   spawn:{x:Math.floor(w/2),y:Math.floor(h/2)},startHour:9};
  /* A new file starts as a blank canvas: plain ground, nothing
@@ -4112,7 +4239,7 @@ function assignSceneToProject(p,sc){
  if(!p||!sc)return;
  p.mapW=sc.mapW;p.mapH=sc.mapH;p.tiles=sc.tiles;p.objects=sc.objects;
  p.npcs=sc.npcs;p.collision=sc.collision;p.elevation=sc.elevation;
- p.rotations=sc.rotations;p.roofs=sc.roofs;p.encounters=sc.encounters;
+ p.rotations=sc.rotations;p.roofs=sc.roofs;p.bgTiles=sc.bgTiles||{};p.encounters=sc.encounters;
  p.spawn={x:sc.spawn.x,y:sc.spawn.y};p.place=sc.place||sc.name;
  p.goalCells=sc.goalCells||{};p.goalDest=sc.goalDest||"next";p.goalTargetId=sc.goalTargetId||"";
  p.noCollide=sc.noCollide||{};p.dmgCells=sc.dmgCells||{};
@@ -4124,6 +4251,7 @@ function captureActiveScene(){
  sc.objects=project.objects;sc.npcs=project.npcs;
  sc.collision=project.collision;sc.elevation=project.elevation;
  sc.rotations=project.rotations;sc.roofs=project.roofs;
+ sc.bgTiles=project.bgTiles||{};
  sc.encounters=project.encounters;
  sc.spawn={x:project.spawn.x,y:project.spawn.y};
  sc.place=project.place;
@@ -4154,19 +4282,24 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
  var tiles=[],srcTiles=Array.isArray(raw.tiles)?raw.tiles:[];
  for(var i=0;i<w*h;i++){
   var t=srcTiles[i];
-  tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,19,0));
+  tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:
+   (t===-1?-1:clampInt(t,0,19,0))); /* -1 = empty ground (background shows) */
  }
- var roofs={};
- var roofSrc=(raw.roofs&&typeof raw.roofs==="object"&&!Array.isArray(raw.roofs))?raw.roofs:{};
- Object.keys(roofSrc).slice(0,1100000).forEach(function(k){
-  var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
-  var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
-  if(cx>=w||cy>=h)return;
-  var v=roofSrc[k];
-  if(typeof v==="string"&&(customIds[v]||assetIds[v]))roofs[cx+","+cy]=v;
-  else if(typeof v==="number"||/^\d+$/.test(String(v))){
-   var nv=clampInt(v,0,19,-1);if(nv>=0)roofs[cx+","+cy]=nv}
- });
+ function sparseTileMap(src){
+  var out={};
+  var map=(src&&typeof src==="object"&&!Array.isArray(src))?src:{};
+  Object.keys(map).slice(0,1100000).forEach(function(k){
+   var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
+   var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
+   if(cx>=w||cy>=h)return;
+   var v=map[k];
+   if(typeof v==="string"&&(customIds[v]||assetIds[v]))out[cx+","+cy]=v;
+   else if(typeof v==="number"||/^\d+$/.test(String(v))){
+    var nv=clampInt(v,0,19,-1);if(nv>=0)out[cx+","+cy]=nv}
+  });
+  return out}
+ var roofs=sparseTileMap(raw.roofs);
+ var bgTiles=sparseTileMap(raw.bgTiles);
  var objects=(Array.isArray(raw.objects)?raw.objects:[]).filter(function(o){
   return o&&(OBJECTS.some(function(d){return d.type===o.type})||
    (o.type==="custom"&&assetIds[o.assetId]));
@@ -4227,7 +4360,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
   goalTargetId:String(raw.goalTargetId||""),
   titleText:String(raw.titleText||"").slice(0,64),
   skipTitle:!!raw.skipTitle,
-  roofs:roofs,encounters:zones,
+  roofs:roofs,bgTiles:bgTiles,encounters:zones,
   spawn:{x:clampInt(sp.x,0,w-1,1),y:clampInt(sp.y,0,h-1,1)}};
 }
 function warpAt(sceneId,x,y){
@@ -4308,21 +4441,28 @@ function normalizeProject(p){
  p.tiles=[];
  for(var i=0;i<p.mapW*p.mapH;i++){
   var t=tiles[i];
-  p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:clampInt(t,0,19,0));
+  p.tiles.push(typeof t==="string"&&(customIds[t]||assetIds[t])?t:
+   (t===-1?-1:clampInt(t,0,19,0))); /* -1 = empty ground (background shows) */
  }
- /* roof layer: sparse "x,y" -> built-in tile number, custom-tile id
-    or tile-sprite id, validated exactly like the ground tiles */
- var roofSrc=(p.roofs&&typeof p.roofs==="object"&&!Array.isArray(p.roofs))?p.roofs:{};
- p.roofs={};
- Object.keys(roofSrc).slice(0,1100000).forEach(function(k){
-  var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
-  var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
-  if(cx>=p.mapW||cy>=p.mapH)return;
-  var v=roofSrc[k];
-  if(typeof v==="string"&&(customIds[v]||assetIds[v]))p.roofs[cx+","+cy]=v;
-  else if(typeof v==="number"||/^\d+$/.test(String(v))){
-   var nv=clampInt(v,0,19,-1);if(nv>=0)p.roofs[cx+","+cy]=nv}
- });
+ /* roof + background layers: sparse "x,y" -> built-in tile number,
+    custom-tile id or tile-sprite id, validated exactly like the
+    ground tiles. Projects from before the background layer have no
+    bgTiles: they gain an empty one and look/play exactly as before. */
+ function sparseTileMapP(src){
+  var out={};
+  var map=(src&&typeof src==="object"&&!Array.isArray(src))?src:{};
+  Object.keys(map).slice(0,1100000).forEach(function(k){
+   var m=/^(\d+),(\d+)$/.exec(k);if(!m)return;
+   var cx=parseInt(m[1],10),cy=parseInt(m[2],10);
+   if(cx>=p.mapW||cy>=p.mapH)return;
+   var v=map[k];
+   if(typeof v==="string"&&(customIds[v]||assetIds[v]))out[cx+","+cy]=v;
+   else if(typeof v==="number"||/^\d+$/.test(String(v))){
+    var nv=clampInt(v,0,19,-1);if(nv>=0)out[cx+","+cy]=nv}
+  });
+  return out}
+ p.roofs=sparseTileMapP(p.roofs);
+ p.bgTiles=sparseTileMapP(p.bgTiles);
  p.objects=(Array.isArray(p.objects)?p.objects:[]).filter(function(o){
   return o&&(OBJECTS.some(function(d){return d.type===o.type})||
    (o.type==="custom"&&assetIds[o.assetId]));
@@ -4428,7 +4568,7 @@ function normalizeProject(p){
    place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,
    npcs:p.npcs,collision:p.collision,elevation:p.elevation,
    rotations:p.rotations,goalCells:p.goalCells,noCollide:p.noCollide,dmgCells:p.dmgCells,goalDest:p.goalDest,
-   goalTargetId:p.goalTargetId,roofs:p.roofs,encounters:p.encounters,
+   goalTargetId:p.goalTargetId,roofs:p.roofs,bgTiles:p.bgTiles,encounters:p.encounters,
    spawn:{x:p.spawn.x,y:p.spawn.y}}];
  }else{
   p.scenes=p.scenes.slice(0,64).map(function(rs){
@@ -5044,7 +5184,74 @@ var selBattlerId=null,selMoveId=null,selZoneId=null,chartAttacker="Leaf",encMode
 var collisionMode="pass",elevLevel=1,goalMode="paint";
 var selRoofTile=13,roofMode="paint",roofView="translucent",paintRotation=0;
 var scatterTiles=[0,1,2,3],scatterDensity=1,scatterFill=false;
+/* 🌄 layers: paletteLayer is where Paint/Scatter/Fill/Erase write;
+   layerVis is editor-only show/hide (play always draws every layer).
+   showAllTools is the escape hatch for Platform-leaning overlay
+   tools in top-down games. */
+var paletteLayer="ground";
+var layerVis={background:true,ground:true,things:true,overhead:true,overlays:true};
+var showAllTools=false;
+var tabSearch={people:"",creatures:"",items:""};
+var LAYER_HINTS={
+ background:"Painting scenery <b>behind</b> the playable ground, from the same tile sets. It shows in play where the ground is <b>Empty</b>, transparent, or Platform sky — the ground is dimmed here so you can see your work. 👁 hides a layer in the editor only.",
+ ground:"Painting the <b>playable floor</b> — solid pieces (walls, cliffs, fences) live here too. Paint <b>Empty</b> to let the background show through; empty cells block in top-down games (Collision Passable makes a bridge).",
+ things:"Placing <b>things &amp; people</b> on the ground. Species and people can also be placed from the 🐾 Creatures / People tabs.",
+ overhead:"Painting <b>roofs &amp; overhead art</b> over the hero — the same layer as the 🏠 Roof tool. In play it fades when the hero steps inside. (Want any tile as roof art? Pick it from the Ground layer while the Roof tool is active.)"};
+function applyLayerUI(){
+ document.querySelectorAll("#layerBar [data-layer]").forEach(function(b){
+  b.classList.toggle("active",b.getAttribute("data-layer")===paletteLayer)});
+ document.querySelectorAll("#layerBar [data-eyelayer]").forEach(function(b){
+  var k=b.getAttribute("data-eyelayer");
+  b.classList.toggle("off",!layerVis[k]);
+  b.textContent=layerVis[k]?"👁":"🚫"});
+ var hint=$("layerHint");if(hint)hint.innerHTML=LAYER_HINTS[paletteLayer]||"";
+ var tb=$("tilePalBlock"),ob=$("thingPalBlock");
+ if(tb)tb.classList.toggle("hidden",paletteLayer==="things");
+ if(ob)ob.classList.toggle("hidden",paletteLayer!=="things");
+ var tt=$("tilePalTitle");
+ if(tt)tt.textContent=paletteLayer==="background"?"Background tiles":
+  paletteLayer==="overhead"?"Overhead tiles":"Ground tiles";
+}
+function setPaletteLayer(layer,announce){
+ if(["background","ground","things","overhead"].indexOf(layer)<0)return;
+ paletteLayer=layer;
+ applyLayerUI();
+ if(layer==="things"&&(tool==="paint"||tool==="scatter"||tool==="fill"))
+  setTool("object",true);
+ else if(layer!=="things"&&tool==="object")
+  setTool("paint",true);
+ if(project&&mode==="editor"){buildPalettes();drawEditor()}
+ if(announce)toast(layer==="background"?"🌄 Background layer — painting behind the ground":
+  layer==="ground"?"🌱 Ground layer — painting the playable floor":
+  layer==="things"?"🧺 Things & people layer — placing on the ground":
+  "🏠 Overhead layer — painting roofs over the hero");
+}
+function toggleLayerVis(key){
+ layerVis[key]=!layerVis[key];
+ applyLayerUI();drawEditor();
+ var names={background:"Background",ground:"Ground",things:"Things & people",
+  overhead:"Overhead",overlays:"Overlay paint"};
+ toast(names[key]+(layerVis[key]?" shown in the editor":
+  " hidden in the editor — still there in play"))}
+/* 🏁🚫🗡 Goal / No-collider / Damage lean Platform: in top-down
+   games they hide behind a "show all tools" escape. Painted cells
+   keep working either way — this is editor clutter control only. */
+function refreshToolGating(){
+ var plat=isPlatform();
+ var gated=!plat&&!showAllTools;
+ ["goal","nocollide","damage"].forEach(function(t){
+  var b=document.querySelector('#toolGrid [data-tool="'+t+'"]');
+  if(b)b.classList.toggle("hidden",gated)});
+ var btn=$("showAllToolsBtn");
+ if(btn){
+  btn.classList.toggle("hidden",plat);
+  btn.textContent=showAllTools?"Hide Platform-leaning tools":"Show all tools";
+  btn.title=showAllTools?"Hide Goal / No-collider / Damage again (they lean Platform)":
+   "Goal / No-collider / Damage lean Platform, so they hide in top-down games — show them anyway"}
+ if(gated&&["goal","nocollide","damage"].indexOf(tool)>=0)setTool("paint");
+}
 function tileDisplayName(t){
+ if(t===-1)return"Empty";
  var d=tileDef(t);if(d)return d.name;
  var a=assetById(t);if(a)return a.name;
  var ct=(project.customTiles||[]).filter(function(c){return c.id===t})[0];
@@ -5071,10 +5278,11 @@ function toggleScatterTile(t){
   (scatterTiles.length<2?" — add at least one more for variation":" — paint away 🎲"):
   "Scatter set is empty — tap tiles in the palette to add them");
 }
-function scatterPick(x,y){
+function scatterPick(x,y,layer){
  if(!scatterTiles.length)return null;
  if(scatterTiles.length===1)return scatterTiles[0];
- var left=x>0?tileAt(x-1,y):null,top=y>0?tileAt(x,y-1):null;
+ var left=x>0?layerTileAt(layer||"ground",x-1,y):null,
+  top=y>0?layerTileAt(layer||"ground",x,y-1):null;
  var options=scatterTiles.filter(function(t){return t!==left&&t!==top});
  if(!options.length)options=scatterTiles.filter(function(t){return t!==left});
  if(!options.length)options=scatterTiles;
@@ -5116,7 +5324,7 @@ function objAtCell(x,y){if(!project)return null;return ensureObjIndex().get(x+",
    paint stroke never clones the whole sprite library. This is the
    safety net that lets Delete buttons act immediately, with no
    confirmation dialogs. (Pixel edits have their own Undo stroke.) */
-var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","rotations","goalCells","noCollide","dmgCells","goalDest","goalTargetId","scenes","warps","activeSceneId","startSceneId","gameKind","worldStyle"];
+var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","roofs","bgTiles","rotations","goalCells","noCollide","dmgCells","goalDest","goalTargetId","scenes","warps","activeSceneId","startSceneId","gameKind","worldStyle"];
 var UNDO_ASSETS=["assets","folders","activeFolderId"];
 function updateUndoButtons(){
  var top=undoStack[undoStack.length-1];
@@ -5185,6 +5393,7 @@ function doUndo(){
  if(!project.collision)project.collision={};
  if(!project.elevation)project.elevation={};
  if(!project.roofs)project.roofs={};
+ if(!project.bgTiles)project.bgTiles={};
  if(!project.rotations)project.rotations={};
  if(!project.goalCells)project.goalCells={};
  if(!project.noCollide)project.noCollide={};
@@ -5203,6 +5412,7 @@ function doUndo(){
 
 var animT=0;
 function drawTileShape(g,t,x,y,s,rot,mask){
+ if(t===-1)return; /* empty ground: the background layer shows through */
  if(rot){ /* per-cell rotation: spin the whole tile around its centre */
   g.save();g.translate(x+s/2,y+s/2);g.rotate(rot*Math.PI/2);
   drawTileShape(g,t,-s/2,-s/2,s,0,mask);g.restore();return}
@@ -5465,6 +5675,8 @@ function drawMinimap(){
    for(var px=0;px<mw;px++){
     var tx=Math.min(project.mapW-1,Math.floor(px/mw*project.mapW));
     var t=project.tiles[ty*project.mapW+tx];
+    if(t===-1){var bt2=bgAt(tx,ty);
+     t=bt2==null?0:bt2}
     var rgb=typeof t==="number"?(TILE_RGB[t]||TILE_RGB[0]):[232,163,61];
     var i=(py*mw+px)*4;data[i]=rgb[0];data[i+1]=rgb[1];data[i+2]=rgb[2];data[i+3]=255;
    }
@@ -5520,10 +5732,33 @@ function drawEditor(){
  var tx0=Math.max(0,Math.floor(camX)),ty0=Math.max(0,Math.floor(camY));
  var tx1=Math.min(project.mapW-1,Math.ceil(camX+edCanvas.width/cell));
  var ty1=Math.min(project.mapH-1,Math.ceil(camY+edCanvas.height/cell));
- for(var y=ty0;y<=ty1;y++)for(var x=tx0;x<=tx1;x++){
-  var gt=tileAt(x,y);
-  drawTileShape(edCtx,gt,(x-camX)*cell,(y-camY)*cell,cell+0.5,rotationAt(x,y),autoMaskFor(x,y,gt))}
+ /* 🌄 background layer first, behind everything; while it's the
+    active layer its cells get an amber dashed outline */
+ if(layerVis.background&&project.bgTiles){
+  for(var by3=ty0;by3<=ty1;by3++)for(var bx3=tx0;bx3<=tx1;bx3++){
+   var bt3=bgAt(bx3,by3);if(bt3==null)continue;
+   drawTileShape(edCtx,bt3,(bx3-camX)*cell,(by3-camY)*cell,cell+0.5,
+    rotationAt(bx3,by3),null)}
+  if(paletteLayer==="background"){
+   edCtx.strokeStyle="rgba(255,217,122,0.8)";edCtx.lineWidth=1.5;
+   edCtx.setLineDash([5,3]);
+   for(var by4=ty0;by4<=ty1;by4++)for(var bx4=tx0;bx4<=tx1;bx4++){
+    if(bgAt(bx4,by4)==null)continue;
+    edCtx.strokeRect((bx4-camX)*cell+1,(by4-camY)*cell+1,cell-2,cell-2)}
+   edCtx.setLineDash([])}
+ }
+ /* ground layer; dimmed while painting background so the scenery
+    underneath stays visible, hidden entirely by its 👁 toggle */
+ if(layerVis.ground){
+  var groundDim=paletteLayer==="background";
+  if(groundDim){edCtx.save();edCtx.globalAlpha=0.42}
+  for(var y=ty0;y<=ty1;y++)for(var x=tx0;x<=tx1;x++){
+   var gt=tileAt(x,y);
+   drawTileShape(edCtx,gt,(x-camX)*cell,(y-camY)*cell,cell+0.5,rotationAt(x,y),autoMaskFor(x,y,gt))}
+  if(groundDim)edCtx.restore();
+ }
  /* things, top row first so tall sprites overlap correctly */
+ if(layerVis.things)
  for(var oy=ty0;oy<=Math.min(project.mapH-1,ty1+1);oy++)
   for(var ox=Math.max(0,tx0-1);ox<=Math.min(project.mapW-1,tx1+1);ox++){
    var o=objAtCell(ox,oy);
@@ -5538,8 +5773,8 @@ function drawEditor(){
   edCtx.fillStyle="#2b1a05";edCtx.font="bold "+Math.max(10,cell-4)+"px Trebuchet MS";edCtx.textAlign="center";
   edCtx.fillText("★",spx+cell/2,spy+cell-3);
  }
- /* npcs */
- project.npcs.forEach(function(n){
+ /* npcs (Things & people layer) */
+ if(layerVis.things)project.npcs.forEach(function(n){
   if(!inView(n.x,n.y))return;
   var nx=(n.x-camX)*cell,ny=(n.y-camY)*cell;
   var cx=nx+cell/2,cy=ny+cell/2;
@@ -5562,8 +5797,9 @@ function drawEditor(){
     the rooms underneath stay visible and editable; the 👁 button in
     the Roof panel cycles see-through / solid / hidden. With the
     Roof tool active, painted cells get an amber outline too. */
- if(roofView!=="hidden"||tool==="roof"){
-  var roofAlpha=roofView==="solid"?1:roofView==="hidden"?0.22:0.55;
+ if((layerVis.overhead&&roofView!=="hidden")||tool==="roof"||paletteLayer==="overhead"){
+  var roofAlpha=(!layerVis.overhead||roofView==="hidden")?0.22:
+   roofView==="solid"?1:0.55;
   var edRoofComps=roofComponents();
   edCtx.save();edCtx.globalAlpha=roofAlpha;
   for(var ry2=ty0;ry2<=ty1;ry2++)for(var rx2=tx0;rx2<=tx1;rx2++){
@@ -5582,7 +5818,7 @@ function drawEditor(){
    }
   }
   edCtx.restore();
-  if(tool==="roof"){
+  if(tool==="roof"||paletteLayer==="overhead"){
    edCtx.strokeStyle="rgba(255,217,122,0.85)";edCtx.lineWidth=1.5;edCtx.setLineDash([5,3]);
    for(var ry3=ty0;ry3<=ty1;ry3++)for(var rx3=tx0;rx3<=tx1;rx3++){
     if(roofAt(rx3,ry3)==null)continue;
@@ -5591,7 +5827,7 @@ function drawEditor(){
   }
  }
  /* 🚪 warp markers — editor only, never in play */
- if(project.warps&&project.warps.length){
+ if(layerVis.overlays&&project.warps&&project.warps.length){
   project.warps.forEach(function(w){
    if(w.sceneId!==project.activeSceneId)return;
    if(!inView(w.x,w.y))return;
@@ -5606,7 +5842,7 @@ function drawEditor(){
   });
  }
  /* rotation badges: a small ↻n tag on every turned tile */
- if(cell>=13){
+ if(layerVis.overlays&&cell>=13){
   for(var ry4=ty0;ry4<=ty1;ry4++)for(var rx4=tx0;rx4<=tx1;rx4++){
    var rot4=rotationAt(rx4,ry4);if(!rot4)continue;
    var bx=(rx4-camX)*cell,by=(ry4-camY)*cell;
@@ -5624,11 +5860,13 @@ function drawEditor(){
   for(var gy=ty0;gy<=ty1+1;gy++){var py=Math.round((gy-camY)*cell)+.5;edCtx.moveTo(0,py);edCtx.lineTo(edCanvas.width,py)}
   edCtx.stroke();
  }
- drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
- drawGoalOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
- drawPlatPaintOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
+ if(layerVis.overlays){
+  drawColliderOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
+  drawGoalOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
+  drawPlatPaintOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
+  drawEncounterOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
+ }
  drawMoveOverlay(cell,camX,camY);
- drawEncounterOverlay(cell,camX,camY,tx0,ty0,tx1,ty1);
  if(inspected&&inView(inspected.x,inspected.y)){
   edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=3;
   edCtx.strokeRect((inspected.x-camX)*cell+1,(inspected.y-camY)*cell+1,cell-2,cell-2)}
@@ -5926,12 +6164,15 @@ function paletteFolderLabel(parent,name){
 }
 function paletteTileActive(id){
  return tool==="scatter"?scatterTiles.indexOf(id)>=0:
-  tool==="roof"?selRoofTile===id:selTile===id}
+  (tool==="roof"||paletteLayer==="overhead")?selRoofTile===id:selTile===id}
 function paletteTilePick(id){
  if(tool==="scatter"){toggleScatterTile(id);return}
- if(tool==="roof"){selRoofTile=id;syncRoofPanel();buildPalettes();
-  toast("Roof tile: "+tileDisplayName(id)+" — paint it over a house with the 🏠 Roof tool");return}
- selTile=id;setTool("paint");buildPalettes()}
+ if(tool==="roof"||paletteLayer==="overhead"){
+  selRoofTile=id;syncRoofPanel();buildPalettes();
+  toast("Overhead tile: "+tileDisplayName(id)+" — paint it over a house on the 🏠 Overhead layer");return}
+ selTile=id;
+ if(tool!=="fill")setTool("paint",true);
+ buildPalettes()}
 /* ---------- 🌾 the full pack, usable in the WORLD editor ----------
    The hand-drawn pack used to be browsable only in Sprite Studio;
    the sample and generator could paint/place it, but a designer
@@ -6037,29 +6278,39 @@ function renderPaletteSections(container,kind,sections){
   none.textContent="Nothing matches “"+paletteSearch[kind]+"” — try a shorter search.";
   container.appendChild(none)}
 }
-function makeSwatch(label,title,active,draw,onclick){
+function makeSwatch(label,title,active,draw,onclick,badge){
  var b=document.createElement("button");b.type="button";
  b.className="swatch"+(active?" active":"");b.title=title;
  var c=document.createElement("canvas");c.width=32;c.height=32;
  draw(c.getContext("2d"),c);
  b.appendChild(c);b.appendChild(document.createTextNode(label));
+ if(badge){var bd=document.createElement("span");
+  bd.className=badge.indexOf("decor")===0?"decorbadge":"rolebadge";
+  bd.textContent=badge;b.appendChild(bd)}
  b.onclick=onclick;return b}
 function buildPalettes(){
  if(!project)return;
  /* ----- Tiles ----- */
  var tileSections=[];
- var builtinItems=TILES.map(function(t){
-  return{label:t.name,el:makeSwatch(t.name,
+ var builtinItems=[{label:"Empty",roles:["ground"],el:makeSwatch("Empty",
+   "Empty ground — no floor tile here, so the 🌄 Background layer shows through. Blocks in top-down games (paint Collision Passable for a bridge); air in Platform games.",
+   paletteTileActive(-1),
+   function(g){g.fillStyle="#0f2417";g.fillRect(0,0,32,32);
+    g.strokeStyle="#e8a33d";g.setLineDash([4,3]);g.lineWidth=2;
+    g.strokeRect(3,3,26,26);g.setLineDash([])},
+   function(){paletteTilePick(-1)},"show background")}].concat(TILES.map(function(t){
+  var roles=builtinTileRoles(t.id);
+  return{label:t.name,roles:roles,el:makeSwatch(t.name,
    t.name+(t.solid?" (solid)":t.connector?" (climb between elevation levels)":"")+
    (tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":""),
    paletteTileActive(t.id),
    function(g){drawTileShape(g,t.id,0,0,32)},
-   function(){paletteTilePick(t.id)})}});
+   function(){paletteTilePick(t.id)},roleBadgeText(roles))}}));
  tileSections.push({key:"builtin",title:"Built-in Classics",defOpen:true,items:builtinItems});
  if(project.customTiles.length){
   tileSections.push({key:"customtiles",title:"✦ Your sliced tiles",defOpen:true,
    items:project.customTiles.map(function(ct){
-    return{label:ct.name,el:makeSwatch(ct.name,
+    return{label:ct.name,roles:["ground","background","overhead"],el:makeSwatch(ct.name,
      ct.name+(tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":""),
      paletteTileActive(ct.id),
      function(g){var im=customImg(ct);
@@ -6079,13 +6330,14 @@ function buildPalettes(){
   tileSections.push({key:"pack-"+def[0],title:"🌾 "+def[1],defOpen:def[2],
    items:list.map(function(e){
     var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
-    return{label:e.name,el:makeSwatch(e.name,
+    var roles=packTileRoles(e);
+    return{label:e.name,roles:roles,el:makeSwatch(e.name,
      e.name+" (🌾 pack tile, "+colliderLabel(assetCollider(a)).toLowerCase()+")"+
      (tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":""),
      paletteTileActive(real?real.id:"__none__"),
      function(g){drawAssetImage(g,a,0,0,0,32,32,false)},
      function(){var ra=ensurePackAsset(project,e.id);
-      if(ra){paletteTilePick(ra.id);autosave()}})}})})});
+      if(ra){paletteTilePick(ra.id);autosave()}},roleBadgeText(roles))}})})});
  if(isPlatform()){
   /* 🕹 Platform games: the Tiles palette is ONLY the Platformer
      set plus the designer's own art — no Built-in Classics, no
@@ -6098,13 +6350,14 @@ function buildPalettes(){
     hint:PLAT_SECTION_HINTS[fname]||"",
     items:list.map(function(e){
      var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
-     return{label:e.name,el:makeSwatch(e.name,
+     var roles=packTileRoles(e);
+     return{label:e.name,roles:roles,el:makeSwatch(e.name,
       e.name+" (🕹 platformer tile, "+colliderLabel(assetCollider(a)).toLowerCase()+(a.hazard?", hurts like Hazard paint":"")+")"+
       (tool==="scatter"?" — tap to add/remove from scatter set":tool==="roof"?" — tap to paint the roof with this tile":""),
       paletteTileActive(real?real.id:"__none__"),
       function(g){drawAssetImage(g,a,0,0,0,32,32,false)},
       function(){var ra=ensurePackAsset(project,e.id);
-       if(ra){paletteTilePick(ra.id);autosave()}})}})})});
+       if(ra){paletteTilePick(ra.id);autosave()}},roleBadgeText(roles))}})})});
   tileSections=tileSections.filter(function(s){return s.key==="customtiles"}).concat(platTileSections);
  }
  assetsByFolder("tile").forEach(function(g){
@@ -6112,12 +6365,42 @@ function buildPalettes(){
   if(!list.length)return;
   tileSections.push({key:"user-tile-"+g.folder.id,title:"✦ "+g.folder.name,defOpen:true,
    items:list.map(function(a){
-    return{label:a.name,el:makeSwatch("✦ "+a.name,
+    var roles=assetTileRoles(a);
+    return{label:a.name,roles:roles,el:makeSwatch("✦ "+a.name,
      a.name+" (📁 "+g.folder.name+", "+colliderLabel(assetCollider(a)).toLowerCase()+")"+
      (tool==="roof"?" — tap to paint the roof with this tile":""),
      paletteTileActive(a.id),
      function(g2){drawAssetImage(g2,a,0,0,0,32,32,false)},
-     function(){paletteTilePick(a.id)})}})})});
+     function(){paletteTilePick(a.id)},roleBadgeText(roles))}})})});
+ /* 🌄 the palette layer switch filters tiles by role — the same
+    tile can appear on several layers, never duplicated within one */
+ tileSections=tileSections.map(function(sec){
+  return{key:sec.key,title:sec.title,defOpen:sec.defOpen,hint:sec.hint,
+   items:sec.items.filter(function(it){
+    return !it.roles||layerAcceptsRoles(paletteLayer,it.roles)})}
+ }).filter(function(sec){return sec.items.length});
+ if(isPlatform()&&paletteLayer==="background"){
+  /* wide backdrop panels are placed things that render behind
+     everything — they belong with the Background layer */
+  var backdrops=PACK.filter(function(e){
+   return e.folder==="Platformer — Background Elements"});
+  if(backdrops.length)tileSections.push({key:"plat-backdrops",
+   title:"🕹 Backdrop panels — place behind everything",defOpen:true,
+   hint:"Wide scenery panels (castle, moon, mountains): click the map to place one; it renders behind the play layer and never blocks movement.",
+   items:backdrops.map(function(e){
+    var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
+    return{label:e.name,el:makeSwatch(e.name,
+     e.name+" (🕹 backdrop panel — places behind everything)",
+     !!(real&&selObject==="asset:"+real.id),
+     function(g){drawTileShape(g,0,0,0,32);
+      var sc=Math.min(28/a.w,28/a.h);
+      drawAssetImage(g,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false)},
+     function(){var ra=ensurePackAsset(project,e.id);
+      if(ra){selObject="asset:"+ra.id;setTool("object",true);
+       buildPalettes();autosave();
+       toast("Placing "+ra.name+" — click the map; it sits behind the play layer")}},
+     "backdrop")}})});
+ }
  renderPaletteSections($("tilePalette"),"tiles",tileSections);
  /* ----- Things ----- */
  var objSections=[];
@@ -6131,14 +6414,16 @@ function buildPalettes(){
  function packThingItem(e){
   var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
   var key="asset:"+(real?real.id:"__pending__:"+e.id);
+  var decor=decorBadgeFor(e.name,e.folder);
   return{label:e.name,el:makeSwatch(e.name,
-   e.name+" (🌾 pack, "+colliderLabel(packObjectCollider(e)||assetCollider(a)).toLowerCase()+")",
+   e.name+" (🌾 pack, "+colliderLabel(packObjectCollider(e)||assetCollider(a)).toLowerCase()+")"+
+   (decor?" — "+decor+": it's scenery for now":""),
    !!(real&&selObject==="asset:"+real.id),
    function(g){drawTileShape(g,0,0,0,32);
     var sc=Math.min(28/a.w,28/a.h);
     drawAssetImage(g,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false)},
    function(){var ra=ensurePackAsset(project,e.id);
-    if(ra){selObject="asset:"+ra.id;setTool("object");buildPalettes();autosave()}})}}
+    if(ra){selObject="asset:"+ra.id;setTool("object");buildPalettes();autosave()}},decor)}}
  function packNpcItem(e,roleWord){
   var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
   return{label:e.name,el:makeSwatch(e.name,
@@ -6229,7 +6514,32 @@ $("tileSearch").addEventListener("input",function(){
  paletteSearch.tiles=this.value;buildPalettes()});
 $("objSearch").addEventListener("input",function(){
  paletteSearch.objects=this.value;buildPalettes()});
-function setTool(t){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tool")===t)});
+document.querySelectorAll("#layerBar [data-layer]").forEach(function(b){
+ b.onclick=function(){setPaletteLayer(b.getAttribute("data-layer"),true)}});
+document.querySelectorAll("#layerBar [data-eyelayer]").forEach(function(b){
+ b.onclick=function(){toggleLayerVis(b.getAttribute("data-eyelayer"))}});
+var satBtn=$("showAllToolsBtn");
+if(satBtn)satBtn.onclick=function(){
+ showAllTools=!showAllTools;refreshToolGating();
+ toast(showAllTools?"All tools shown — Goal / No-collider / Damage are back":
+  "Platform-leaning tools hidden — painted cells still work, and Show all tools brings the tools back")};
+[["peopleSearch","people",function(){renderNpcs()}],
+ ["creaturesSearch","creatures",function(){renderCreaturesTab()}],
+ ["itemsSearch","items",function(){renderItems()}]].forEach(function(cfg){
+ var el=$(cfg[0]);if(!el)return;
+ el.addEventListener("input",function(){
+  tabSearch[cfg[1]]=this.value.trim().toLowerCase();cfg[2]()})});
+applyLayerUI();
+function setTool(t,keepLayer){tool=t;document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-tool")===t)});
+ /* tools and layers stay in step: placing things is the Things
+    layer, the Roof tool is the Overhead layer, painting is a tile
+    layer — unless the caller is mid-layer-switch (keepLayer) */
+ if(!keepLayer){
+  if(t==="object"&&paletteLayer!=="things"){paletteLayer="things";applyLayerUI()}
+  else if(t==="roof"&&paletteLayer!=="overhead"){paletteLayer="overhead";applyLayerUI()}
+  else if((t==="paint"||t==="scatter"||t==="fill")&&paletteLayer==="things"){
+   paletteLayer="ground";applyLayerUI()}
+ }
  edCanvas.style.cursor=t==="pan"?"grab":"crosshair";
  $("collisionPanel").classList.toggle("hidden",t!=="collision");
  $("elevationPanel").classList.toggle("hidden",t!=="elevation");
@@ -6386,6 +6696,64 @@ function cellFromEvent(ev){var r=edCanvas.getBoundingClientRect();
  return{x:Math.max(0,Math.min(project.mapW-1,x)),y:Math.max(0,Math.min(project.mapH-1,y)),
   outside:x<0||y<0||x>=project.mapW||y>=project.mapH}}
 var painting=false,paintMoved=false;
+/* 🌄 one read/write pair for the three tile layers, so Paint /
+   Scatter / Fill / Erase all act on the ACTIVE layer the same way.
+   Ground empty is -1; background/overhead empty is "no entry". */
+function layerTileAt(layer,x,y){
+ if(layer==="background")return bgAt(x,y);
+ if(layer==="overhead")return roofAt(x,y);
+ return tileAt(x,y)}
+function setLayerTile(layer,x,y,t){
+ if(layer==="background"){if(t===-1||t==null)bgDelete(x,y);else bgSet(x,y,t);return}
+ if(layer==="overhead"){if(t===-1||t==null)roofDelete(x,y);else roofSet(x,y,t);return}
+ project.tiles[y*project.mapW+x]=t}
+function activeTileLayer(){
+ return paletteLayer==="background"||paletteLayer==="overhead"?
+  paletteLayer:"ground"}
+/* 🧽 Erase honesty: eraseTargetAt names exactly what Erase will
+   remove at a cell, and applyTool removes that same thing — the
+   hover readout and the click can never disagree. On the
+   Background/Overhead layers Erase touches only that layer. On
+   Ground/Things it peels top-down (thing → person → warp → roof →
+   overlay paint → ground → background). Elevation and encounter
+   zones are never peeled silently: the readout says they stay and
+   names the tool that removes them. */
+function eraseTargetAt(x,y){
+ var spared=[];
+ if(levelAt(x,y)>0)spared.push("elevation level "+levelAt(x,y)+" stays (⛰ Elevation tool, paint 0)");
+ var inZone=(project.encounters||[]).some(function(z){return z.cells[cellKey(x,y)]});
+ if(inZone)spared.push("encounter zone stays (⚔ Encounters tool)");
+ function T(kind,label){return{kind:kind,label:label,spared:spared}}
+ if(paletteLayer==="background"){
+  var bg=bgAt(x,y);
+  return bg!=null?T("bg","background tile "+tileDisplayName(bg)):
+   T("none","no background tile here — switch layer to erase what's on top")}
+ if(paletteLayer==="overhead"){
+  var rf=roofAt(x,y);
+  return rf!=null?T("roof","overhead tile "+tileDisplayName(rf)):
+   T("none","no overhead tile here — switch layer to erase what's underneath")}
+ var o=objAtCell(x,y);
+ if(o)return T("thing",objDisplayName(o)+" (thing)");
+ var npc=project.npcs.filter(function(n){return n.x===x&&n.y===y})[0];
+ if(npc)return T("person",npc.name+" (person)");
+ var wp=warpAt(project.activeSceneId,x,y);
+ if(wp)return T("warp","🚪 warp → “"+sceneDisplayName(wp.targetSceneId)+"”");
+ if(roofAt(x,y)!=null)return T("roof","overhead tile "+tileDisplayName(roofAt(x,y)));
+ if(goalAt(x,y))return T("goal","🏁 goal cell");
+ if(noCollideAt(x,y))return T("nocollide","🚫 no-collider mark");
+ if(dmgAt(x,y))return T("damage","🗡 damage paint ("+dmgAt(x,y)+"/hit)");
+ var ov=collisionAt(x,y);
+ if(ov)return T("collision","collision paint ("+
+  (ov==="secret"?"secret ★":ov==="pass"?"passable ✓":ov==="oneway"?"one-way ═":
+   ov==="hazard"?"hazard ▲":"solid ✕")+")");
+ var gt=tileAt(x,y);
+ if(gt!==-1)return T("ground",tileDisplayName(gt)+" tile → Empty (background shows through)");
+ if(bgAt(x,y)!=null)return T("bg","background tile "+tileDisplayName(bgAt(x,y)));
+ return T("none","nothing to erase here")}
+function eraseReadout(x,y){
+ var t=eraseTargetAt(x,y);
+ return"🧽 Erase: <b>"+esc(t.label)+"</b>"+
+  (t.spared.length?" · "+esc(t.spared.join(" · ")):"")}
 function applyTool(cell,first){
  var x=cell.x,y=cell.y;
  if(tool==="pan")return;
@@ -6553,40 +6921,64 @@ function applyTool(cell,first){
   markTest("collider");drawEditor();return;
  }
  if(tool==="erase"){
-  var o=objAtCell(x,y);
-  if(o){project.objects=project.objects.filter(function(q){return q!==o});setCellRotation(x,y,0)}
-  else if(roofAt(x,y)!=null)roofDelete(x,y);
-  else if(goalAt(x,y))delete project.goalCells[cellKey(x,y)];
-  else if(noCollideAt(x,y))delete project.noCollide[cellKey(x,y)];
-  else if(dmgAt(x,y))delete project.dmgCells[cellKey(x,y)];
-  else if(collisionAt(x,y))delete project.collision[cellKey(x,y)];
-  else{project.tiles[y*project.mapW+x]=0;setCellRotation(x,y,0)}
+  var et=eraseTargetAt(x,y);
+  if(et.kind==="thing"){
+   var o=objAtCell(x,y);
+   project.objects=project.objects.filter(function(q){return q!==o});
+   setCellRotation(x,y,0);invalidateObjIndex();
+  }else if(et.kind==="person"){
+   var gone=project.npcs.filter(function(n){return n.x===x&&n.y===y})[0];
+   project.npcs=project.npcs.filter(function(n){return n!==gone});
+   if(gone&&selNpcId===gone.id)
+    selNpcId=project.npcs.length?project.npcs[0].id:null;
+   renderNpcs();
+   if(first)toast((gone?gone.name:"Person")+" erased — Undo brings them back");
+  }else if(et.kind==="warp"){
+   var wgone=warpAt(project.activeSceneId,x,y);
+   project.warps=(project.warps||[]).filter(function(w){return w!==wgone});
+   if(selectedWarp===wgone){selectedWarp=null;
+    $("warpInspector").classList.add("hidden")}
+   renderWarpList();
+   if(first)toast("Warp erased — Undo brings it back");
+  }else if(et.kind==="roof")roofDelete(x,y);
+  else if(et.kind==="bg")bgDelete(x,y);
+  else if(et.kind==="goal")delete project.goalCells[cellKey(x,y)];
+  else if(et.kind==="nocollide")delete project.noCollide[cellKey(x,y)];
+  else if(et.kind==="damage")delete project.dmgCells[cellKey(x,y)];
+  else if(et.kind==="collision")delete project.collision[cellKey(x,y)];
+  else if(et.kind==="ground")project.tiles[y*project.mapW+x]=-1;
   minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
  if(tool==="scatter"){
   if(!scatterTiles.length){if(first)toast("Pick scatter tiles first — tap tiles in the palette");return}
+  var sLayer=activeTileLayer();
   var half3=Math.floor(brush/2);
   for(var sy=y-half3;sy<=y+half3;sy++)for(var sx=x-half3;sx<=x+half3;sx++){
    if(sx<0||sy<0||sx>=project.mapW||sy>=project.mapH)continue;
    if(Math.random()>scatterDensity)continue;
-   var pick=scatterPick(sx,sy);
-   if(pick!=null&&project.tiles[sy*project.mapW+sx]!==pick){
-    project.tiles[sy*project.mapW+sx]=pick;setCellRotation(sx,sy,paintRotation);paintedCount++}
+   var pick=scatterPick(sx,sy,sLayer);
+   if(pick!=null&&layerTileAt(sLayer,sx,sy)!==pick){
+    setLayerTile(sLayer,sx,sy,pick);setCellRotation(sx,sy,paintRotation);paintedCount++}
   }
   if(paintedCount>=10)markTest("painted");
   minimapDirty=true;drawEditor();return;
  }
  if(tool==="fill"){
   if(!first)return;
-  var target=tileAt(x,y);
+  var fLayer=activeTileLayer();
+  var fTile=fLayer==="overhead"?selRoofTile:selTile;
+  var target=layerTileAt(fLayer,x,y);
+  function layerCell(idx2){
+   return layerTileAt(fLayer,idx2%project.mapW,
+    Math.floor(idx2/project.mapW))}
   if(scatterFill&&scatterTiles.length){
    var W2=project.mapW,H2=project.mapH,seen2=new Uint8Array(W2*H2),stack2=[y*W2+x];
    while(stack2.length){var idx3=stack2.pop();if(seen2[idx3])continue;seen2[idx3]=1;
-    if(project.tiles[idx3]!==target)continue;
+    if(layerCell(idx3)!==target)continue;
     var fx3=idx3%W2,fy3=(idx3-fx3)/W2;
     if(Math.random()<=scatterDensity){
-     var pick2=scatterPick(fx3,fy3);
-     if(pick2!=null){project.tiles[idx3]=pick2;setCellRotation(fx3,fy3,paintRotation)}
+     var pick2=scatterPick(fx3,fy3,fLayer);
+     if(pick2!=null){setLayerTile(fLayer,fx3,fy3,pick2);setCellRotation(fx3,fy3,paintRotation)}
     }
     paintedCount++;
     if(fx3+1<W2)stack2.push(idx3+1);if(fx3>0)stack2.push(idx3-1);
@@ -6594,23 +6986,26 @@ function applyTool(cell,first){
    if(paintedCount>=10)markTest("painted");
    minimapDirty=true;drawEditor();autosave();updateBudget();return;
   }
-  if(target===selTile)return;
+  if(target===fTile)return;
   /* typed-array flood fill: a whole 1024x1024 meadow fills fast */
   var W=project.mapW,H=project.mapH,seen=new Uint8Array(W*H),stack=[y*W+x];
   while(stack.length){var idx=stack.pop();if(seen[idx])continue;seen[idx]=1;
-   if(project.tiles[idx]!==target)continue;
-   project.tiles[idx]=selTile;paintedCount++;
-   var fx=idx%W,fy=(idx-fx)/W;setCellRotation(fx,fy,paintRotation);
+   if(layerCell(idx)!==target)continue;
+   var fx=idx%W,fy=(idx-fx)/W;
+   setLayerTile(fLayer,fx,fy,fTile);paintedCount++;
+   setCellRotation(fx,fy,paintRotation);
    if(fx+1<W)stack.push(idx+1);if(fx>0)stack.push(idx-1);
    if(fy+1<H)stack.push(idx+W);if(fy>0)stack.push(idx-W)}
   if(paintedCount>=10)markTest("painted");
   minimapDirty=true;drawEditor();autosave();updateBudget();return;
  }
- /* paint */
+ /* paint — onto the active layer (background / ground / overhead) */
+ var pLayer=activeTileLayer();
+ var pTile=pLayer==="overhead"?selRoofTile:selTile;
  var half=Math.floor(brush/2);
  for(var yy=y-half;yy<=y+half;yy++)for(var xx=x-half;xx<=x+half;xx++){
   if(xx<0||yy<0||xx>=project.mapW||yy>=project.mapH)continue;
-  if(project.tiles[yy*project.mapW+xx]!==selTile){project.tiles[yy*project.mapW+xx]=selTile;paintedCount++}
+  if(layerTileAt(pLayer,xx,yy)!==pTile){setLayerTile(pLayer,xx,yy,pTile);paintedCount++}
   setCellRotation(xx,yy,paintRotation);
  }
  if(paintRotation)markTest("rotate");
@@ -6673,14 +7068,18 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
   erase:"erasing",spawn:"moving the hero start",
   collision:"painting collision",elevation:"painting elevation",
   goal:"painting goal cells",
+  nocollide:"painting no-collider marks",
+  damage:"painting damage cells",
   roof:"painting a roof",
   warp:"placing a warp",
   encounter:"painting an encounter zone",
   scatter:"scatter painting"}[tool];
  if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
-    !(tool==="fill"&&!scatterFill&&tileAt(cell0.x,cell0.y)===selTile))
+    !(tool==="fill"&&!scatterFill&&
+     layerTileAt(activeTileLayer(),cell0.x,cell0.y)===
+      (activeTileLayer()==="overhead"?selRoofTile:selTile)))
   pushUndo(undoLabel,tool==="encounter"?["encounters"]:
-   tool==="object"?UNDO_MAP.concat(["npcs"]):undefined);
+   (tool==="object"||tool==="erase")?UNDO_MAP.concat(["npcs"]):undefined);
  painting=true;paintMoved=false;applyTool(cell0,true)});
 edCanvas.addEventListener("pointermove",function(ev){
  if(edPointers[ev.pointerId])edPointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
@@ -6709,8 +7108,10 @@ edCanvas.addEventListener("pointermove",function(ev){
  var td=tileDef(tileAt(c.x,c.y));
  var ovInfo=collisionAt(c.x,c.y),lvlInfo=levelAt(c.x,c.y);
  var roofInfo=roofAt(c.x,c.y),rotInfo=rotationAt(c.x,c.y);
+ var bgInfo=bgAt(c.x,c.y);
  var extraInfo=(goalAt(c.x,c.y)?" · 🏁 goal cell → "+goalDestSummary():"")+
-  (roofInfo!=null?" · 🏠 roof: "+tileDisplayName(roofInfo):"")+
+  (bgInfo!=null?" · 🌄 background: "+tileDisplayName(bgInfo):"")+
+  (roofInfo!=null?" · 🏠 overhead: "+tileDisplayName(roofInfo):"")+
   (rotInfo?" · ↻ rotated "+(rotInfo*90)+"°":"")+
   (lvlInfo?" · level "+lvlInfo:"")+
   (isConnectorCell(c.x,c.y)?" · climbs between levels":"")+
@@ -6718,8 +7119,13 @@ edCanvas.addEventListener("pointermove",function(ev){
  $("cellInfo").innerHTML=npcMapMode?
   (npcMapMode.kind==="area"?"Drag a rectangle — they must stay inside it":"Click tiles in order to lay the path")+" · tile <b>"+c.x+", "+c.y+"</b>":
   c.outside?"Outside the world — grow it in Project → World size":
-  "Tile <b>"+c.x+", "+c.y+"</b> · "+esc(npc?npc.name:(o?objDisplayName(o):(td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))))+esc(extraInfo);
- if(painting&&(tool==="paint"||tool==="erase"||tool==="collision"||tool==="elevation"||tool==="goal"||tool==="scatter"||tool==="roof")){paintMoved=true;applyTool(c,false)}
+  "Tile <b>"+c.x+", "+c.y+"</b> · "+
+  (tool==="erase"?eraseReadout(c.x,c.y):
+   esc(npc?npc.name:(o?objDisplayName(o):
+    (tileAt(c.x,c.y)===-1?"Empty ground":
+     td?td.name:(assetById(tileAt(c.x,c.y))?assetById(tileAt(c.x,c.y)).name:"Custom tile"))))+
+   esc(extraInfo));
+ if(painting&&(tool==="paint"||tool==="erase"||tool==="collision"||tool==="elevation"||tool==="goal"||tool==="nocollide"||tool==="damage"||tool==="encounter"||tool==="scatter"||tool==="roof")){paintMoved=true;applyTool(c,false)}
 });
 function endPaint(){if(painting){painting=false;autosave();updateBudget()}}
 function endPointer(ev){
@@ -6783,9 +7189,9 @@ function showInspector(x,y){
  var o=objAtCell(x,y);
  if(!o){
   var t=tileAt(x,y),td=tileDef(t);
-  var tname=td?td.name:(assetById(t)?assetById(t).name:"Custom tile");
+  var tname=t===-1?"Empty ground":td?td.name:(assetById(t)?assetById(t).name:"Custom tile");
   var ov=collisionAt(x,y),lvl=levelAt(x,y);
-  var thEl=$("inspTileHealth");if(thEl){thEl.classList.toggle("hidden",!sysOn("health"));
+  var thEl=$("inspTileHealth");if(thEl){thEl.classList.toggle("hidden",!sysOn("health")||t===-1);
    $("inspTileHealthVal").value=tileHealthFor(t);syncInspTileHealthEcho(t)}
   $("inspectorText").innerHTML="<b>"+esc(tname)+"</b> tile at "+x+", "+y+
    " · collider by default: <b>"+colliderLabel(tileCollider(t))+"</b>"+
@@ -6794,7 +7200,8 @@ function showInspector(x,y){
       ov==="pass"?"Passable ✓":ov==="oneway"?"One-way ═ (Platform ledge)":
       ov==="hazard"?"Hazard ▲ (Platform spikes)":"Solid ✕")+"</b>":"")+
    (lvl?" · elevation level <b>"+lvl+"</b>":"")+
-   (roofAt(x,y)!=null?" · 🏠 roof overhead: <b>"+esc(tileDisplayName(roofAt(x,y)))+"</b> (remove it with the 🏠 Roof tool's Erase, or the Erase tool)":"")+
+   (bgAt(x,y)!=null?" · 🌄 background behind: <b>"+esc(tileDisplayName(bgAt(x,y)))+"</b> (edit it on the Background layer)":"")+
+   (roofAt(x,y)!=null?" · 🏠 overhead: <b>"+esc(tileDisplayName(roofAt(x,y)))+"</b> (remove it on the Overhead layer, or with Erase)":"")+
    (isConnectorCell(x,y)?" · stairs/ramp: connects neighbouring levels":"")+
    (goalAt(x,y)?" · 🏁 <b>Goal cell</b> — in play it looks like the tile underneath, but walking onto it ends the run and goes to <b>"+esc(goalDestSummary())+"</b> (change the destination with the 🏁 Goal tool; erase the cell with the Goal tool's Erase or the Erase tool)":"")+
    ". Use the 🧱 Collision tool to override this spot, ⛰ Elevation to raise it, or Inspect a placed thing to set its own collider.";
@@ -7574,6 +7981,33 @@ function kindsSummaryHtml(){
    (k.canFight?" · can fight":"")+" · pool of "+k.learnset.length+" move(s)</p>"});
  return h;
 }
+/* 📍 place a species from the Creatures tab (editor button or
+   roster row): arm placement, click the map, an individual rolls
+   on the spot and its card opens in People */
+function armSpeciesPlace(bb){
+ cancelNpcPlace();
+ toast("Click a tile on the map to place a "+bb.name+" — its individual card rolls on the spot");
+ npcPlaceHandler=function(ev){cancelNpcPlace();
+  var c=cellFromEvent(ev);ev.preventDefault();ev.stopPropagation();
+  if(project.npcs.some(function(n){return n.x===c.x&&n.y===c.y})){
+   toast("Someone is already standing there — pick an empty tile");return}
+  var ind=rolledInd(bb,bb.level);
+  var nn={id:uid("n"),name:bb.name,role:"Creature",x:c.x,y:c.y,
+   color:bb.color,wander:true,spriteId:bb.spriteId||"",battlerId:bb.id,ind:ind,
+   move:{mode:"wander",area:{x0:Math.max(0,c.x-2),y0:Math.max(0,c.y-2),
+    x1:Math.min(project.mapW-1,c.x+2),y1:Math.min(project.mapH-1,c.y+2)},
+    path:[],pathMode:"loop",pathPause:1},
+   dialogue:"…",questOrder:true,
+   generated:{enabled:false,delay:"nextMorning"},quests:[]};
+  project.npcs.push(nn);selNpcId=nn.id;selPlayer=false;
+  markTest("person");markTest("combat");
+  minimapDirty=true;drawEditor();autosave();renderNpcs();
+  activatePeopleTab();
+  toast(bb.name+" placed at "+c.x+", "+c.y+" (Lv "+ind.level+") — tune its individual card here in People")};
+ edCanvas.addEventListener("pointerdown",npcPlaceHandler,true)}
+function speciesMatchesSearch(b){
+ var q=tabSearch.creatures;if(!q)return true;
+ return (b.name+" "+(b.types||[]).join(" ")).toLowerCase().indexOf(q)>=0}
 function renderCreaturesTab(){
  var root=$("creaturesRoot");if(!root||!project)return;
  if((project.battlers||[]).length&&!selBattler())selBattlerId=project.battlers[0].id;
@@ -7584,9 +8018,10 @@ function renderCreaturesTab(){
   h+='<h4 style="margin-top:2px">⚔ Roster overview — basic Attack defaults (read-only)</h4>'+
    '<div class="rotable"><div class="row" style="margin-bottom:2px"><span style="flex:2"><label class="f">Species</label></span>'+
    '<div><label class="f">Hit %</label></div><div><label class="f">Range</label></div><div><label class="f">Damage</label></div></div>';
-  (project.battlers||[]).forEach(function(b){
+  (project.battlers||[]).filter(speciesMatchesSearch).forEach(function(b){
    h+='<div class="row" style="margin-bottom:2px;align-items:center"><span style="flex:2"><b>'+esc(b.name)+'</b> <small style="color:var(--mut)">Lv '+b.level+" · "+esc(b.types.join("/"))+'</small></span>'+
-    '<div class="roval">'+b.atkHit+'</div><div class="roval">'+b.atkRange+'</div><div class="roval">'+b.atkDmg+"</div></div>"});
+    '<div class="roval">'+b.atkHit+'</div><div class="roval">'+b.atkRange+'</div><div class="roval">'+b.atkDmg+'</div>'+
+    '<button class="btn small" type="button" data-placespecies="'+esc(b.id)+'" title="Place a '+esc(b.name)+' in the world — click a tile on the map" aria-label="Place '+esc(b.name)+' in the world" style="flex:none">📍</button></div>';});
   h+='</div><p class="hint">Species defaults at a glance. Edit them on the species template below — or override Hit / Range / Damage for one creature on its individual card (placed creature, trainer slot, party slot), where they win over these defaults.</p>';
  }else if(combatOn()&&combatMode()==="collector"){
   h+='<p class="hint">Basic-attack stats (Hit Rate / Range / Damage) and overworld attacks apply only in Party RPG, Solo Hero and Platform games — this game is a Creature Collector game, so its creatures use their moves exactly as always. The numbers are kept on each creature (in its editor below) and take effect if the game type changes.</p>';
@@ -7594,7 +8029,10 @@ function renderCreaturesTab(){
  /* battlers */
  h+="<h4>Species templates ("+(project.battlers||[]).length+")</h4>"+
   '<p class="hint">A species is the template: base stats, move pool, art, disposition. Every actual creature — placed in the world, on a trainer\u2019s team, in your party, rolled wild — is an <b>individual</b> of a species, with its own level, variance and moves on its card.</p>';
- (project.battlers||[]).forEach(function(b){
+ var shownSpecies=(project.battlers||[]).filter(speciesMatchesSearch);
+ if(tabSearch.creatures&&!shownSpecies.length)
+  h+='<p class="hint">No species match “'+esc(tabSearch.creatures)+'” — try a shorter search.</p>';
+ shownSpecies.forEach(function(b){
   h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+" · "+esc(DISPOSITION_LABEL[dispositionOf(b)]||"Hostile")+(attackStatsVisible()?" · ⚔ "+b.atkHit+"% · rng "+b.atkRange+" · dmg "+b.atkDmg:"")+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
  h+='<button class="btn small primary" id="btnAddBattler">+ Add a creature</button>';
  var b=selBattler();
@@ -7678,27 +8116,12 @@ function renderCreaturesTab(){
    toast("Move “"+mv.name+"” created and added to "+(bb?bb.name:"the species")+"’s move pool")};
  }
  var bp=$("bPlace");
- if(bp)bp.onclick=function(){collectBattlerForm();var bb=selBattler();if(!bb)return;
-  cancelNpcPlace();
-  toast("Click a tile on the map to place a "+bb.name+" — its individual card rolls on the spot");
-  npcPlaceHandler=function(ev){cancelNpcPlace();
-   var c=cellFromEvent(ev);ev.preventDefault();ev.stopPropagation();
-   if(project.npcs.some(function(n){return n.x===c.x&&n.y===c.y})){
-    toast("Someone is already standing there — pick an empty tile");return}
-   var ind=rolledInd(bb,bb.level);
-   var nn={id:uid("n"),name:bb.name,role:"Creature",x:c.x,y:c.y,
-    color:bb.color,wander:true,spriteId:bb.spriteId||"",battlerId:bb.id,ind:ind,
-    move:{mode:"wander",area:{x0:Math.max(0,c.x-2),y0:Math.max(0,c.y-2),
-     x1:Math.min(project.mapW-1,c.x+2),y1:Math.min(project.mapH-1,c.y+2)},
-     path:[],pathMode:"loop",pathPause:1},
-    dialogue:"…",questOrder:true,
-    generated:{enabled:false,delay:"nextMorning"},quests:[]};
-   project.npcs.push(nn);selNpcId=nn.id;selPlayer=false;
-   markTest("person");markTest("combat");
-   minimapDirty=true;drawEditor();autosave();renderNpcs();
-   activatePeopleTab();
-   toast(bb.name+" placed at "+c.x+", "+c.y+" (Lv "+ind.level+") — tune its individual card here in People")};
-  edCanvas.addEventListener("pointerdown",npcPlaceHandler,true)};
+ if(bp)bp.onclick=function(){collectBattlerForm();var bb=selBattler();if(bb)armSpeciesPlace(bb)};
+ root.querySelectorAll("[data-placespecies]").forEach(function(el){
+  el.onclick=function(){
+   var bb=(project.battlers||[]).filter(function(x){
+    return x.id===el.getAttribute("data-placespecies")})[0];
+   if(bb){collectBattlerForm();armSpeciesPlace(bb)}}});
  var bs=$("bSave");
  if(bs)bs.onclick=function(){collectBattlerForm();markTest("combat");
   renderCreaturesTab();autosave();toast("Species saved: "+(selBattler()||{}).name)};
@@ -7949,13 +8372,19 @@ function collectChartForm(){
 
 function renderNpcs(){
  var list=$("npcList");list.innerHTML="";
+ var pq=tabSearch.people;
  var plBtn=document.createElement("button");
  plBtn.className="listitem playeritem"+(selPlayer?" active":"");
  plBtn.innerHTML='<span class="pstar">★</span><span><b>'+esc(project.player.name)+' — the Player</b><small>starts at tile '+project.spawn.x+", "+project.spawn.y+" · "+esc(combatSummary())+" · settings in the 🦸 Hero tab · never placed or pathed</small></span>";
  plBtn.onclick=function(){cancelNpcMapMode();selPlayer=true;renderNpcs();drawEditor()};
- list.appendChild(plBtn);
+ if(!pq||(project.player.name+" player hero").toLowerCase().indexOf(pq)>=0)
+  list.appendChild(plBtn);
+ var shownNpcs=project.npcs.filter(function(n){
+  return !pq||(n.name+" "+(n.role||"")).toLowerCase().indexOf(pq)>=0});
  if(!project.npcs.length)list.innerHTML+='<p class="hint">No people yet. Add one — every little world needs a neighbour.</p>';
- project.npcs.forEach(function(n){
+ else if(pq&&!shownNpcs.length)
+  list.innerHTML+='<p class="hint">No people match “'+esc(pq)+'” — try a shorter search.</p>';
+ shownNpcs.forEach(function(n){
   var b=document.createElement("button");b.className="listitem"+(n.id===selNpcId?" active":"");
   var qc=n.quests.filter(function(q){return q.enabled}).length;
   var qsum=qc?qc+" quest"+(qc>1?"s":"")+(qc>1?(n.questOrder?" in order":" any order"):""):"no quests";
@@ -8444,20 +8873,37 @@ function collectNpcForm(n){
  }
  if(cards.length||sysOn("quests"))n.quests=quests;
 }
-$("btnAddNpc").onclick=function(){
- selPlayer=false;
- var n={id:uid("n"),name:"New neighbour",role:"Villager",x:project.spawn.x+2,y:project.spawn.y,
+function makeNewNeighbour(x,y){
+ return{id:uid("n"),name:"New neighbour",role:"Villager",x:x,y:y,
   color:NPC_COLORS[project.npcs.length%NPC_COLORS.length],wander:true,
   move:{mode:"wander",area:null,path:[],pathMode:"loop",pathPause:1},
   dialogue:"Hello! Lovely day in our little world, isn't it?",
   questOrder:true,generated:{enabled:false,delay:"nextMorning"},
   quests:[defaultQuest({enabled:false,title:"A small favour",item:"Wheat",count:3,reward:25,unlock:"immediate",
-   offer:"Could you gather a few things for me?",progress:"Still gathering? Thank you kindly.",done:"You did it! Here is your reward."})]};
+   offer:"Could you gather a few things for me?",progress:"Still gathering? Thank you kindly.",done:"You did it! Here is your reward."})]}}
+function addNeighbourAt(x,y,announce){
+ selPlayer=false;
+ var n=makeNewNeighbour(x,y);
  cancelNpcMapMode();
  project.npcs.push(n);selNpcId=n.id;
  npcUiState[n.id]={sections:{basics:true,dialogue:true,movement:false,quests:true,generated:false},quests:{}};
  npcUiState[n.id].quests[n.quests[0].id]=true;
- markTest("person");renderNpcs();drawEditor();autosave();toast("Person added — name them, write their lines, place them on the map")};
+ markTest("person");renderNpcs();drawEditor();autosave();
+ if(announce!==false)
+  toast("Person added at "+x+", "+y+" — name them and write their lines here in People");
+ return n}
+$("btnAddNpc").onclick=function(){
+ addNeighbourAt(project.spawn.x+2,project.spawn.y)};
+var placeNpcBtn=$("btnPlaceNpc");
+if(placeNpcBtn)placeNpcBtn.onclick=function(){
+ cancelNpcPlace();
+ toast("Click a tile on the map to place a new person there");
+ npcPlaceHandler=function(ev){cancelNpcPlace();
+  var c=cellFromEvent(ev);ev.preventDefault();ev.stopPropagation();
+  if(project.npcs.some(function(n){return n.x===c.x&&n.y===c.y})){
+   toast("Someone is already standing there — pick an empty tile");return}
+  addNeighbourAt(c.x,c.y)};
+ edCanvas.addEventListener("pointerdown",npcPlaceHandler,true)};
 
 /* ---------- item inventory / HUD icons ----------
    An item's icon (it.iconId) is the picture shown wherever the
@@ -8636,8 +9082,14 @@ function buildIconPicker(cfg){
 
 /* ---------- items ---------- */
 function renderItems(){
- var el=$("itemList");el.innerHTML=project.items.length?"":'<p class="hint">No items yet.</p>';
- project.items.forEach(function(it){
+ var el=$("itemList");
+ var iq=tabSearch.items;
+ var shownItems=project.items.filter(function(it){
+  return !iq||(it.name+" "+(it.desc||"")+" "+(it.category||"")).toLowerCase().indexOf(iq)>=0});
+ el.innerHTML=project.items.length?
+  (iq&&!shownItems.length?'<p class="hint">No items match “'+esc(iq)+'” — try a shorter search.</p>':""):
+  '<p class="hint">No items yet.</p>';
+ shownItems.forEach(function(it){
   var d=document.createElement("div");d.className="listitem";d.style.flexWrap="wrap";
   var icon=document.createElement("canvas");icon.width=32;icon.height=32;icon.className="itemicon";
   icon.title="Inventory / HUD icon — "+itemIconSourceLabel(it.name,it);
@@ -8824,9 +9276,10 @@ $("setGameKind").addEventListener("change",function(){
  project.gameKind=this.value;
  project.worldStyle=this.value==="scene"?"scenes":"open";
  renderSceneBar();
+ refreshToolGating();
  /* 🕹 the map palettes (and Sprite Studio's Platformer folders)
     follow the kind: Platform games show only the Platformer set */
- buildPalettes();
+ buildPalettes();drawEditor();
  if(mode==="sprites")renderSpriteStudio();
  autosave();
  toast(this.value==="scene"?"Scene-based game — add scenes above the map and link them with 🚪 Warps":
@@ -8855,7 +9308,8 @@ function updateBudget(){
  var textChars=JSON.stringify(project.npcs).length+project.objects.reduce(function(a,o){return a+(o.text||"").length},0);
  var spriteKB=(project.assets||[]).reduce(function(a,s){return a+s.w*s.h*s.frames.length*(s.paletteMode==="pc"?3:0.5)/1024},0);
  var overrideCount=Object.keys(project.collision||{}).length+Object.keys(project.elevation||{}).length+
-  Object.keys(project.roofs||{}).length+Object.keys(project.rotations||{}).length;
+  Object.keys(project.roofs||{}).length+Object.keys(project.bgTiles||{}).length+
+  Object.keys(project.rotations||{}).length;
  var estKB=Math.round(18+mapKB+project.objects.length*0.05+project.npcs.length*0.4+textChars*0.001+project.customTiles.length*0.25+spriteKB+overrideCount*0.01);
  var limit=project.cartridge==="gbc"?512:project.cartridge==="gba"?8192:0;
  var pct=limit?Math.min(100,Math.round(estKB/limit*100)):0;
@@ -8897,6 +9351,10 @@ function resizeMap(newW,newH,offX,offY){
  project.collision=shiftCellMap(project.collision);
  project.elevation=shiftCellMap(project.elevation);
  project.roofs=shiftCellMap(project.roofs);
+ project.bgTiles=shiftCellMap(project.bgTiles);
+ project.goalCells=shiftCellMap(project.goalCells);
+ project.noCollide=shiftCellMap(project.noCollide);
+ project.dmgCells=shiftCellMap(project.dmgCells);
  project.rotations=shiftCellMap(project.rotations);
  roofRev++;
  (project.encounters||[]).forEach(function(z){z.cells=shiftCellMap(z.cells)});
@@ -8969,7 +9427,7 @@ document.querySelectorAll("[data-psize]").forEach(function(b){
   if(resizeMap(nw,nh,0,nh-project.mapH)){resetEditorView();drawEditor()}
  }});
 $("btnClearObjects").onclick=function(){pushUndo("removing all things");project.objects=[];inspected=null;$("inspectorFields").classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed — Undo brings them back")};
-$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};project.roofs={};project.rotations={};project.goalCells={};project.noCollide={};project.dmgCells={};roofRev++;minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision, elevation, roofs, rotations, goal, no-collider & damage paint cleared too) — Undo brings it back")};
+$("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};project.roofs={};project.bgTiles={};project.rotations={};project.goalCells={};project.noCollide={};project.dmgCells={};roofRev++;minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision, elevation, roofs, background, rotations, goal, no-collider & damage paint cleared too) — Undo brings it back")};
 $("btnUndo").onclick=doUndo;
 $("btnUndoSprites").onclick=doUndo;
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
@@ -9215,12 +9673,12 @@ function buildSceneData(name,w,h,template){
   return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
    objects:objects,npcs:[],collision:colS,elevation:{},rotations:{},
    goalCells:{},noCollide:{},dmgCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,
-   roofs:{},encounters:[],spawn:layS.spawn};
+   roofs:{},bgTiles:{},encounters:[],spawn:layS.spawn};
  }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
   objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
   goalCells:{},noCollide:{},dmgCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,
-  roofs:{},encounters:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
+  roofs:{},bgTiles:{},encounters:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
 }
 $("btnSceneModalOk").onclick=function(){
  var name=$("sceneName").value.trim();
@@ -9351,6 +9809,8 @@ $("warpDelete").onclick=function(){
 function refreshEditor(){
  renderSceneBar();
  refreshCombatVisibility();
+ refreshToolGating();
+ applyLayerUI();
  if(inspected&&!inspected.tileOnly&&project.objects.indexOf(inspected)<0){
   inspected=null;$("inspectorFields").classList.add("hidden")}
  syncSettings();buildPalettes();renderNpcs();renderItems();updateBudget();renderChecklist();drawEditor()}
@@ -10611,6 +11071,11 @@ function solidAt(tx,ty,actor){
  /* a roof overhead is solid from outside; over Floor/Rug (inside)
     or beside it (the doorway) it lets you through — see roofPassable */
  if(roofAt(tx,ty)!=null&&!roofPassable(tx,ty))return true;
+ /* empty ground (-1) is scenery-only space: in a top-down game it
+    blocks like a wall (the background is not floor — paint Collision
+    Passable to make a walkable bridge over it); in Platform games
+    it is air and the hero falls through (platCellKind agrees) */
+ if(tileAt(tx,ty)===-1&&!isPlatform())return true;
  if(isSolidTile(tileAt(tx,ty)))return true;
  var o=objAtCell(tx,ty);
  if(o&&o.type==="gate"&&!play.taken[o.id])
@@ -11221,7 +11686,9 @@ function drawPlayTile(tx,ty,camX,camY,t){
  var lvl=levelAt(tx,ty),dy=-elevOffset(lvl);
  var px=tx*TILE-camX,py=ty*TILE-camY+dy;
  var ptile=tileAt(tx,ty);
+ if(ptile===-1)return; /* empty ground: background (drawn first) shows */
  if(isPlatform()&&ptile===0){
+  if(bgAt(tx,ty)!=null)return; /* painted background replaces the sky here */
   /* 🕹 in Platform mode, plain Grass is the sky backdrop — the
      level's real ground is solid Stone/Soil/Wall with colliders */
   var skyMix=Math.max(0,Math.min(1,ty/Math.max(1,project.mapH)));
@@ -11256,6 +11723,14 @@ function drawPlay(t){
  ctx.fillStyle=isPlatform()?"#9fd3ee":"#79b657";ctx.fillRect(0,0,vw,vh);
  var tx0=Math.max(0,Math.floor(camX/TILE)),ty0=Math.max(0,Math.floor(camY/TILE));
  var tx1=Math.min(project.mapW-1,Math.ceil((camX+vw)/TILE)),ty1=Math.min(project.mapH-1,Math.ceil((camY+vh)/TILE));
+ /* 🌄 background layer: static scenery behind the play layer (no
+    parallax — painted cells stay where the designer put them) */
+ if(project.bgTiles&&Object.keys(project.bgTiles).length){
+  for(var bty=ty0;bty<=ty1;bty++)for(var btx=tx0;btx<=tx1;btx++){
+   var bgt=bgAt(btx,bty);if(bgt==null)continue;
+   drawTileShape(ctx,bgt,btx*TILE-camX,bty*TILE-camY,TILE,
+    rotationAt(btx,bty),null)}
+ }
  for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++)
   drawPlayTile(tx,ty,camX,camY,t);
  /* 🌱 planted crops, drawn on their soil at the current growth
@@ -12767,9 +13242,18 @@ function renderSpriteStudio(){
 function deleteAsset(a){
  if(!a)return;
  pushUndo("deleting sprite "+a.name,
-  ["tiles","objects","npcs","items","assets","folders","activeFolderId","heroSpriteId"]);
+  ["tiles","objects","npcs","items","assets","folders","activeFolderId","heroSpriteId","bgTiles","roofs","scenes"]);
  project.assets=project.assets.filter(function(x){return x!==a});
  for(var i=0;i<project.tiles.length;i++)if(project.tiles[i]===a.id)project.tiles[i]=0;
+ [project.bgTiles,project.roofs].forEach(function(map){
+  if(!map)return;
+  Object.keys(map).forEach(function(k){if(map[k]===a.id)delete map[k]})});
+ (project.scenes||[]).forEach(function(sc){
+  [sc.bgTiles,sc.roofs].forEach(function(map){
+   if(!map)return;
+   Object.keys(map).forEach(function(k){if(map[k]===a.id)delete map[k]})});
+  if(Array.isArray(sc.tiles))for(var ti=0;ti<sc.tiles.length;ti++)
+   if(sc.tiles[ti]===a.id)sc.tiles[ti]=0});
  project.objects=project.objects.filter(function(o){return o.assetId!==a.id});
  project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId=""});
  project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId="";if(it.iconId===a.id)it.iconId=""});
