@@ -477,6 +477,11 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .scenebar .btn{flex:none}
 .questcard{background:#1f3527;border:2px solid #35503d;border-radius:11px;padding:12px;margin:10px 0}
 .questcard.gen{background:#24392a}
+/* one-home settings: a pointer/echo card where a setting used to be
+   edited twice — dashed, read-only, with a jump to its real home */
+.pointercard{background:#14251a;border:2px dashed #35503d;border-radius:11px;padding:10px 12px;margin:10px 0}
+.pointercard .hint{margin:0}
+.pointercard .btnrow{margin-top:8px}
 .questcard .row>*:first-child{flex:1.6}
 .qhead{display:flex;align-items:stretch;gap:6px}
 .qhead b{color:var(--amber2)}
@@ -620,7 +625,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
   <button class="btn" id="navHome">Home</button>
   <button class="btn" id="navEditor">Editor</button>
   <button class="btn" id="navSprites">🎨 Sprites</button>
-  <button class="btn" id="navControls">🎮 Controls</button>
+  <button class="btn" id="navControls" title="Your own key bindings on this device — the game's defaults live in Project → Controls">🎮 Your keys</button>
   <button class="btn primary" id="navDownload">⬇ Download Studio</button>
 </header>
 
@@ -655,7 +660,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
-      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins and bag, the <b>Combat</b> dial, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. Leave Combat <b>Off</b> for a peaceful game — no battles, no combat UI anywhere. Turn it on (Creature Collector, Solo Hero, or Party RPG) and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
+      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
       <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat stays turn-based, and people stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
@@ -738,10 +743,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <button class="tool" data-collision="erase">Erase override</button>
         </div>
         <p class="hint">Paint to override colliders. Secret = hidden passage.</p>
-        <div id="hazardHealthBlock">
-        <label class="f">Health change on Hazard ▲ tiles (per second)</label>
-        <input type="number" id="hazardHealthVal" min="-10" max="10" step="1" value="-1">
-        <p class="hint">− damages (spikes), + heals. Applies to Hazard paint and Spikes things; in Platform games a hazard touch also pops the hero back to the start. 0 = no health effect.</p>
+        <div id="hazardHealthBlock" class="pointercard">
+        <p class="hint">▲ Hazard tiles change health by <b id="hazardHealthEcho">−1</b> per second (− damages, + heals; applies to Hazard paint and Spikes things). That game-wide value is edited in <b>🦸 Hero → ❤ Health</b>, with the rest of the health settings.</p>
+        <div class="btnrow"><button class="btn small" type="button" data-goto-tab="hero">🦸 Hero → Health</button></div>
         </div>
       </div>
       <div class="toolpanel hidden" id="elevationPanel">
@@ -757,7 +761,10 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <button class="tool" id="elevRamp">Paint Ramp</button>
         </div>
         <p class="hint">Cliff edges block — Stairs / Ramp connect levels.</p>
-        <label class="checkline"><input type="checkbox" id="allowFallTool"><span><b>Allow falling / jumping down</b><small>Off: cliffs block drops too, stairs only. On: the hero and people can drop down a level anywhere (never climb up).</small></span></label>
+        <div class="pointercard">
+        <p class="hint">Falling / jumping down cliffs is <b id="allowFallEcho">off</b> — off: cliffs block drops too, stairs only; on: the hero and people can drop down a level anywhere (never climb up). It's a game rule, edited in the <b>Project tab</b>.</p>
+        <div class="btnrow"><button class="btn small" type="button" data-goto-tab="project">Project tab</button></div>
+        </div>
       </div>
       <div class="toolpanel hidden" id="goalPanel">
         <h4>Goal paint 🏁</h4>
@@ -795,7 +802,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         </div>
         <label class="f">Damage per hit</label>
         <input type="number" id="damageVal" min="1" max="20" step="1" value="1">
-        <p class="hint">Paint cells that hurt: standing on one deals this much damage about once a second — the health system's usual tick and invulnerability flash — while ❤️ Health is on. Painting over a cell re-stamps it with the current value; the value rides on the cell as a badge in the editor and is invisible in play. In a Platform game with Health off, damage cells act as plain hazards: touch one and you pop back to the start. This complements Hazard paint and tile health changes; it replaces neither.</p>
+        <p class="hint">Paint cells that hurt: standing on one deals this much damage about once a second — the health system's usual tick and invulnerability flash — while ❤️ Health is on. Painting over a cell re-stamps it with the current value; the value rides on the cell as a badge in the editor and is invisible in play. In a Platform game with Health off, damage cells act as plain hazards: touch one and you pop back to the start. This complements Hazard paint and tile health changes; it replaces neither. The value is stamped per cell here; game-wide health lives in 🦸 Hero → ❤ Health.</p>
       </div>
       <div class="toolpanel hidden" id="roofPanel">
         <h4>Roof paint 🏠</h4>
@@ -822,7 +829,12 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <button class="tool active" data-encmode="paint"><span class="legenddot" style="background:#7a5aa0"></span>Paint zone</button>
           <button class="tool" data-encmode="erase">Erase tiles</button>
         </div>
-        <p class="hint">Paint where wild battlers appear. Details in the Combat tab.</p>
+        <p class="hint" id="encZoneEcho">Paint where wild battlers appear.</p>
+        <div class="btnrow">
+          <button class="btn small" type="button" id="encEditZone">⚔ Edit this zone</button>
+          <button class="btn small" type="button" id="encNewZone">+ New zone</button>
+        </div>
+        <p class="hint">Painting happens here; the zone's name, chance and who lives there are edited in the ⚔ Combat tab — the same zone, one home for its definition.</p>
       </div>
       <label class="f">Brush size</label>
       <div class="row"><button class="btn small active" id="brush1">1</button><button class="btn small" id="brush3">3×3</button><button class="btn small" id="brush5">5×5</button><button class="btn small" id="brush9">9×9</button></div>
@@ -873,7 +885,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <label class="f">Health change when stepped on (per second)</label>
           <input type="number" id="inspTileHealthVal" min="-10" max="10" step="1" value="0">
           <p class="hint">One signed setting for this <b>tile type</b>, everywhere it appears: − damages (Lava and Bramble start at −1), + heals (a hot spring, heal pad or fountain tile), 0 = off. Ticks about once a second with a brief invulnerability flash — stepping off stops it. No knockback.</p>
-          <div class="row" style="margin-top:8px"><button class="btn small primary" id="inspTileHealthApply">Apply to this tile type</button></div>
+          <p class="hint" id="inspTileHealthEcho"></p>
+          <div class="row" style="margin-top:8px"><button class="btn small primary" id="inspTileHealthApply">Apply to this tile type</button><button class="btn small" id="inspTileHealthReset">Reset to built-in default</button></div>
         </div>
         <div id="warpInspector" class="hidden">
           <label class="f">Warp goes to scene</label><select id="warpTargetScene"></select>
@@ -892,7 +905,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <label class="f">Text pop up (walk-over)</label><input type="text" id="inspPopup" placeholder="Pops up when the player steps onto this tile — no button press needed">
           <div class="row" id="inspHealthRow"><div><label class="f">Health change when stepped on (/sec)</label><input type="number" id="inspStepHealth" min="-10" max="10" step="1" value="0"></div>
           <div><label class="f">Heals on interact (HP)</label><input type="number" id="inspHealInteract" min="0" max="99" step="1" value="0"></div></div>
-          <p class="hint">Step health: standing on this thing's tile heals (+) or hurts (−) about once a second — a hot-spring or fountain spot. Heals on interact: talking to / using this thing (a healer, a fountain) restores that many HP at once. 0 = off. Beds always heal fully.</p>
+          <p class="hint">Step health: standing on this thing's tile heals (+) or hurts (−) about once a second — a hot-spring or fountain spot. Heals on interact: talking to / using this thing (a healer, a fountain) restores that many HP at once. 0 = off. Beds always heal fully. These are this thing's own values — game-wide health (max, display, hazard default) lives in 🦸 Hero → ❤ Health.</p>
           </div>
           <div id="inspStorage" class="hidden">
           <label class="f">Storage name</label><input type="text" id="inspStoreName" placeholder="e.g. Marta's Pantry Chest">
@@ -938,7 +951,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       </div>
 
       <div id="tab-hero" class="hidden">
-        <p class="hint">Everything about the player character lives here — appearance, 🕹 platform movement (jump, gravity, speed), ⚔ attack values, ❤ health and how it displays, and the starting setup. The ★ Player entry in People is just the placement anchor now and points here. These settings save with the project and travel inside exported games.</p>
+        <p class="hint">Everything about the player character lives here — appearance, 🕹 platform movement (jump, gravity, speed), ⚔ attack values, ❤ health and how it displays, and the starting setup (coins, bag size and contents). The combat-mode dial itself is a game-wide system choice, in <b>Project → Systems</b>. The ★ Player entry in People is just the placement anchor now and points here. These settings save with the project and travel inside exported games.</p>
         <div id="heroRoot"></div>
       </div>
 
@@ -948,7 +961,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       </div>
 
       <div id="tab-combat" class="hidden">
-        <p class="hint">Combat is <b>on</b> for this game (mode set in the 🦸 Hero tab). 🐾 <b>Species templates live in the 🐾 Creatures tab</b>; each creature\u2019s own numbers live on its individual card wherever it stands. Here you keep the move library (moves can also be created inline on any card), the type chart, encounter zones and Test battle. Paint encounter zones on the map with the ⚔ Encounters tool, and give a person a trainer team in their editor. Switch combat Off in the Hero tab any time — everything here is kept, just hidden and inactive.</p>
+        <p class="hint">Combat is <b>on</b> for this game (mode set in <b>Project → Systems in this game</b>). 🐾 <b>Species templates live in the 🐾 Creatures tab</b>; each creature’s own numbers live on its individual card wherever it stands. Here you keep the move library (moves can also be created inline on any card), the type chart, encounter zones and Test battle. Paint encounter zones on the map with the ⚔ Encounters tool (or 🖌 Paint on map in a zone's editor below), and give a person a trainer team in their editor. Switch combat Off in Project → Systems any time — everything here is kept, just hidden and inactive.</p>
         <div id="combatRoot"></div>
       </div>
 
@@ -992,12 +1005,15 @@ body.pane-mode .pixwrap .statusbar{flex:none}
           <div><label class="f">Cartridge mode</label><select id="setCart"><option value="none">Off (PC/web)</option><option value="gbc">Game Boy Color</option><option value="gba">Game Boy Advance</option></select></div>
         </div>
         <label class="f">Starting hour (0–23)</label><input type="number" id="setHour" min="0" max="23">
-        <div id="bagSizeBlock">
-        <label class="f">Player bag slots (4–36)</label><input type="number" id="setBagSize" min="4" max="36">
-        <p class="hint">The first 9 slots are the hotbar along the bottom of the screen. Items stack up to 99 per slot.</p>
+        <div id="bagSizeBlock" class="pointercard">
+        <p class="hint">🧺 Player bag: <b id="bagSizeEcho">12 slots</b> (first 9 are the hotbar). Bag size is edited with the starting coins and contents in <b>🦸 Hero → Start of game</b>.</p>
+        <div class="btnrow"><button class="btn small" type="button" data-goto-tab="hero">🦸 Hero → Start of game</button></div>
         </div>
         <label class="checkline"><input type="checkbox" id="setAllowFall"><span><b>Allow falling / jumping down cliffs</b><small>Elevation levels are climbed by Stairs/Ramp tiles. With this on, the hero and people can also drop down a level anywhere.</small></span></label>
-        <label class="f">Hero sprite (from Sprite Studio)</label><select id="heroSpriteSelect"></select>
+        <div class="pointercard">
+        <p class="hint">🦸 Hero sprite: <b id="heroSpriteEcho">Built-in hero</b> — appearance is edited in the <b>🦸 Hero tab</b> (sprites themselves are drawn in 🎨 Sprite Studio).</p>
+        <div class="btnrow"><button class="btn small" type="button" data-goto-tab="hero">🦸 Open the Hero tab</button></div>
+        </div>
         <label class="f">Default sprite palette</label><select id="setPaletteMode">
           <option value="pc">PC — full colour, any size</option>
           <option value="gba">GBA palette</option>
@@ -1222,7 +1238,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <button class="btn small viewbtn" data-view="pc">PC</button>
       <button class="btn small" id="btnOpenBag">🎒 Bag (I)</button>
       <button class="btn small" id="btnOpenQuests">📜 Quests (Q)</button>
-      <button class="btn small" id="btnControlsPlay">🎮 Controls</button>
+      <button class="btn small" id="btnControlsPlay" title="Your own key bindings on this device">🎮 Your keys</button>
       <button class="btn small" id="btnTime">+1h</button>
       <button class="btn small" id="btnSound">Sound: on</button>
       <button class="btn small" id="btnRestartPlay">Restart</button>
@@ -1306,13 +1322,13 @@ body.pane-mode .pixwrap .statusbar{flex:none}
 
     <div id="wizStep2" class="hidden">
       <p>What can players <i>do</i> in this game? Ticked systems are the tabs and tools your editor gets — unticked ones stay out of your way. You can change this any time in the Project tab, and unticking never deletes anything.</p>
-      <label class="checkline"><input type="checkbox" id="wizSysCombat"><span><b>⚔️ Combat</b><small>Battles, moves and encounter zones.</small>
+      <label class="checkline"><input type="checkbox" id="wizSysCombat"><span><b>⚔️ Combat</b><small>Battles, moves and encounter zones. Pick the mode now; later it lives in Project → Systems.</small>
       <select id="newCombat">
         <option value="collector">Creature Collector — catch &amp; battle wild battlers</option>
         <option value="solo">Solo Hero — the hero fights personally</option>
         <option value="party">Party RPG — hero + companions fight together</option>
       </select></span></label>
-      <label class="checkline"><input type="checkbox" id="wizSysCreatures"><span><b>🐾 Creatures</b><small>Monsters, creatures and animals — with or without combat.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysCreatures"><span><b>🐾 Creatures</b><small>Monsters, creatures and animals — with or without combat. Combat needs Creatures, so ticking Combat keeps this on.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysFarming"><span><b>🌾 Farming</b><small>Crops, planting and watering.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysHealth"><span><b>❤️ Health</b><small>Hearts, damage and healing tiles, fainting.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysStorage"><span><b>🧺 Storage &amp; Bag</b><small>Chests, the slotted bag and the hotbar.</small></span></label>
@@ -1368,7 +1384,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
     </div>
 
     <div id="wizStep5" class="hidden">
-      <p>How will people <i>play</i> it? Pick a preset, or click any binding and press the key / controller button you want. These become the game's own default controls, saved in the project — players can rebind them on their own machine later. Tap a section header to minimize it; this box scrolls on its own and Continue stays pinned below.</p>
+      <p>How will people <i>play</i> it? Pick a preset, or click any binding and press the key / controller button you want. These become the game's own default controls, saved in the project (edit them later in Project → Controls) — players can rebind them on their own machine later, which never changes your defaults. Tap a section header to minimize it; this box scrolls on its own and Continue stays pinned below.</p>
       <div id="wizControls"></div>
     </div>
 
@@ -1479,8 +1495,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
 <div class="modal" id="controlsModal" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
   <div class="sheet" style="max-width:640px">
    <div class="sheet-scroll">
-    <h2 id="controlsTitle">🎮 Controls</h2>
-    <p style="margin-top:2px">Your bindings, on this machine. Click a binding, then press a key or a controller button. <b>Esc</b> cancels. If the key or button is already used elsewhere, the two swap. The left stick always moves; hotbar <b>1–9</b> and <b>T</b> (+1 hour) stay fixed. Tap a section header to minimize it.</p>
+    <h2 id="controlsTitle">🎮 Controls — your keys (this device)</h2>
+    <p style="margin-top:2px">Your bindings, on this machine only — rebinding here never changes the game's shipped defaults. Click a binding, then press a key or a controller button. <b>Esc</b> cancels. If the key or button is already used elsewhere, the two swap. The left stick always moves; hotbar <b>1–9</b> and <b>T</b> (+1 hour) stay fixed. Tap a section header to minimize it.</p>
     <div id="controlsBody"></div>
    </div>
    <div class="sheet-footer">
@@ -1803,14 +1819,16 @@ window.TilehearthControls={actions:CONTROL_ACTIONS,builtin:BUILTIN_CONTROLS,pres
    ================================================================ */
 function maxHealth(){var pl=typeof project!=="undefined"&&project?project.player:null;
  return Math.max(1,Math.min(20,(pl&&pl.maxHealth)||5))}
-function tileHealthFor(t){
- if(typeof project==="undefined"||!project)return 0;
- var key=String(t);
- if(project.tileHealth&&project.tileHealth[key]!=null)return project.tileHealth[key]|0;
+function builtinTileHealth(t){
  if(t===18||t===19)return -1; /* Lava / Bramble */
  if(typeof t==="string"){var a=typeof assetById==="function"?assetById(t):null;
   if(a&&/lava|bramble|spikes/i.test(a.name))return -1}
  return 0}
+function tileHealthFor(t){
+ if(typeof project==="undefined"||!project)return 0;
+ var key=String(t);
+ if(project.tileHealth&&project.tileHealth[key]!=null)return project.tileHealth[key]|0;
+ return builtinTileHealth(t)}
 function healthChangeAt(tx,ty){
  if(typeof sysOn==="function"&&!sysOn("health"))return 0;
  var dvp=(typeof dmgAt==="function")?dmgAt(tx,ty):0;
@@ -3422,7 +3440,8 @@ function sanitizeAsset(a){
  return out;
 }
 
-/* ---------- combat (selectable per game, on the ★ Player) ----------
+/* ---------- combat (selectable per game; the dial's one editable
+   home is Project → Systems, stored on project.player.combat) ----------
    Combat lives on project.player.combat: "off" (peaceful — no
    battles, no combat editors, no encounters, nothing in playtest),
    "collector", "solo" or "party". Turning it off never deletes
@@ -3450,8 +3469,8 @@ function combatOn(){return combatMode()!=="off"}
    is never deleted, and re-ticking restores it whole. People and
    Items are universal and have no checkbox. */
 var SYSTEM_DEFS=[
- {key:"combat",label:"⚔️ Combat",line:"Battles, moves and encounter zones. Unticked = Combat Off."},
- {key:"creatures",label:"🐾 Creatures",line:"Monsters, creatures and animals — works with Combat off as ambient wildlife."},
+ {key:"combat",label:"⚔️ Combat",line:"Battles, moves and encounter zones. The mode dial lives here — unticked = Combat Off. Turning Combat on also ticks Creatures, so species stay editable."},
+ {key:"creatures",label:"🐾 Creatures",line:"Monsters, creatures and animals — works with Combat off as ambient wildlife. Stays on while Combat is on."},
  {key:"farming",label:"🌾 Farming",line:"Crops, planting and watering."},
  {key:"health",label:"❤️ Health",line:"Hearts, damage / heal tiles and fainting. Off: hazards just respawn the hero, no HP is lost."},
  {key:"storage",label:"🧺 Storage & Bag",line:"Chests, the slotted bag and the hotbar. Off: item givers are hidden and inert in play — coins still work."},
@@ -3464,12 +3483,20 @@ function sysOn(key){
  return !s||s[key]!==false}
 function sysSet(key,on){
  if(!project)return;
+ if(!project.systems||typeof project.systems!=="object")project.systems=defaultSystems();
  if(key==="combat"){
   if(!on)project.player.combat="off";
   else if(!combatOn())project.player.combat="collector";
-  if(combatOn())ensureCombatSeeds(project);
+  if(combatOn()){ensureCombatSeeds(project);
+   /* combat references species everywhere — never strand them
+      uneditable behind a hidden Creatures tab */
+   project.systems.creatures=true}
+ }else if(key==="creatures"&&!on&&combatOn()){
+  project.systems.creatures=true;
+  refreshSystemsVisibility();autosave();
+  toast("🐾 Creatures stays on while Combat is on — species must stay editable. Turn Combat off first if you want it hidden");
+  return;
  }else{
-  if(!project.systems||typeof project.systems!=="object")project.systems=defaultSystems();
   project.systems[key]=!!on;
  }
  refreshSystemsVisibility();autosave();
@@ -4392,6 +4419,10 @@ function normalizeProject(p){
  if(!p.systems||typeof p.systems!=="object"||Array.isArray(p.systems))p.systems=defaultSystems();
  else{var sysDef=defaultSystems();Object.keys(sysDef).forEach(function(k){
   if(p.systems[k]==null)p.systems[k]=sysDef[k];else p.systems[k]=!!p.systems[k]})}
+ /* Combat ON + Creatures OFF would strand species uneditable while
+    battles reference them — Creatures comes back (visibility only;
+    no data changes meaning) */
+ if(p.player&&COMBAT_MODES.indexOf(p.player.combat)>0)p.systems.creatures=true;
  if(!Array.isArray(p.scenes)||!p.scenes.length){
   p.scenes=[{id:uid("s"),name:String(p.place||"Scene 1").slice(0,48),
    place:p.place,mapW:p.mapW,mapH:p.mapH,tiles:p.tiles,objects:p.objects,
@@ -4962,13 +4993,13 @@ var CHECKS=[
  ["nocollide","Platform: paint 🚫 No-collider over a stretch of solid ground, then fall straight through it in playtest — Erase mark makes it solid again"],
  ["dmgpaint","Platform: paint 🗡 Damage with value 2 on one floor patch and 3 on another — with Health on, standing on them drains 2 and 3 per tick"],
  ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
- ["controls","Rebound a key in 🎮 Controls and saw the in-play prompt change"],
+ ["controls","Rebound a key in 🎮 Your keys and saw the in-play prompt change"],
  ["health","Took damage from a damage tile / hazard, healed, and fainted back to the start"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
- ["controls","Rebind a key in 🎮 Controls (in play or the Project tab) and watch the in-play prompt follow it"],
+ ["controls","Rebind a key in 🎮 Your keys (your device) or set the game's defaults in Project → Controls, and watch the in-play prompt follow"],
  ["health","Stand on a damage tile or hazard until your hearts drop, heal up (bed, tonic or a healing spot), and faint once to wake at the start"],
  ["completed","Complete a quest in playtest"],
- ["combat","Optional: turn Combat on in the 🦸 Hero tab, make a battler, and try a Test battle"],
+ ["combat","Optional: turn Combat on in Project → Systems, make a species in 🐾 Creatures, and try a Test battle"],
  ["pack","🌾 In Sprite Studio, copy a hand-drawn New Pack sprite into your folder and use it — it draws at its tile footprint, never its file size"],
  ["gate","Place a 🚪 Gate (opens) thing in a fence run, then open and close it in playtest with A"],
  ["crops","🌱 Crops: define a crop in the Crops tab (stages, hours, sprites, watering), plant its seeds on a Soil tile in playtest, water it with the Watering Can (dry crops don't grow and eventually wither), advance the clock (T or sleep) and harvest the produce"],
@@ -5821,15 +5852,38 @@ function renderEncZoneSelect(){
  if(zones.length&&!zones.some(function(z){return z.id===selZoneId}))selZoneId=zones[0].id;
  sel.innerHTML=zones.length?zones.map(function(z){
   return '<option value="'+esc(z.id)+'"'+(z.id===selZoneId?" selected":"")+">"+esc(z.name)+" ("+Object.keys(z.cells).length+" tiles)</option>"}).join("")
-  :'<option value="">No zones yet — add one in the ⚔ Combat tab</option>';
+  :'<option value="">No zones yet — + New zone below</option>';
  sel.value=selZoneId||"";
+ /* read-only echo of the zone being painted, so definition and
+    painting sit together without a second editor */
+ var echo=$("encZoneEcho"),z=zones.filter(function(x){return x.id===selZoneId})[0];
+ if(echo)echo.innerHTML=z?
+  "Painting <b>"+esc(z.name)+"</b> — "+Math.round(z.chance*100)+"% per step · "+
+  Object.keys(z.cells).length+" tiles · "+
+  (z.entries.length?z.entries.map(function(e){
+    var d=battlerById(e.battlerId);return esc(d?d.name:"?")+" Lv "+e.minLvl+"–"+e.maxLvl}).join(", ")
+   :"nobody lives here yet — ⚔ Edit this zone to add battlers")+".":
+  "No encounter zones yet — <b>+ New zone</b> makes one and arms the brush; who lives there is set in its ⚔ Combat editor.";
+ var eb=$("encEditZone");if(eb)eb.disabled=!z;
 }
 document.querySelectorAll("#encModes .tool").forEach(function(b){
  b.onclick=function(){encMode=b.getAttribute("data-encmode");
   document.querySelectorAll("#encModes .tool").forEach(function(q){q.classList.toggle("active",q===b)});
   toast(encMode==="erase"?"Erasing zone tiles":"Painting zone tiles — drag over the map")}});
 var encSelEl=$("encZoneSelect");
-if(encSelEl)encSelEl.addEventListener("change",function(){selZoneId=this.value;drawEditor()});
+if(encSelEl)encSelEl.addEventListener("change",function(){selZoneId=this.value;renderEncZoneSelect();drawEditor()});
+var encEditEl=$("encEditZone");
+if(encEditEl)encEditEl.onclick=function(){
+ var b=document.querySelector('.tabs .btn[data-tab="combat"]');
+ if(b)b.click()};
+var encNewEl=$("encNewZone");
+if(encNewEl)encNewEl.onclick=function(){
+ if(!project)return;
+ if(!Array.isArray(project.encounters))project.encounters=[];
+ var nz={id:uid("z"),name:"Wild zone "+(project.encounters.length+1),chance:0.15,cells:{},entries:[]};
+ project.encounters.push(nz);selZoneId=nz.id;
+ renderEncZoneSelect();drawEditor();autosave();
+ toast("Zone “"+nz.name+"” created — paint its tiles now, then ⚔ Edit this zone to say who lives there")};
 /* ---------- roof tool + paint rotation wiring ---------- */
 function syncRoofPanel(){
  var nm=$("roofTileName");if(nm)nm.textContent=tileDisplayName(selRoofTile);
@@ -6308,12 +6362,14 @@ $("elevRamp").onclick=function(){selTile=17;setTool("paint");buildPalettes();
  toast("Painting Ramp — put it on a cliff-edge tile to climb between levels")};
 function syncAllowFall(){
  var on=!!(project&&project.allowFall);
- $("allowFallTool").checked=on;$("setAllowFall").checked=on}
+ var sf=$("setAllowFall");if(sf)sf.checked=on;
+ var echo=$("allowFallEcho");if(echo)echo.textContent=on?"on":"off"}
 function setAllowFall(on){
  project.allowFall=!!on;syncAllowFall();autosave();
  toast(on?"Falling down cliffs is allowed now — climbing up still needs stairs"
   :"Cliffs block drops too — stairs and ramps are the only way between levels")}
-$("allowFallTool").addEventListener("change",function(){setAllowFall(this.checked)});
+/* the Project checkbox is the one editor; the Elevation tool
+   only echoes the state and points here */
 $("setAllowFall").addEventListener("change",function(){setAllowFall(this.checked)});
 [1,3,5,9].forEach(function(n){
  $("brush"+n).onclick=function(){brush=n;
@@ -6437,7 +6493,7 @@ function applyTool(cell,first){
  }
  if(tool==="encounter"){
   var zone=(project.encounters||[]).filter(function(z){return z.id===selZoneId})[0];
-  if(!zone){if(first)toast("Make an encounter zone in the ⚔ Combat tab first");return}
+  if(!zone){if(first)toast("No zone to paint — + New zone in the Encounter panel makes one");return}
   var halfE=Math.floor(brush/2);
   for(var ey=y-halfE;ey<=y+halfE;ey++)for(var ex=x-halfE;ex<=x+halfE;ex++){
    if(ex<0||ey<0||ex>=project.mapW||ey>=project.mapH)continue;
@@ -6730,7 +6786,7 @@ function showInspector(x,y){
   var tname=td?td.name:(assetById(t)?assetById(t).name:"Custom tile");
   var ov=collisionAt(x,y),lvl=levelAt(x,y);
   var thEl=$("inspTileHealth");if(thEl){thEl.classList.toggle("hidden",!sysOn("health"));
-   $("inspTileHealthVal").value=tileHealthFor(t)}
+   $("inspTileHealthVal").value=tileHealthFor(t);syncInspTileHealthEcho(t)}
   $("inspectorText").innerHTML="<b>"+esc(tname)+"</b> tile at "+x+", "+y+
    " · collider by default: <b>"+colliderLabel(tileCollider(t))+"</b>"+
    (ov?" · Collision paint override here: <b>"+
@@ -6814,15 +6870,36 @@ document.querySelectorAll("#inspRotBtns .tool").forEach(function(b){
   if(deg)markTest("rotate");
   syncInspRotate(inspected.x,inspected.y);drawEditor();autosave();
   toast("Rotated to "+deg+"° — the tile, and anything on it, turned in place")}});
+function syncInspTileHealthEcho(t){
+ var echo=$("inspTileHealthEcho");if(!echo)return;
+ var def=builtinTileHealth(t);
+ var has=project.tileHealth&&project.tileHealth[String(t)]!=null;
+ echo.innerHTML=has?
+  "This tile type <b>overrides</b> its built-in default ("+(def>0?"+":"")+def+"/sec) with "+(tileHealthFor(t)>0?"+":"")+tileHealthFor(t)+"/sec — Reset returns it to the default.":
+  "Using the built-in default for this tile type: <b>"+(def>0?"+":"")+def+"/sec</b>"+(def===0?" (no health effect)":"")+". Applying a different value overrides it everywhere this tile appears.";
+ var rb=$("inspTileHealthReset");if(rb)rb.disabled=!has;
+}
 var thApply=$("inspTileHealthApply");
 if(thApply)thApply.onclick=function(){
  if(!inspected||!inspected.tileOnly)return;
  var t=tileAt(inspected.x,inspected.y),v=Math.max(-10,Math.min(10,parseInt($("inspTileHealthVal").value,10)||0));
  if(!project.tileHealth)project.tileHealth={};
- if(v===0)delete project.tileHealth[String(t)];else project.tileHealth[String(t)]=v;
+ /* store only a real override — including 0 on Lava/Bramble,
+    which genuinely turns their built-in −1 off */
+ if(v===builtinTileHealth(t))delete project.tileHealth[String(t)];
+ else project.tileHealth[String(t)]=v;
+ $("inspTileHealthVal").value=tileHealthFor(t);syncInspTileHealthEcho(t);
  autosave();
- toast(v===0?("Health change off for "+tileDisplayName(t)):
-  (tileDisplayName(t)+" now changes health by "+(v>0?"+":"")+v+" per second when stepped on"))};
+ toast(tileHealthFor(t)===0?("Health change off for "+tileDisplayName(t)):
+  (tileDisplayName(t)+" now changes health by "+(tileHealthFor(t)>0?"+":"")+tileHealthFor(t)+" per second when stepped on"))};
+var thReset=$("inspTileHealthReset");
+if(thReset)thReset.onclick=function(){
+ if(!inspected||!inspected.tileOnly)return;
+ var t=tileAt(inspected.x,inspected.y);
+ if(project.tileHealth)delete project.tileHealth[String(t)];
+ $("inspTileHealthVal").value=tileHealthFor(t);syncInspTileHealthEcho(t);
+ autosave();
+ toast(tileDisplayName(t)+" is back to its built-in health default ("+(builtinTileHealth(t)>0?"+":"")+builtinTileHealth(t)+"/sec)")};
 $("inspApply").onclick=function(){if(!inspected||inspected.tileOnly)return;
  var colSel=$("inspCollider").value;
  if(COLLIDERS.indexOf(colSel)>=0)inspected.collider=colSel;
@@ -6885,7 +6962,7 @@ function npcSection(n,id,title,summary,bodyHtml){
    placed, wandered or pathed. project.spawn is their start tile
    and project.heroSpriteId their sprite. ALL of the hero's
    settings — appearance, platform movement, attack, health,
-   starting setup, combat mode, party rules — are edited in the
+   starting setup, party rules — are edited in the
    🦸 Hero tab (renderHeroTab below), the single source of truth;
    this entry just points there. Every player system reads from
    project.player, which the Hero tab writes. */
@@ -6912,7 +6989,7 @@ function renderPlayerEditor(ed){
  var pl=project.player;
  ed.innerHTML=
   '<div class="questcard"><b>★ '+esc(pl.name)+' — the Player</b>'+
-  '<p class="hint" style="margin-top:6px">Hero settings live in the <b>🦸 Hero tab</b> — appearance, 🕹 jump &amp; platform movement, ⚔ attack values, ❤ health &amp; its display, starting coins &amp; bag, combat mode and party rules, all in one place.</p>'+
+  '<p class="hint" style="margin-top:6px">Hero settings live in the <b>🦸 Hero tab</b> — appearance, 🕹 jump &amp; platform movement, ⚔ attack values, ❤ health &amp; its display, starting coins, bag size &amp; contents, and party rules, all in one place. The combat-mode dial lives in <b>Project → Systems</b>.</p>'+
   '<p class="hint">Starts at tile <b>'+project.spawn.x+", "+project.spawn.y+'</b> — move it with the map\'s <b>Hero start</b> tool. The Player never gets placed, wander areas or paths; those are for people who live in the world.</p>'+
   '<p class="hint">'+esc(combatSummary())+" · max health "+pl.maxHealth+" · jump "+heroJumpReadout()+'.</p>'+
   '<div class="btnrow"><button class="btn small primary" id="plGotoHero">🦸 Open the Hero tab</button></div></div>';
@@ -6925,7 +7002,7 @@ function renderPlayerEditor(ed){
    The single home for the player character's settings, mirroring
    what the Creatures tab did for monsters. It writes the SAME
    project.player fields everything else reads (name, sprite via
-   project.heroSpriteId, start coins/bag, combat mode, hero
+   project.heroSpriteId, start coins/bag, hero
    battler stats + basic Attack, overworld health + display), plus
    the new platform-movement fields (heroJump / heroGravity /
    heroWalkSpeed / heroRunSpeed, whose defaults are the engine's
@@ -7001,7 +7078,11 @@ function renderHeroTab(){
   '<div class="btnrow"><button class="btn small" id="heroMoveReset">Reset movement to defaults</button><button class="btn small primary" id="heroTestJump">▶ Test jump — playtest now</button></div>'+
   '<p class="hint">Test jump saves these numbers first, then drops you into Playtest so you can feel the jump straight away.</p>';
  var attackBody;
- if(attackStatsVisible()){
+ if(heroBattlerHtml){
+  /* the hero individual card (Combat & hero battler, below) is
+     the one editor for these values — this section only echoes */
+  attackBody='<p class="hint">Hit Rate <b>'+pl.heroAtkHit+'%</b> · Targeting Range <b>'+pl.heroAtkRange+'</b> · Damage <b>'+pl.heroAtkDmg+'</b> — edited on the hero\'s individual card in <b>⚔ Combat &amp; hero battler</b> below, like every other creature\'s attack values. In turn battles that is the hero\'s basic <b>⚔ Attack</b> command; in the overworld, walk up to a <b>hostile</b> creature and press Action to strike it.</p>';
+ }else if(attackStatsVisible()){
   attackBody='<label class="f">Hero basic Attack — Hit Rate % · Targeting Range (tiles) · Damage per hit</label>'+
    '<div class="row"><div><input type="number" id="plAtkHit" min="1" max="100" value="'+pl.heroAtkHit+'" aria-label="Hero attack hit rate percent"></div>'+
    '<div><input type="number" id="plAtkRange" min="1" max="12" value="'+pl.heroAtkRange+'" aria-label="Hero targeting range in tiles"></div>'+
@@ -7010,7 +7091,7 @@ function renderHeroTab(){
  }else if(on&&combatMode()==="collector"){
   attackBody='<p class="hint">This game is a <b>Creature Collector</b> game: its creatures fight with their moves, so the hero\'s basic-attack numbers (Hit Rate '+pl.heroAtkHit+'% · Range '+pl.heroAtkRange+' · Damage '+pl.heroAtkDmg+') are dormant — kept on the hero exactly as set, and they take effect the moment the game becomes Solo Hero, Party RPG or Platform. The same dormancy note lives on every creature in the 🐾 Creatures tab.</p>';
  }else{
-  attackBody='<p class="hint">Combat is <b>off</b>, so the hero\'s basic-attack numbers (Hit Rate '+pl.heroAtkHit+'% · Range '+pl.heroAtkRange+' · Damage '+pl.heroAtkDmg+') are stored but dormant. Switch Combat on (below) to Solo Hero or Party RPG — or make the game a Platform game — and they drive the hero\'s basic Attack in battles and overworld strikes against hostile creatures.</p>';
+  attackBody='<p class="hint">Combat is <b>off</b>, so the hero\'s basic-attack numbers (Hit Rate '+pl.heroAtkHit+'% · Range '+pl.heroAtkRange+' · Damage '+pl.heroAtkDmg+') are stored but dormant. Switch Combat on in <b>Project → Systems</b> to Solo Hero or Party RPG — or make the game a Platform game — and they drive the hero\'s basic Attack in battles and overworld strikes against hostile creatures.</p>';
  }
  var healthBody="";
  if(sysOn("health")){
@@ -7025,9 +7106,11 @@ function renderHeroTab(){
    '<label class="f">Health size — <span id="plHealthScaleVal">'+pl.healthScale+'%</span></label><input type="range" id="plHealthScale" min="60" max="180" step="5" value="'+pl.healthScale+'" aria-label="Health display size percent">'+
    '<p class="hint">Position and size apply in play to whichever display style is picked — hearts, bar or number all scale together. Title cards keep their bottom-centre stats line, in the same style and size. In Platform games, top positions sit inside the compact top HUD; pick a bottom position and the health alone sits down there while the rest of the HUD stays at the top.</p>'+
    '<label class="f">Coin penalty when the hero faints (0 = none)</label><input type="number" id="plFaintPenalty" min="0" max="9999" value="'+(pl.faintCoinPenalty||0)+'">'+
+   '<label class="f">Health change on Hazard ▲ tiles (per second)</label><input type="number" id="plHazardHealth" min="-10" max="10" step="1" value="'+(project.hazardHealth!=null?project.hazardHealth:-1)+'">'+
+   '<p class="hint">The game-wide hazard value: − damages (spikes), + heals, 0 = no health effect. Applies to Hazard paint and Spikes things; in Platform games a hazard touch also pops the hero back to the start. Per-tile, per-thing and per-cell values (Inspect, 🗡 Damage paint) still override it where they are set.</p>'+
    '<p class="hint">Overworld health is its own system, separate from battle HP: damage tiles, hazards and (in Party / Solo / Platform games) hostile creatures chip it; beds restore it fully, healing items and healing tiles/things top it up. At 0 the hero faints and wakes at the hero start tile with full health — no game-over screen.</p>';
  }else{
-  healthBody='<p class="hint">❤️ Health is <b>off</b> for this game (Project → Systems in this game): no hearts in play, hazards just respawn the hero, and the hero display choices are hidden until Health is re-ticked — the values below are kept exactly as set.</p>';
+  healthBody='<p class="hint">❤️ Health is <b>off</b> for this game (Project → Systems in this game): no hearts in play, hazards just respawn the hero, and the hero display choices are hidden until Health is re-ticked — max health, display, faint penalty and the Hazard ▲ value ('+(project.hazardHealth!=null?project.hazardHealth:-1)+'/sec) are all kept exactly as set.</p>';
  }
  healthBody+='<h4>Health above creatures &amp; NPCs</h4>'+
   '<label class="checkline"><input type="checkbox" id="plOverhead"'+(pl.overheadHealth?" checked":"")+'><span><b>Show health above creatures &amp; NPCs</b><small>A compact readout floats over the head of anyone who has health in play — battler-linked creatures and hostile hunters (trainers keep their health on the battle screen). Deliberately tiny: a slim mini-bar or tiny hearts, no wider than the sprite and only a few pixels tall, so it never dominates or swamps neighbouring sprites in a crowd. Play only — nothing draws in the editor. Anyone with no health in the current mode shows nothing.</small></span></label>'+
@@ -7049,15 +7132,16 @@ function renderHeroTab(){
   npcSection(PLAYER_UI,"pmove","🕹 Platform movement",
    "jump "+heroJumpTiles().toFixed(1)+" tiles · gravity "+pl.heroGravity+" · walk "+pl.heroWalkSpeed+" / run "+pl.heroRunSpeed+(isPlatform()?"":" · Platform games only"),
    moveBody)+
-  npcSection(PLAYER_UI,"pstart","Start of game",
+  npcSection(PLAYER_UI,"pstart","Start of game — coins, bag &amp; contents",
    pl.startCoins+" coins · "+pl.startItems.length+" starting item(s) · bag "+(project.bagSize||12),
    '<label class="f">Starting coins</label><input type="number" id="plCoins" min="0" max="99999" value="'+pl.startCoins+'">'+
    (sysOn("storage")?
+   '<label class="f">Bag size — slots (4–36; first 9 are the hotbar)</label><input type="number" id="plBagSize" min="4" max="36" value="'+(project.bagSize||12)+'">'+
    '<label class="f">Starting bag items</label><div id="plStartRows">'+startRows+"</div>"+
    '<div class="row" style="align-items:end"><div style="flex:2"><label class="f">Item</label><select id="plNewItem">'+itemNameOptions("",true)+'</select></div>'+
    '<div><label class="f">How many</label><input type="number" id="plNewCount" min="1" max="99" value="1"></div>'+
    '<button class="btn small" id="plAddItem" style="flex:none">Add</button></div>'+
-   '<p class="hint">Bag size ('+(project.bagSize||12)+' slots) is set in the Project tab. These items are in the bag from the first step of the game.</p>':
+   '<p class="hint">These items are in the bag from the first step of the game. Items stack up to 99 per slot.</p>':
    '<p class="hint">🧺 Storage &amp; Bag is <b>off</b> for this game (Project → Systems in this game) — there is no bag, so starting items are hidden here and skipped in play. Coins still work. Re-tick Storage &amp; Bag and the starting items come back.</p>'))+
   npcSection(PLAYER_UI,"phealth","❤ Health &amp; health display",
    sysOn("health")?("max "+pl.maxHealth+" HP · "+(pl.healthDisplay==="bar"?"health bar":pl.healthDisplay==="number"?"number display":"hearts")+" · "+pl.healthPos+" · "+pl.healthScale+"% · above-head "+(pl.overheadHealth?("on ("+pl.overheadStyle+", "+pl.overheadMode+")"):"off")):"Health system off · above-head "+(pl.overheadHealth?("on ("+pl.overheadStyle+", "+pl.overheadMode+")"):"off"),
@@ -7065,13 +7149,13 @@ function renderHeroTab(){
   npcSection(PLAYER_UI,"pattack","⚔ Hero attack",
    attackStatsVisible()?("hit "+pl.heroAtkHit+"% · range "+pl.heroAtkRange+" · damage "+pl.heroAtkDmg):(on&&combatMode()==="collector"?"dormant in Creature Collector":"stored — dormant"),
    attackBody)+
-  npcSection(PLAYER_UI,"pcombat","⚔ Combat mode &amp; hero battler",
+  npcSection(PLAYER_UI,"pcombat","⚔ Combat &amp; hero battler",
    combatSummary(),
-   '<label class="f">Combat in this game</label><select id="plCombat">'+
-    COMBAT_MODES.map(function(m){return '<option value="'+m+'"'+(pl.combat===m?" selected":"")+">"+esc(COMBAT_LABEL[m])+"</option>"}).join("")+"</select>"+
+   '<div class="pointercard"><p class="hint">Combat mode: <b>'+esc(COMBAT_LABEL[combatMode()])+'</b> — the dial is a game-wide system choice, edited in <b>Project → Systems in this game</b>. The hero\'s own battler card lives here.</p>'+
+   '<div class="btnrow"><button class="btn small" type="button" data-goto-tab="project">Project → Systems</button></div></div>'+
    '<p class="hint" id="plCombatHint">'+
-    (on?"Combat is <b>on</b>. Creatures (battlers, dispositions, attack settings) live in the 🐾 Creatures tab; moves, the type chart and encounter zones live in the ⚔ Combat tab; people can be given trainer teams in their own editor. Switching to Off hides and disables the combat systems — nothing is deleted, and the Creatures tab stays for world animals & monsters.":
-     "Combat is <b>off</b>: a peaceful game. No battles, no encounter zones, no combat tabs or editors, and nothing combat-related in playtest. Switch it on any time — a starter kit of moves and battlers is added the first time, and your world is untouched.")+
+    (on?"Combat is <b>on</b>. Species templates live in the 🐾 Creatures tab; moves, the type chart and encounter zones live in the ⚔ Combat tab; people can be given trainer teams in their own editor. Switching to Off (Project → Systems) hides and disables the combat systems — nothing is deleted, and the Creatures tab stays for world animals & monsters.":
+     "Combat is <b>off</b>: a peaceful game. No battles, no encounter zones, no combat tabs or editors, and nothing combat-related in playtest. Switch it on any time in Project → Systems — a starter kit of moves and battlers is added the first time, and your world is untouched.")+
    "</p>"+heroBattlerHtml+
    (on&&combatMode()==="collector"?'<p class="hint">In Creature Collector games the hero doesn\'t fight personally — their party of creatures does — so the hero\'s own level, stats and moves wait dormant until the mode changes.</p>':""))+
   (on?npcSection(PLAYER_UI,"pparty","Party & battle rules",
@@ -7088,7 +7172,7 @@ function renderHeroTab(){
     '<label class="f">Catching item</label><select id="plCatchItem">'+itemNameOptions(pl.catchItem,true)+"</select>"+
     '<p class="hint">In a wild battle, “Catch” throws one of these from the bag. Weaker battlers are easier to catch; bosses can never be caught, and neither can Hostile creatures — only Trainable and Both dispositions can be caught (set on each battler in the 🐾 Creatures tab).</p>':"")+
    starterRows+
-   (combatMode()==="solo"?'<p class="hint">Solo Hero: the hero fights personally (stats in Combat mode &amp; hero battler above) — party slots are ignored.</p>':"")+
+   (combatMode()==="solo"?'<p class="hint">Solo Hero: the hero fights personally (stats in Combat &amp; hero battler above) — party slots are ignored.</p>':"")+
    '<div class="btnrow"><button class="btn small primary" id="plOpenCombat">⚔ Open the Combat tab</button></div>'
   ):"")+
   '<div class="row" style="margin-top:12px"><button class="btn small primary" id="plSave">Save hero</button></div>';
@@ -7145,14 +7229,6 @@ function renderHeroTab(){
     var k=inp.getAttribute("data-stat");
     var v=heroCard.querySelector('.indVar[data-stat="'+k+'"]');
     if(v)v.value=Math.round(((parseInt(inp.value,10)||baseStats[k])/baseStats[k]-1)*100)})});
-  /* card attack values <-> ⚔ Hero attack section, kept in sync */
-  [["indAtkHit","plAtkHit"],["indAtkRange","plAtkRange"],["indAtkDmg","plAtkDmg"]]
-  .forEach(function(pair){
-   var cardInp=heroCard.querySelector("."+pair[0]),sectInp=$(pair[1]);
-   if(cardInp&&sectInp){
-    cardInp.addEventListener("input",function(){sectInp.value=cardInp.value});
-    sectInp.addEventListener("input",function(){cardInp.value=sectInp.value});
-   }});
  }
  /* picking a species for a party slot rolls its individual card */
  root.querySelectorAll(".plStarter").forEach(function(sel){
@@ -7226,7 +7302,7 @@ function renderHeroTab(){
   collectPlayerForm();
   if(!wasOn&&combatOn())ensureCombatSeeds(project);
   markTest("person");
-  refreshSystemsVisibility();
+  refreshSystemsVisibility();syncSettings();
   renderHeroTab();renderNpcs();drawEditor();autosave();
   toast(combatOn()?
    "Hero saved — combat is "+COMBAT_LABEL[combatMode()]+". Build battlers in the 🐾 Creatures tab":
@@ -7239,6 +7315,8 @@ function collectPlayerForm(){
  if($("plSprite")){project.heroSpriteId=$("plSprite").value;
   if(project.heroSpriteId)markTest("sprite")}
  if($("plCoins"))pl.startCoins=Math.max(0,Math.min(99999,parseInt($("plCoins").value,10)||0));
+ if($("plBagSize"))project.bagSize=Math.max(4,Math.min(36,parseInt($("plBagSize").value,10)||12));
+ if($("plHazardHealth"))project.hazardHealth=Math.max(-10,Math.min(10,parseInt($("plHazardHealth").value,10)||0));
  if($("plMaxHealth"))pl.maxHealth=Math.max(1,Math.min(20,parseInt($("plMaxHealth").value,10)||5));
  if($("plHealthDisplay"))pl.healthDisplay=["hearts","number","bar"].indexOf($("plHealthDisplay").value)>=0?$("plHealthDisplay").value:"hearts";
  if($("plHealthPos"))pl.healthPos=$("plHealthPos").value;
@@ -7261,7 +7339,6 @@ function collectPlayerForm(){
   var cnt=document.querySelectorAll(".plStartCount")[i];
   if(sel.value)items.push({item:sel.value,count:Math.max(1,Math.min(99,parseInt(cnt?cnt.value:"1",10)||1))})});
  if(document.querySelector(".plStartItem"))pl.startItems=items;
- if($("plCombat"))pl.combat=$("plCombat").value;
  if($("plPartySize"))pl.partySize=Math.max(1,Math.min(6,parseInt($("plPartySize").value,10)||6));
  if($("plXpShare"))pl.xpShare=$("plXpShare").value;
  if($("plLose"))pl.losePenalty=$("plLose").value;
@@ -7279,8 +7356,9 @@ function collectPlayerForm(){
   heroCardEl.querySelectorAll(".indMove").forEach(function(sel){
    if(sel.value&&mv.indexOf(sel.value)<0)mv.push(sel.value)});
   pl.heroMoveIds=mv.slice(0,4);
-  /* attack values on the card win over the section (kept in sync
-     live, so they agree unless one side was never rendered) */
+  /* attack values on the card are the editor whenever the card
+     is rendered; the ⚔ Hero attack section only edits them in
+     modes with no hero card (Platform with combat off) */
   var ah=heroCardEl.querySelector(".indAtkHit"),
       ar=heroCardEl.querySelector(".indAtkRange"),
       ad=heroCardEl.querySelector(".indAtkDmg");
@@ -7501,7 +7579,7 @@ function renderCreaturesTab(){
  if((project.battlers||[]).length&&!selBattler())selBattlerId=project.battlers[0].id;
  var h="";
  if(!combatOn())
-  h+='<p class="hint">Combat is <b>Off</b> for this game — these creatures still live in your world as animals &amp; monsters you can place and meet. Their battle settings (stats, moves, drops, catching) are stored as-is and take effect the moment combat is switched on (🦸 Hero tab).</p>';
+  h+='<p class="hint">Combat is <b>Off</b> for this game — these creatures still live in your world as animals &amp; monsters you can place and meet. Their battle settings (stats, moves, drops, catching) are stored as-is and take effect the moment combat is switched on (Project → Systems).</p>';
  if(attackStatsVisible()&&(project.battlers||[]).length){
   h+='<h4 style="margin-top:2px">⚔ Roster overview — basic Attack defaults (read-only)</h4>'+
    '<div class="rotable"><div class="row" style="margin-bottom:2px"><span style="flex:2"><label class="f">Species</label></span>'+
@@ -7533,7 +7611,7 @@ function renderCreaturesTab(){
     Object.keys(ARCHETYPES).map(function(k){return '<option value="'+k+'"'+(b.archetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
    '<div class="statgrid">'+["hp","atk","def","spd"].map(function(k){
     return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="bStat" data-stat="'+k+'" min="5" max="250" value="'+b.stats[k]+'"></div>'}).join("")+"</div>"+
-   (attackStatsVisible()?'<label class="f">Basic Attack — Hit Rate % · Targeting Range (tiles) · Damage per hit</label>'+
+   (attackStatsVisible()?'<label class="f">Basic Attack defaults — Hit Rate % · Targeting Range (tiles) · Damage per hit (individuals override on their card)</label>'+
    '<div class="row"><div><input type="number" id="bAtkHit" min="1" max="100" value="'+b.atkHit+'" aria-label="Attack hit rate percent"></div>'+
    '<div><input type="number" id="bAtkRange" min="1" max="12" value="'+b.atkRange+'" aria-label="Targeting range in tiles"></div>'+
    '<div><input type="number" id="bAtkDmg" min="1" max="250" value="'+b.atkDmg+'" aria-label="Damage per hit"></div></div>'+
@@ -7645,7 +7723,7 @@ function renderCreaturesTab(){
 var wildPreview=null;
 function renderCombatTab(){
  var root=$("combatRoot");if(!root||!project)return;
- if(!combatOn()){root.innerHTML='<p class="hint">Combat is off for this game — turn it on in the 🦸 Hero tab.</p>';return}
+ if(!combatOn()){root.innerHTML='<p class="hint">Combat is off for this game — turn it on in Project → Systems in this game.</p>';return}
  if((project.battlers||[]).length&&!selBattler())selBattlerId=project.battlers[0].id;
  if((project.moves||[]).length&&!selMove())selMoveId=project.moves[0].id;
  if((project.encounters||[]).length&&!selZone())selZoneId=project.encounters[0].id;
@@ -8722,7 +8800,8 @@ function syncSettings(){
  $("setPlace").value=project.place||project.name;$("setView").value=project.view;
  $("setCart").value=project.cartridge;$("setHour").value=project.startHour;
  $("setPaletteMode").value=project.paletteMode||"pc";
- if(document.activeElement!==$("setBagSize"))$("setBagSize").value=project.bagSize||12;
+ var bagEcho=$("bagSizeEcho");
+ if(bagEcho)bagEcho.textContent=(project.bagSize||12)+" slots";
  if(typeof syncAllowFall==="function")syncAllowFall();
  var tilesTotal=project.mapW*project.mapH;
  $("mapSizeInfo").innerHTML="Now <b>"+project.mapW+"×"+project.mapH+"</b> · "+fmtNum(tilesTotal)+" tiles"+
@@ -8733,17 +8812,14 @@ function syncSettings(){
  var tsr=$("titleScreensRow");if(tsr)tsr.classList.toggle("hidden",!(project.gameKind==="platform"||project.gameKind==="scene"));
  var sts=$("setTitleScreens");if(sts&&document.activeElement!==sts)sts.checked=!!project.titleScreens;
  if(typeof updateResizeInfo==="function")updateResizeInfo();
- var hz=$("hazardHealthVal");if(hz&&document.activeElement!==hz)hz.value=project.hazardHealth!=null?project.hazardHealth:-1;
+ var hzEcho=$("hazardHealthEcho");
+ if(hzEcho)hzEcho.textContent=(project.hazardHealth!=null?project.hazardHealth:-1);
  renderProjectControls();
  if(typeof refreshSystemsVisibility==="function")refreshSystemsVisibility();
- var hs=$("heroSpriteSelect");
- hs.innerHTML=spriteOptions("character",project.heroSpriteId,"Built-in hero");
- hs.value=project.heroSpriteId||"";
+ var hsEcho=$("heroSpriteEcho");
+ if(hsEcho){var hsAsset=project.heroSpriteId?assetById(project.heroSpriteId):null;
+  hsEcho.textContent=hsAsset?hsAsset.name:"Built-in hero"}
 }
-var hzEl=$("hazardHealthVal");
-if(hzEl)hzEl.addEventListener("change",function(){
- project.hazardHealth=Math.max(-10,Math.min(10,parseInt(this.value,10)||0));this.value=project.hazardHealth;autosave();
- toast("Hazard tiles now change health by "+project.hazardHealth+" per second in play")});
 $("setGameKind").addEventListener("change",function(){
  project.gameKind=this.value;
  project.worldStyle=this.value==="scene"?"scenes":"open";
@@ -8762,13 +8838,6 @@ $("setStartScene").addEventListener("change",function(){
 $("setTitleScreens").addEventListener("change",function(){
  project.titleScreens=this.checked;autosave();
  toast(this.checked?"🎬 Title screens on — entering a level / scene shows its title card (set each scene's card text, or skip, in the 🎬 Scenes bar)":"Title screens off — levels and scenes start straight into play")});
-$("setBagSize").addEventListener("change",function(){
- project.bagSize=Math.max(4,Math.min(36,parseInt(this.value,10)||12));
- this.value=project.bagSize;autosave();
- toast("Player bag: "+project.bagSize+" slots (first "+Math.min(9,project.bagSize)+" are the hotbar)")});
-$("heroSpriteSelect").addEventListener("change",function(){
- project.heroSpriteId=this.value;if(this.value)markTest("sprite");autosave();
- toast(this.value?"Hero sprite set — Playtest to see yourself":"Built-in hero restored")});
 $("setPaletteMode").addEventListener("change",function(){
  project.paletteMode=this.value;autosave();
  toast("New sprites will start in "+(this.value==="pc"?"PC full-colour":this.value.toUpperCase()+" palette")+" mode")});
@@ -8912,6 +8981,13 @@ document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function()
  if(b.getAttribute("data-tab")==="combat")renderCombatTab();
  if(b.getAttribute("data-tab")==="crops")renderCropsTab();
 }});
+/* pointer/echo cards jump to a setting's one editable home */
+function gotoTab(name){
+ var b=document.querySelector('.tabs .btn[data-tab="'+name+'"]');
+ if(b)b.click()}
+document.addEventListener("click",function(ev){
+ var b=ev.target&&ev.target.closest?ev.target.closest("[data-goto-tab]"):null;
+ if(b)gotoTab(b.getAttribute("data-goto-tab"))});
 function refreshCombatVisibility(){
  var on=combatOn();
  var tb=$("tabBtnCombat");if(tb)tb.classList.toggle("hidden",!on);
@@ -8982,16 +9058,22 @@ function renderSystemsPanel(){
   }
   if(d.key==="creatures"&&on&&!combatOn())
    extra='<small><b>Combat is off</b> — creatures work as world animals; their attack &amp; battle settings stay dormant until combat is switched on.</small>';
+  if(d.key==="creatures"&&on&&combatOn())
+   extra='<small>Kept on by Combat, so species stay editable — turn Combat off to hide this.</small>';
   return '<label class="sysline"><input type="checkbox" data-sys="'+d.key+'"'+(on?" checked":"")+'><span><b>'+d.label+'</b><small>'+d.line+'</small>'+extra+'</span></label>'}).join("");
  el.querySelectorAll("[data-sys]").forEach(function(cb){
   cb.addEventListener("change",function(){
-   sysSet(cb.getAttribute("data-sys"),cb.checked);
-   if(cb.getAttribute("data-sys")==="combat"&&typeof renderNpcs==="function")renderNpcs();
-   toast(cb.checked?(cb.getAttribute("data-sys")==="combat"?"⚔️ Combat on":"System on — its tab and tools are back"):
+   var key=cb.getAttribute("data-sys"),wanted=cb.checked;
+   sysSet(key,wanted);
+   if(key==="combat"&&typeof renderNpcs==="function")renderNpcs();
+   if(key==="creatures"&&!wanted&&sysOn("creatures"))return; /* sysSet already explained */
+   toast(wanted?(key==="combat"?"⚔️ Combat on — mode dial is right here in Systems, and 🐾 Creatures ticked with it":"System on — its tab and tools are back"):
     "System hidden — its tab and tools are gone from the editor, and everything it holds is kept for when you re-tick it")})});
  var sm=el.querySelector("[data-sysmode]");
  if(sm)sm.addEventListener("change",function(){
   project.player.combat=sm.value;ensureCombatSeeds(project);
+  if(!project.systems||typeof project.systems!=="object")project.systems=defaultSystems();
+  project.systems.creatures=true;
   refreshSystemsVisibility();autosave();
   if(typeof renderNpcs==="function")renderNpcs();
   toast("Combat mode: "+COMBAT_LABEL[combatMode()])});
@@ -9484,7 +9566,10 @@ function applyWizKindDefaults(){
 [["wizSysCreatures","creatures"],["wizSysFarming","farming"],["wizSysHealth","health"],["wizSysStorage","storage"],["wizSysQuests","quests"]].forEach(function(pair){
  var el=$(pair[0]);if(el)el.addEventListener("change",function(){wizSystems[pair[1]]=el.checked})});
 var wizCombatEl=$("wizSysCombat");
-if(wizCombatEl)wizCombatEl.addEventListener("change",syncWizSystemsUI);
+if(wizCombatEl)wizCombatEl.addEventListener("change",function(){
+ if(wizCombatEl.checked){wizSystems.creatures=true;
+  var wc=$("wizSysCreatures");if(wc)wc.checked=true}
+ syncWizSystemsUI()});
 var wizModeEl=$("newCombat");
 if(wizModeEl)wizModeEl.addEventListener("change",function(){wizCombatMode=wizModeEl.value});
 function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view platformer":"🌍 Open — seamless open world"}
@@ -9574,6 +9659,7 @@ $("btnCreate").onclick=function(){
   quests:!$("wizSysQuests")||$("wizSysQuests").checked};
  var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
+  project.systems.creatures=true;
   if(!(project.player.starters||[]).length&&project.battlers.length){
    project.player.starters=[{battlerId:project.battlers[0].id,
     ind:setInd(project.battlers[0].level)}];
@@ -13285,6 +13371,7 @@ function wireAssetProps(a){
    toast("Placing ✦ "+a.name+" — click the map")}};
  var hero=$("useAsHero");
  if(hero)hero.onclick=function(){project.heroSpriteId=a.id;markTest("sprite");autosave();
+  if(typeof syncSettings==="function")syncSettings();
   toast("You are now ✦ "+a.name+" — Playtest to walk around")};
  var npcBtn=$("useAsNpc");
  if(npcBtn)npcBtn.onclick=function(){var n=selNpc();
