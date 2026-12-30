@@ -1,8 +1,4 @@
-// Password gate for /board-game-library/* — shared with the kiosk.
-// Password hash lives in D1 (set at /board-game-library/setup); the setup
-// page itself is exempt here and guards itself with a one-time code.
-import { gate } from "../_auth.js";
-
+// Board Game Library is open — no password gate (David removed the lock Dec 29, 2026).
 export async function onRequest(context) {
-  return gate(context, ["/board-game-library/setup"]);
+  return context.next();
 }
