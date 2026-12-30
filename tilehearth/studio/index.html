@@ -416,6 +416,31 @@ input[type=color]{width:100%;height:40px;background:#0f1f15;border:2px solid #35
 .typecell select{padding:4px 6px;font-size:12.5px;margin-top:3px}
 .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .statgrid label.f{margin-top:4px}
+/* 🃏 the individual card — one component for every individual:
+   placed creature, trainer slot, wild roll, NPC, hero, party */
+.indcard{background:#16261b;border:2px solid #4a6b52;border-radius:11px;padding:10px 12px;margin:8px 0}
+.indcard .indhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.indcard .indhead b{color:var(--amber2);font-size:14.5px}
+.indcard .indhead small{color:var(--mut);font-weight:600}
+.indcard .dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.35)}
+.indstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:4px}
+.indstat{background:#0f1f15;border:2px solid #35503d;border-radius:8px;padding:5px 4px;text-align:center;min-width:0}
+.indstat label{display:block;font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.04em}
+.indstat .indbase{display:block;font-size:11px;color:var(--mut)}
+.indstat .indvarwrap{display:flex;align-items:center;gap:2px;justify-content:center;margin:3px 0}
+.indstat .indvarwrap input{width:100%;max-width:52px;min-width:0;padding:4px 2px;text-align:center}
+.indstat .indvarwrap i{font-style:normal;color:var(--mut);font-size:11px}
+.indstat .indEff{display:block;font-size:16px;color:var(--ink)}
+.indstat input.indEffInput{width:100%;max-width:56px;min-width:0;padding:4px 2px;text-align:center;font-weight:800}
+.indcard .indmoverow{display:flex;gap:6px;margin-bottom:5px;align-items:stretch}
+.indcard .indmoverow select{flex:1;min-width:0}
+.indcard .indmoverow .btn{flex:none}
+.indcard .newmoveform{background:#1f3527;border:2px dashed #4a6b52;border-radius:9px;padding:8px 10px;margin:6px 0}
+.indcard .row{flex-wrap:wrap}
+.indcard .row>*{flex:1 1 110px}
+.rotable .row{flex-wrap:wrap}
+.rotable .roval{font-weight:800;text-align:center;padding:6px 2px}
+@media(max-width:560px){.indstats{grid-template-columns:repeat(2,1fr)}}
 #battle{position:absolute;inset:0;z-index:12;display:none;border-radius:6px;overflow:hidden;background:linear-gradient(#8fc7e8 0 52%,#79b657 52% 100%);color:#20301c;line-height:1.35}
 #battle.open{display:flex;flex-direction:column}
 #battle .bfield{flex:1;position:relative;min-height:0}
@@ -918,12 +943,12 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       </div>
 
       <div id="tab-creatures" class="hidden">
-        <p class="hint">Every monster, creature and animal in your game lives here — its sprite, types, stats, moves, drops, disposition and attack settings, all in one place. Placing one in the world (People, or the Things palette) uses these definitions; each placed creature keeps its own per-instance settings in People / Inspect. This tab exists even when combat is <b>Off</b> — the creatures still work as world animals, and their combat-only settings simply wait, dormant, until combat is switched on.</p>
+        <p class="hint">Every monster, creature and animal in your game starts here as a <b>species template</b> — sprite, types, base stats, move pool, drops, disposition and attack defaults. Every actual creature is an <b>individual</b> of a species with its own card (level, rolled variance, moves known, HP and attack values): placed creatures in People, trainer team slots, party slots in the 🦸 Hero tab, and wild encounters rolled on the spot. People work the same way, with a <b>kind template</b> per role. This tab exists even when combat is <b>Off</b> — the creatures still work as world animals, and their combat-only settings simply wait, dormant, until combat is switched on.</p>
         <div id="creaturesRoot"></div>
       </div>
 
       <div id="tab-combat" class="hidden">
-        <p class="hint">Combat is <b>on</b> for this game (mode set in the 🦸 Hero tab). 🐾 <b>Creatures live in the 🐾 Creatures tab now</b> — battlers, dispositions and attack settings moved there. Here you keep moves, the type chart, encounter zones and Test battle. Paint encounter zones on the map with the ⚔ Encounters tool, and give a person a trainer team in their editor. Switch combat Off in the Hero tab any time — everything here is kept, just hidden and inactive.</p>
+        <p class="hint">Combat is <b>on</b> for this game (mode set in the 🦸 Hero tab). 🐾 <b>Species templates live in the 🐾 Creatures tab</b>; each creature\u2019s own numbers live on its individual card wherever it stands. Here you keep the move library (moves can also be created inline on any card), the type chart, encounter zones and Test battle. Paint encounter zones on the map with the ⚔ Encounters tool, and give a person a trainer team in their editor. Switch combat Off in the Hero tab any time — everything here is kept, just hidden and inactive.</p>
         <div id="combatRoot"></div>
       </div>
 
@@ -1896,10 +1921,7 @@ function attackDefaultsFor(arch){return ATTACK_DEFAULTS[arch]||ATTACK_DEFAULTS.b
 function hostileDefForNpc(ref){
  if(!ref||!attackStatsActive())return null;
  if(ref.trainer&&ref.trainer.enabled)return null;
- var def=ref.battlerId?battlerById(ref.battlerId):null;
- if(!def&&(project.battlers||[]).length){
-  var nm=String(ref.name||"").toLowerCase();
-  (project.battlers||[]).forEach(function(b){if(!def&&b.name.toLowerCase()===nm)def=b})}
+ var def=battlerDefForNpc(ref);
  if(def&&dispositionOf(def)==="hostile")return def;
  return null}
 /* ---------- 🦸 overworld creature health + above-head readouts ----------
@@ -1921,11 +1943,19 @@ function battlerDefForNpc(ref){
  if(!def&&(project.battlers||[]).length){
   var nm=String(ref.name||"").toLowerCase();
   (project.battlers||[]).forEach(function(b){if(!def&&b.name.toLowerCase()===nm)def=b})}
- return def}
+ if(def)return mergedDef(def,ref.ind||null);
+ /* no species: a person whose individual card says they can fight
+    fights as their kind template + their own variance/values.
+    People with no individual (everyone in a pre-Phase-1 project)
+    stay exactly as peaceful as they were. */
+ if(ref.ind&&ref.ind.canFight)
+  return mergedDef(kindAsDef(npcKindFor(ref.role,false),ref),ref.ind,ref.name);
+ return null}
 function npcOwMaxHp(def){return Math.floor(def.stats.hp*def.level/50)+def.level+10}
 function initNpcOwHp(list){
  if(!attackStatsActive())return;
  (list||[]).forEach(function(npc){
+  if(npc.ref&&npc.ref.trainer&&npc.ref.trainer.enabled)return;
   var def=battlerDefForNpc(npc.ref);if(!def)return;
   npc.owDefId=def.id;npc.owMaxHp=npcOwMaxHp(def);npc.owHp=npc.owMaxHp})}
 function overheadHealthFor(npc){
@@ -2956,7 +2986,8 @@ function sampleProject(){
  thorn.atkHit=80;thorn.atkRange=3;thorn.atkDmg=2;
  var wolfA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALgAAAArCAYAAADLwUIqAAAE+klEQVR4nO2cP2gcRxjF34rrjAjGkMNJ8BFIEUjjVGqcwq1Qr0h3aQUq7lzsQjqf5S5wF4hSiCSlFdkGV+ZwDClSKATcGKlwUGFkIgxGhQlGuN4U0mxm52b3Znf2zzxpf9Xu6Gbm7bdvZ2ZnZgU0NDQ0NDQ0NDQ0NDhJp98N69aQB1bdrLgW71baH2WxH68uAUB0/s+Pv3rlybKDVbdMp98NmbSKY9finWjwTr8bnomNUM6dvAGsugG3jZKE6/HWGrw3GIaHK58nZhp4N/EtJqWJygurbsB9o+hgiPecmtAbDMOl1XUMvJvaDCL9u+7YqfEWq27gVLtqbpmka6oTlnhPGVyH7iImO1vOdpsCBt0sRjHBxXjHKhbBNmWys4XtzY3azcKqG4hr3wz/AHBqFPkYcFezCXVqj43Bd8OXSO4o47gUcFbdqlHkFlBtDc9+F7qgnSnesSHKV95nxhmXVtfRGwyd6DJZde+GL41/W7dRZJjiHRm80+9m6naqZjQaaYPEqhvgMoqALd7RECVLsAVp3WZvMCykOxWCfd8HzuaFgyCIymXVzWAUWa+ALd6pK5kmCPGm6YJZF9UbDMPr1+aFYACQj7XBz0LdutmMYltuXfG2NjgQiTROF5UD+gsQL1/LC+0i5CXCqLvuB9OGOuLdkn8oc/fr67j9YG8qQ1J6VqT6YheQxSSsugvUYJR+hvWDyRjvlpQpyvDw2bG1MFPUCxDnD58dzxTPqpvRKFIeqni3gNMXnns/3IkSlxfaWH71RnsBRQRbR54XLlbdjEYBOOM9BwD9zpf44tOrU3+sortNI+nG7x2dAODVLYwidC4vtPHi1RttnjKNktUsjPGeG41Goe/7iQF2Qby4APmYVTfAaRTWeM8FQeCNx+PUjKaUeZGqDlbdrEZhjXcLiOY5o/nP8XgM3/dnitYJ1aWVNcZk1C00y9Nxeessc/yuK5cx3tE8uDTPGQZB4O0dnSSutGV9Asu8EYy6GY0iYIv31EJPEARe0nZIm65F5C3T6Ey62YyiwhJv7QcP25sb3mRnS1uxLWWOvxh1zzJK3npt8prCEG+jL3oayoXBKKw0Bm841yQaXG5Vim4FqhqmMOlmxfV4G7XgRb+wVLU0zaTbdaOY4GK8U7fLynsmdBWWFbjDg338/fyv6HxpdR3yGHXW1k9V9ze37sSWpV3VLTDZF5KFshuUIn2i5p3sbE1tKTg82AcA7D59hCsffhSl6+I9cz+4EP/6z3l8cqNnLDQvhwf72H36CL89+EU2Q+bN/LLuKihCN2uDIv0m0SfyKqiY+1ePxV4dGaElaQpV0TYVb6MPHrY3N7xtAL1B8lytKWmtiXgydfXnqet/3fFvGRdX1vDk/s+ZyqpKN2uDAqT7RF65FQtbwGnvKu9QFOTpdXSaC/mixwSTrsdF6tDN2qCk4XlerMwgCOT6UvPafGxtbfC8XY/aHVcNq25TWBuUorEy+OLK2lTXJpag945OnPgnNUko3xjS6GZ8MBdX1iqvU1DoEEU2jcsmUWHRzdyg1EVlY/A6+f3e93j++Kfo/O279zWqKQ6WB9MW9f4JTO7jhTA4cH5MfVHJe/8uhMGP/z05t63bRcDm/mUyeNFdvU3XUyesuqvCpSFhpiejfXl+aj7S5unSlVdEuWVTle725fnwygeXovO3795bx1sur6hydfWoaXXdz/8A/6Xgklk/ZLYAAAAASUVORK5CYII=");
  if(wolfA)thorn.spriteId=wolfA.id;
- if(sprout)p.player.starterIds=[sprout.id];
+ if(sprout){p.player.starters=[{battlerId:sprout.id,ind:setInd(sprout.level)}];
+  p.player.starterIds=[sprout.id]}
  if(!p.items.some(function(i){return i.name==="Tonic"}))
   p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle — and about 3 hearts out in the world.",spriteId:"",category:"Food",useCoins:0,useText:"",heal:30});
  var heroA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAEcElEQVR4nO2dT2gTQRTGX6QHIwXbRrSIWKgWKvSUQ3sRA0WCKAXBQiVY6MFDchER6aGXkmsRkV6CFylEBMGeiiBBApFerKUnlUJbwUqLLU3angJCu166IUnzZ//MzJuXeb9bMrszX76Zb2c2u5sAMAzDMAzDMAzDMAzDMAzDMAzDMEwLEhBZ2c3rnZaT7RbX94W2Kwrq+qmD4X+bqIpswlfPNyxf2TwU3aRQKOtvhQCr9t93AMpNbya+bJvSPtidQV1/NdQCjO2/kBnAifBa2+vSGZT1Yw8gEWD6L3wJxKiHcoCxOYMtgGEw4QAwRiNkCTQVf+hpv9Gp1yKa9w11/dTB9J/PAVoADrB3eAnEGI3vACyu7wdSC0uu90stLGnxFRx1/dTB9t93AKbHh63EyGDp9fDkXN1ty8sSI4MwPT7s6MqlTKjrxx5AfsH2n5dAxMEeQNQRHoDszISnMl2grp86qv3nGaDF4AC7w3cAkuls3TXoxnYBNrYLNctSC0uQTGfR16DU9VMH23+p1wGuXe7yXceTp88tAIDZVy+UDzYK+k8GQcV5gI09eGp9DgoBVuG/tAB8mvtS8frOxC1ZTUmBun4AGgGuhyr/hQXg1DQWOtu43AEqzaeuvxpqAcbyX0gAdJ9Km0FdPwDtAGP6r+29QJhHTxGo1N8KARaNU/99BeDS6D0hF1J2PnxE6UDq+mWiIsA6+O8qAOWC7UZD0YjXtgEAIJ/Jnap77MoNABBvPnX91egwgNygo/+uZ4BQNFJqVDS2GbHwXXj3dk5aG1T16ziA3KKb/9pdCX5zIp7q2l+2fr8DvlndoWgEYo8mpLUhG7f+axcABhfqByC3aBUA6uZT108dL/5rFQAGFxMDjH4dIBSNwJj1zYrd3gBYHoVYPwA8uGjNzu+S6ATq+qnj13/0ADC4mB5g9ADkMzmYnd8NrPw4tsK9XfD+XB/szK+SMZ+6fur49R89AAwupgeYT4IZo+EAMEbDAWCMhgPAGI02AVgbGILP9x9jy/AMdf3U8eq/Ud8CxYNFSHQUIBUsQrLs/a6XMxDurXx+duVXAQrPJtUKRGRtYAgK0QiApDs1/eCkf+r1bTNczQDxYBGyHQWIB4ul9xrd2prP5JqWN6pbBtWPBlLTTxmZ4wfA22OfvmYA+570vu9frVoJ/bm656hcJYmRwZJRJf39F2o+WOL086mi1lEun8nVvUXaHiDNyuvVLRvH46dJ/9iU961TjFoCJdPZQDKdxZYhDIoHIFl47VvXJ8Fephkd6lYBdf0q0M0jVzOAzF8foP7LBqr0Uz4A6djHRi2BqMMHIPFocx2AYTDgADBGY/wSqKe70zpua4flzX8V728dHCEpYqr5c3AEx1X9A23t0NN9ZP3+6+9vnngGYIyGA8AYje8lkJMlhMwpTAXU9esM9hLU+HMAAICtvUNsCZ4x4QAEIK+PjA8AlQFgMjL7iM8BGKMRMgM4mZ4oLzMA6OvXGUxvefonTk93Z93/CLCXDk62MZX/caIxj2JC8rYAAAAASUVORK5CYII=");
@@ -3533,6 +3564,10 @@ function defaultPlayer(part){
    .filter(function(c){return c&&c.item})
    .map(function(c){return{item:String(c.item).slice(0,48),count:clampInt(c.count,1,99,1)}}),
   starterIds:(Array.isArray(part.starterIds)?part.starterIds:[]).slice(0,6).map(function(x){return String(x)}),
+  starters:(Array.isArray(part.starters)?part.starters:[]).slice(0,6)
+   .filter(function(x){return x&&typeof x==="object"})
+   .map(function(x){var slot={battlerId:String(x.battlerId||"")};
+    if(x.ind&&typeof x.ind==="object")slot.ind=x.ind;return slot}),
   partySize:clampInt(part.partySize,1,6,6),
   xpShare:part.xpShare==="all"?"all":"participants",
   catchItem:String(part.catchItem||"").slice(0,48),
@@ -3566,7 +3601,10 @@ function sanitizeTrainer(tr,battlerIds){
  return{enabled:!!tr.enabled,
   team:(Array.isArray(tr.team)?tr.team:[]).slice(0,6)
    .filter(function(t){return t&&battlerIds[String(t.battlerId||"")]})
-   .map(function(t){return{battlerId:String(t.battlerId),level:clampInt(t.level,1,100,5)}}),
+   .map(function(t){var slot={battlerId:String(t.battlerId),
+     level:clampInt(t.level,1,100,5)};
+    if(t.ind&&typeof t.ind==="object")slot.ind=t.ind;
+    return slot}),
   pre:String(tr.pre||"").slice(0,400),post:String(tr.post||"").slice(0,400),
   reward:clampInt(tr.reward,0,99999,50),sight:clampInt(tr.sight,0,8,0)};
 }
@@ -3651,6 +3689,373 @@ function itemNameOptions(selected,allowBlank){
   html+='<option'+(nm===selected?" selected":"")+">"+esc(nm)+"</option>"});
  if(!Object.keys(names).length&&!allowBlank)html='<option value="">(add items in the Items tab)</option>';
  return html;
+}
+
+/* ================================================================
+   🃏 SPECIES / KIND → INDIVIDUAL (Phase 1 of the relook)
+   Two layers, Pokémon-style, for creatures AND people:
+   - A SPECIES (project.battlers, the Creatures tab) or a KIND
+     (project.npcKinds, keyed by Role, edited in People) is the
+     template: base stats, move pool (learnset), art, disposition /
+     role defaults, basic-Attack defaults.
+   - An INDIVIDUAL (ind) is one actual creature/person: level,
+     rolled stat variance (% per stat, −15…+15), the moves it
+     actually knows (explicit list, or null = "from the pool at my
+     level"), nickname, held item, and basic-Attack overrides
+     (null = template default). The same card component edits an
+     individual everywhere one exists: placed creature, trainer
+     team slot, wild encounter roll (read-only preview), NPC, hero,
+     party/starter slot. Moves can be created inline on the card —
+     they land in the game's move list (the Combat tab library).
+   Migration: individuals created from pre-Phase-1 data are SET,
+   never rolled — variance 0, moves from the pool, attack values
+   inherited — so every existing placed creature, trainer team and
+   starter keeps its exact current numbers. Only NEW individuals
+   (fresh placements, team additions, wild encounters) roll.
+   ================================================================ */
+var IND_STATS=["hp","atk","def","spd"];
+function zeroVariance(){return{hp:0,atk:0,def:0,spd:0}}
+function rollVariance(){
+ /* centred roll: average of two dice, −15…+15, most near 0 */
+ var v={};IND_STATS.forEach(function(k){
+  v[k]=Math.round(((Math.random()*2-1)+(Math.random()*2-1))/2*15)});
+ return v}
+function defaultInd(level,opts){
+ opts=opts||{};
+ return{level:clampInt(level,1,100,5),
+  nickname:String(opts.nickname||"").slice(0,32),
+  variance:opts.variance||zeroVariance(),
+  moves:(opts.moves===undefined?null:opts.moves),
+  atkHit:opts.atkHit==null?null:clampInt(opts.atkHit,1,100,85),
+  atkRange:opts.atkRange==null?null:clampInt(opts.atkRange,1,12,3),
+  atkDmg:opts.atkDmg==null?null:clampInt(opts.atkDmg,1,250,8),
+  heldItem:String(opts.heldItem||"").slice(0,48),
+  canFight:!!opts.canFight,
+  disposition:DISPOSITIONS.indexOf(opts.disposition)>=0?opts.disposition:""}}
+function sanitizeInd(raw,moveIds,defLevel){
+ if(!raw||typeof raw!=="object")return null;
+ var v=(raw.variance&&typeof raw.variance==="object")?raw.variance:{};
+ var variance={};IND_STATS.forEach(function(k){
+  variance[k]=clampInt(v[k],-15,15,0)});
+ var moves=null;
+ if(Array.isArray(raw.moves)){
+  moves=[];raw.moves.slice(0,4).forEach(function(id){
+   id=String(id||"");
+   if(id&&(!moveIds||moveIds[id])&&moves.indexOf(id)<0)moves.push(id)});
+ }
+ function ov(val,lo,hi){return val==null||val===""?null:clampInt(val,lo,hi,lo)}
+ return{level:clampInt(raw.level,1,100,defLevel||5),
+  nickname:String(raw.nickname||"").slice(0,32),
+  variance:variance,moves:moves,
+  atkHit:ov(raw.atkHit,1,100),atkRange:ov(raw.atkRange,1,12),
+  atkDmg:ov(raw.atkDmg,1,250),
+  heldItem:String(raw.heldItem||"").slice(0,48),
+  canFight:!!raw.canFight,
+  disposition:DISPOSITIONS.indexOf(raw.disposition)>=0?raw.disposition:""}}
+function indEffectiveStats(def,ind){
+ var out={},base=(def&&def.stats)||{hp:50,atk:50,def:50,spd:50};
+ var v=(ind&&ind.variance)||{};
+ IND_STATS.forEach(function(k){
+  out[k]=Math.max(1,Math.round((base[k]||50)*(1+(v[k]||0)/100)))});
+ return out}
+function indBattleHp(def,ind){
+ var st=indEffectiveStats(def,ind),lvl=(ind&&ind.level)||(def&&def.level)||5;
+ return Math.floor(st.hp*lvl/50)+lvl+10}
+function poolMoveIds(def,level){
+ var ids=[];
+ if(def&&(def.learnset||[]).length){
+  def.learnset.filter(function(l){return l.level<=level})
+   .sort(function(a,b){return a.level-b.level})
+   .forEach(function(l){if(ids.indexOf(l.moveId)<0)ids.push(l.moveId)});
+  ids=ids.slice(-4);
+ }
+ return ids}
+function knownMoveIds(def,ind){
+ if(ind&&Array.isArray(ind.moves))return ind.moves.slice(0,4);
+ return poolMoveIds(def,(ind&&ind.level)||(def&&def.level)||5)}
+function rolledMoveIds(def,level){
+ var pool=[];
+ if(def&&(def.learnset||[]).length){
+  def.learnset.filter(function(l){return l.level<=level})
+   .forEach(function(l){if(pool.indexOf(l.moveId)<0)pool.push(l.moveId)});
+ }
+ if(pool.length<=4)return pool;
+ /* keep the newest move, roll the rest from the pool */
+ var out=[pool[pool.length-1]],rest=pool.slice(0,-1);
+ while(out.length<4&&rest.length){
+  out.push(rest.splice(Math.floor(Math.random()*rest.length),1)[0])}
+ return out}
+function rolledInd(def,level){
+ return defaultInd(level||(def&&def.level)||5,
+  {variance:rollVariance(),moves:rolledMoveIds(def,level||(def&&def.level)||5)})}
+function setInd(level){return defaultInd(level)}
+/* a template + an individual merged into one def-shaped record —
+   what the overworld/battle runtime actually reads */
+function mergedDef(def,ind,nameOverride){
+ if(!def)return null;
+ var out={};for(var k in def)out[k]=def[k];
+ out.stats=indEffectiveStats(def,ind);
+ out.level=(ind&&ind.level)||def.level||5;
+ if(ind){
+  if(ind.atkHit!=null)out.atkHit=ind.atkHit;
+  if(ind.atkRange!=null)out.atkRange=ind.atkRange;
+  if(ind.atkDmg!=null)out.atkDmg=ind.atkDmg;
+  if(ind.nickname)out.name=ind.nickname;
+  if(ind.disposition)out.disposition=ind.disposition;
+ }
+ if(nameOverride&&!(ind&&ind.nickname))out.name=nameOverride;
+ out._ind=ind||null;out._template=def;
+ return out}
+/* ---------- NPC kinds: the people-side template ----------
+   One kind per Role ("Guard", "Merchant", …): archetype + base
+   stats, types, move pool, disposition, basic-Attack defaults,
+   default sprite and whether people of this kind can fight.
+   Kinds are created on first edit; until then deterministic
+   defaults (below) are shown, so old projects gain no new data
+   and nobody's behaviour changes until a designer opts in. */
+function kindDefaultsForRole(role){
+ var r=cleanRoleName(role)||"Villager",low=r.toLowerCase();
+ var arch="balanced",level=5,canFight=false;
+ if(/guard|ranger|soldier|knight|watch/.test(low)){arch="tank";level=6;canFight=true}
+ else if(/smith|min|forge/.test(low)){arch="tank";level=5}
+ else if(/child|kid/.test(low)){arch="speedy";level=2}
+ else if(/elder|hermit|witch|wizard|mage/.test(low)){arch="glass";level=8}
+ else if(/merchant|trader|shop/.test(low)){arch="balanced";level=4}
+ else if(/creature|animal|monster|beast|dog|cat/.test(low)){arch="balanced";level=3}
+ var atk=attackDefaultsFor(arch);
+ return{role:r,archetype:arch,stats:statsForArchetype(arch),
+  types:["Normal"],level:level,learnset:[],spriteId:"",
+  disposition:"friendly",canFight:canFight,
+  atkHit:atk.hit,atkRange:atk.range,atkDmg:atk.dmg}}
+function sanitizeNpcKind(raw,moveIds,assetIds){
+ if(!raw||typeof raw!=="object")return null;
+ var role=cleanRoleName(raw.role);if(!role)return null;
+ var d=kindDefaultsForRole(role);
+ var arch=ARCHETYPES[raw.archetype]?raw.archetype:d.archetype;
+ var st=(raw.stats&&typeof raw.stats==="object")?raw.stats:{};
+ var types=(Array.isArray(raw.types)?raw.types:["Normal"])
+  .filter(function(t){return BATTLER_TYPES.indexOf(t)>=0});
+ if(!types.length)types=["Normal"];
+ return{role:role,archetype:arch,
+  stats:{hp:clampInt(st.hp,5,250,d.stats.hp),atk:clampInt(st.atk,5,250,d.stats.atk),
+   def:clampInt(st.def,5,250,d.stats.def),spd:clampInt(st.spd,5,250,d.stats.spd)},
+  types:types.slice(0,2),level:clampInt(raw.level,1,100,d.level),
+  learnset:(Array.isArray(raw.learnset)?raw.learnset:[]).slice(0,24)
+   .filter(function(l){return l&&typeof l==="object"&&(!moveIds||moveIds[String(l.moveId||"")])})
+   .map(function(l){return{level:clampInt(l.level,1,100,1),moveId:String(l.moveId||"")}}),
+  spriteId:(assetIds&&assetIds[raw.spriteId])?String(raw.spriteId):String(raw.spriteId||""),
+  disposition:DISPOSITIONS.indexOf(raw.disposition)>=0?raw.disposition:d.disposition,
+  canFight:raw.canFight==null?d.canFight:!!raw.canFight,
+  atkHit:clampInt(raw.atkHit,1,100,d.atkHit),
+  atkRange:clampInt(raw.atkRange,1,12,d.atkRange),
+  atkDmg:clampInt(raw.atkDmg,1,250,d.atkDmg)}}
+function npcKindFor(role,create){
+ var r=cleanRoleName(role)||"Villager";
+ if(project&&Array.isArray(project.npcKinds)){
+  for(var i=0;i<project.npcKinds.length;i++)
+   if(cleanRoleName(project.npcKinds[i].role).toLowerCase()===r.toLowerCase())
+    return project.npcKinds[i];
+ }
+ var kind=kindDefaultsForRole(r);
+ if(create&&project){
+  if(!Array.isArray(project.npcKinds))project.npcKinds=[];
+  project.npcKinds.push(kind);
+ }
+ return kind}
+function kindAsDef(kind,npc){
+ return{id:"kind:"+cleanRoleName(kind.role).toLowerCase(),
+  name:npc?npc.name:kind.role,spriteId:(npc&&npc.spriteId)||kind.spriteId||"",
+  color:(npc&&npc.color)||"#7a5aa0",types:kind.types.slice(),
+  archetype:kind.archetype,stats:{hp:kind.stats.hp,atk:kind.stats.atk,
+   def:kind.stats.def,spd:kind.stats.spd},
+  level:kind.level,learnset:kind.learnset.slice(),
+  dropItem:"",dropChance:0,atkHit:kind.atkHit,atkRange:kind.atkRange,
+  atkDmg:kind.atkDmg,catchable:false,isBoss:false,
+  disposition:kind.disposition,_kind:kind}}
+function npcSpriteId(n){
+ if(!n)return "";
+ if(n.spriteId)return n.spriteId;
+ var kind=npcKindFor(n.role,false);
+ return (kind&&kind.spriteId)||""}
+/* ---------- inline move creation (shared by card + learnsets) ---------- */
+function newMoveFormHtml(){
+ return '<div class="newmoveform hidden" data-newmoveform>'+
+  '<b>＋ New move</b> <small style="color:var(--mut)">saved to the game\u2019s move list — reuse it anywhere, fine-tune it in the \u2694 Combat tab</small>'+
+  '<label class="f">Move name</label><input type="text" class="nmName" maxlength="32" placeholder="e.g. Bramble Bite">'+
+  '<div class="row"><div><label class="f">Type</label><select class="nmType">'+typeOptions("Normal")+'</select></div>'+
+  '<div><label class="f">Effect</label><select class="nmKind">'+
+   [["damage","Damage"],["damageStatus","Damage + status"],["heal","Heal self"],["stat","Raise/lower a stat"]]
+   .map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select></div></div>'+
+  '<div class="row"><div><label class="f">Power</label><input type="number" class="nmPower" min="0" max="250" value="40"></div>'+
+  '<div><label class="f">Accuracy %</label><input type="number" class="nmAcc" min="10" max="100" value="100"></div>'+
+  '<div><label class="f">Uses</label><input type="number" class="nmUses" min="1" max="99" value="20"></div></div>'+
+  '<div class="btnrow"><button class="btn small primary nmCreate" type="button">Create move</button>'+
+  '<button class="btn small nmCancel" type="button">Cancel</button></div></div>'}
+function readNewMoveForm(form){
+ var q=function(cls){var el=form.querySelector("."+cls);return el?el.value:""};
+ var name=q("nmName").trim();
+ if(!name)return null;
+ return defaultMove({name:name,type:q("nmType"),effectKind:q("nmKind"),
+  power:parseInt(q("nmPower"),10)||0,accuracy:parseInt(q("nmAcc"),10)||100,
+  uses:parseInt(q("nmUses"),10)||20,
+  status:q("nmKind")==="damageStatus"?"poison":"",statusChance:30})}
+/* ---------- 🃏 the individual card ----------
+   ctx: {key, def, ind, title, subtitle, readonly, hero,
+         showNickname, showHeld, note}
+   The host owns persistence: collectIndCard(cardEl, ind) reads the
+   fields back; wireIndCards(root, resolve) hooks the buttons,
+   where resolve(key) -> {ind, def, collect, rerender}. */
+function indCardHtml(ctx){
+ var def=ctx.def,ind=ctx.ind,ro=!!ctx.readonly,hero=!!ctx.hero;
+ var eff=hero?{hp:def.stats.hp,atk:def.stats.atk,def:def.stats.def,spd:def.stats.spd}
+             :indEffectiveStats(def,ind);
+ var known=knownMoveIds(def,ind);
+ var dis=ro?" disabled":"";
+ var h='<div class="indcard" data-indcard="'+esc(ctx.key)+'" data-moves-mode="'+
+  (Array.isArray(ind.moves)?"explicit":"pool")+'">'+
+  '<div class="indhead"><span class="dot" style="background:'+esc(def.color||"#7a5aa0")+'"></span>'+
+  '<b>'+esc(ctx.title)+'</b>'+(ctx.subtitle?'<small>'+esc(ctx.subtitle)+'</small>':"")+"</div>";
+ h+='<div class="row"><div><label class="f">Level</label>'+
+  '<input type="number" class="indLevel" min="1" max="100" value="'+ind.level+'"'+dis+'></div>';
+ if(ctx.showNickname!==false&&!hero)
+  h+='<div><label class="f">Nickname (blank = species name)</label>'+
+   '<input type="text" class="indNick" maxlength="32" value="'+esc(ind.nickname||"")+'"'+dis+'></div>';
+ if(ctx.showHeld&&!hero)
+  h+='<div><label class="f">Held item</label><select class="indHeld"'+dis+'>'+
+   itemNameOptions(ind.heldItem||"",true)+"</select></div>";
+ h+="</div>";
+ h+='<label class="f">Stats — template base · this individual\u2019s variance % · effective</label><div class="indstats">';
+ IND_STATS.forEach(function(k){
+  var base=hero?(ctx.baseStats?ctx.baseStats[k]:def.stats[k]):def.stats[k];
+  var varVal=hero?Math.round((eff[k]/Math.max(1,base)-1)*100):((ind.variance||{})[k]||0);
+  h+='<div class="indstat"><label>'+k.toUpperCase()+'</label>'+
+   '<span class="indbase">base '+base+'</span>'+
+   '<span class="indvarwrap"><input type="number" class="indVar" data-stat="'+k+
+   '" min="-15" max="15" value="'+varVal+'" aria-label="'+k.toUpperCase()+
+   ' variance percent"'+dis+'><i>%</i></span>'+
+   (hero&&!ro
+     ?'<input type="number" class="indEffInput" data-stat="'+k+'" min="5" max="250" value="'+eff[k]+'" aria-label="'+k.toUpperCase()+' effective stat">'
+     :'<b class="indEff" data-stat="'+k+'">'+eff[k]+"</b>")+
+   "</div>"});
+ h+="</div>";
+ var bhp=hero?(Math.floor(eff.hp*ind.level/50)+ind.level+10):indBattleHp(def,ind);
+ h+='<p class="hint" style="margin:6px 0 0">Battle HP at Lv <span class="indHpLvl">'+ind.level+
+  '</span>: <b class="indHpVal">'+bhp+"</b> · moves "+
+  (Array.isArray(ind.moves)?"set on this card":"from the "+(def._kind?"kind":"species")+" pool at this level")+
+  (ctx.note?" · "+esc(ctx.note):"")+"</p>";
+ /* basic Attack values, typed right here */
+ var atkDef={hit:def.atkHit==null?85:def.atkHit,range:def.atkRange==null?3:def.atkRange,
+  dmg:def.atkDmg==null?8:def.atkDmg};
+ function atkVal(v,dflt){return hero?(v==null?dflt:v):(v==null?"":v)}
+ h+='<label class="f">Basic Attack — Hit Rate % · Targeting Range · Damage'+
+  (hero?"":" (blank = template default "+atkDef.hit+" / "+atkDef.range+" / "+atkDef.dmg+")")+"</label>"+
+  '<div class="row">'+
+  '<div><input type="number" class="indAtkHit" min="1" max="100" value="'+atkVal(ind.atkHit,atkDef.hit)+'" placeholder="'+atkDef.hit+'" aria-label="Attack hit rate percent"'+dis+'></div>'+
+  '<div><input type="number" class="indAtkRange" min="1" max="12" value="'+atkVal(ind.atkRange,atkDef.range)+'" placeholder="'+atkDef.range+'" aria-label="Targeting range in tiles"'+dis+'></div>'+
+  '<div><input type="number" class="indAtkDmg" min="1" max="250" value="'+atkVal(ind.atkDmg,atkDef.dmg)+'" placeholder="'+atkDef.dmg+'" aria-label="Damage per hit"'+dis+'></div></div>';
+ h+='<label class="f">Moves known (up to 4)</label>';
+ for(var i=0;i<4;i++){
+  h+='<div class="indmoverow"><select class="indMove" data-i="'+i+'"'+dis+'>'+
+   moveOptions(known[i]||"","— no move —")+"</select>"+
+   (ro?"":'<button class="btn small indNewMoveBtn" type="button" data-i="'+i+'" title="Create a brand-new move right here">＋ New move</button>')+
+   "</div>"}
+ if(!ro){
+  h+=newMoveFormHtml();
+  h+='<div class="btnrow">'+
+   '<button class="btn small indReroll" type="button">🎲 Re-roll variance &amp; moves</button>'+
+   (Array.isArray(ind.moves)&&poolMoveIds(def,ind.level).length
+     ?'<button class="btn small indPoolMoves" type="button">↩ Moves from pool instead</button>':"")+
+   "</div>";
+ }
+ h+="</div>";
+ return h}
+function collectIndCard(card,ind){
+ if(!card||!ind)return ind;
+ var q=function(cls){return card.querySelector("."+cls)};
+ if(q("indLevel"))ind.level=clampInt(q("indLevel").value,1,100,ind.level||5);
+ if(q("indNick"))ind.nickname=q("indNick").value.trim().slice(0,32);
+ if(q("indHeld"))ind.heldItem=q("indHeld").value||"";
+ if(!ind.variance)ind.variance=zeroVariance();
+ card.querySelectorAll(".indVar").forEach(function(inp){
+  ind.variance[inp.getAttribute("data-stat")]=clampInt(inp.value,-15,15,0)});
+ function ov(cls,lo,hi){var el=q(cls);if(!el)return null;
+  return el.value===""?null:clampInt(el.value,lo,hi,lo)}
+ ind.atkHit=ov("indAtkHit",1,100);
+ ind.atkRange=ov("indAtkRange",1,12);
+ ind.atkDmg=ov("indAtkDmg",1,250);
+ if(card.getAttribute("data-moves-mode")==="explicit"){
+  var moves=[];
+  card.querySelectorAll(".indMove").forEach(function(sel){
+   if(sel.value&&moves.indexOf(sel.value)<0)moves.push(sel.value)});
+  ind.moves=moves.slice(0,4);
+ }else ind.moves=null;
+ return ind}
+function wireIndCards(root,resolve){
+ if(!root)return;
+ root.querySelectorAll("[data-indcard]").forEach(function(card){
+  var key=card.getAttribute("data-indcard");
+  /* live readouts while typing */
+  function refreshReadout(){
+   var host=resolve(key);if(!host||!host.def)return;
+   var tmp={level:clampInt((card.querySelector(".indLevel")||{}).value,1,100,5),
+    variance:{}};
+   card.querySelectorAll(".indVar").forEach(function(inp){
+    tmp.variance[inp.getAttribute("data-stat")]=clampInt(inp.value,-15,15,0)});
+   var eff=indEffectiveStats(host.def,tmp);
+   card.querySelectorAll(".indEff").forEach(function(el){
+    el.textContent=eff[el.getAttribute("data-stat")]});
+   var hp=card.querySelector(".indHpVal"),hl=card.querySelector(".indHpLvl");
+   if(hp)hp.textContent=indBattleHp(host.def,tmp);
+   if(hl)hl.textContent=tmp.level;
+  }
+  card.querySelectorAll(".indVar,.indLevel").forEach(function(inp){
+   inp.addEventListener("input",refreshReadout)});
+  card.querySelectorAll(".indMove").forEach(function(sel){
+   sel.addEventListener("change",function(){
+    card.setAttribute("data-moves-mode","explicit")})});
+  var form=card.querySelector("[data-newmoveform]");
+  card.querySelectorAll(".indNewMoveBtn").forEach(function(btn){
+   btn.onclick=function(){
+    if(!form)return;
+    form.setAttribute("data-slot",btn.getAttribute("data-i"));
+    form.classList.remove("hidden");
+    var nm=form.querySelector(".nmName");if(nm)nm.focus()}});
+  if(form){
+   var cancel=form.querySelector(".nmCancel");
+   if(cancel)cancel.onclick=function(){form.classList.add("hidden")};
+   var create=form.querySelector(".nmCreate");
+   if(create)create.onclick=function(){
+    var mv=readNewMoveForm(form);
+    if(!mv){toast("Give the new move a name first");
+     var nm2=form.querySelector(".nmName");if(nm2)nm2.focus();return}
+    var host=resolve(key);if(!host)return;
+    host.collect();
+    if(!Array.isArray(project.moves))project.moves=[];
+    project.moves.push(mv);
+    var slot=parseInt(form.getAttribute("data-slot")||"0",10);
+    var known=knownMoveIds(host.def,host.ind);
+    while(known.length<slot)known.push("");
+    known[slot]=mv.id;
+    host.ind.moves=known.filter(function(x){return !!x}).slice(0,4);
+    host.rerender();autosave();
+    toast("Move “"+mv.name+"” created — it\u2019s in the game\u2019s move list now (⚔ Combat tab) and known by this individual")};
+  }
+  var rr=card.querySelector(".indReroll");
+  if(rr)rr.onclick=function(){
+    var host=resolve(key);if(!host)return;
+    host.collect();
+    host.ind.variance=rollVariance();
+    var rolledMoves=rolledMoveIds(host.def,host.ind.level);
+    if(rolledMoves.length)host.ind.moves=rolledMoves;
+    host.rerender();autosave();
+    toast("Re-rolled — fresh variance and moves from the pool")};
+  var pm=card.querySelector(".indPoolMoves");
+  if(pm)pm.onclick=function(){
+    var host=resolve(key);if(!host)return;
+    host.collect();host.ind.moves=null;
+    host.rerender();autosave();
+    toast("Moves come from the pool at this level again")};
+ });
 }
 
 
@@ -4019,6 +4424,55 @@ function normalizeProject(p){
    targetY:clampInt(wp.targetY,0,to.mapH-1,0),
    facing:["down","up","left","right"].indexOf(wp.facing)>=0?wp.facing:""};
  });
+ /* 🃏 Phase 1 migration — species/kind → individual. Existing
+    placed creatures, trainer teams and starters become SET
+    individuals (variance 0, pool moves, inherited attack values)
+    at their exact current level, so nothing is ever re-rolled
+    and every number plays exactly as before. NPC kinds are
+    sanitised; roles without a kind keep deterministic defaults
+    until a designer edits the template in People. */
+ (function migrateIndividuals(){
+  var seenKind={};
+  p.npcKinds=(Array.isArray(p.npcKinds)?p.npcKinds:[])
+   .map(function(k){return sanitizeNpcKind(k,moveIds,assetIds)})
+   .filter(function(k){if(!k)return false;
+    var key=k.role.toLowerCase();
+    if(seenKind[key])return false;seenKind[key]=1;return true})
+   .slice(0,200);
+  function migrateNpc(n){
+   if(!n||typeof n!=="object")return;
+   var species=n.battlerId?battlerIds[n.battlerId]:null;
+   if(n.ind&&typeof n.ind==="object")
+    n.ind=sanitizeInd(n.ind,moveIds,species?species.level:5);
+   else if(species)n.ind=setInd(species.level);
+   else delete n.ind;
+   if(n.trainer&&Array.isArray(n.trainer.team))
+    n.trainer.team.forEach(function(t){
+     var sp=battlerIds[t.battlerId];
+     t.ind=(t.ind&&typeof t.ind==="object")
+      ?sanitizeInd(t.ind,moveIds,t.level)
+      :setInd(t.level);
+     t.level=t.ind.level;
+     if(sp&&!t.ind.nickname)t.ind.nickname="";
+    });
+  }
+  (p.npcs||[]).forEach(migrateNpc);
+  (p.scenes||[]).forEach(function(sc){(sc.npcs||[]).forEach(migrateNpc)});
+  /* starters: new slots win; old starterIds migrate to set
+     individuals at the species' level (their exact old level) */
+  var starters=[];
+  (p.player.starters||[]).forEach(function(slot){
+   var sp=battlerIds[slot.battlerId];if(!sp)return;
+   starters.push({battlerId:slot.battlerId,
+    ind:(slot.ind&&typeof slot.ind==="object")
+     ?sanitizeInd(slot.ind,moveIds,sp.level):setInd(sp.level)})});
+  if(!starters.length)
+   (p.player.starterIds||[]).forEach(function(id){
+    var sp=battlerIds[id];if(sp)
+     starters.push({battlerId:id,ind:setInd(sp.level)})});
+  p.player.starters=starters.slice(0,6);
+  p.player.starterIds=p.player.starters.map(function(x){return x.battlerId});
+ })();
  /* Roles list for the People editor's dropdown: defaults + any
     roles saved on the project + any role a person in any scene
     already uses, so custom roles from older projects survive. */
@@ -5058,7 +5512,8 @@ function drawEditor(){
   if(!inView(n.x,n.y))return;
   var nx=(n.x-camX)*cell,ny=(n.y-camY)*cell;
   var cx=nx+cell/2,cy=ny+cell/2;
-  var spr=n.spriteId?assetById(n.spriteId):null;
+  var sprId=npcSpriteId(n);
+  var spr=sprId?assetById(sprId):null;
   if(spr){var sc=Math.min(cell/spr.w,cell*1.5/spr.h);
    drawAssetImage(edCtx,spr,0,cx-spr.w*sc/2,ny+cell-spr.h*sc,spr.w*sc,spr.h*sc,false);
    if(n.id===selNpcId){edCtx.strokeStyle="#ffd97a";edCtx.lineWidth=2;
@@ -5925,16 +6380,25 @@ function applyTool(cell,first){
     role:creature?(ne.folder==="Animals"?"Animal":"Creature"):
      (ne?ne.folder.replace(/\s*\(New Pack\)\s*/g,"").replace(/^Characters$/,"Character"):"Villager"),
     x:x,y:y,color:NPC_COLORS[project.npcs.length%NPC_COLORS.length],wander:true,
-    spriteId:na.id,
+    spriteId:na.id,battlerId:"",
     move:{mode:"wander",area:{x0:Math.max(0,x-2),y0:Math.max(0,y-2),
      x1:Math.min(project.mapW-1,x+2),y1:Math.min(project.mapH-1,y+2)},
      path:[],pathMode:"loop",pathPause:1},
     dialogue:creature?"…":"Hello! I'm "+na.name+".",
     questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]};
+   /* a creature whose name matches a species becomes a placed
+      individual of it, card rolled on the spot */
+   var matchSpecies=null;
+   if(creature)(project.battlers||[]).forEach(function(b){
+    if(!matchSpecies&&b.name.toLowerCase()===na.name.toLowerCase())matchSpecies=b});
+   if(matchSpecies){nn.battlerId=matchSpecies.id;
+    nn.ind=rolledInd(matchSpecies,matchSpecies.level)}
    project.npcs.push(nn);selNpcId=nn.id;selPlayer=false;
    markTest("person");markTest("sprite");
    minimapDirty=true;drawEditor();autosave();renderNpcs();
-   toast(na.name+" moved in at "+x+", "+y+" — edit their lines & quests in the People tab");
+   toast(matchSpecies
+    ?na.name+" placed at "+x+", "+y+" as a Lv "+nn.ind.level+" individual of its species — tune its card in People"
+    :na.name+" moved in at "+x+", "+y+" — edit their lines & quests in the People tab");
    return;
   }
   if(selObject.indexOf("asset:")===0){
@@ -6399,7 +6863,7 @@ function selNpc(){return project.npcs.filter(function(n){return n.id===selNpcId}
 var npcUiState={};
 function npcUi(n){
  if(!npcUiState[n.id])
-  npcUiState[n.id]={sections:{basics:true,dialogue:false,movement:false,quests:true,generated:false},quests:{}};
+  npcUiState[n.id]={sections:{basics:true,individual:true,dialogue:false,movement:false,quests:true,generated:false,trainer:true},quests:{}};
  return npcUiState[n.id];
 }
 function questOpen(n,q){
@@ -6435,9 +6899,10 @@ function playerUiInit(){
 function combatSummary(){
  var m=combatMode();
  if(m==="off")return "Combat off · peaceful";
- if(m==="collector")return "⚔ Collector · party of "+(project.player.starterIds.length)+" starter(s)";
+ var nStart=(project.player.starters||[]).length;
+ if(m==="collector")return "⚔ Collector · party of "+nStart+" starter(s)";
  if(m==="solo")return "⚔ Solo Hero · Lv "+project.player.heroLevel;
- return "⚔ Party RPG · "+(project.player.starterIds.length+1)+" in party";
+ return "⚔ Party RPG · "+(nStart+1)+" in party";
 }
 function renderPlayerEditor(ed){
  /* The ★ Player entry is now only the placement / identity
@@ -6466,6 +6931,20 @@ function renderPlayerEditor(ed){
    heroWalkSpeed / heroRunSpeed, whose defaults are the engine's
    original constants). collectPlayerForm() below is the one
    reader for all of it. */
+var heroCardInd=null;
+function applyHeroCardInd(){
+ if(!heroCardInd||!project)return;
+ var pl=project.player;
+ pl.heroLevel=clampInt(heroCardInd.level,1,100,pl.heroLevel);
+ if(Array.isArray(heroCardInd.moves))pl.heroMoveIds=heroCardInd.moves.slice(0,4);
+ else pl.heroMoveIds=[];
+ if(heroCardInd.variance&&(heroCardInd.variance.hp||heroCardInd.variance.atk||
+    heroCardInd.variance.def||heroCardInd.variance.spd)){
+  var base=statsForArchetype(pl.heroArchetype);
+  pl.heroStats=indEffectiveStats({stats:base},heroCardInd);
+  heroCardInd.variance=zeroVariance();
+ }
+}
 function renderHeroTab(){
  var root=$("heroRoot");if(!root||!project)return;
  var pl=project.player;playerUiInit();
@@ -6475,22 +6954,39 @@ function renderHeroTab(){
    '<input type="number" class="plStartCount" data-i="'+i+'" min="1" max="99" value="'+c.count+'" aria-label="How many">'+
    '<button class="btn small danger plStartDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("");
  var starterRows="";
- var nStart=on?Math.max(pl.partySize,pl.starterIds.length):0;
+ if(!Array.isArray(pl.starters))pl.starters=[];
+ var nStart=on?Math.max(pl.partySize,pl.starters.length):0;
  for(var si=0;si<nStart;si++){
+  var slot=pl.starters[si],slotDef=slot?battlerById(slot.battlerId):null;
   starterRows+='<label class="f">Party slot '+(si+1)+(combatMode()==="party"&&si===0?" (the hero leads — this slot is a companion)":"")+'</label>'+
-   '<select class="plStarter" data-i="'+si+'">'+battlerOptions(pl.starterIds[si]||"","— empty slot —")+"</select>";
+   '<select class="plStarter" data-i="'+si+'">'+battlerOptions(slot?slot.battlerId:"","— empty slot —")+"</select>";
+  if(slot&&slotDef){
+   if(!slot.ind)slot.ind=setInd(slotDef.level);
+   starterRows+=indCardHtml({key:"starter-"+si,def:slotDef,ind:slot.ind,
+    title:(slot.ind.nickname||slotDef.name)+" — party individual",
+    subtitle:slotDef.types.join(" / ")+" · species template in 🐾 Creatures",
+    showHeld:true});
+  }
  }
  var heroBattlerHtml="";
  if(on&&combatMode()!=="collector"){
-  heroBattlerHtml='<label class="f">Hero archetype (fills the stats — tweak freely)</label>'+
+  /* the hero IS an individual — same card as everyone else. The
+     archetype is the hero's "template" (base stats); the card's
+     effective stats are the hero's own, typed directly. */
+  heroCardInd={level:pl.heroLevel,nickname:"",variance:zeroVariance(),
+   moves:pl.heroMoveIds.slice(),atkHit:pl.heroAtkHit,
+   atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg,heldItem:""};
+  var heroDef={name:pl.name,color:"#2e8a7a",types:["Normal"],
+   stats:pl.heroStats,level:pl.heroLevel,learnset:[],
+   atkHit:pl.heroAtkHit,atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg};
+  heroBattlerHtml='<label class="f">Hero archetype (the hero\u2019s template — fills the base stats, tweak freely)</label>'+
    '<select id="plHeroArch">'+Object.keys(ARCHETYPES).map(function(k){
     return '<option value="'+k+'"'+(pl.heroArchetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
-   '<label class="f">Hero level</label><input type="number" id="plHeroLevel" min="1" max="100" value="'+pl.heroLevel+'">'+
-   '<div class="statgrid">'+["hp","atk","def","spd"].map(function(k){
-    return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="plHeroStat" data-stat="'+k+'" min="5" max="250" value="'+pl.heroStats[k]+'"></div>'}).join("")+"</div>"+
-   '<label class="f">Hero moves (up to 4)</label>'+
-   [0,1,2,3].map(function(i){
-    return '<select class="plHeroMove" data-i="'+i+'" style="margin-bottom:5px">'+moveOptions(pl.heroMoveIds[i]||"","— no move —")+"</select>"}).join("");
+   indCardHtml({key:"hero",def:heroDef,ind:heroCardInd,hero:true,
+    baseStats:statsForArchetype(pl.heroArchetype),
+    title:pl.name+" — hero individual",
+    subtitle:"variance is measured against the archetype base; effective stats are typed directly",
+    note:pl.heroMoveIds.length?"":"no moves set — battles fall back to the first moves in the list"});
  }
  var platNote=isPlatform()?"":'<p class="hint">🕹 These numbers drive <b>Platform games</b> only. This game is not a Platform game, so they wait dormant — switch the kind in the Project tab and they take over exactly as set.</p>';
  var moveBody=platNote+
@@ -6615,9 +7111,55 @@ function renderHeroTab(){
  var archSel=$("plHeroArch");
  if(archSel)archSel.onchange=function(){
   var st=statsForArchetype(archSel.value);
-  root.querySelectorAll(".plHeroStat").forEach(function(inp){
+  root.querySelectorAll(".indEffInput").forEach(function(inp){
    inp.value=st[inp.getAttribute("data-stat")]});
-  toast("Stats filled from "+ARCHETYPES[archSel.value].label+" — tweak any number")};
+  root.querySelectorAll('[data-indcard="hero"] .indVar').forEach(function(inp){
+   inp.value=0});
+  toast("Stats filled from "+ARCHETYPES[archSel.value].label+" — tweak any number, Save hero to keep")};
+ /* 🃏 individual cards on this tab: hero + party slots */
+ wireIndCards(root,function(key){
+  if(key==="hero")return{ind:heroCardInd,
+   def:{name:pl.name,stats:statsForArchetype(pl.heroArchetype),
+    level:pl.heroLevel,learnset:[],types:["Normal"],color:"#2e8a7a",
+    atkHit:pl.heroAtkHit,atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg},
+   collect:function(){collectPlayerForm()},
+   rerender:function(){applyHeroCardInd();renderHeroTab()}};
+  var m=/^starter-(\d+)$/.exec(key);
+  if(m){var slot=(pl.starters||[])[parseInt(m[1],10)];
+   if(slot&&slot.ind)return{ind:slot.ind,def:battlerById(slot.battlerId),
+    collect:function(){collectPlayerForm()},
+    rerender:function(){renderHeroTab()}}}
+  return null});
+ /* hero card variance <-> effective stats, live */
+ var heroCard=root.querySelector('[data-indcard="hero"]');
+ if(heroCard){
+  var baseStats=statsForArchetype(pl.heroArchetype);
+  heroCard.querySelectorAll(".indVar").forEach(function(inp){
+   inp.addEventListener("input",function(){
+    var k=inp.getAttribute("data-stat");
+    var eff=heroCard.querySelector('.indEffInput[data-stat="'+k+'"]');
+    if(eff)eff.value=Math.max(5,Math.min(250,
+     Math.round(baseStats[k]*(1+clampInt(inp.value,-15,15,0)/100))))})});
+  heroCard.querySelectorAll(".indEffInput").forEach(function(inp){
+   inp.addEventListener("input",function(){
+    var k=inp.getAttribute("data-stat");
+    var v=heroCard.querySelector('.indVar[data-stat="'+k+'"]');
+    if(v)v.value=Math.round(((parseInt(inp.value,10)||baseStats[k])/baseStats[k]-1)*100)})});
+  /* card attack values <-> ⚔ Hero attack section, kept in sync */
+  [["indAtkHit","plAtkHit"],["indAtkRange","plAtkRange"],["indAtkDmg","plAtkDmg"]]
+  .forEach(function(pair){
+   var cardInp=heroCard.querySelector("."+pair[0]),sectInp=$(pair[1]);
+   if(cardInp&&sectInp){
+    cardInp.addEventListener("input",function(){sectInp.value=cardInp.value});
+    sectInp.addEventListener("input",function(){cardInp.value=sectInp.value});
+   }});
+ }
+ /* picking a species for a party slot rolls its individual card */
+ root.querySelectorAll(".plStarter").forEach(function(sel){
+  sel.onchange=function(){collectPlayerForm();renderHeroTab();autosave();
+   var d=sel.value?battlerById(sel.value):null;
+   toast(d?d.name+" joins the party — tune its individual card below":"Party slot emptied")}});
+
  var addBtn=$("plAddItem");
  if(addBtn)addBtn.onclick=function(){
   collectPlayerForm();
@@ -6725,20 +7267,44 @@ function collectPlayerForm(){
  if($("plLose"))pl.losePenalty=$("plLose").value;
  if($("plCatchItem"))pl.catchItem=$("plCatchItem").value;
  if($("plHeroArch"))pl.heroArchetype=$("plHeroArch").value;
- if($("plHeroLevel"))pl.heroLevel=Math.max(1,Math.min(100,parseInt($("plHeroLevel").value,10)||5));
- var stats={};
- document.querySelectorAll(".plHeroStat").forEach(function(inp){
-  stats[inp.getAttribute("data-stat")]=Math.max(5,Math.min(250,parseInt(inp.value,10)||50))});
- if(Object.keys(stats).length)pl.heroStats=stats;
- var mv=[];
- document.querySelectorAll(".plHeroMove").forEach(function(sel){
-  if(sel.value)mv.push(sel.value)});
- if(document.querySelector(".plHeroMove"))pl.heroMoveIds=mv;
- var starters=[];
- document.querySelectorAll(".plStarter").forEach(function(sel){
-  starters.push(sel.value||"")});
- if(document.querySelector(".plStarter"))
-  pl.starterIds=starters.filter(function(x){return !!x}).slice(0,6);
+ var heroCardEl=document.querySelector('#heroRoot [data-indcard="hero"]');
+ if(heroCardEl){
+  var lvlEl=heroCardEl.querySelector(".indLevel");
+  if(lvlEl)pl.heroLevel=Math.max(1,Math.min(100,parseInt(lvlEl.value,10)||5));
+  var stats={};
+  heroCardEl.querySelectorAll(".indEffInput").forEach(function(inp){
+   stats[inp.getAttribute("data-stat")]=Math.max(5,Math.min(250,parseInt(inp.value,10)||50))});
+  if(Object.keys(stats).length)pl.heroStats=stats;
+  var mv=[];
+  heroCardEl.querySelectorAll(".indMove").forEach(function(sel){
+   if(sel.value&&mv.indexOf(sel.value)<0)mv.push(sel.value)});
+  pl.heroMoveIds=mv.slice(0,4);
+  /* attack values on the card win over the section (kept in sync
+     live, so they agree unless one side was never rendered) */
+  var ah=heroCardEl.querySelector(".indAtkHit"),
+      ar=heroCardEl.querySelector(".indAtkRange"),
+      ad=heroCardEl.querySelector(".indAtkDmg");
+  if(ah&&ah.value!=="")pl.heroAtkHit=Math.max(1,Math.min(100,parseInt(ah.value,10)||85));
+  if(ar&&ar.value!=="")pl.heroAtkRange=Math.max(1,Math.min(12,parseInt(ar.value,10)||3));
+  if(ad&&ad.value!=="")pl.heroAtkDmg=Math.max(1,Math.min(250,parseInt(ad.value,10)||8));
+ }
+ if(document.querySelector(".plStarter")){
+  /* first read each slot's card into its stored individual */
+  (pl.starters||[]).forEach(function(slot,i){
+   var card=document.querySelector('#heroRoot [data-indcard="starter-'+i+'"]');
+   if(card&&slot.ind)collectIndCard(card,slot.ind)});
+  var newStarters=[];
+  document.querySelectorAll(".plStarter").forEach(function(sel,i){
+   if(!sel.value)return;
+   var old=(pl.starters||[])[i];
+   if(old&&old.battlerId===sel.value&&old.ind)
+    newStarters.push({battlerId:sel.value,ind:old.ind});
+   else{var d=battlerById(sel.value);
+    newStarters.push({battlerId:sel.value,
+     ind:d?rolledInd(d,d.level):setInd(5)})}});
+  pl.starters=newStarters.slice(0,6);
+  pl.starterIds=pl.starters.map(function(x){return x.battlerId});
+ }
 }
 
 /* ---------- trainer teams on people (only while combat is on) ---------- */
@@ -6749,27 +7315,143 @@ function trainerHtml(n){
   '<label class="f">After-you-win line</label><textarea id="trPost" placeholder="Well fought! Take these coins.">'+esc(tr.post||"")+"</textarea>"+
   '<div class="row"><div><label class="f">Reward coins</label><input type="number" id="trReward" min="0" max="99999" value="'+(tr.reward||0)+'"></div>'+
   '<div><label class="f">Sight range (0 = talk only)</label><input type="number" id="trSight" min="0" max="8" value="'+(tr.sight||0)+'"></div></div>'+
-  '<label class="f">Team (up to 6)</label><div id="trTeamRows">';
+  '<label class="f">Team (up to 6) — each slot is an individual card</label><div id="trTeamRows">';
  tr.team.forEach(function(t,i){
-  h+='<div class="row" style="margin-bottom:5px"><select class="trTeamB" data-i="'+i+'">'+battlerOptions(t.battlerId,"— pick a battler —")+'</select>'+
-   '<input type="number" class="trTeamL" data-i="'+i+'" min="1" max="100" value="'+t.level+'" aria-label="Team member level">'+
-   '<button class="btn small danger trTeamDel" data-i="'+i+'" style="flex:none">✕</button></div>'});
+  var def=battlerById(t.battlerId);
+  if(def&&!t.ind)t.ind=setInd(t.level||def.level);
+  h+='<div class="questcard" style="margin:6px 0"><div class="row" style="align-items:end"><div style="flex:2"><label class="f" style="margin-top:0">Team member '+(i+1)+' — species</label>'+
+   '<select class="trTeamB" data-i="'+i+'">'+battlerOptions(t.battlerId,"— pick a species —")+'</select></div>'+
+   '<button class="btn small danger trTeamDel" data-i="'+i+'" style="flex:none">✕ Remove</button></div>'+
+   (def?indCardHtml({key:"trainer-"+i,def:def,ind:t.ind,
+     title:(t.ind.nickname||def.name)+" — team individual",
+     subtitle:def.types.join(" / ")+" · species template in 🐾 Creatures",
+     showHeld:true})
+    :'<p class="hint">Pick a species and its individual card appears here — level, variance, moves and attack values, right on the team member.</p>')+
+   "</div>"});
  h+="</div>"+
   '<button class="btn small" id="trAdd">+ Add to team</button>'+
-  ((project.battlers||[]).length?"":'<p class="hint">No battlers yet — create some in the ⚔ Combat tab first.</p>');
+  ((project.battlers||[]).length?"":'<p class="hint">No species yet — create one in the 🐾 Creatures tab first, then build the team here.</p>');
  return h;
 }
 function collectTrainerForm(n){
  var en=$("trEnabled");if(!en)return;
+ var oldTeam=(n.trainer&&n.trainer.team)||[];
+ oldTeam.forEach(function(t,i){
+  var card=document.querySelector('#npcEditor [data-indcard="trainer-'+i+'"]');
+  if(card&&t.ind)collectIndCard(card,t.ind)});
  var team=[];
  document.querySelectorAll("#npcEditor .trTeamB").forEach(function(sel,i){
-  var lvl=document.querySelectorAll("#npcEditor .trTeamL")[i];
-  if(sel.value)team.push({battlerId:sel.value,
-   level:Math.max(1,Math.min(100,parseInt(lvl?lvl.value:"5",10)||5))})});
- n.trainer={enabled:en.checked,team:team,
+  if(!sel.value)return;
+  var old=oldTeam[i];
+  if(old&&old.battlerId===sel.value&&old.ind)
+   team.push({battlerId:sel.value,level:old.ind.level,ind:old.ind});
+  else{var d=battlerById(sel.value);
+   var ind=d?rolledInd(d,d.level):setInd(5);
+   team.push({battlerId:sel.value,level:ind.level,ind:ind})}});
+ n.trainer={enabled:en.checked,team:team.slice(0,6),
   pre:$("trPre")?$("trPre").value:"",post:$("trPost")?$("trPost").value:"",
   reward:Math.max(0,parseInt($("trReward")?$("trReward").value:"0",10)||0),
   sight:Math.max(0,Math.min(8,parseInt($("trSight")?$("trSight").value:"0",10)||0))};
+}
+
+/* ---------- 🧬 kind template + 🃏 NPC individual (People) ----------
+   A person with a species is a placed creature: their card edits
+   the individual, the species template lives in 🐾 Creatures.
+   A person without one fights (if at all) as their KIND template
+   — one per Role, shared by every Guard/Merchant/… — plus their
+   own individual card. Peaceful people never see combat fields
+   unless the designer turns "can fight" on. */
+function npcIndSectionVisible(n){
+ if(!sysOn("creatures")&&!combatOn())return false;
+ return !!(combatOn()||attackStatsVisible()||n.battlerId||
+  (n.ind&&n.ind.canFight)||/creature|animal|monster/i.test(n.role||""))}
+function kindEditorHtml(n){
+ var kind=npcKindFor(n.role,false);
+ var h='<div class="questcard"><b>🧬 Kind template — '+esc(kind.role)+'</b>'+
+  '<p class="hint" style="margin-top:4px">Shared by every '+esc(kind.role)+' in the game: base stats, move pool, disposition and defaults. Each person\u2019s own level, variance and moves live on their individual card above. Editing here changes the template for all of them — individuals keep their own numbers.</p>'+
+  '<label class="f">Archetype (fills the base stats)</label><select id="kArch">'+
+   Object.keys(ARCHETYPES).map(function(k){return '<option value="'+k+'"'+(kind.archetype===k?" selected":"")+">"+esc(ARCHETYPES[k].label)+"</option>"}).join("")+"</select>"+
+  '<div class="statgrid">'+IND_STATS.map(function(k){
+   return '<div><label class="f">'+k.toUpperCase()+'</label><input type="number" class="kStat" data-stat="'+k+'" min="5" max="250" value="'+kind.stats[k]+'"></div>'}).join("")+"</div>"+
+  '<div class="row"><div><label class="f">Type 1</label><select id="kType1">'+typeOptions(kind.types[0])+"</select></div>"+
+  '<div><label class="f">Type 2</label><select id="kType2"><option value="">— none —</option>'+typeOptions(kind.types[1]||"")+"</select></div>"+
+  '<div><label class="f">Default level</label><input type="number" id="kLevel" min="1" max="100" value="'+kind.level+'"></div></div>'+
+  '<label class="f">Basic Attack defaults — Hit % · Range · Damage</label>'+
+  '<div class="row"><div><input type="number" id="kAtkHit" min="1" max="100" value="'+kind.atkHit+'" aria-label="Kind attack hit rate"></div>'+
+  '<div><input type="number" id="kAtkRange" min="1" max="12" value="'+kind.atkRange+'" aria-label="Kind targeting range"></div>'+
+  '<div><input type="number" id="kAtkDmg" min="1" max="250" value="'+kind.atkDmg+'" aria-label="Kind damage per hit"></div></div>'+
+  '<div class="row"><div><label class="f">Disposition</label><select id="kDisposition">'+dispositionOptions(kind.disposition)+"</select></div>"+
+  '<div><label class="f">Default sprite (people without their own)</label><select id="kSprite">'+spriteOptions("character",kind.spriteId,"Built-in person")+"</select></div></div>"+
+  '<label class="checkline"><input type="checkbox" id="kCanFight"'+(kind.canFight?" checked":"")+'><span><b>'+esc(kind.role)+'s can fight by default</b><small>New individuals of this kind start with battle stats. Hostile disposition + Party/Solo/Platform mode means they hunt in the overworld; Friendly never attacks.</small></span></label>'+
+  '<label class="f">Move pool — moves learned at level</label><div id="kLearnRows">'+
+   kind.learnset.map(function(l,i){
+    return '<div class="row" style="margin-bottom:5px"><input type="number" class="kLearnLvl" data-i="'+i+'" min="1" max="100" value="'+l.level+'" aria-label="Learn level">'+
+     '<select class="kLearnMove" data-i="'+i+'">'+moveOptions(l.moveId,"— pick a move —")+'</select>'+
+     '<button class="btn small danger kLearnDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("")+
+  '</div><div class="btnrow"><button class="btn small" id="kLearnAdd" type="button">+ Add pool entry</button>'+
+  '<button class="btn small" id="kLearnNew" type="button">＋ New move for the pool</button></div>'+
+  '<div id="kindNewMoveWrap">'+newMoveFormHtml()+"</div></div>";
+ return h;
+}
+function collectKindForm(n){
+ if(!$("kArch"))return;
+ var kind=npcKindFor(n.role,true);
+ kind.archetype=$("kArch").value;
+ var stats={};
+ document.querySelectorAll("#npcEditor .kStat").forEach(function(inp){
+  stats[inp.getAttribute("data-stat")]=clampInt(inp.value,5,250,50)});
+ if(Object.keys(stats).length)kind.stats=stats;
+ var t1=$("kType1").value,t2=$("kType2")?$("kType2").value:"";
+ kind.types=t2&&t2!==t1?[t1,t2]:[t1];
+ kind.level=clampInt($("kLevel").value,1,100,kind.level);
+ kind.atkHit=clampInt($("kAtkHit").value,1,100,kind.atkHit);
+ kind.atkRange=clampInt($("kAtkRange").value,1,12,kind.atkRange);
+ kind.atkDmg=clampInt($("kAtkDmg").value,1,250,kind.atkDmg);
+ kind.disposition=$("kDisposition").value;
+ kind.spriteId=$("kSprite")?$("kSprite").value:"";
+ kind.canFight=$("kCanFight")?$("kCanFight").checked:kind.canFight;
+ var ls=[];
+ document.querySelectorAll("#npcEditor .kLearnMove").forEach(function(sel,i){
+  var lvl=document.querySelectorAll("#npcEditor .kLearnLvl")[i];
+  if(sel.value)ls.push({level:clampInt(lvl?lvl.value:1,1,100,1),moveId:sel.value})});
+ if(document.querySelector("#npcEditor .kLearnMove")||!kind.learnset.length)
+  kind.learnset=ls;
+}
+function npcIndividualHtml(n){
+ var species=n.battlerId?battlerById(n.battlerId):null;
+ var kind=npcKindFor(n.role,false);
+ var h='<label class="f">Species template (🐾 Creatures)</label>'+
+  '<select id="npcBattler">'+battlerOptions(n.battlerId||"","— no species (use the "+kind.role+" kind template) —")+"</select>";
+ if(species){
+  var ind=n.ind||setInd(species.level);
+  h+='<p class="hint">This placed creature\u2019s own numbers live on its card — level, variance, moves known, HP and attack values. The species template (base stats, move pool, disposition) is shared in the 🐾 Creatures tab.'+
+   (dispositionOf(species)==="hostile"&&attackStatsVisible()
+     ?" <b>Hostile:</b> it hunts the hero inside its Targeting Range in Party / Solo / Platform games.":"")+"</p>"+
+   indCardHtml({key:"npc",def:species,ind:ind,
+    title:(ind.nickname||n.name)+" — placed individual",
+    subtitle:species.name+" · "+species.types.join(" / ")+" · "+DISPOSITION_LABEL[dispositionOf(species)],
+    showHeld:true});
+ }else{
+  var canFight=n.ind?!!n.ind.canFight:!!kind.canFight;
+  h+='<label class="checkline"><input type="checkbox" id="npcCanFight"'+(canFight?" checked":"")+'><span><b>'+esc(n.name)+' can fight</b><small>Gives this person battle stats from the '+esc(kind.role)+' kind template plus their own individual card. Off = a peaceful neighbour with no combat fields at all.</small></span></label>';
+  if(canFight){
+   var ind2=n.ind||defaultInd(kind.level,{canFight:true});
+   h+=indCardHtml({key:"npc",def:kindAsDef(kind,n),ind:ind2,
+    title:n.name+" — individual",
+    subtitle:kind.role+" kind · "+kind.types.join(" / ")+" · "+DISPOSITION_LABEL[kind.disposition],
+    showHeld:true,showNickname:false});
+  }
+  h+=kindEditorHtml(n);
+  h+='<div class="btnrow"><button class="btn small" id="npcMakeSpecies" type="button">🐾 Make a species from '+esc(n.name)+'</button></div>'+
+   '<p class="hint">Making a species copies this person (sprite, kind stats and move pool) into the 🐾 Creatures tab as a template you can place again and again — this person becomes its first placed individual, keeping their card exactly as set.</p>';
+ }
+ return h;
+}
+function npcIndividualSummary(n){
+ var species=n.battlerId?battlerById(n.battlerId):null;
+ if(species)return species.name+" · Lv "+((n.ind&&n.ind.level)||species.level);
+ if(n.ind&&n.ind.canFight)return (n.role||"Villager")+" kind · Lv "+n.ind.level+" · can fight";
+ return (n.role||"Villager")+" kind template";
 }
 
 /* ---------- ⚔ Combat tab: battlers, moves, type chart, zones ---------- */
@@ -6801,7 +7483,17 @@ function placedCreaturesHtml(){
  var ids=Object.keys(counts);if(!ids.length)return "";
  var h="<h4>Placed in your scenes</h4>";
  ids.forEach(function(id){var c=counts[id];
-  h+='<p class="hint" style="margin:2px 0"><b>'+esc(c.name)+"</b> — placed ×"+c.n+" ("+esc(Object.keys(c.scenes).join(", "))+"). Each placed one's own settings live in People / Inspect; the species settings above apply to all of them.</p>"});
+  h+='<p class="hint" style="margin:2px 0"><b>'+esc(c.name)+"</b> — placed ×"+c.n+" ("+esc(Object.keys(c.scenes).join(", "))+"). Each placed one is an individual with its own card in People; the species template above is what they inherit from.</p>"});
+ return h;
+}
+function kindsSummaryHtml(){
+ var kinds=project.npcKinds||[];
+ var h="<h4>🧬 People kinds ("+kinds.length+" customised)</h4>"+
+  '<p class="hint">People use the same split: a <b>kind template</b> per role (Guard, Merchant, Villager…) holds base stats, move pool and defaults, and each person has an individual card. Edit a kind in People, on any person of that role — roles you have never edited use sensible defaults.</p>';
+ kinds.forEach(function(k){
+  h+='<p class="hint" style="margin:2px 0"><b>'+esc(k.role)+"</b> — "+esc(ARCHETYPES[k.archetype].label.split(" —")[0])+
+   " · Lv "+k.level+" · "+esc(k.types.join("/"))+" · "+esc(DISPOSITION_LABEL[k.disposition]||k.disposition)+
+   (k.canFight?" · can fight":"")+" · pool of "+k.learnset.length+" move(s)</p>"});
  return h;
 }
 function renderCreaturesTab(){
@@ -6810,32 +7502,31 @@ function renderCreaturesTab(){
  var h="";
  if(!combatOn())
   h+='<p class="hint">Combat is <b>Off</b> for this game — these creatures still live in your world as animals &amp; monsters you can place and meet. Their battle settings (stats, moves, drops, catching) are stored as-is and take effect the moment combat is switched on (🦸 Hero tab).</p>';
- if(attackStatsVisible()){
-  h+='<h4 style="margin-top:2px">⚔ Quick attack settings — the whole roster</h4>'+
-   '<div class="row" style="margin-bottom:2px"><span style="flex:2"><label class="f">Creature</label></span>'+
+ if(attackStatsVisible()&&(project.battlers||[]).length){
+  h+='<h4 style="margin-top:2px">⚔ Roster overview — basic Attack defaults (read-only)</h4>'+
+   '<div class="rotable"><div class="row" style="margin-bottom:2px"><span style="flex:2"><label class="f">Species</label></span>'+
    '<div><label class="f">Hit %</label></div><div><label class="f">Range</label></div><div><label class="f">Damage</label></div></div>';
   (project.battlers||[]).forEach(function(b){
-   h+='<div class="row" style="margin-bottom:4px;align-items:center"><span style="flex:2"><b>'+esc(b.name)+'</b></span>'+
-    '<div><input type="number" class="qaHit" data-id="'+esc(b.id)+'" min="1" max="100" value="'+b.atkHit+'" aria-label="Hit rate percent for '+esc(b.name)+'"></div>'+
-    '<div><input type="number" class="qaRange" data-id="'+esc(b.id)+'" min="1" max="12" value="'+b.atkRange+'" aria-label="Targeting range for '+esc(b.name)+'"></div>'+
-    '<div><input type="number" class="qaDmg" data-id="'+esc(b.id)+'" min="1" max="250" value="'+b.atkDmg+'" aria-label="Damage per hit for '+esc(b.name)+'"></div></div>'});
-  h+='<button class="btn small primary" id="qaSave">Save all attack settings</button>'+
-   '<p class="hint">One pass over the whole roster: Hit Rate %, Targeting Range (tiles) and Damage per hit for the basic Attack and overworld hunting of every creature. The same numbers live in each creature&#39;s full editor below.</p>';
+   h+='<div class="row" style="margin-bottom:2px;align-items:center"><span style="flex:2"><b>'+esc(b.name)+'</b> <small style="color:var(--mut)">Lv '+b.level+" · "+esc(b.types.join("/"))+'</small></span>'+
+    '<div class="roval">'+b.atkHit+'</div><div class="roval">'+b.atkRange+'</div><div class="roval">'+b.atkDmg+"</div></div>"});
+  h+='</div><p class="hint">Species defaults at a glance. Edit them on the species template below — or override Hit / Range / Damage for one creature on its individual card (placed creature, trainer slot, party slot), where they win over these defaults.</p>';
  }else if(combatOn()&&combatMode()==="collector"){
   h+='<p class="hint">Basic-attack stats (Hit Rate / Range / Damage) and overworld attacks apply only in Party RPG, Solo Hero and Platform games — this game is a Creature Collector game, so its creatures use their moves exactly as always. The numbers are kept on each creature (in its editor below) and take effect if the game type changes.</p>';
  }
  /* battlers */
- h+="<h4>Creatures ("+(project.battlers||[]).length+")</h4>";
+ h+="<h4>Species templates ("+(project.battlers||[]).length+")</h4>"+
+  '<p class="hint">A species is the template: base stats, move pool, art, disposition. Every actual creature — placed in the world, on a trainer\u2019s team, in your party, rolled wild — is an <b>individual</b> of a species, with its own level, variance and moves on its card.</p>';
  (project.battlers||[]).forEach(function(b){
   h+='<button class="listitem'+(b.id===selBattlerId?" active":"")+'" data-battler="'+esc(b.id)+'"><span class="dot" style="background:'+esc(b.color)+'"></span><span><b>'+esc(b.name)+"</b><small>"+esc(b.types.join(" / "))+" · Lv "+b.level+" · "+esc(ARCHETYPES[b.archetype].label.split(" —")[0])+" · "+esc(DISPOSITION_LABEL[dispositionOf(b)]||"Hostile")+(attackStatsVisible()?" · ⚔ "+b.atkHit+"% · rng "+b.atkRange+" · dmg "+b.atkDmg:"")+(b.isBoss?" · BOSS":"")+"</small></span></button>"});
  h+='<button class="btn small primary" id="btnAddBattler">+ Add a creature</button>';
  var b=selBattler();
  if(b){
-  h+='<div class="questcard"><b>Editing: '+esc(b.name)+"</b>"+
+  h+='<div class="questcard"><b>🧬 Species template: '+esc(b.name)+"</b>"+
+   '<p class="hint" style="margin-top:4px">Base stats and the move pool below are inherited by every individual of this species. Placed ones keep their own card in People; changing the template never re-rolls them.</p>'+
    '<label class="f">Name</label><input type="text" id="bName" value="'+esc(b.name)+'">'+
    '<label class="f">Sprite (from Sprite Studio)</label><select id="bSprite">'+spriteOptions("character",b.spriteId,"Colour blob (below)")+"</select>"+
    '<div class="row"><div><label class="f">Colour</label><select id="bColor">'+NPC_COLORS.map(function(c){return '<option value="'+c+'"'+(b.color===c?" selected":"")+">"+c+"</option>"}).join("")+"</select></div>"+
-   '<div><label class="f">Level (wild default)</label><input type="number" id="bLevel" min="1" max="100" value="'+b.level+'"></div></div>'+
+   '<div><label class="f">Default level (new individuals)</label><input type="number" id="bLevel" min="1" max="100" value="'+b.level+'"></div></div>'+
    '<div class="row"><div><label class="f">Type 1</label><select id="bType1">'+typeOptions(b.types[0])+"</select></div>"+
    '<div><label class="f">Type 2</label><select id="bType2"><option value="">— none —</option>'+typeOptions(b.types[1]||"")+"</select></div></div>"+
    '<label class="f">Archetype (fills the stats — tweak freely)</label><select id="bArch">'+
@@ -6854,16 +7545,20 @@ function renderCreaturesTab(){
    '<p class="hint"><b>Hostile</b> appears in wild zones and must be fought — it can\'t be caught. <b>Friendly</b> never appears as a wild battle. <b>Both</b> and <b>Trainable</b> appear in wild zones and can be caught in Creature Collector games.</p>'+
    '<label class="checkline"><input type="checkbox" id="bCatch"'+(b.catchable?" checked":"")+'><span><b>Can be caught</b> (Creature Collector) — turning this off blocks catching even for Trainable / Both creatures</span></label>'+
    '<label class="checkline"><input type="checkbox" id="bBoss"'+(b.isBoss?" checked":"")+'><span><b>Boss</b> — can never be caught or run from</span></label>'+
-   '<label class="f">Learnset — moves learned at level</label><div id="bLearnRows">'+
+   '<label class="f">Move pool (learnset) — moves learned at level</label><div id="bLearnRows">'+
     b.learnset.map(function(l,i){
      return '<div class="row" style="margin-bottom:5px"><input type="number" class="bLearnLvl" data-i="'+i+'" min="1" max="100" value="'+l.level+'" aria-label="Learn level">'+
       '<select class="bLearnMove" data-i="'+i+'">'+moveOptions(l.moveId,"— pick a move —")+'</select>'+
       '<button class="btn small danger bLearnDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("")+
-   '</div><button class="btn small" id="bLearnAdd">+ Add learnset entry</button>'+
-   '<div class="row" style="margin-top:10px"><button class="btn small primary" id="bSave">Save battler</button>'+
+   '</div><div class="btnrow"><button class="btn small" id="bLearnAdd">+ Add pool entry</button>'+
+   '<button class="btn small" id="bLearnNew">＋ New move for the pool</button></div>'+
+   '<div id="speciesNewMoveWrap">'+newMoveFormHtml()+"</div>"+
+   '<div class="row" style="margin-top:10px"><button class="btn small primary" id="bSave">Save species</button>'+
+   '<button class="btn small" id="bPlace">📍 Place in world</button>'+
    '<button class="btn small danger" id="bDelete">🗑 Delete</button></div></div>';
  }
  h+=placedCreaturesHtml();
+ h+=kindsSummaryHtml();
  root.innerHTML=h;
  root.querySelectorAll("[data-battler]").forEach(function(el){
   el.onclick=function(){collectBattlerForm();selBattlerId=el.getAttribute("data-battler");renderCreaturesTab()}});
@@ -6872,7 +7567,7 @@ function renderCreaturesTab(){
   var nb=defaultBattler({name:"Battler "+((project.battlers||[]).length+1),
    disposition:combatMode()==="collector"?"trainable":"hostile"});
   project.battlers.push(nb);selBattlerId=nb.id;markTest("combat");
-  renderCreaturesTab();autosave();toast("Battler added — give it a sprite, types and moves")};
+  renderCreaturesTab();autosave();toast("Species added — give it a sprite, types, base stats and a move pool, then 📍 Place it")};
  var arch=$("bArch");
  if(arch)arch.onchange=function(){
   var st=statsForArchetype(arch.value);
@@ -6883,29 +7578,71 @@ function renderCreaturesTab(){
  root.querySelectorAll(".bLearnDel").forEach(function(el){
   el.onclick=function(){collectBattlerForm();var bb=selBattler();
    if(bb){bb.learnset.splice(parseInt(el.getAttribute("data-i"),10),1);renderCreaturesTab();autosave()}}});
+ var bln=$("bLearnNew");
+ if(bln)bln.onclick=function(){
+  var form=root.querySelector("#speciesNewMoveWrap [data-newmoveform]");
+  if(form){form.classList.remove("hidden");
+   var nm=form.querySelector(".nmName");if(nm)nm.focus()}};
+ var speciesForm=root.querySelector("#speciesNewMoveWrap [data-newmoveform]");
+ if(speciesForm){
+  var sCancel=speciesForm.querySelector(".nmCancel");
+  if(sCancel)sCancel.onclick=function(){speciesForm.classList.add("hidden")};
+  var sCreate=speciesForm.querySelector(".nmCreate");
+  if(sCreate)sCreate.onclick=function(){
+   var mv=readNewMoveForm(speciesForm);
+   if(!mv){toast("Give the new move a name first");return}
+   collectBattlerForm();
+   if(!Array.isArray(project.moves))project.moves=[];
+   project.moves.push(mv);
+   var bb=selBattler();
+   if(bb)bb.learnset.push({level:1,moveId:mv.id});
+   renderCreaturesTab();autosave();
+   toast("Move “"+mv.name+"” created and added to "+(bb?bb.name:"the species")+"’s move pool")};
+ }
+ var bp=$("bPlace");
+ if(bp)bp.onclick=function(){collectBattlerForm();var bb=selBattler();if(!bb)return;
+  cancelNpcPlace();
+  toast("Click a tile on the map to place a "+bb.name+" — its individual card rolls on the spot");
+  npcPlaceHandler=function(ev){cancelNpcPlace();
+   var c=cellFromEvent(ev);ev.preventDefault();ev.stopPropagation();
+   if(project.npcs.some(function(n){return n.x===c.x&&n.y===c.y})){
+    toast("Someone is already standing there — pick an empty tile");return}
+   var ind=rolledInd(bb,bb.level);
+   var nn={id:uid("n"),name:bb.name,role:"Creature",x:c.x,y:c.y,
+    color:bb.color,wander:true,spriteId:bb.spriteId||"",battlerId:bb.id,ind:ind,
+    move:{mode:"wander",area:{x0:Math.max(0,c.x-2),y0:Math.max(0,c.y-2),
+     x1:Math.min(project.mapW-1,c.x+2),y1:Math.min(project.mapH-1,c.y+2)},
+     path:[],pathMode:"loop",pathPause:1},
+    dialogue:"…",questOrder:true,
+    generated:{enabled:false,delay:"nextMorning"},quests:[]};
+   project.npcs.push(nn);selNpcId=nn.id;selPlayer=false;
+   markTest("person");markTest("combat");
+   minimapDirty=true;drawEditor();autosave();renderNpcs();
+   activatePeopleTab();
+   toast(bb.name+" placed at "+c.x+", "+c.y+" (Lv "+ind.level+") — tune its individual card here in People")};
+  edCanvas.addEventListener("pointerdown",npcPlaceHandler,true)};
  var bs=$("bSave");
  if(bs)bs.onclick=function(){collectBattlerForm();markTest("combat");
-  renderCreaturesTab();autosave();toast("Battler saved: "+(selBattler()||{}).name)};
+  renderCreaturesTab();autosave();toast("Species saved: "+(selBattler()||{}).name)};
  var bd=$("bDelete");
  if(bd)bd.onclick=function(){var bb=selBattler();if(!bb)return;
-  pushUndo("deleting battler "+bb.name,["battlers","npcs","encounters","player"]);
+  captureActiveScene();
+  pushUndo("deleting species "+bb.name,["battlers","npcs","encounters","player","scenes"]);
   project.battlers=project.battlers.filter(function(x){return x!==bb});
-  project.player.starterIds=project.player.starterIds.filter(function(id){return id!==bb.id});
-  (project.encounters||[]).forEach(function(zz){zz.entries=zz.entries.filter(function(e){return e.battlerId!==bb.id})});
-  project.npcs.forEach(function(n){if(n.trainer)n.trainer.team=n.trainer.team.filter(function(t){return t.battlerId!==bb.id})});
+  project.player.starters=(project.player.starters||[]).filter(function(x){return x.battlerId!==bb.id});
+  project.player.starterIds=project.player.starters.map(function(x){return x.battlerId});
+  (project.scenes||[]).forEach(function(sc){
+   (sc.encounters||[]).forEach(function(zz){zz.entries=zz.entries.filter(function(e){return e.battlerId!==bb.id})});
+   (sc.npcs||[]).forEach(function(n){
+    if(n.battlerId===bb.id)n.battlerId="";
+    if(n.trainer)n.trainer.team=n.trainer.team.filter(function(t){return t.battlerId!==bb.id})})});
+  assignSceneToProject(project,sceneById(project.activeSceneId));
   selBattlerId=project.battlers.length?project.battlers[0].id:null;
-  renderCreaturesTab();autosave();toast("Battler deleted — Undo brings it back")};
- var qa=$("qaSave");
- if(qa)qa.onclick=function(){
-  collectBattlerForm();
-  root.querySelectorAll(".qaHit").forEach(function(inp){
-   var bb=battlerById(inp.getAttribute("data-id"));if(bb)bb.atkHit=Math.max(1,Math.min(100,parseInt(inp.value,10)||85))});
-  root.querySelectorAll(".qaRange").forEach(function(inp){
-   var bb=battlerById(inp.getAttribute("data-id"));if(bb)bb.atkRange=Math.max(1,Math.min(12,parseInt(inp.value,10)||3))});
-  root.querySelectorAll(".qaDmg").forEach(function(inp){
-   var bb=battlerById(inp.getAttribute("data-id"));if(bb)bb.atkDmg=Math.max(1,Math.min(250,parseInt(inp.value,10)||8))});
-  renderCreaturesTab();autosave();toast("Attack settings saved for the whole roster")};
+  renderCreaturesTab();autosave();toast("Species deleted — placed individuals keep their cards as kind-based people; Undo brings the species back")};
+ /* roster table is read-only now — attack defaults edit on the
+    species template, per-creature values on the individual card */
 }
+var wildPreview=null;
 function renderCombatTab(){
  var root=$("combatRoot");if(!root||!project)return;
  if(!combatOn()){root.innerHTML='<p class="hint">Combat is off for this game — turn it on in the 🦸 Hero tab.</p>';return}
@@ -6970,12 +7707,20 @@ function renderCombatTab(){
    '<label class="f">Encounter chance per step (%)</label><input type="number" id="zChance" min="1" max="100" value="'+Math.round(z.chance*100)+'">'+
    '<label class="f">Who lives here</label><div id="zEntryRows">'+
     z.entries.map(function(e,i){
-     return '<div class="row" style="margin-bottom:5px"><select class="zEntryB" data-i="'+i+'">'+battlerOptions(e.battlerId,"— pick —")+'</select>'+
-      '<input type="number" class="zEntryW" data-i="'+i+'" min="1" max="100" value="'+e.weight+'" aria-label="Odds weight" title="Odds weight">'+
-      '<input type="number" class="zEntryMin" data-i="'+i+'" min="1" max="100" value="'+e.minLvl+'" aria-label="Min level" title="Min level">'+
-      '<input type="number" class="zEntryMax" data-i="'+i+'" min="1" max="100" value="'+e.maxLvl+'" aria-label="Max level" title="Max level">'+
-      '<button class="btn small danger zEntryDel" data-i="'+i+'" style="flex:none">✕</button></div>'}).join("")+
-   '</div><p class="hint">Columns: battler · odds weight · min level · max level. <b>Friendly</b> creatures listed here will never actually appear — Friendly disposition means no wild battles.</p>'+
+     var def=battlerById(e.battlerId);
+     var preview=(wildPreview&&wildPreview.zoneId===z.id&&wildPreview.index===i&&def)
+      ?indCardHtml({key:"wild-"+i,def:def,ind:wildPreview.ind,readonly:true,
+        title:"Wild "+def.name+" — rolled individual",
+        subtitle:"Lv "+e.minLvl+"–"+e.maxLvl+" in this zone · preview only, every encounter re-rolls",
+        showNickname:false,showHeld:false})
+      :"";
+     return '<div class="row" style="margin-bottom:5px;flex-wrap:wrap"><select class="zEntryB" data-i="'+i+'" style="flex:2 1 150px;min-width:0">'+battlerOptions(e.battlerId,"— pick —")+'</select>'+
+      '<input type="number" class="zEntryW" style="flex:1 1 44px;min-width:0" data-i="'+i+'" min="1" max="100" value="'+e.weight+'" aria-label="Odds weight" title="Odds weight">'+
+      '<input type="number" class="zEntryMin" style="flex:1 1 44px;min-width:0" data-i="'+i+'" min="1" max="100" value="'+e.minLvl+'" aria-label="Min level" title="Min level">'+
+      '<input type="number" class="zEntryMax" style="flex:1 1 44px;min-width:0" data-i="'+i+'" min="1" max="100" value="'+e.maxLvl+'" aria-label="Max level" title="Max level">'+
+      '<button class="btn small zEntryRoll" data-i="'+i+'" style="flex:none" title="Preview one rolled wild individual">🎲 Roll</button>'+
+      '<button class="btn small danger zEntryDel" data-i="'+i+'" style="flex:none">✕</button></div>'+preview}).join("")+
+   '</div><p class="hint">Columns: species · odds weight · min level · max level. You never hand-build wild individuals — each encounter rolls one from the species (level in range, stat variance, moves from the pool). <b>🎲 Roll</b> previews a single roll. <b>Friendly</b> creatures listed here will never actually appear — Friendly disposition means no wild battles.</p>'+
    '<button class="btn small" id="zEntryAdd">+ Add battler</button>'+
    '<div class="row" style="margin-top:10px"><button class="btn small primary" id="zSave">Save zone</button>'+
    '<button class="btn small" id="zPaint">🖌 Paint on map</button>'+
@@ -6991,7 +7736,7 @@ function renderCombatTab(){
  if(tg)tg.onclick=function(){
   var eid=$("tbEnemy").value;
   if(!eid){toast("Pick an enemy battler first");return}
-  if(!(project.player.starterIds.length||combatMode()!=="collector")){
+  if(!((project.player.starters||[]).length||combatMode()!=="collector")){
    toast("Give the hero a starter battler first (🦸 Hero tab → Party & battle rules)");return}
   window.__pendingTestBattle={battlerId:eid,level:Math.max(1,Math.min(100,parseInt($("tbLevel").value,10)||5))};
   markTest("combat");startPlay();
@@ -7010,9 +7755,18 @@ function renderCombatTab(){
   toast("Move saved: "+(selMove()||{}).name)};
  var md=$("mDelete");
  if(md)md.onclick=function(){var mm=selMove();if(!mm)return;
-  pushUndo("deleting move "+mm.name,["moves","battlers","player"]);
+  captureActiveScene();
+  pushUndo("deleting move "+mm.name,["moves","battlers","player","npcKinds","scenes","npcs"]);
   project.moves=project.moves.filter(function(x){return x!==mm});
   (project.battlers||[]).forEach(function(bb){bb.learnset=bb.learnset.filter(function(l){return l.moveId!==mm.id})});
+  (project.npcKinds||[]).forEach(function(k){k.learnset=k.learnset.filter(function(l){return l.moveId!==mm.id})});
+  function stripInd(ind){if(ind&&Array.isArray(ind.moves))
+   ind.moves=ind.moves.filter(function(id){return id!==mm.id})}
+  (project.player.starters||[]).forEach(function(x){stripInd(x.ind)});
+  (project.scenes||[]).forEach(function(sc){(sc.npcs||[]).forEach(function(n){
+   stripInd(n.ind);
+   if(n.trainer)n.trainer.team.forEach(function(t){stripInd(t.ind)})})});
+  assignSceneToProject(project,sceneById(project.activeSceneId));
   project.player.heroMoveIds=project.player.heroMoveIds.filter(function(id){return id!==mm.id});
   selMoveId=project.moves.length?project.moves[0].id:null;
   renderCombatTab();autosave();toast("Move deleted — Undo brings it back")};
@@ -7026,6 +7780,14 @@ function renderCombatTab(){
  var ea=$("zEntryAdd");
  if(ea)ea.onclick=function(){collectZoneForm();var zz=selZone();
   if(zz){zz.entries.push({battlerId:(project.battlers[0]||{}).id||"",weight:10,minLvl:2,maxLvl:5});renderCombatTab();autosave()}};
+ root.querySelectorAll(".zEntryRoll").forEach(function(el){
+  el.onclick=function(){collectZoneForm();var zz=selZone();if(!zz)return;
+   var i=parseInt(el.getAttribute("data-i"),10),entry=zz.entries[i];
+   var def=entry?battlerById(entry.battlerId):null;
+   if(!def){toast("Pick a species for this entry first");return}
+   var lvl=entry.minLvl+Math.floor(Math.random()*(Math.max(entry.minLvl,entry.maxLvl)-entry.minLvl+1));
+   wildPreview={zoneId:zz.id,index:i,ind:rolledInd(def,lvl)};
+   renderCombatTab();autosave()}});
  root.querySelectorAll(".zEntryDel").forEach(function(el){
   el.onclick=function(){collectZoneForm();var zz=selZone();
    if(zz){zz.entries.splice(parseInt(el.getAttribute("data-i"),10),1);renderCombatTab();autosave()}}});
@@ -7142,9 +7904,9 @@ function renderNpcs(){
    '<p class="hint">Pick a role from the list, or add a new one — a new role joins the dropdown for every other person too, and saves with the project.</p>'+
    '<div class="roleremove" id="npcRoleTools"></div>'+
    '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
-   (attackStatsVisible()?'<label class="f">Overworld enemy — battler whose attack stats this creature uses</label><select id="npcBattler">'+battlerOptions(n.battlerId||"","— none (a normal person) —")+"</select>"+
-   '<p class="hint">Link a <b>Hostile</b> battler and this placed creature hunts the hero in the overworld (Party / Solo / Platform games): it notices them inside its Targeting Range, chases, and strikes ~1/sec for its Damage at its Hit Rate, giving up beyond ~2× range from here. Trainable / Friendly creatures never attack. Leave unlinked for ordinary neighbours.</p>':"")+
    '<div class="btnrow"><button class="btn small" id="npcPlace">📍 Move: click map</button></div>')+
+  (npcIndSectionVisible(n)?npcSection(n,"individual","🃏 Individual & template",
+   npcIndividualSummary(n),npcIndividualHtml(n)):"")+
   npcSection(n,"dialogue","Greeting dialogue",
    dlgSum?("“"+dlgSum.slice(0,42)+(dlgSum.length>42?"…”":"”")):"nothing yet",
    '<label class="f">What they say when talked to</label><textarea id="npcDialogue">'+esc(n.dialogue||"")+"</textarea>")+
@@ -7201,12 +7963,12 @@ function renderNpcs(){
    var card=tog.closest(".questcard");
    setQuestOpen(card,card.classList.contains("closed"))}});
  $("npcCollapseAll").onclick=function(){
-  ["basics","dialogue","movement","quests","generated","trainer"].forEach(function(id){
+  ["basics","individual","dialogue","movement","quests","generated","trainer"].forEach(function(id){
    setSectionOpen(id,false)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,false)})};
  $("npcExpandAll").onclick=function(){
-  ["basics","dialogue","movement","quests","generated","trainer"].forEach(function(id){
+  ["basics","individual","dialogue","movement","quests","generated","trainer"].forEach(function(id){
    setSectionOpen(id,true)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,true)})};
@@ -7329,8 +8091,92 @@ function renderNpcs(){
  if(trAddBtn)trAddBtn.onclick=function(){collectNpcForm(n);
   if(!n.trainer)n.trainer={enabled:true,team:[],pre:"",post:"",reward:50,sight:0};
   n.trainer.enabled=true;
-  n.trainer.team.push({battlerId:(project.battlers[0]||{}).id||"",level:5});
-  renderNpcs();autosave();toast("Added to "+n.name+"'s team — pick the battler and level")};
+  var firstDef=(project.battlers||[])[0];
+  var newInd=firstDef?rolledInd(firstDef,firstDef.level):setInd(5);
+  n.trainer.team.push({battlerId:firstDef?firstDef.id:"",level:newInd.level,ind:newInd});
+  renderNpcs();autosave();toast("Added to "+n.name+"'s team — its individual card is rolled and ready to tune")};
+ document.querySelectorAll("#npcEditor .trTeamB").forEach(function(sel){
+  sel.onchange=function(){collectNpcForm(n);renderNpcs();autosave();
+   var d=sel.value?battlerById(sel.value):null;
+   if(d)toast(d.name+" joins the team — fresh individual rolled on its card")}});
+ /* 🃏 individual cards in People: this person + trainer slots */
+ wireIndCards(ed,function(key){
+  if(key==="npc"){
+   if(!n.ind){var sp0=n.battlerId?battlerById(n.battlerId):null;
+    n.ind=sp0?setInd(sp0.level):defaultInd(npcKindFor(n.role,false).level,{canFight:true})}
+   var sp=n.battlerId?battlerById(n.battlerId):null;
+   return{ind:n.ind,def:sp||kindAsDef(npcKindFor(n.role,false),n),
+    collect:function(){collectNpcForm(n)},
+    rerender:function(){renderNpcs()}}}
+  var m=/^trainer-(\d+)$/.exec(key);
+  if(m&&n.trainer){var slot=n.trainer.team[parseInt(m[1],10)];
+   if(slot&&slot.ind)return{ind:slot.ind,def:battlerById(slot.battlerId),
+    collect:function(){collectNpcForm(n)},
+    rerender:function(){renderNpcs()}}}
+  return null});
+ var speciesSel=$("npcBattler");
+ if(speciesSel)speciesSel.onchange=function(){
+  collectNpcForm(n);renderNpcs();drawEditor();autosave();
+  var sp=speciesSel.value?battlerById(speciesSel.value):null;
+  toast(sp?n.name+" is now a placed "+sp.name+" — tune its individual card"
+          :n.name+" uses the "+(n.role||"Villager")+" kind template")};
+ var canFightTgl=$("npcCanFight");
+ if(canFightTgl)canFightTgl.onchange=function(){
+  collectNpcForm(n);renderNpcs();autosave();
+  toast(canFightTgl.checked?n.name+" can fight — individual card below the toggle"
+                           :n.name+" is peaceful again — card values kept, dormant")};
+ var makeSpeciesBtn=$("npcMakeSpecies");
+ if(makeSpeciesBtn)makeSpeciesBtn.onclick=function(){
+  collectNpcForm(n);
+  var kind=npcKindFor(n.role,false);
+  var nb=defaultBattler({name:n.name,spriteId:n.spriteId||kind.spriteId||"",
+   color:n.color,types:kind.types.slice(),archetype:kind.archetype,
+   stats:{hp:kind.stats.hp,atk:kind.stats.atk,def:kind.stats.def,spd:kind.stats.spd},
+   level:kind.level,learnset:kind.learnset.slice(),
+   disposition:kind.disposition,atkHit:kind.atkHit,
+   atkRange:kind.atkRange,atkDmg:kind.atkDmg});
+  if(!Array.isArray(project.battlers))project.battlers=[];
+  project.battlers.push(nb);selBattlerId=nb.id;
+  n.battlerId=nb.id;
+  if(!n.ind)n.ind=setInd(kind.level);
+  n.ind.canFight=false;
+  renderNpcs();drawEditor();autosave();markTest("combat");
+  toast("Species “"+nb.name+"” created in 🐾 Creatures — "+n.name+" is its first placed individual")};
+ var kArchSel=$("kArch");
+ if(kArchSel)kArchSel.onchange=function(){
+  var st=statsForArchetype(kArchSel.value);
+  ed.querySelectorAll(".kStat").forEach(function(inp){
+   inp.value=st[inp.getAttribute("data-stat")]})};
+ var kLearnAdd=$("kLearnAdd");
+ if(kLearnAdd)kLearnAdd.onclick=function(){collectNpcForm(n);
+  var kind=npcKindFor(n.role,true);
+  kind.learnset.push({level:1,moveId:(project.moves[0]||{}).id||""});
+  renderNpcs();autosave()};
+ ed.querySelectorAll(".kLearnDel").forEach(function(el){
+  el.onclick=function(){collectNpcForm(n);
+   var kind=npcKindFor(n.role,true);
+   kind.learnset.splice(parseInt(el.getAttribute("data-i"),10),1);
+   renderNpcs();autosave()}});
+ var kLearnNew=$("kLearnNew");
+ if(kLearnNew)kLearnNew.onclick=function(){
+  var form=ed.querySelector("#kindNewMoveWrap [data-newmoveform]");
+  if(form){form.classList.remove("hidden");
+   var nm=form.querySelector(".nmName");if(nm)nm.focus()}};
+ var kindForm=ed.querySelector("#kindNewMoveWrap [data-newmoveform]");
+ if(kindForm){
+  var kCancel=kindForm.querySelector(".nmCancel");
+  if(kCancel)kCancel.onclick=function(){kindForm.classList.add("hidden")};
+  var kCreate=kindForm.querySelector(".nmCreate");
+  if(kCreate)kCreate.onclick=function(){
+   var mv=readNewMoveForm(kindForm);
+   if(!mv){toast("Give the new move a name first");return}
+   collectNpcForm(n);
+   if(!Array.isArray(project.moves))project.moves=[];
+   project.moves.push(mv);
+   npcKindFor(n.role,true).learnset.push({level:1,moveId:mv.id});
+   renderNpcs();autosave();
+   toast("Move “"+mv.name+"” created and added to the "+(n.role||"Villager")+" kind pool")};
+ }
  document.querySelectorAll("#npcEditor .trTeamDel").forEach(function(b){
   b.onclick=function(){collectNpcForm(n);
    if(n.trainer){n.trainer.team.splice(parseInt(b.getAttribute("data-i"),10),1);
@@ -7468,8 +8314,31 @@ function genPreviewText(name,role){
   ", in amounts the world can regrow — wheat and herbs return overnight, apple trees bear daily.";
 }
 function collectNpcForm(n){
- var nb=$("npcBattler");if(nb)n.battlerId=nb.value||"";
  if(!$("npcName"))return;
+ var nb=$("npcBattler");
+ if(nb){
+  var newSpeciesId=nb.value||"";
+  if(newSpeciesId!==n.battlerId){
+   n.battlerId=newSpeciesId;
+   var sp=newSpeciesId?battlerById(newSpeciesId):null;
+   if(sp&&!n.ind)n.ind=setInd(sp.level);
+  }
+ }
+ collectKindForm(n);
+ var indCardEl=document.querySelector('#npcEditor [data-indcard="npc"]');
+ var canFightTgl=$("npcCanFight");
+ if(indCardEl){
+  if(!n.ind){var sp2=n.battlerId?battlerById(n.battlerId):null;
+   n.ind=sp2?setInd(sp2.level)
+            :defaultInd(npcKindFor(n.role,false).level,{canFight:true})}
+  collectIndCard(indCardEl,n.ind);
+  if(!n.battlerId)n.ind.canFight=canFightTgl?canFightTgl.checked:true;
+ }else if(canFightTgl){
+  if(canFightTgl.checked&&!n.battlerId){
+   if(!n.ind)n.ind=defaultInd(npcKindFor(n.role,false).level,{canFight:true});
+   else n.ind.canFight=true;
+  }else if(n.ind&&!n.battlerId)n.ind.canFight=false;
+ }
  collectTrainerForm(n);
  n.name=$("npcName").value.trim()||"Villager";n.role=$("npcRole").value.trim();
  n.color=$("npcColor").value;n.dialogue=$("npcDialogue").value;
@@ -8705,8 +9574,10 @@ $("btnCreate").onclick=function(){
   quests:!$("wizSysQuests")||$("wizSysQuests").checked};
  var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
-  if(!project.player.starterIds.length&&project.battlers.length)
-   project.player.starterIds=[project.battlers[0].id];}
+  if(!(project.player.starters||[]).length&&project.battlers.length){
+   project.player.starters=[{battlerId:project.battlers[0].id,
+    ind:setInd(project.battlers[0].level)}];
+   project.player.starterIds=[project.battlers[0].id]}}
  selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];paintedCount=0;inspected=null;
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
  closeNew();autosave();markTest("created");setMode("editor");
@@ -10388,7 +11259,7 @@ function drawPlay(t){
    d.obj.y*TILE-camY-elevOffset(levelAt(d.obj.x,d.obj.y)),TILE,t,rotationAt(d.obj.x,d.obj.y));
   else if(d.npc){
    var npcDy=elevOffset(d.npc.level);
-   drawPerson(d.npc.x-camX,d.npc.y-camY-npcDy,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,d.npc.ref.spriteId);
+   drawPerson(d.npc.x-camX,d.npc.y-camY-npcDy,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,npcSpriteId(d.npc.ref));
    var n=d.npc.ref,marker="",entries=questEntries(n);
    if(entries.some(function(e){return e.status==="available"}))marker="!";
    else if(entries.some(entryCompletable))marker="?";
@@ -10502,12 +11373,20 @@ function movesForBattler(def,level){
  return ids.map(function(id){var m=moveById(id);
   return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x});
 }
-function makeInstance(def,level){
- var inst={defId:def.id,name:def.name,spriteId:def.spriteId||"",color:def.color,
-  types:def.types.slice(),level:level||def.level||5,xp:0,
-  stats:{hp:def.stats.hp,atk:def.stats.atk,def:def.stats.def,spd:def.stats.spd},
-  moves:movesForBattler(def,level||def.level||5),
-  atkHit:def.atkHit||85,atkRange:def.atkRange||3,atkDmg:def.atkDmg||8,
+function makeInstance(def,level,ind){
+ var lvl=(ind&&ind.level)||level||def.level||5;
+ var stats=indEffectiveStats(def,ind);
+ var inst={defId:def.id,name:(ind&&ind.nickname)||def.name,
+  spriteId:def.spriteId||"",color:def.color,
+  types:def.types.slice(),level:lvl,xp:0,stats:stats,
+  moves:(ind&&Array.isArray(ind.moves))
+   ?ind.moves.map(function(id){var m=moveById(id);
+     return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x})
+   :movesForBattler(def,lvl),
+  atkHit:(ind&&ind.atkHit!=null)?ind.atkHit:(def.atkHit||85),
+  atkRange:(ind&&ind.atkRange!=null)?ind.atkRange:(def.atkRange||3),
+  atkDmg:(ind&&ind.atkDmg!=null)?ind.atkDmg:(def.atkDmg||8),
+  heldItem:(ind&&ind.heldItem)||"",
   status:null,statusTurns:0,stages:{atk:0,def:0,spd:0},participated:false,isHero:false};
  inst.maxHp=instMaxHp(inst);inst.hp=inst.maxHp;
  return inst;
@@ -10530,7 +11409,9 @@ function buildPartyInstances(){
  var pl=project.player,size=Math.max(1,pl.partySize||6);
  if(combatMode()==="solo")return[makeHeroInstance()];
  var starters=[];
- pl.starterIds.forEach(function(id){var d=battlerById(id);if(d)starters.push(makeInstance(d,d.level))});
+ (pl.starters||[]).forEach(function(slot){
+  var d=battlerById(slot.battlerId);
+  if(d)starters.push(makeInstance(d,slot.ind?slot.ind.level:d.level,slot.ind||null))});
  if(combatMode()==="party"){out.push(makeHeroInstance());size=Math.max(0,size-1)}
  return out.concat(starters).slice(0,Math.max(1,pl.partySize||6));
 }
@@ -10665,14 +11546,18 @@ function startBattle(opts){
  markTest("combat");
 }
 function startWildBattle(def,level,zone){
- startBattle({kind:"wild",enemies:[makeInstance(def,level)]});
+ /* a wild encounter ROLLS an individual: level in the zone's
+    range (picked by the caller), stat variance, moves rolled
+    from the species pool — two wild Thornwolves aren't clones */
+ startBattle({kind:"wild",enemies:[makeInstance(def,level,rolledInd(def,level))]});
 }
 function startTrainerBattle(playNpc){
  var n=playNpc.ref;
  var begin=function(){
   startBattle({kind:"trainer",trainerNpc:playNpc,trainerRef:n,
    enemies:n.trainer.team.map(function(t){
-    var d=battlerById(t.battlerId);return d?makeInstance(d,t.level):null})
+    var d=battlerById(t.battlerId);
+    return d?makeInstance(d,t.ind?t.ind.level:t.level,t.ind||null):null})
    .filter(function(x){return !!x})})};
  if(n.trainer.pre)say([{who:n.name,text:n.trainer.pre}],begin);
  else begin();
