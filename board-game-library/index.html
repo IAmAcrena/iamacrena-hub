@@ -615,11 +615,6 @@ function renderGame(id) {
     '<a class="btn dark" href="#/edit/' + g.id + '">✏️ Edit</a>' +
     '<button class="btn danger" onclick="removeGame(\'' + g.id + '\')">Sold / Remove</button></div>';
   html += videoSectionHtml(g);
-  html += '<div class="nfcBox"><b style="color:#e8c877">NFC tag link</b> ' +
-    '<span class="muted">— write only this link to the sticker on the box. Tapping it opens this game.</span>' +
-    '<input type="text" readonly id="nfcLink" value="' + esc(nfcLink(g.id)) + '" onclick="this.select()">' +
-    '<button class="btn small" onclick="copyNfc()">Copy link</button>' +
-    '<span class="muted">Game ID: ' + esc(g.id) + '</span></div>';
   var gameDecks = decksForGame(g.id);
   var showDecks = gameDecks.length > 0 || /keyforge|solforge/i.test(g.title || "");
   if (showDecks) {
@@ -1285,6 +1280,11 @@ function renderGameForm(id) {
     '<label class="field">…or paste a cover image URL<input type="url" id="f_coverUrl" value="' + esc(v.coverUrl) + '"></label>' +
     ((g && g.hasCover) || formCoverData
       ? '<button class="btn dark small" onclick="removeCoverPreview()">Remove uploaded cover</button><br>' : '') +
+    (g ? '<div class="nfcBox"><b style="color:#e8c877">NFC tag link</b> ' +
+    '<span class="muted">— write only this link to the sticker on the box. Tapping it opens this game.</span>' +
+    '<input type="text" readonly id="nfcLink" value="' + esc(nfcLink(g.id)) + '" onclick="this.select()">' +
+    '<button class="btn small" type="button" onclick="copyNfc()">Copy link</button>' +
+    '<span class="muted">Game ID: ' + esc(g.id) + '</span></div>' : '') +
     '<div style="margin-top:14px"><button class="btn" id="saveGameBtn" onclick="saveGameForm(' +
       (g ? "'" + g.id + "'" : "null") + ')">' + (g ? "Save changes" : "Add to library") + '</button>' +
     '<a class="btn dark" href="' + (g ? "#/game/" + g.id : "#/") + '">Cancel</a></div></div>';
