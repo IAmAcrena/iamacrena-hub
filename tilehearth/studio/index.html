@@ -676,6 +676,27 @@ body.pane-mode .pixwrap .statusbar{flex:none}
  body.pane-mode .edgrid{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
  body.pane-mode .spritegrid{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}
 }
+@media(max-width:760px){
+ /* phone editor: the shell (header + project bar + scenes bar)
+    was eating over half the height, leaving the map a thin strip
+    under the minimap. Compact the shell, give the map row the
+    biggest share, and shrink the minimap so painting is usable. */
+ body.pane-mode header{padding:6px 10px;gap:6px}
+ body.pane-mode header .brand span{display:none}
+ body.pane-mode header .btn{padding:6px 9px;font-size:13px}
+ body.pane-mode .edbar{margin-bottom:6px;gap:6px}
+ body.pane-mode .edbar .projname{font-size:16px}
+ body.pane-mode .edbar .projname small{display:none}
+ body.pane-mode .edbar .btn{padding:6px 9px;font-size:13px}
+ body.pane-mode .scenebar{margin-bottom:6px;padding:8px 10px}
+ body.pane-mode .edgrid{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+ body.pane-mode .maphint{display:none}
+ body.pane-mode .canvaswrap{min-height:170px;padding:5px}
+ body.pane-mode #minimap{width:104px;max-width:104px;top:8px;right:8px}
+ body.pane-mode #sceneInfo{display:none}
+ body.pane-mode #inspectorPanel{min-height:40px}
+ body.pane-mode .statusbar{font-size:11.5px;gap:8px}
+}
 </style>
 </head>
 <body>
@@ -754,7 +775,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
       <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
-      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start with no penalty, treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat is turn-based by default — or switch on <b>🔫 Action combat</b> in the 🦸 Hero tab for real-time run-and-shoot with boss weapons. People stand on their ground.</li>
+      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start (costing a heart while Health is on), treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. Combat starts off — tick it in the wizard or Project → Systems for turn battles, or switch on <b>🔫 Action combat</b> in the 🦸 Hero tab for real-time run-and-shoot with boss weapons. People stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Systems, your way</b> — tick only what your game uses (Project → Systems, or the wizard): combat, creatures, farming, health, storage, quests, XP, shops, 🎣 fishing, 🍳 cooking and 🏠 recruitment each add their own editor surfaces, tools or play features where they belong — unticked systems stay out of your way and their data is kept.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
@@ -1156,7 +1177,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <label class="f">Author</label><input type="text" id="setAuthor">
         <label class="f">Place name shown on entry (this scene)</label><input type="text" id="setPlace">
         <label class="f">Kind of game</label><select id="setGameKind"><option value="open">Open — seamless open world (one big map)</option><option value="scene">Scene — multiple linked maps with warps</option><option value="platform">Platform — side-view platformer (gravity, jumping, one-way ledges)</option></select>
-        <p class="hint" id="platformNote">This game plays from the side: gravity, running and jumping, one-way ledges, hazards and goal flags. Plain Grass tiles are the sky backdrop in play — ground needs a solid collider. People stand on their ground and stay put; combat is turn-based by default, with optional 🔫 Action combat (🦸 Hero tab) for real-time shooting and boss weapons. Switching kind only changes how Playtest moves — your maps, people and quests are untouched. Platform paints live in the editor toolbar: 🚫 No-collider strips a cell's collision in play (fall through solid ground, exactly there), 🗡 Damage stamps a per-cell damage value that ticks while the hero stands on it, and 🌀 Bounce paints springy cells of adjustable strength on any surface. Slope pieces collide as ramps the hero walks up and down (steep ones can slide — the dial is under 🎮 Start screen &amp; save slots below).</p>
+        <p class="hint" id="platformNote">This game plays from the side: gravity, running and jumping, one-way ledges, hazards and goal flags. Plain Grass tiles are the sky backdrop in play — ground needs a solid collider. People stand on their ground and stay put; combat starts off in a new Platform game — tick it in Systems below for turn battles, and optionally switch on 🔫 Action combat (🦸 Hero tab, with Combat on Solo Hero or Party RPG) for real-time shooting and boss weapons. Switching kind only changes how Playtest moves — your maps, people and quests are untouched. Platform paints live in the editor toolbar: 🚫 No-collider strips a cell's collision in play (fall through solid ground, exactly there), 🗡 Damage stamps a per-cell damage value that ticks while the hero stands on it, and 🌀 Bounce paints springy cells of adjustable strength on any surface. Slope pieces collide as ramps the hero walks up and down (steep ones can slide — the dial is under 🎮 Start screen &amp; save slots below).</p>
         <label class="f">Start scene (where a new game begins)</label><select id="setStartScene"></select>
         <div id="titleScreensRow">
           <label class="checkline"><input type="checkbox" id="setTitleScreens"><span><b>🎬 Title screens</b><small>Show a title card when a level / scene is entered in play — at the start, after a Goal, and through warps. Each scene can carry its own card text, or skip its card, in the 🎬 Scenes bar (Add scene / Rename). Platform and Scene games only.</small></span></label>
@@ -1549,7 +1570,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <button type="button" class="kindcard" data-kind="scene"><b>🎬 Scene</b><span>Linked maps — small scenes joined by doors and warps, like the classics: step through a door, fade, you're somewhere new.</span></button>
         <button type="button" class="kindcard" data-kind="platform"><b>🕹 Platform</b><span>Side-view platformer — gravity, running and jumping, one-way ledges, spike hazards and a goal flag. The same editor, seen from the side.</span></button>
       </div>
-      <p class="sizehint hidden" id="wizPlatformNote"><b>Platform it is!</b> Your game plays from the side: ← → run, Space / ↑ jump (hold for higher), one-way ledges, hazards that pop you back to the start with no penalty, and a Goal flag to finish a level. On the Map size step the list gains <b>platform shapes</b> — <b>Long</b> levels that scroll sideways and <b>Tall</b> towers you climb — or pick <b>Custom size…</b> and type your own width × height. Pick the <b>🕹 Platform starter level</b> on the Starting canvas step and it's playable the second it opens — ground, ledges, treasure, spikes and the flag, all ready to reshape (in a Tall tower the ledges zigzag up to a flag at the summit).</p>
+      <p class="sizehint hidden" id="wizPlatformNote"><b>Platform it is!</b> Your game plays from the side: ← → run, Space / ↑ jump (hold for higher), one-way ledges, hazards that pop you back to the start (a heart poorer while Health is on), and a Goal flag to finish a level. On the Map size step the list gains <b>platform shapes</b> — <b>Long</b> levels that scroll sideways and <b>Tall</b> towers you climb — or pick <b>Custom size…</b> and type your own width × height. Pick the <b>🕹 Platform starter level</b> on the Starting canvas step and it's playable the second it opens — ground, ledges, treasure, spikes and the flag, all ready to reshape (in a Tall tower the ledges zigzag up to a flag at the summit).</p>
     </div>
 
     <div id="wizStep2" class="hidden">
@@ -2425,18 +2446,41 @@ function packDataURL(src){
  if(!im||!im.complete||!im.naturalWidth)return null;
  try{var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
   c.getContext("2d").drawImage(im,0,0);return c.toDataURL("image/png")}catch(e){return null}}
+function neededPackSrcs(){
+ var needed={};
+ (project&&project.assets||[]).forEach(function(a){if(a.imgSrc)needed[a.imgSrc]=1});
+ /* the working gate draws these two pack files directly */
+ needed["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB5klEQVR4nO2YzUsCQRjGH3ULOkRiYARbRHmoDkFCFwnqXn9l/0P3hOgSGHRIIfUQQgQpSoe9uNjBdpu1+dpxZmeD+Z2cj515npl3Zl8XcDgcjtxxdbo1s62BBk2XR2u8ONoEgLh8+/RRMC2OhUhXIer000il2R5aMSGjqwjMnTTbQ2YnWzsgoysOoUkQYjCeAgD8shf/ngRhBlLZiHR5ZGe/PC9GnfICT1cxazG6+fcGPFGH+n4FeztVa++Fygo/nIUGAOC6UdMiRoWHxw63XcrA22uXWj8YT+MDZqJeBuFTjbNDZtuu4fqojbWAgIQB3sMmIO98GYS97r6OE+XL9RcFWWIW73jZsFILPI2wXpradkB2Qt2Q8/DMpDZADqZ629AWoVs6Yc8JdtgKDdTCZ+UrjsaieJYhWTI5A8vGOQ/jBmjide6oMQNpV511Pc/HYcvUno2yVlznqpNoG9VknPPQkgvRMkbac1ZyoZvWaqJMxirvgGaVQyntr+mbJQ2pD3GexAOaDrHp/GipXChKJWjJVRb/yESLIx1C0QQ2w4WGlBry817v/bd+EoTorZX+9NdVDwAH2xtcbUIDrf4I951Pa1+nz4Nw5terzPaEgbx9Uozg6UoYaPVHxsWokFddDofD4bDPN0hQ9zJTLx2OAAAAAElFTkSuQmCC"]=1;
+ needed["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB2ElEQVR4nO2ZsU/CQBTGP+BMZAGCqAsxpigBBhJJXIgJLk66uPs/OrlLYhw1cQACymAaExOr4MIC1gG5HLXtHaTtnXi/qXf32nyP+3p9eQAajUajHKcH27ZsDW646SJui43yBgDQ8dX9ayxscV7wdMVmQT+LrjTblpQkRHTFgWkmzbblGSRrB0R0UQsNRxOYgzEAIJ8h9Ho4mkQg1RueLsIG5zPT4SxIFfx0xaMWEzQ6AdnoBGSjE5AN4QWk9o9Rindp/dFpPUiri9wQ2gGjUIRRKIatZSlW30IA0H/qhq2DUqpU52r+VKEIoOUZz03gs3eNTuctUt8vYtf/YaGoYS3L2w3lEnAe07mvFxu1Lc/4P28hnYBsdCkhm9W3EMAvJY5KubnP/02EX+7ASomakQUA3PXfA5AlDgGAi5OKfVbfo5M7TED9ENi9ffRt9mbX5PWRCAB8vFl47nkHVTf9H2IOAlS0IKvxErP9RxXx00YAIJ1M0P4je5PoXNj4HQxLV6NR7RjvSF44AbbVzY5lIZyAU7gqcE8hczB29b4q+KpSWfiMX+pYT6suHgBI+TxvN5IpAPO/+LIvZ83Iwiqv2wDQvjRDL+ro36zOheFognQyITTnJMpq9BtQSs5hO0JpdAAAAABJRU5ErkJggg=="]=1;
+ /* Auto item icons resolve to a pack file by name at play time —
+    inline those too, or an exported game would lose them. */
+ if(typeof itemAutoPackEntry==="function")
+  (project&&project.items||[]).forEach(function(it){
+   if(it.iconId)return;var e=itemAutoPackEntry(it.name);if(e)needed[e.src]=1});
+ return needed}
+/* Export used to inline only pack images that happened to have
+   loaded already, so exporting in the first seconds after opening
+   the Studio produced a file with missing art and a warning toast.
+   Now the export waits for the images it needs (they are local
+   files; a generous timeout keeps a genuinely broken asset from
+   hanging the download forever, and the warning still covers it). */
+function ensurePackImagesLoaded(srcs,cb){
+ var pending=srcs.filter(function(src){
+  var im=packImage(src);return !(im.complete&&im.naturalWidth)});
+ if(!pending.length){cb();return}
+ toast("Preparing your file — gathering the pack art…");
+ var done=false,left=pending.length;
+ function finish(){if(done)return;done=true;cb()}
+ pending.forEach(function(src){
+  var im=packImages[src];
+  function one(){left--;if(left<=0)finish()}
+  im.addEventListener("load",one,{once:true});
+  im.addEventListener("error",one,{once:true});
+  if(im.complete)one()});
+ setTimeout(finish,9000)}
 function inlinePackImages(html,neededOnly){
  var missing=0,needed=null;
- if(neededOnly){needed={};
-  (project&&project.assets||[]).forEach(function(a){if(a.imgSrc)needed[a.imgSrc]=1});
-  /* the working gate draws these two pack files directly */
-  needed["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB5klEQVR4nO2YzUsCQRjGH3ULOkRiYARbRHmoDkFCFwnqXn9l/0P3hOgSGHRIIfUQQgQpSoe9uNjBdpu1+dpxZmeD+Z2cj515npl3Zl8XcDgcjtxxdbo1s62BBk2XR2u8ONoEgLh8+/RRMC2OhUhXIer000il2R5aMSGjqwjMnTTbQ2YnWzsgoysOoUkQYjCeAgD8shf/ngRhBlLZiHR5ZGe/PC9GnfICT1cxazG6+fcGPFGH+n4FeztVa++Fygo/nIUGAOC6UdMiRoWHxw63XcrA22uXWj8YT+MDZqJeBuFTjbNDZtuu4fqojbWAgIQB3sMmIO98GYS97r6OE+XL9RcFWWIW73jZsFILPI2wXpradkB2Qt2Q8/DMpDZADqZ629AWoVs6Yc8JdtgKDdTCZ+UrjsaieJYhWTI5A8vGOQ/jBmjide6oMQNpV511Pc/HYcvUno2yVlznqpNoG9VknPPQkgvRMkbac1ZyoZvWaqJMxirvgGaVQyntr+mbJQ2pD3GexAOaDrHp/GipXChKJWjJVRb/yESLIx1C0QQ2w4WGlBry817v/bd+EoTorZX+9NdVDwAH2xtcbUIDrf4I951Pa1+nz4Nw5terzPaEgbx9Uozg6UoYaPVHxsWokFddDofD4bDPN0hQ9zJTLx2OAAAAAElFTkSuQmCC"]=1;
-  needed["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB2ElEQVR4nO2ZsU/CQBTGP+BMZAGCqAsxpigBBhJJXIgJLk66uPs/OrlLYhw1cQACymAaExOr4MIC1gG5HLXtHaTtnXi/qXf32nyP+3p9eQAajUajHKcH27ZsDW646SJui43yBgDQ8dX9ayxscV7wdMVmQT+LrjTblpQkRHTFgWkmzbblGSRrB0R0UQsNRxOYgzEAIJ8h9Ho4mkQg1RueLsIG5zPT4SxIFfx0xaMWEzQ6AdnoBGSjE5AN4QWk9o9Rindp/dFpPUiri9wQ2gGjUIRRKIatZSlW30IA0H/qhq2DUqpU52r+VKEIoOUZz03gs3eNTuctUt8vYtf/YaGoYS3L2w3lEnAe07mvFxu1Lc/4P28hnYBsdCkhm9W3EMAvJY5KubnP/02EX+7ASomakQUA3PXfA5AlDgGAi5OKfVbfo5M7TED9ENi9ffRt9mbX5PWRCAB8vFl47nkHVTf9H2IOAlS0IKvxErP9RxXx00YAIJ1M0P4je5PoXNj4HQxLV6NR7RjvSF44AbbVzY5lIZyAU7gqcE8hczB29b4q+KpSWfiMX+pYT6suHgBI+TxvN5IpAPO/+LIvZ83Iwiqv2wDQvjRDL+ro36zOheFognQyITTnJMpq9BtQSs5hO0JpdAAAAABJRU5ErkJggg=="]=1;
-  /* Auto item icons resolve to a pack file by name at play time —
-     inline those too, or an exported game would lose them. */
-  if(typeof itemAutoPackEntry==="function")
-   (project&&project.items||[]).forEach(function(it){
-    if(it.iconId)return;var e=itemAutoPackEntry(it.name);if(e)needed[e.src]=1})}
+ if(neededOnly)needed=neededPackSrcs();
  PACK.forEach(function(e){
   if(needed&&!needed[e.src])return;
   if(html.indexOf(e.src)<0)return;
@@ -2819,7 +2863,7 @@ function layoutPlatformLevel(w,h,setT,setC,place,signText){
  var occL={};
  function place1(type,x,y,extra){var k=x+","+y;if(occL[k])return;occL[k]=1;place(type,x,y,extra)}
  for(var spx=pitX;spx<pitX+pitW;spx++)place1("spikes",spx,gy+1);
- place1("sign",2,gy-1,{text:typeof signText==="string"?signText:(tall?signText.tall:signText.wide)});
+ place1("sign",0,gy-1,{text:typeof signText==="string"?signText:(tall?signText.tall:signText.wide)});
  function ledge(lx,ly,len){for(var li=0;li<len;li++){setT(lx+li,ly,5);setC(lx+li,ly,"oneway")}}
  if(tall){
   var llen=Math.max(5,Math.floor(w*0.45));
@@ -2905,7 +2949,7 @@ function makeProject(name,author,template,w,h,view,cart){
      hero inside its Targeting Range, sidles toward them and strikes
      ~1/sec for its Damage at its Hit Rate (the hero's ❤ health).
      Harmless stats in any other mode — and Platform only here. */
-  var crab=defaultBattler({name:"Thorn Crab",disposition:"hostile",types:["Water"],
+  var crab=defaultBattler({name:"Thorn Crab",disposition:"hostile",types:["Aqua"],
    archetype:"balanced",color:"#c25a52",level:3,atkHit:75,atkRange:3,atkDmg:1,
    learnset:[]});
   p.battlers.push(crab);
@@ -2914,7 +2958,7 @@ function makeProject(name,author,template,w,h,view,cart){
   p.npcs.push({id:uid("n"),name:"Thorn Crab",role:"Creature",x:Math.max(2,Math.min(w-2,stepX+3)),y:gy-1,color:"#c25a52",wander:false,
    spriteId:crabA?crabA.id:"",battlerId:crab.id,
    move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
-   dialogue:"The Thorn Crab snaps its claws — it guards this stretch of ground. (A Hostile creature: it hunts heroes who wander into its range. Its stats live on its battler in the Combat tab.)",
+   dialogue:"The Thorn Crab snaps its claws — it guards this stretch of ground. (A Hostile creature: it hunts heroes who wander into its range. Its numbers live on its individual card — click it in People, or its species in the Creatures tab.)",
    questOrder:true,generated:{enabled:false,delay:"nextMorning"},quests:[]});
   p.npcs.push({id:uid("n"),name:"Pip",role:"Greeter",x:4,y:gy-1,color:"#4a7a9e",wander:false,
    move:{mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},
@@ -6617,14 +6661,12 @@ var CHECKS=[
  ["roof","Paint a 🏠 Roof over a house (Floor inside), then walk in during playtest and watch the whole roof fade away"],
  ["scenes","Scenes: add a second scene (🎬 Scenes bar), link it with a 🚪 Warp, then walk through the warp in playtest — bag and quests come with you"],
  ["platform","Platform: start a 🕹 Platform game (starter level), run & jump (Space/↑), land on a one-way ledge from above, drop through with ↓+jump, and finish by touching the Goal flag or stepping onto a 🏁 Goal-painted cell"],
- ["nocollide","Platform: paint 🚫 No-collider over a stretch of solid ground, then fall straight through it in playtest — Erase mark makes it solid again"],
+ ["nocollide","Platform: paint 🚫 No-collider over a stretch of solid ground, then fall straight through it in playtest — the Erase mark makes it solid again"],
  ["dmgpaint","Platform: paint 🗡 Damage with value 2 on one floor patch and 3 on another — with Health on, standing on them drains 2 and 3 per tick"],
  ["bounce","Platform: paint 🌀 Bounce (try strength 8) on a mushroom cap or plain ground, then land on it in playtest and fly"],
  ["slope","Platform: place a Slope piece and walk up and down it in playtest — feet follow the ramp; the tall slope slides unless Project → Slope sliding says otherwise"],
  ["startscreen","Turn on the 🎮 Game start screen in Project, Playtest, and start from Press Start — then play a bit, restart, and Continue from your autosaved slot"],
  ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
- ["controls","Rebound a key in 🎮 Your keys and saw the in-play prompt change"],
- ["health","Took damage from a damage tile / hazard, healed, and fainted back to the start"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
  ["controls","Rebind a key in 🎮 Your keys (your device) or set the game's defaults in Project → Controls, and watch the in-play prompt follow"],
  ["health","Stand on a damage tile or hazard until your hearts drop, heal up (bed, tonic or a healing spot), and faint once to wake at the start"],
@@ -6639,6 +6681,8 @@ var CHECKS=[
  ["fishing","🎣 Fishing: tick Fishing in Project → Systems, flag a rod item, paint a fishing zone on water, then cast in playtest and reel in on the !"],
  ["cooking","🍳 Cooking: tick Cooking, give an item a recipe (Items tab), then cook it at its station — or from the bag for anywhere recipes"],
  ["recruitment","🏠 Recruitment: tick Recruitment, flag a bed or house as a home in Inspect, set a person's condition on their card, then invite them to move in during playtest"],
+ ["tactics","♟ Tactics: set Combat to ♟ Tactics in Project → Systems (or pick the wizard's Tactics starter), then fight a grid battle — move a unit, read the forecast, and end your turn"],
+ ["layers","🌄 Layers: paint Background scenery behind an Empty ground patch, hide and show each layer with 👁, and Erase on two layers — the hover readout names what will go"],
  ["action","🔫 Action combat: in a Platform game (Combat Solo/Party), switch it on in 🦸 Hero → Action combat — or pick the wizard's Action starter — then shoot a creature, beat a boss and switch to its weapon"],
  ["saved","Save the project file"],
  ["exported","Export the standalone game file"]
@@ -8178,7 +8222,7 @@ document.querySelectorAll("#collisionModes .tool").forEach(function(b){
    collisionMode==="pass"?"Painting Passable ✓ — removes the collider there (a gap in a wall)":
    collisionMode==="secret"?"Painting Secret ★ — walk through, and it draws over the hero (hidden passage)":
    collisionMode==="oneway"?"Painting One-way ═ — a Platform ledge: jump up through it, land on top (top-down games ignore it)":
-   collisionMode==="hazard"?"Painting Hazard ▲ — Platform spikes: touching pops the hero back to the start, no penalty":
+   collisionMode==="hazard"?"Painting Hazard ▲ — Platform spikes: touching pops the hero back to the start (and costs a heart while Health is on)":
    "Erasing collision overrides — spots return to their default collider")}});
 /* 🏁 Goal paint panel: destination lives on the SCENE (one per
    scene — every goal cell in the scene ends the run the same way),
@@ -10200,7 +10244,7 @@ function renderCombatTab(){
   '<button class="btn small primary" id="tbGo" style="flex:none">▶ Test battle</button></div>'+
   '<p class="hint">Drops you into Playtest, straight into a battle against that battler with your current party — the fastest way to feel out balance.'+
   (combatMode()==="tactics"?" In ♟ Tactics mode this still opens the turn-battle screen for checking numbers — the grid-battle test is in the ♟ Tactics section at the bottom of this tab.":"")+'</p>';
- h+='<p class="hint">🐾 <b>Creatures live in the 🐾 Creatures tab now</b> — battlers, their dispositions and attack settings moved there; this tab keeps moves, the type chart, encounter zones and Test battle.</p>';
+ h+='<p class="hint">🐾 <b>Species live in the 🐾 Creatures tab</b> — their stats, dispositions and attack settings are edited there and on each individual card; this tab keeps the move library, the type chart, encounter zones and Test battle.</p>';
  /* moves */
  h+="<h4>Moves ("+(project.moves||[]).length+")</h4>";
  (project.moves||[]).forEach(function(m){
@@ -12356,10 +12400,15 @@ function cleanCloneBanner(clone){
  if(body){body.classList.remove("autosave-warn");body.classList.remove("modal-open")}
  var sizeInfo=clone.querySelector("#smartSizeInfo");
  if(sizeInfo){sizeInfo.classList.add("hidden");sizeInfo.textContent=""}
+ ["newModal","sceneModal"].forEach(function(id){
+  var m=clone.querySelector("#"+id);if(m)m.classList.remove("open")});
+ var bat=clone.querySelector("#battle");
+ if(bat)bat.classList.remove("open")
 }
 function exportGame(){
  captureActiveScene();
  normalizeProject(project);
+ ensurePackImagesLoaded(Object.keys(neededPackSrcs()),function(){
  var clone=document.documentElement.cloneNode(true);
  var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
  var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
@@ -12380,10 +12429,12 @@ function exportGame(){
  download(safeName(project.name)+".html",gameHtml.html,"text/html");
  markTest("exported");
  toast(gameHtml.missing?
-  "Game exported — but "+gameHtml.missing+" pack image(s) had not loaded yet, so keep the exported file next to the Studio's assets folder (or re-export in a moment)":
+  "Game exported — but "+gameHtml.missing+" pack image(s) could not be loaded, so keep the exported file next to the Studio's assets folder":
   "Game exported — one file, plays offline on any PC. Send it to a friend!");
+ });
 }
 function downloadStudio(){
+ ensurePackImagesLoaded(PACK.map(function(e){return e.src}),function(){
  var clone=document.documentElement.cloneNode(true);
  var dlg=clone.querySelector("#dialogue");if(dlg)dlg.style.display="none";
  var pnl=clone.querySelector("#panel");if(pnl){pnl.classList.remove("open");var pb=pnl.querySelector("#panelBody");if(pb)pb.innerHTML=""}
@@ -12406,8 +12457,9 @@ function downloadStudio(){
  var studioHtml=inlinePackImages("<!doctype html>\n"+clone.outerHTML);
  download("Tilehearth-Studio.html",studioHtml.html,"text/html");
  toast(studioHtml.missing?
-  "Tilehearth downloaded — "+studioHtml.missing+" pack image(s) had not loaded yet, so that copy's New Pack art needs the assets folder beside it (or download again in a moment)":
+  "Tilehearth downloaded — "+studioHtml.missing+" pack image(s) could not be loaded, so that copy's New Pack art needs the assets folder beside it":
   "Tilehearth downloaded — one file, runs offline. Double-click it anytime!");
+ });
 }
 function openProjectData(data){
  if(!data||!Array.isArray(data.tiles)||!data.mapW){toast("That file is not a Tilehearth project");return}
@@ -12449,7 +12501,7 @@ function syncWizardSizes(){
 function updateNewSizeHint(){
  var custom=$("newSize").value==="custom";
  $("customSizeRow").classList.toggle("hidden",!custom);
- var gen=$("newTemplate").value==="generated";
+ var gen=(typeof wizEffective==="function"?wizEffective().tmpl:$("newTemplate").value)==="generated";
  $("seedRow").classList.toggle("hidden",!gen);
  $("seedHint").classList.toggle("hidden",!gen);
  var wh=wizardSize(),w=wh[0],h=wh[1],tiles=w*h,cart=$("newCart").value;
@@ -12457,7 +12509,7 @@ function updateNewSizeHint(){
  if(w<4||h<4)msg="<b>Too small</b> — each side needs at least 4 tiles.";
  else if(w>MAX_MAP||h>MAX_MAP||tiles>MAX_TILES)
   msg="<b>Past the limit</b> — worlds max out at 1024×1024 ("+fmtNum(MAX_TILES)+" tiles).";
- else if(wizKind==="platform"&&(w<10||h<9))
+ else if((typeof wizEffective==="function"?wizEffective().kind:wizKind)==="platform"&&(w<10||h<9))
   msg="<b>"+w+"×"+h+"</b> = "+fmtNum(tiles)+" tiles — <b>too small for a platform level</b>: a level needs at least 10×9 tiles (one screen) to play. Pick a Long or Tall shape, or a bigger Custom size.";
  else{
   msg="<b>"+w+"×"+h+"</b> = "+fmtNum(tiles)+" tiles"+
@@ -12468,10 +12520,15 @@ function updateNewSizeHint(){
   var mapKB=tiles/1024;
   if(cart==="gbc"&&mapKB>256)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 512 KB GBC budget"+(mapKB>512?" — over budget before sprites or dialogue. Pick a smaller size or PC/web mode.":".");
   if(cart==="gba"&&mapKB>4096)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 8,192 KB GBA budget.";
-  if($("newTemplate").value==="blank")msg+=" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
-  if($("newTemplate").value==="platform")msg+=" Starts as the <b>🕹 Platform starter level</b> — solid ground, one-way ledges, touch treasure, a spike pit and a Goal flag, playable instantly in Platform games.";
-  if($("newTemplate").value==="action")msg+=" Starts as the <b>🔫 Action starter</b> — a Platform level with action combat on: shoot patrolling crabs, beat the Tide Warden to steal its Tide Jet, soak the Ember Warden (Aqua beats Flame), reach the flag. Makes a Platform game with Combat on Solo Hero.";
-  if(gen)msg+=" Grown from seed <b>“"+esc(($("newSeed").value||"").trim()||"tilehearth")+"”</b> — the same seed at the same size always grows the same world.";
+  var effH=(typeof wizEffective==="function")?wizEffective():{tmpl:$("newTemplate").value,kind:wizKind};
+  if(effH.tmpl==="blank")msg+=" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
+  if(effH.tmpl==="village")msg+=" Starts as the <b>Village starter</b> — a little settlement with houses, paths and a neighbour to talk to, ready to reshape.";
+  if(effH.tmpl==="farm")msg+=" Starts as the <b>Farm starter</b> — fields, fences and a farmhouse, ready to plant and reshape.";
+  if(effH.tmpl==="woods")msg+=" Starts as <b>Woods &amp; pond</b> — trees, water and a clearing, ready to explore and reshape.";
+  if(effH.tmpl==="tactics")msg+=" Starts as the <b>♟ Tactics starter (Bramblefield)</b> — a battle map with hero + 2 allies against the Bramble King. Makes a Tactics game whatever the Combat dial said.";
+  if(effH.tmpl==="platform")msg+=" Starts as the <b>🕹 Platform starter level</b> — solid ground, one-way ledges, touch treasure, a spike pit and a Goal flag, playable instantly."+(effH.kind==="platform"&&wizKind!=="platform"?" Picking it makes this a <b>Platform game</b>.":"");
+  if(effH.tmpl==="action")msg+=" Starts as the <b>🔫 Action starter</b> — a Platform level with action combat on: shoot patrolling crabs, beat the Tide Warden to steal its Tide Jet, soak the Ember Warden (Aqua beats Flame), reach the flag. Makes a Platform game with Combat on Solo Hero.";
+  if(gen&&effH.tmpl==="generated")msg+=" Grown from seed <b>“"+esc(($("newSeed").value||"").trim()||"tilehearth")+"”</b> — the same seed at the same size always grows the same world.";
  }
  $("newSizeHint").innerHTML=msg;
  /* the same size line also lives right under the size picker on
@@ -12522,22 +12579,52 @@ if(wizCombatEl)wizCombatEl.addEventListener("change",function(){
 var wizModeEl=$("newCombat");
 if(wizModeEl)wizModeEl.addEventListener("change",function(){wizCombatMode=wizModeEl.value});
 function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view platformer":"🌍 Open — seamless open world"}
-function wizSystemsSummary(){
+/* The kind/template/combat the wizard will ACTUALLY create, in one
+   place — the summary, the size hint, the toast and Create all read
+   this, so they can never describe different games. Templates carry
+   their kind with them: Platform/Action starters make a Platform
+   game whatever card was picked; a Platform kind with a top-down
+   canvas (blank/generated/village/farm/woods/tactics) starts from
+   the platform starter level instead, because a top-down map under
+   side-view physics is no use to anyone. The Action starter also
+   brings its own systems + Solo Hero dial; the Tactics starter
+   brings the Tactics dial. */
+function wizEffective(){
+ var tmpl=$("newTemplate")?$("newTemplate").value:"blank";
+ var kind=wizKind;
+ var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
+ var systems=null;
+ if(tmpl==="action"){kind="platform";cmb="solo";
+  systems={creatures:true,farming:false,health:true,storage:true,
+   quests:false,xp:true,shops:false,fishing:false,cooking:false,
+   recruitment:false}}
+ else if(tmpl==="platform"){kind="platform"}
+ else if(kind==="platform"){tmpl="platform"}
+ else if(tmpl==="tactics"){cmb="tactics"}
+ return{kind:kind,tmpl:tmpl,combat:cmb,systems:systems,
+  pickedTmpl:$("newTemplate")?$("newTemplate").value:"blank"}}
+function wizSystemsSummary(eff){
  var names=[];
+ if(eff&&eff.systems){
+  if(eff.combat!=="off")names.push("⚔️ Combat");
+  [["creatures","🐾 Creatures"],["farming","🌾 Farming"],["health","❤️ Health"],["storage","🧺 Storage & Bag"],["quests","📜 Quests"],["xp","⭐ XP"],["shops","🛒 Shops"],["fishing","🎣 Fishing"],["cooking","🍳 Cooking"],["recruitment","🏠 Recruitment"]].forEach(function(pair){
+   if(eff.systems[pair[0]])names.push(pair[1])});
+  return names.length?names.join(" · "):"none — just People & Items"}
  if($("wizSysCombat")&&$("wizSysCombat").checked)names.push("⚔️ Combat");
  [["wizSysCreatures","🐾 Creatures"],["wizSysFarming","🌾 Farming"],["wizSysHealth","❤️ Health"],["wizSysStorage","🧺 Storage & Bag"],["wizSysQuests","📜 Quests"],["wizSysXp","⭐ XP"],["wizSysShops","🛒 Shops"],["wizSysFishing","🎣 Fishing"],["wizSysCooking","🍳 Cooking"],["wizSysRecruitment","🏠 Recruitment"]].forEach(function(pair){
   var el=$(pair[0]);if(el&&el.checked)names.push(pair[1])});
  return names.length?names.join(" · "):"none — just People & Items"}
 function updateWizSummary(){
- var wh=wizardSize();
- var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
- $("wizSummary").innerHTML="Kind: <b>"+wizKindLabel(wizKind)+"</b> · Systems: <b>"+esc(wizSystemsSummary())+"</b> · Combat: <b>"+
-  esc(cmb==="off"?"Off":(($("newCombat").selectedOptions&&$("newCombat").selectedOptions[0])?$("newCombat").selectedOptions[0].textContent.split(" —")[0]:cmb))+
+ var wh=wizardSize(),eff=wizEffective();
+ var cmbLabel={off:"Off",collector:"Creature Collector",solo:"Solo Hero",party:"Party RPG",tactics:"♟ Tactics"}[eff.combat]||eff.combat;
+ var tmplLabel={blank:"Blank canvas",generated:"🎲 Generate a world",village:"Village starter",farm:"Farm starter",woods:"Woods & pond",platform:"🕹 Platform starter level",action:"🔫 Action starter",tactics:"♟ Tactics starter"}[eff.tmpl]||eff.tmpl;
+ $("wizSummary").innerHTML="Kind: <b>"+wizKindLabel(eff.kind)+"</b> · Systems: <b>"+esc(wizSystemsSummary(eff))+"</b> · Combat: <b>"+
+  esc(cmbLabel)+
   "</b> · Map: <b>"+wh[0]+"×"+wh[1]+"</b> · View: <b>"+esc($("newView").value.toUpperCase())+
-  "</b> · Starts: <b>"+esc(($("newTemplate").selectedOptions&&$("newTemplate").selectedOptions[0])?$("newTemplate").selectedOptions[0].textContent.split(" —")[0]:"Blank")+"</b>"+
+  "</b> · Starts: <b>"+esc(tmplLabel)+"</b>"+
   " · Controls: <b>Interact = "+esc(keyName(sanitizeControls(wizControls).interact.kb))+" / "+esc(padName(sanitizeControls(wizControls).interact.pad))+"</b> (players can rebind on their own machine)"+
-  (wizKind==="platform"?'<br><b>Platform note:</b> side-view physics — gravity, variable-height jumps, one-way ledges, hazards (back to start, no penalty) and a goal flag. Grass tiles are the sky backdrop; the starter level template is playable the moment it opens.':"")+
-  (wizKind==="scene"?'<br><b>Scene tip:</b> your first scene is below — add more with <b>+ Add scene</b> above the map and link them with the 🚪 Warp tool.':"");
+  (eff.kind==="platform"?'<br><b>Platform note:</b> side-view physics — gravity, variable-height jumps, one-way ledges, hazards (back to start, a heart poorer while Health is on) and a goal flag. Grass tiles are the sky backdrop; the starter level template is playable the moment it opens.':"")+
+  (eff.kind==="scene"?'<br><b>Scene tip:</b> your first scene is below — add more with <b>+ Add scene</b> above the map and link them with the 🚪 Warp tool.':"");
 }
 function showWizStep(n){
  wizStep=Math.max(1,Math.min(6,n));
@@ -12579,27 +12666,22 @@ $("btnCreate").onclick=function(){
  var wh=wizardSize();
  if(wh[0]<4||wh[1]<4||wh[0]>MAX_MAP||wh[1]>MAX_MAP||wh[0]*wh[1]>MAX_TILES){
   updateNewSizeHint();toast("Pick a size between 4×4 and 1024×1024 ("+fmtNum(MAX_TILES)+" tiles max)");return}
- if(wizKind==="platform"&&(wh[0]<10||wh[1]<9)){
+ var eff=wizEffective();
+ if(eff.kind==="platform"&&(wh[0]<10||wh[1]<9)){
   showWizStep(3);updateNewSizeHint();
   toast("Platform levels need at least 10×9 tiles (one screen) — pick a Long / Tall shape or a bigger Custom size");return}
- if($("newTemplate").value==="generated"&&wizKind!=="platform"){
+ if(eff.tmpl==="generated"){
   project=generateWorldProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
    wh[0],wh[1],$("newView").value,$("newCart").value,($("newSeed").value||"").trim()||"tilehearth");
  }else{
-  /* a Platform kind with a blank/generated pick still starts from
-     the platform starter level — a top-down blank is no use to it */
-  var tmpl=$("newTemplate").value;
-  if(wizKind==="platform"&&(tmpl==="blank"||tmpl==="generated"||tmpl==="tactics"))tmpl="platform";
-  /* 🔫 the Action starter is a Platform game whatever kind was picked */
-  if(tmpl==="action")wizKind="platform";
   project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
-   tmpl,wh[0],wh[1],$("newView").value,$("newCart").value);
+   eff.tmpl,wh[0],wh[1],$("newView").value,$("newCart").value);
  }
  project.controls=sanitizeControls(wizControls);
- project.gameKind=wizKind;
- project.worldStyle=wizKind==="scene"?"scenes":"open";
+ project.gameKind=eff.kind;
+ project.worldStyle=eff.kind==="scene"?"scenes":"open";
  /* 🎬 new Platform / Scene games start with title screens ON */
- project.titleScreens=(wizKind==="platform"||wizKind==="scene");
+ project.titleScreens=(eff.kind==="platform"||eff.kind==="scene");
  /* 🎮 new games boot to their own start screen, with 3 save slots */
  project.startScreen={on:true,title:"",subtitle:""};
  project.saveSlots=3;
@@ -12616,22 +12698,14 @@ $("btnCreate").onclick=function(){
   fishing:!!($("wizSysFishing")&&$("wizSysFishing").checked),
   cooking:!!($("wizSysCooking")&&$("wizSysCooking").checked),
   recruitment:!!($("wizSysRecruitment")&&$("wizSysRecruitment").checked)};
- var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
- /* ♟ the Tactics starter is a tactics game whatever the dial said */
- if($("newTemplate").value==="tactics"&&wizKind!=="platform")cmb="tactics";
- /* 🔫 the Action starter: Combat Solo Hero + its systems, so the
-    shooting is live the second it opens (the template set them
-    too; the wizard's generic systems write above would undo them) */
- if($("newTemplate").value==="action"){
-  cmb="solo";
-  project.systems={creatures:true,farming:false,health:true,
-   storage:true,quests:false,xp:true,shops:false,fishing:false,
-   cooking:false,recruitment:false};
- }
+ var cmb=eff.combat;
+ /* 🔫 the Action starter brings its own systems (see wizEffective),
+    so the shooting is live the second it opens */
+ if(eff.systems)project.systems=eff.systems;
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   project.systems.creatures=true;
   if(!(project.player.starters||[]).length&&project.battlers.length&&
-     $("newTemplate").value!=="action"){
+     eff.tmpl!=="action"){
    project.player.starters=[{battlerId:project.battlers[0].id,
     ind:setInd(project.battlers[0].level)}];
    project.player.starterIds=[project.battlers[0].id]}
@@ -12656,13 +12730,13 @@ $("btnCreate").onclick=function(){
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
  closeNew();autosave();markTest("created");setMode("editor");
  toast("Welcome to "+project.name+" ("+project.mapW+"×"+project.mapH+") — "+
-  (wizKind==="scene"?"a scene-based game: add scenes above the map, link them with 🚪 Warps — ":
-   wizKind==="platform"?"a 🕹 Platform game: side view, gravity and jumping — ":"")+
-  ($("newTemplate").value==="blank"&&wizKind!=="platform"?"a blank canvas, ready to paint":
-   $("newTemplate").value==="generated"&&wizKind!=="platform"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
-   $("newTemplate").value==="action"?"🔫 the Action starter is ready — press Playtest, run right, C to shoot (hold to charge), beat the Tide Warden and steal its weapon":
-   wizKind==="platform"?"the starter level is ready — press Playtest and run right, Space to jump, reach the flag":
-   $("newTemplate").value==="tactics"?"♟ Bramblefield is ready — press Playtest and the tactics battle begins (hero + 2 allies vs the Bramble King). Rules and terrain live in ⚔ Combat → ♟ Tactics":
+  (eff.kind==="scene"?"a scene-based game: add scenes above the map, link them with 🚪 Warps — ":
+   eff.kind==="platform"?"a 🕹 Platform game: side view, gravity and jumping — ":"")+
+  (eff.tmpl==="blank"?"a blank canvas, ready to paint":
+   eff.tmpl==="generated"?"🎲 grown from seed “"+project.seed+"” — a starting point to explore, playtest and make your own":
+   eff.tmpl==="action"?"🔫 the Action starter is ready — press Playtest, run right, C to shoot (hold to charge), beat the Tide Warden and steal its weapon":
+   eff.tmpl==="platform"?"the starter level is ready — press Playtest and run right, Space to jump, reach the flag":
+   eff.tmpl==="tactics"?"♟ Bramblefield is ready — press Playtest and the tactics battle begins (hero + 2 allies vs the Bramble King). Rules and terrain live in ⚔ Combat → ♟ Tactics":
    "paint, place, add people")+", then Playtest");
 };
 $("btnCancelNew").onclick=closeNew;
@@ -15010,6 +15084,16 @@ function pollGamepad(){
   if(eBtn(1)||(eff.run.pad>=0&&eff.run.pad!==1&&eBtn(eff.run.pad)))
    startScreenBack();
   return{x:0,y:0,run:false}}
+ if(play&&play.battle){
+  if(eff.down.pad>=0&&eBtn(eff.down.pad))battleMenuFocus(1);
+  if(eff.right.pad>=0&&eBtn(eff.right.pad))battleMenuFocus(1);
+  if(eff.up.pad>=0&&eBtn(eff.up.pad))battleMenuFocus(-1);
+  if(eff.left.pad>=0&&eBtn(eff.left.pad))battleMenuFocus(-1);
+  if(eff.interact.pad>=0&&eBtn(eff.interact.pad))battleMenuActivate();
+  if(eBtn(1))battleMenuBack();
+  if(eff.run.pad>=0&&eff.run.pad!==1&&eBtn(eff.run.pad))battleMenuBack();
+  return{x:0,y:0,run:false};
+ }
  if(play&&play.ui){
   if(eff.up.pad>=0&&eBtn(eff.up.pad))movePanelFocus("ArrowUp");
   if(eff.down.pad>=0&&eBtn(eff.down.pad))movePanelFocus("ArrowDown");
@@ -16677,9 +16761,10 @@ function startTactics(opts){
  $("prompt").style.display="none";lastPrompt="";
  var trk=$("tracker");if(trk)trk.style.display="none";
  sfx("quest");markTest("combat");
+ var placeEl=$("place");if(placeEl)placeEl.classList.remove("show");
  tacBanner(T,T.title,tacObjectiveText(T));
  tacLog(T,T.title+" — "+tacObjectiveText(T)+".");
- tacLog(T,"Select a blue-ringed unit: arrows or tap move the cursor, confirm picks it up, cancel undoes, Q jumps to the next ready unit, X ends the turn.");
+ tacLog(T,"Select a blue-ringed unit: arrows or tap move the cursor, "+keyName(effectiveControls().interact.kb)+" picks it up, Esc cancels, "+keyName(effectiveControls().journal.kb)+" jumps to the next ready unit, "+keyName(effectiveControls().use.kb)+" ends the turn.");
  if(T.settings.turnOrder==="speed"){
   T.units.forEach(function(u){
    u.readyAt=100/Math.max(1,instStat(u.inst,"spd"))});
@@ -18014,6 +18099,30 @@ function movePanelFocus(code){
  els[j].focus();
 }
 
+/* ---------- ⚔ battle menu: keyboard + gamepad ----------
+   Battle buttons are real <button>s (tap/click always worked), but
+   a keyboard or controller player had no way in — arrows now move
+   focus through the menu, interact/Enter/Space picks, Esc backs
+   out of a submenu, exactly like tactics and the panels. */
+function battleMenuButtons(){
+ return Array.prototype.slice.call(
+  $("battle").querySelectorAll("button:not([disabled])"))
+  .filter(function(b){return b.offsetParent!==null})}
+function battleMenuFocus(delta){
+ var els=battleMenuButtons();if(!els.length)return;
+ var i=els.indexOf(document.activeElement);
+ var j=i<0?(delta<0?els.length-1:0)
+  :Math.max(0,Math.min(els.length-1,i+delta));
+ els[j].focus()}
+function battleMenuActivate(){
+ var els=battleMenuButtons();if(!els.length)return;
+ var ae=document.activeElement;
+ if(ae&&els.indexOf(ae)>=0)ae.click();else els[0].click()}
+function battleMenuBack(){
+ var els=battleMenuButtons();
+ for(var i=0;i<els.length;i++)
+  if(/Back/.test(els[i].textContent)){els[i].click();return}}
+
 /* ---------- input (binding-aware — see 🎮 KEY BINDS above) ---------- */
 var KEYMAP={ArrowUp:"up",KeyW:"up",ArrowDown:"down",KeyS:"down",ArrowLeft:"left",KeyA:"left",
  ArrowRight:"right",KeyD:"right",Numpad8:"up",Numpad2:"down",Numpad4:"left",Numpad6:"right",
@@ -18084,6 +18193,12 @@ document.addEventListener("keydown",function(ev){
   else if(ev.code===eff.use.kb)tacEndTurn();
   ev.preventDefault();return;
  }
+ if(play.battle){
+  if(ev.code==="ArrowDown"||ev.code==="ArrowRight"||ev.code===eff.down.kb||ev.code===eff.right.kb)battleMenuFocus(1);
+  else if(ev.code==="ArrowUp"||ev.code==="ArrowLeft"||ev.code===eff.up.kb||ev.code===eff.left.kb)battleMenuFocus(-1);
+  else if(!ev.repeat&&(ev.code===eff.interact.kb||ev.code==="Enter"||ev.code==="Space"))battleMenuActivate();
+  else if(!ev.repeat&&(ev.code==="Escape"||ev.code===eff.run.kb))battleMenuBack();
+  ev.preventDefault();return}
  if(play.ui){
   if(ev.code==="Escape"||ev.code===eff.menu.kb){closePanel();ev.preventDefault()}
   else if(ev.code===eff.bag.kb||ev.code==="Tab"){toggleBag();ev.preventDefault()}
@@ -19399,7 +19514,7 @@ function drawPixelCanvas(){
    pixCtx.beginPath();pixCtx.moveTo(a.w*cell/2,0);pixCtx.lineTo(a.w*cell/2,a.h*cell);pixCtx.stroke()}
  }
  $("pixelInfo").innerHTML="<b>"+esc(a.name)+"</b> · "+a.w+"×"+a.h+" · frame "+
-  (spriteFrame+1)+" of "+a.frames.length+" · "+PALETTE_LABEL[a.paletteMode]+
+  (spriteFrame+1)+" of "+Math.max(1,a.frames.length)+" · "+PALETTE_LABEL[a.paletteMode]+
   " · tool: "+spriteTool;
 }
 function pixelCellFromEvent(ev){
@@ -20333,7 +20448,7 @@ $("btnSmartImport").onclick=doSmartImport;
 /* ---------- boot ---------- */
 (function boot(){
  if(window.TILEHEARTH_EXPORT&&window.TILEHEARTH_AUTOPLAY){
-  project=window.TILEHEARTH_EXPORT;
+  project=normalizeProject(window.TILEHEARTH_EXPORT);
   document.querySelector("header").style.display="none";
   $("btnBackEditor").style.display="none";
   startPlay();return;
