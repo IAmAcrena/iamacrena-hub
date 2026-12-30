@@ -50,7 +50,7 @@ async function ensureSchema(db) {
   await db.batch([
     db.prepare(`CREATE TABLE IF NOT EXISTS games (
       id TEXT PRIMARY KEY, title TEXT NOT NULL, cover_url TEXT DEFAULT '',
-      acquired_date TEXT DEFAULT '', bought_where TEXT DEFAULT '',
+      acquired_date TEXT DEFAULT '', bought_where TEXT DEFAULT '', publisher TEXT DEFAULT '',
       storage TEXT DEFAULT '', condition TEXT DEFAULT '',
       players_min INTEGER, players_max INTEGER, play_minutes INTEGER,
       upc TEXT DEFAULT '', video_url TEXT DEFAULT '', sample INTEGER DEFAULT 0,
@@ -86,6 +86,10 @@ async function ensureSchema(db) {
   // Same for the how-to-play video link on games.
   try {
     await db.prepare("ALTER TABLE games ADD COLUMN video_url TEXT DEFAULT ''").run();
+  } catch (e) { /* column already exists */ }
+  // Same for the publisher on games (added Dec 29, 2026).
+  try {
+    await db.prepare("ALTER TABLE games ADD COLUMN publisher TEXT DEFAULT ''").run();
   } catch (e) { /* column already exists */ }
   // Same for the deck card list (free text, parsed client-side).
   try {
@@ -203,7 +207,7 @@ async function loadAll(db, includeCovers) {
     games: games.map(function (g) {
       return {
         id: g.id, title: g.title, coverUrl: g.cover_url || "", hasCover: !!g.has_cover,
-        acquiredDate: g.acquired_date || "", boughtWhere: g.bought_where || "",
+        acquiredDate: g.acquired_date || "", boughtWhere: g.bought_where || "", publisher: g.publisher || "",
         storage: g.storage || "", condition: g.condition || "",
         playersMin: g.players_min, playersMax: g.players_max,
         playMinutes: g.play_minutes, upc: g.upc || "", videoUrl: g.video_url || "",
@@ -272,13 +276,14 @@ async function saveGame(db, body) {
   if (videoUrl && !/^https?:\/\//i.test(videoUrl)) return fail("Video link must start with http:// or https://");
   const fields = [
     title, coverUrl, cleanDate(body.acquiredDate), cleanStr(body.boughtWhere, 160),
+    cleanStr(body.publisher, 160),
     cleanStr(body.storage, 160), cleanStr(body.condition, 300),
     cleanInt(body.playersMin, 1, 99), cleanInt(body.playersMax, 1, 99),
     cleanInt(body.playMinutes, 1, 100000), cleanUpc(body.upc), videoUrl,
   ];
   if (existing) {
     await db.prepare(
-      `UPDATE games SET title=?, cover_url=?, acquired_date=?, bought_where=?, storage=?,
+      `UPDATE games SET title=?, cover_url=?, acquired_date=?, bought_where=?, publisher=?, storage=?,
         condition=?, players_min=?, players_max=?, play_minutes=?, upc=?, video_url=?, updated_at=?
        WHERE id=?`
     ).bind(...fields, now, id).run();
@@ -286,9 +291,9 @@ async function saveGame(db, body) {
     await db.prepare("UPDATE plays SET game_title=? WHERE game_id=?").bind(title, id).run();
   } else {
     await db.prepare(
-      `INSERT INTO games (id, title, cover_url, acquired_date, bought_where, storage, condition,
+      `INSERT INTO games (id, title, cover_url, acquired_date, bought_where, publisher, storage, condition,
         players_min, players_max, play_minutes, upc, video_url, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
     ).bind(id, ...fields, now, now).run();
   }
   const coverError = await saveCover(db, id, body.coverData);
@@ -540,11 +545,11 @@ async function importAll(db, body) {
     if (!title || gameIds[id]) return;
     gameIds[id] = 1;
     stmts.push(db.prepare(
-      `INSERT INTO games (id, title, cover_url, acquired_date, bought_where, storage, condition,
+      `INSERT INTO games (id, title, cover_url, acquired_date, bought_where, publisher, storage, condition,
         players_min, players_max, play_minutes, upc, video_url, sample, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(id, title, /^https?:\/\//i.test(g.coverUrl || "") ? cleanStr(g.coverUrl, 2000) : "",
-      cleanDate(g.acquiredDate), cleanStr(g.boughtWhere, 160), cleanStr(g.storage, 160),
+      cleanDate(g.acquiredDate), cleanStr(g.boughtWhere, 160), cleanStr(g.publisher, 160), cleanStr(g.storage, 160),
       cleanStr(g.condition, 300), cleanInt(g.playersMin, 1, 99), cleanInt(g.playersMax, 1, 99),
       cleanInt(g.playMinutes, 1, 100000), cleanUpc(g.upc),
       /^https?:\/\//i.test(g.videoUrl || "") ? cleanStr(g.videoUrl, 2000) : "", g.sample ? 1 : 0,

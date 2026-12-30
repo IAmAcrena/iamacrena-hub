@@ -319,7 +319,7 @@ function deckRecord(deckId) {
   return rec;
 }
 function gameSearchHay(g) {
-  var hay = g.title + " " + g.storage + " " + g.boughtWhere + " " + g.upc;
+  var hay = g.title + " " + g.storage + " " + g.boughtWhere + " " + (g.publisher || "") + " " + g.upc;
   decksForGame(g.id).forEach(function(d){
     hay += " " + d.name + " " + d.detail + " " + (d.cardList || "");
   });
@@ -598,6 +598,7 @@ function renderGame(id) {
     infoRow("Players", playersLabel(g)) +
     infoRow("Play time", minutesLabel(g)) +
     infoRow("Acquired", fmtDate(g.acquiredDate)) +
+    infoRow("Publisher", g.publisher) +
     infoRow("Bought at", g.boughtWhere) +
     infoRow("Storage spot", g.storage) +
     infoRow("Condition", g.condition) +
@@ -1234,6 +1235,7 @@ function renderGameForm(id) {
     coverUrl: pre.coverUrl ? pre.coverUrl : (g ? g.coverUrl : ""),
     acquiredDate: rest.acquiredDate || (g ? g.acquiredDate : todayStr()),
     boughtWhere: rest.boughtWhere !== undefined && rest.boughtWhere !== "" ? rest.boughtWhere : (g ? g.boughtWhere : ""),
+    publisher: rest.publisher ? rest.publisher : (g ? (g.publisher || "") : (pre.brand || "")),
     storage: rest.storage ? rest.storage : (g ? g.storage : ""),
     condition: rest.condition ? rest.condition : (g ? g.condition : ""),
     playersMin: rest.playersMin ? rest.playersMin : (g && g.playersMin ? g.playersMin : ""),
@@ -1267,10 +1269,12 @@ function renderGameForm(id) {
     '<input type="date" id="f_acquired" value="' + esc(v.acquiredDate) + '"></label></div>' +
     '<div class="col2 last"><label class="field">Where I bought it' +
     '<input type="text" id="f_where" value="' + esc(v.boughtWhere) + '"></label></div></div>' +
-    '<div class="cols"><div class="col2"><label class="field">Storage spot' +
-    '<input type="text" id="f_storage" value="' + esc(v.storage) + '" placeholder="e.g. Hall shelf, top row"></label></div>' +
-    '<div class="col2 last"><label class="field">Condition notes' +
-    '<input type="text" id="f_condition" value="' + esc(v.condition) + '"></label></div></div>' +
+    '<div class="cols"><div class="col2"><label class="field">Publisher' +
+    '<input type="text" id="f_publisher" value="' + esc(v.publisher) + '" placeholder="e.g. Renegade, Queen Games"></label></div>' +
+    '<div class="col2 last"><label class="field">Storage spot' +
+    '<input type="text" id="f_storage" value="' + esc(v.storage) + '" placeholder="e.g. Hall shelf, top row"></label></div></div>' +
+    '<label class="field">Condition notes' +
+    '<input type="text" id="f_condition" value="' + esc(v.condition) + '"></label>' +
     '<label class="field">How-to-play video link' +
     '<input type="url" id="f_videoUrl" value="' + esc(v.videoUrl) + '" placeholder="Paste a YouTube link"></label>' +
     '<p class="muted" style="margin-top:0">Optional. A YouTube link plays right on the game page; any other video link becomes a watch button.</p>' +
@@ -1332,7 +1336,7 @@ function saveGameForm(id) {
     id: id || undefined, title: title, upc: fieldVal("f_upc"),
     playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
     playMinutes: fieldVal("f_mins"), acquiredDate: fieldVal("f_acquired"),
-    boughtWhere: fieldVal("f_where"), storage: fieldVal("f_storage"),
+    boughtWhere: fieldVal("f_where"), publisher: fieldVal("f_publisher"), storage: fieldVal("f_storage"),
     condition: fieldVal("f_condition"), coverUrl: fieldVal("f_coverUrl"),
     videoUrl: fieldVal("f_videoUrl")
   };
@@ -1553,7 +1557,7 @@ function stashGameForm() {
   var editMatch = /^#\/edit\/(.+)$/.exec(location.hash);
   formPrefill._editId = editMatch ? decodeURIComponent(editMatch[1]) : null;
   formPrefill._rest = {
-    acquiredDate: fieldVal("f_acquired"), boughtWhere: fieldVal("f_where"),
+    acquiredDate: fieldVal("f_acquired"), boughtWhere: fieldVal("f_where"), publisher: fieldVal("f_publisher"),
     storage: fieldVal("f_storage"), condition: fieldVal("f_condition"),
     playersMin: fieldVal("f_pmin"), playersMax: fieldVal("f_pmax"),
     playMinutes: fieldVal("f_mins"), videoUrl: fieldVal("f_videoUrl")
@@ -1636,7 +1640,7 @@ function handleUpc(raw) {
     if (res.found) {
       formPrefill = {
         title: res.title || "", upc: upc, coverUrl: res.coverData ? "" : (res.image || ""),
-        coverData: res.coverData || undefined, _rest: rest, _editId: editId,
+        coverData: res.coverData || undefined, brand: res.brand || "", _rest: rest, _editId: editId,
         notice: "UPC match found" + (res.brand ? " (" + res.brand + ")" : "") +
           ". Check the title and cover, fill in the rest, and save. Player count and play time are not in the UPC database."
       };
@@ -1690,10 +1694,10 @@ function csvCell(v) {
 function exportCsv(kind) {
   var rows = [];
   if (kind === "games") {
-    rows.push(["ID","Title","Status","Players min","Players max","Play minutes","Acquired","Bought where","Storage","Condition","UPC","How-to-play video","NFC link"]);
+    rows.push(["ID","Title","Status","Players min","Players max","Play minutes","Acquired","Bought where","Publisher","Storage","Condition","UPC","How-to-play video","NFC link"]);
     state.games.forEach(function(g){
       rows.push([g.id, g.title, openLoanFor(g.id) ? "Lent out" : "Owned", g.playersMin, g.playersMax,
-        g.playMinutes, g.acquiredDate, g.boughtWhere, g.storage, g.condition, g.upc, g.videoUrl || "", nfcLink(g.id)]);
+        g.playMinutes, g.acquiredDate, g.boughtWhere, g.publisher || "", g.storage, g.condition, g.upc, g.videoUrl || "", nfcLink(g.id)]);
     });
   } else if (kind === "plays") {
     rows.push(["Date","Game","Players","Winners","Scores","Decks","Notes"]);
