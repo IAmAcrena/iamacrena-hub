@@ -1063,6 +1063,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <div class="roleaddrow hidden" id="newItemCatAddRow"><input type="text" id="newItemCatName" maxlength="48" placeholder="New category — e.g. Quest Item" aria-label="Name of the new category"><button class="btn small primary" id="newItemCatAdd" type="button">Add category</button><button class="btn small" id="newItemCatCancel" type="button">Cancel</button></div>
         <label class="f">Inventory / HUD icon</label><div id="newItemIconPicker"></div>
         <label class="f">Text pop up</label><input type="text" id="newItemPopup" placeholder="Pops up when the player walks over a thing that gives this item — blank = none">
+        <label class="f">🛒 Base value (coins, for shops)</label><input type="number" id="newItemValue" min="0" max="99999" value="0">
         <button class="btn small primary" id="btnAddItem" style="margin-top:10px">+ Add item</button>
       </div>
 
@@ -1104,6 +1105,31 @@ body.pane-mode .pixwrap .statusbar{flex:none}
             <option value="off">Never slide — slopes are just ramps</option>
           </select>
           <p class="hint">Slope pieces (and any sprite you mark as a slope in Sprite Studio) collide as a <b>ramp</b>: the hero's feet follow the surface up and down under normal gravity. Sliding is gravity winning on a steep ramp — the hero slips downhill and needs momentum or a jump to climb.</p>
+        </div>
+        <h4>🌦 World &amp; weather</h4>
+        <label class="f">Weather</label>
+        <select id="setWeatherMode">
+          <option value="off">Off — always clear skies</option>
+          <option value="fixed">Fixed — one weather, all the time</option>
+          <option value="cycle">Cycle — rotates on a timer</option>
+          <option value="random">Random by day — each morning rolls (60% clear · 25% rain · 15% snow)</option>
+        </select>
+        <div id="weatherFields">
+          <div class="row">
+            <div id="weatherFixedWrap"><label class="f">Fixed weather</label><select id="setWeatherFixed">
+              <option value="clear">☀ Clear</option><option value="rain">🌧 Rain</option><option value="snow">🌨 Snow</option></select></div>
+            <div id="weatherCycleWrap"><label class="f">Cycle pattern</label><select id="setWeatherCycle">
+              <option value="clear-rain">Clear → Rain</option>
+              <option value="clear-rain-snow">Clear → Rain → Snow</option>
+              <option value="rain-snow">Rain → Snow</option></select></div>
+            <div id="weatherCycleHoursWrap"><label class="f">Cycle step (in-game hours)</label><input type="number" id="setWeatherCycleHours" min="1" max="48" value="6"></div>
+          </div>
+          <div class="row">
+            <div><label class="f">Encounter rate in rain/snow ×</label><input type="number" id="setWeatherEnc" min="0" max="3" step="0.1" value="1"></div>
+            <div><label class="f">Movement speed in rain/snow ×</label><input type="number" id="setWeatherSpeed" min="0.3" max="1.5" step="0.05" value="1"></div>
+          </div>
+          <label class="checkline"><input type="checkbox" id="setWeatherRainSound"><span><b>Soft rain sound</b><small>A gentle noise loop while it rains (needs sound on). Off by default.</small></span></label>
+          <p class="hint">Weather is visual plus those two dials (×1 = no gameplay effect). <b>Rain does not water crops</b> — watering stays the player's job. The clock pill shows the weather, dialogue can say <b>{weather}</b>, and any scene can override the sky (🎬 Scenes → Rename scene — always raining in the swamp, never indoors).</p>
         </div>
         <p class="hint">The hero's start tile lives in the start scene — switch to that scene and use the <b>Hero start</b> tool to place it. Mixed designs are welcome: a big open overworld scene plus interior and cave scenes is the classic combo, and warps work in any kind of game.</p>
         <div class="row">
@@ -1446,6 +1472,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <label class="checkline"><input type="checkbox" id="wizSysHealth"><span><b>❤️ Health</b><small>Hearts, damage and healing tiles, fainting.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysStorage"><span><b>🧺 Storage &amp; Bag</b><small>Chests, the slotted bag and the hotbar.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysQuests"><span><b>📜 Quests</b><small>People's quests, the journal and generated jobs.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysXp"><span><b>⭐ XP &amp; leveling</b><small>Battles and quests award XP; level-ups grow stats and unlock moves.</small></span></label>
+      <label class="checkline"><input type="checkbox" id="wizSysShops"><span><b>🛒 Shops</b><small>Merchant shops on a person's card — stock, prices, buy &amp; sell.</small></span></label>
       <p class="sizehint">People and Items are in every game — every world has characters and things. Defaults follow the kind you picked; change anything.</p>
     </div>
 
@@ -1530,6 +1558,14 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <label class="f">🎬 Title card text (optional)</label><input type="text" id="sceneTitleText" maxlength="64" placeholder="Blank = the scene's name">
       <p class="hint" style="margin-top:2px">Shown big on this scene's title card when title screens are on (Project tab). In Platform games the card also adds a small “Level N” line unless custom text is set.</p>
       <label class="checkline"><input type="checkbox" id="sceneSkipTitle"><span><b>Skip title card</b><small>Never show a title card for this scene — handy for hub rooms and interiors.</small></span></label>
+      <label class="f">🌦 Weather in this scene</label>
+      <select id="sceneWeather">
+        <option value="">Follow the world weather (Project → World)</option>
+        <option value="clear">Always ☀ clear</option>
+        <option value="rain">Always 🌧 raining</option>
+        <option value="snow">Always 🌨 snowing</option>
+        <option value="off">No weather here (indoors)</option>
+      </select>
     </div>
     <div id="sceneSizeRows">
       <label class="f">Scene size</label><select id="sceneSize">
@@ -2119,6 +2155,10 @@ function heroOverworldStrike(npc){
    var idx=play.npcs.indexOf(npc);if(idx>=0)play.npcs.splice(idx,1);
    for(var j=0;j<9;j++)play.particles.push({x:npc.x+(Math.random()-0.5)*14,y:npc.y-6,vx:(Math.random()-0.5)*30,vy:-Math.random()*26,life:0.5,col:j%2?"#ffd97a":"#e85a4a"});
    sfx("quest");markTest("combat");
+   if(sysOn("xp")){
+    var owGain=Math.max(1,Math.round((def.xpYield==null?60:def.xpYield)*(def.level||1)/5));
+    if(def.isBoss)owGain*=2;
+    if(awardPartyXp(owGain,def.name+" fainted"))markTest("levelup")}
    var dropMsg="";
    if(def.dropItem&&Math.random()*100<(def.dropChance||0)&&sysOn("storage")){
     if(slotsAdd(play.bag,def.dropItem,1))dropMsg=" It dropped "+def.dropItem+"!"}
@@ -2723,7 +2763,7 @@ function makeProject(name,author,template,w,h,view,cart){
  var wh=clampMapSize(w,h);w=wh[0];h=wh[1];
  var p={version:1,name:name||"My Little World",author:author||"",place:name||"My Little World",
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
-  objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}],
+  objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:"",value:4},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎",value:6},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down.",value:8},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle.",value:60}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
   collision:{},elevation:{},roofs:{},bgTiles:{},rotations:{},allowFall:false,
   player:defaultPlayer({}),battlers:[],moves:[],typeChart:defaultTypeChart(),encounters:[],
@@ -2747,7 +2787,7 @@ function makeProject(name,author,template,w,h,view,cart){
      no penalty, ever. */
   p.tiles=new Array(w*h).fill(0);
   if(!p.items.some(function(i){return i.name==="Keepsake"}))
-   p.items.push({id:uid("i"),name:"Keepsake",desc:"A shiny platform treasure.",category:"Treasure",useCoins:25,useText:"The keepsake sparkles and turns into coins."});
+   p.items.push({id:uid("i"),name:"Keepsake",desc:"A shiny platform treasure.",category:"Treasure",useCoins:25,useText:"The keepsake sparkles and turns into coins.",value:40});
   function pset(x,y,t){if(x>=0&&y>=0&&x<w&&y<h)p.tiles[y*w+x]=t}
   function pcol(x,y,m){if(x>=0&&y>=0&&x<w&&y<h)p.collision[x+","+y]=m}
   var occP={};
@@ -3190,10 +3230,10 @@ function sampleProject(){
  addC(thWillow,11,25);addC(thWillow,11,28);
  /* --- items, combat demo & crops --- */
  p.items.push(
-  {id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},
-  {id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},
-  {id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},
-  {id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."});
+  {id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:"",value:4},
+  {id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎",value:6},
+  {id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down.",value:8},
+  {id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle.",value:60});
  p.player.combat="collector";ensureCombatSeeds(p);
  var sprout=(p.battlers||[]).filter(function(b){return b.name==="Sproutle"})[0];
  var pebb=(p.battlers||[]).filter(function(b){return b.name==="Pebblit"})[0];
@@ -3217,7 +3257,7 @@ function sampleProject(){
  if(sprout){p.player.starters=[{battlerId:sprout.id,ind:setInd(sprout.level)}];
   p.player.starterIds=[sprout.id]}
  if(!p.items.some(function(i){return i.name==="Tonic"}))
-  p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle — and about 3 hearts out in the world.",spriteId:"",category:"Food",useCoins:0,useText:"",heal:30});
+  p.items.push({id:uid("i"),name:"Tonic",desc:"Restores 30 HP in a battle — and about 3 hearts out in the world.",spriteId:"",category:"Food",useCoins:0,useText:"",heal:30,value:25});
  var heroA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAEcElEQVR4nO2dT2gTQRTGX6QHIwXbRrSIWKgWKvSUQ3sRA0WCKAXBQiVY6MFDchER6aGXkmsRkV6CFylEBMGeiiBBApFerKUnlUJbwUqLLU3angJCu166IUnzZ//MzJuXeb9bMrszX76Zb2c2u5sAMAzDMAzDMAzDMAzDMAzDMAzDMEwLEhBZ2c3rnZaT7RbX94W2Kwrq+qmD4X+bqIpswlfPNyxf2TwU3aRQKOtvhQCr9t93AMpNbya+bJvSPtidQV1/NdQCjO2/kBnAifBa2+vSGZT1Yw8gEWD6L3wJxKiHcoCxOYMtgGEw4QAwRiNkCTQVf+hpv9Gp1yKa9w11/dTB9J/PAVoADrB3eAnEGI3vACyu7wdSC0uu90stLGnxFRx1/dTB9t93AKbHh63EyGDp9fDkXN1ty8sSI4MwPT7s6MqlTKjrxx5AfsH2n5dAxMEeQNQRHoDszISnMl2grp86qv3nGaDF4AC7w3cAkuls3TXoxnYBNrYLNctSC0uQTGfR16DU9VMH23+p1wGuXe7yXceTp88tAIDZVy+UDzYK+k8GQcV5gI09eGp9DgoBVuG/tAB8mvtS8frOxC1ZTUmBun4AGgGuhyr/hQXg1DQWOtu43AEqzaeuvxpqAcbyX0gAdJ9Km0FdPwDtAGP6r+29QJhHTxGo1N8KARaNU/99BeDS6D0hF1J2PnxE6UDq+mWiIsA6+O8qAOWC7UZD0YjXtgEAIJ/Jnap77MoNABBvPnX91egwgNygo/+uZ4BQNFJqVDS2GbHwXXj3dk5aG1T16ziA3KKb/9pdCX5zIp7q2l+2fr8DvlndoWgEYo8mpLUhG7f+axcABhfqByC3aBUA6uZT108dL/5rFQAGFxMDjH4dIBSNwJj1zYrd3gBYHoVYPwA8uGjNzu+S6ATq+qnj13/0ADC4mB5g9ADkMzmYnd8NrPw4tsK9XfD+XB/szK+SMZ+6fur49R89AAwupgeYT4IZo+EAMEbDAWCMhgPAGI02AVgbGILP9x9jy/AMdf3U8eq/Ud8CxYNFSHQUIBUsQrLs/a6XMxDurXx+duVXAQrPJtUKRGRtYAgK0QiApDs1/eCkf+r1bTNczQDxYBGyHQWIB4ul9xrd2prP5JqWN6pbBtWPBlLTTxmZ4wfA22OfvmYA+570vu9frVoJ/bm656hcJYmRwZJRJf39F2o+WOL086mi1lEun8nVvUXaHiDNyuvVLRvH46dJ/9iU961TjFoCJdPZQDKdxZYhDIoHIFl47VvXJ8Fephkd6lYBdf0q0M0jVzOAzF8foP7LBqr0Uz4A6djHRi2BqMMHIPFocx2AYTDgADBGY/wSqKe70zpua4flzX8V728dHCEpYqr5c3AEx1X9A23t0NN9ZP3+6+9vnngGYIyGA8AYje8lkJMlhMwpTAXU9esM9hLU+HMAAICtvUNsCZ4x4QAEIK+PjA8AlQFgMjL7iM8BGKMRMgM4mZ4oLzMA6OvXGUxvefonTk93Z93/CLCXDk62MZX/caIxj2JC8rYAAAAASUVORK5CYII=");
  if(heroA)p.heroSpriteId=heroA.id;
  var deerA=ensurePackAsset(p,"pack:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALgAAAAsCAYAAADWxHKSAAAEn0lEQVR4nO2cv0scQRTHvyf+EYIGmyONzXUGMRAQrK6yCoediFxjrYVKkiJXp4hIsMphkYAkYAhEDIGIYCcBm2CU/IIkIDEkIeWm8Gadm5vZH7Ozu+/pfEDwZt3d77797ps3M3sCHo/H4/F4PB6PhxzDE0NB2Rps4KqbKxTj3Ve2AE8vFI3Clf6ojSLQg6MDABAAwMedL5X8ZWWDq26uUI630eDDE0NBRzCAUDwABFTE6+CqG6BtFBPU4601+Nj0SLDXPqygE+TB0QF83f8G4Dzg0nZScNUN0DeKDg7x7jH42PRIUKtXAUAWFwbZsL10uOoGeBhFhUu8I2twAdUMEgcH3VyMkgSK8e6aRZGCiVq9irHpkUC0R20vG666TVA0igyneHdlcNFNyuKkz2E7ABxsHYFKRuGqWzUCOllalCSm7WXpFXCKd2yJolwEGzjo5mSUOKjG2y/0EIOqUbhirMHjKLu2kuGqmyuc4p1bBs/rovIOVpG6ORklL/KOd6JpQhOiVky7zbaWdDVlxlV33DnyOLaL45YZ735NIwDgzcI+brVGe3ZW26MyUMS28IKyBo+rbhsoPJjc4h0aXIzoN1vruLt73+ZYiVEuKFGGMHXnXHVzM4qyP5t4hzX4ytJ8sNlaBwAsjy/i9e4z7QF0NyELoraMq8X22oeVg62jnnauukX78viiU106avVq+JO05jU9mNzi3Qeci376+EnPHxcRfMB+SoyrboCfUQCe8e5bWZoPmnMNY4CLFJ8ku4gFD666AZ5G4RrvMODNuYb2D/Ous0zC1HbdaJ6j7ijNgqK0x62OCiPJDya3ePcDwJ17D8JXNZtzDayubQAAtk92Uj3ty+OLhV4oR91CMwWjRE1d6hIKx3iHsygd8QAQSL8DyjsRMrpuSW1zcSFRc7EcdXM0ioBbvCOnXUwjaZt6K80FqN1P2sUGTrpXlua7jBK1uplEf1qj6Lr6yxTv1POKWQYTScRnNbe8HzfdlI0SB9V4p3oXJetIuaiRtuvzFqVbNzVne+6k+7lKKDbnzmt/GfKvy1J+BzoKF7opGYU6pnjHGtz1ilvUcVy+1M9Vd9nYXgfVeKcaSIiVtyyY6qu8TCLmcm3rw7h6MA/drmItKDLmLn0iyjV1XPLj+AwA8P7tZ7x7eRypP9XrsmqgXHaBtXoVf07/hStUccKzIqbmgO6pOvH79smOVqOuzbXuvfZhZQozLBOK7py2PhHxPtg6sn4tIrHB1e8P2hCXDa/fvAbg/Ml0hfjyrtw2OdvAq0cXBl9d24BYeJlamMFmax1NXCzElKFbd14OCaUIn6Qh0xce0iCLNnU9RTIwdENdpbvY1r6h3UdX7uQF14SSFVnzw9vPw3fQbY+X2eA2Xb38D244fbmWk25qCcXGJy7IZPDJ2YbatYWrctsnOyT+h8dlg2NCKdMnTksUecnZm9s9lyWhFOkT8gs9HjM+ocRT2CCzTD68+ISz3dPw8+mvvyWq8aRFvX+CJPfxShgc8Kbmju39uxIG//7zt+++GZPl/qUyuOuuPkvXUyZcdRcFpZIwdQZ3LZarKYrQzTmhULmv/wG+LgL+IXDckAAAAABJRU5ErkJggg==");
@@ -3242,7 +3282,7 @@ function sampleProject(){
  addNpc("Marta","Baker",23,21,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAES0lEQVR4nO3dMUgbURgH8C/SxUlDOwQsUSSIQydBbKnQwcVFyBgyFHEoCiU4FUnF0lAkdApBqBRaikPIrEtoqVBoQZBKh7aIOFSpIKKoXep2Hewdl+Tukrv33r13ef/flPhyd999eV++u1x6JQIAAABQzngqbohc/w2RKwcIypz4I8keIiKDiOjz/nmM93a4rxCA1Xgqbvyf+HV2Di+5F0EXz5U5Ed3CwFvU8u82+YmuuwHv/RF2CBRWCxNtPBU3oho3kdr5X36x1DSZc49nWy5XXlmtWy6/WAi8X0IKoLGKbY8jM5miMIHcRCn/7Ux4r2XKK6tM2+deAK1aGCn4JjSK0gRq1An5DxNTAajQwniL0gTqxPyHjbkDyG5hLDphAkU5/yrQ/joAJpDehH8NCuCF5QOEx4eP9h0A5MovFmJdJ3vGfHbS13KlSo3y5WrM6TDWD3QA0BpzAchuYbpD/tkwHwLJbmGsyiurgU6EzWVli3r+ZdP+HAATSG84BwCpirlM3YfPSGbB9bX2sfnsJBVzGeYPHxQASOW38/Ja1sRcALIrmBXiV8tOtRhoLCjmApBdwawQv1ylSk3KsibuJ8FhVzBviD88tt9QOX4JsXd4TEREQ8lE01ipUqOFcpX5N1jMHUB2BbNC/OoaSiYcJz9PTB1AhQpmgfjlxu+lWnhd9zyz9EjIdoReBxBdvaIh/vA0daNU0nucE2EFEFYFi4L4wyOzE3ErAFkVzAvi15Oyx4DQ+Z49yVnXIbp7b1p//3tx5vh6t9c8f1lW664QAE7sE96ctHMzWSIi6r2dsl538XvfcXmn17x6W3FddzuYCkCFCmaB+K+FGf/cTNaatCqs21cBqFjBfiB+ufGryPeFMDPhIohcdxjbQPzRg3MAUI69U4mGn0OD1oR0gDArWATErw90ANAaCgC0hgIAraEAQGsoANAaCgC0hgIAraEAQGv4KQSEbm4mSwdf3xs8fnvEui4UAISm++qEei92iYgoPTbIbb3psUFrvd1XJ76WDVQAKlWw7G0i/uC21grW48n8WuBlWfgqABUr2A/E7yys+FXEdAikQgWzQPyg3bdAIu+OgDsvtKZa/n13gFKlJuymqqInkHn/md0f34zGQ4ja8kOmdc8+LdK7j7vC/ykh8u8saP59FYCKO6AT5J8/7Q6BpieGmyYPD+mxQZqeGFbufvuqUS3/vgtAtR3QDfLPl3YdAMBOqyvBU6MDxtmfK3rz4afj+IM7fdbjT9+P2h5r3MbG9i/tjqXboWL+fb1RU6MDni2Sxw4QEcmaQOb/t+V073yvsbAg//zz76sDtErM/Xt3rSA3tr/E2h2D9iD//OEcALSGAgCtaXUS7KU/ETfWN7dofXPLen5wfB5rNQZ8yMo/tzexPxE3+m71WM+PTi/JvgNuY6roT8SbTjDt8buNqQL5D4ZrBzg6vQw0pgKvhKo2Wdwg/wDgyz/Y+FlxEdSaJQAAAABJRU5ErkJggg==","#c25a52",
   "Oh, hello! You must be the new neighbour. I'm Marta — I bake for half the village.",
   {mode:"wander",area:{x0:21,y0:19,x1:24,y1:24},path:[],pathMode:"loop",pathPause:1},
-  [{enabled:true,title:"Marta's Wheat",item:"Wheat",count:3,reward:30,unlock:"immediate",
+  [{enabled:true,title:"Marta's Wheat",item:"Wheat",count:3,reward:30,xp:15,unlock:"immediate",
     offer:"My knees aren't what they were. Could you gather 3 sheaves of wheat from the farm, just through the gate?",
     progress:"The golden wheat is inside the farm fence — gather the ripe sheaves, or plant Wheat Seeds on the Farmland and harvest your own.",
     done:"Three beautiful sheaves! Here — coins, and my grandmother's bread recipe: flour, patience, and a warm hearth."},
@@ -3267,9 +3307,17 @@ function sampleProject(){
     progress:"Apple trees stand by the bakery, west of the farm track, and near Wren's cottage. Face one and press A.",
     done:"Good hands! Here's your pay, and take a slice of pie for the road."}],
   {enabled:false,delay:"nextMorning"});
- addNpc("Poppy","Flower Seller",20,14,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAEc0lEQVR4nO3cT0gUURwH8O9Gh+hQaQVrBkt6cUGCDuWpDL0EZYeOC0XoaS4ePUQgQnTo0KHL0k0M7NYhFQQpLG96kKSoi4ZRtpCsm4eELtth3WHzz+68N2/m/Wbf93NynZ03v/n5fvt7o+MARERERERERERERE0tZTsAIgA4f+ZUWeX93zdLRubuURODEJmQbj0R6H2F4raxY7IDkDW1n/pBJ39VbRGE6QbGOoCtFkYVSc2/6sTfu1/YbmB0CWSjhZmS1AlUK8n5tyVUAei2sN33+vtKmUxJm0DNln8bQncA2y0sjGaYQEnOvwTO/xaIE8i+6Uc5rf1uPZwMfewjoUcgSjAWADnNyBLIZgsj5j8M568BAE4gSfpGxvH2yX3lbbq4BCKnGS+AvpFxrW1SMH676n3Cm/70B9gByHHGCyDuCjaN8cuxulHE6kYx0mPwIpjE6jzXGvkxIi2AavXGcSJRYPz2zI6//+/1jfvXIjlOpAWQxMTXYvzxyE8t7v/m6WON32NAZAUQVwVHhfHHo1DcxtiLt1o3E6rewn4QIwVgs4JNYPzuCnUbb7UCdW8HDrt/WIzffvzp1hO4eeO41v4zs39QKG7L+JdIokZGh7v8JcvYsy/+pPVyHVrjzcx+bDh2I0b+IWYol9Zai1Ur2CbGH2/8Xq4D+ck1MWMrFYDEClbB+P8Xd/wSKf8lWDfZtseO4xiMP3l4LxA1FS/XgdFLNwMvCXkRTM3j2XUAgJcFsPvQgrHlmbrLOXEdQLWCpWH8wQ3l0pie6Nbef3qiG0O59L7vn3r8Cl62N9AYsjqARgWLwvjtWegEspXJD+wWwYM7AFCudw6hOoCECg6D8duN36irqwCAUmXSo/TgDvKf3yVoCbTQCWBPBWd7k7OcYPxiVCd/EHIKQLOCxWD89g3PA8PzftxBYpdTADVUKlgixm/XeOuHwO+VdRE8PA8AyHupZH3yVDH+xBHZAVQqWCLGnxwiC4AoLrKWQOQEL9eBnU87ZRP3HoUdiwVA8dk6B3y7CAAY7CkZG3awp90ft2Il8L5aBSCpgm0fk/HrK70uxX7MvdQKQGAFK2H8B4otfoFCLYEkVHAYjJ+c+y1QlE9HyE8t8ukLDUjLv3IHyE8twhu4orpb4LGjVH3+zM7Ganmwp93o2E+fv8STN+spAMj0n4/s/hnm/2C6+VcqAIkn4BLm3zznlkAj/RnjkweoXEiO9GecmTi6pOVfuQCknYBrmH+znOsAcVh/892JG8mkUsm/yL8ERzWB7l1uKxe2/+Lx3NcDt9/uPut//frjr8Db9h5jYulnogvApfwrnei9y211W6SJEwAAWxNo9G5f2Ru4gvzU4r4nFtfbFhfm33z+lTpAo8Rc6Mr6QU4sraSCbqNgmH/zeA1ATmMBkNNEXgTbkEm3lOeW1zC3vOa/Xi9spRptIzNs5d/YDzGTbim3nznpv/6x+Ru1J3DYNiky6ZZ9F5i18R+2TQrmX4/RDvBj87fWNgnqJVTaZDkM809ESv4BPSY5w2KiDEoAAAAASUVORK5CYII=","#e8a33d",
-  "Flowers! For your sweetheart, your table, or your own fine self. The cherry tree by my stall blooms all year — don't ask how.",
+ var poppy=addNpc("Poppy","Flower Seller",20,14,"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABACAYAAABMbHjfAAAEc0lEQVR4nO3cT0gUURwH8O9Gh+hQaQVrBkt6cUGCDuWpDL0EZYeOC0XoaS4ePUQgQnTo0KHL0k0M7NYhFQQpLG96kKSoi4ZRtpCsm4eELtth3WHzz+68N2/m/Wbf93NynZ03v/n5fvt7o+MARERERERERERERE0tZTsAIgA4f+ZUWeX93zdLRubuURODEJmQbj0R6H2F4raxY7IDkDW1n/pBJ39VbRGE6QbGOoCtFkYVSc2/6sTfu1/YbmB0CWSjhZmS1AlUK8n5tyVUAei2sN33+vtKmUxJm0DNln8bQncA2y0sjGaYQEnOvwTO/xaIE8i+6Uc5rf1uPZwMfewjoUcgSjAWADnNyBLIZgsj5j8M568BAE4gSfpGxvH2yX3lbbq4BCKnGS+AvpFxrW1SMH676n3Cm/70B9gByHHGCyDuCjaN8cuxulHE6kYx0mPwIpjE6jzXGvkxIi2AavXGcSJRYPz2zI6//+/1jfvXIjlOpAWQxMTXYvzxyE8t7v/m6WON32NAZAUQVwVHhfHHo1DcxtiLt1o3E6rewn4QIwVgs4JNYPzuCnUbb7UCdW8HDrt/WIzffvzp1hO4eeO41v4zs39QKG7L+JdIokZGh7v8JcvYsy/+pPVyHVrjzcx+bDh2I0b+IWYol9Zai1Ur2CbGH2/8Xq4D+ck1MWMrFYDEClbB+P8Xd/wSKf8lWDfZtseO4xiMP3l4LxA1FS/XgdFLNwMvCXkRTM3j2XUAgJcFsPvQgrHlmbrLOXEdQLWCpWH8wQ3l0pie6Nbef3qiG0O59L7vn3r8Cl62N9AYsjqARgWLwvjtWegEspXJD+wWwYM7AFCudw6hOoCECg6D8duN36irqwCAUmXSo/TgDvKf3yVoCbTQCWBPBWd7k7OcYPxiVCd/EHIKQLOCxWD89g3PA8PzftxBYpdTADVUKlgixm/XeOuHwO+VdRE8PA8AyHupZH3yVDH+xBHZAVQqWCLGnxwiC4AoLrKWQOQEL9eBnU87ZRP3HoUdiwVA8dk6B3y7CAAY7CkZG3awp90ft2Il8L5aBSCpgm0fk/HrK70uxX7MvdQKQGAFK2H8B4otfoFCLYEkVHAYjJ+c+y1QlE9HyE8t8ukLDUjLv3IHyE8twhu4orpb4LGjVH3+zM7Ganmwp93o2E+fv8STN+spAMj0n4/s/hnm/2C6+VcqAIkn4BLm3zznlkAj/RnjkweoXEiO9GecmTi6pOVfuQCknYBrmH+znOsAcVh/892JG8mkUsm/yL8ERzWB7l1uKxe2/+Lx3NcDt9/uPut//frjr8Db9h5jYulnogvApfwrnei9y211W6SJEwAAWxNo9G5f2Ru4gvzU4r4nFtfbFhfm33z+lTpAo8Rc6Mr6QU4sraSCbqNgmH/zeA1ATmMBkNNEXgTbkEm3lOeW1zC3vOa/Xi9spRptIzNs5d/YDzGTbim3nznpv/6x+Ru1J3DYNiky6ZZ9F5i18R+2TQrmX4/RDvBj87fWNgnqJVTaZDkM809ESv4BPSY5w2KiDEoAAAAASUVORK5CYII=","#e8a33d",
+  "Flowers! For your sweetheart, your table, or your own fine self. The cherry tree by my stall blooms all year — don't ask how. (🛒 Talk to me to shop — I buy produce, too!)",
   {mode:"stay",area:null,path:[],pathMode:"loop",pathPause:1},[]);
+ /* 🛒 Poppy's stall is Hearthwick's shop demo: prices from item
+    values, one limited line (Tonics restock each morning) */
+ if(poppy)poppy.shop={enabled:true,buyMult:1,sellMult:0.5,restock:"daily",
+  stock:[{item:"Apple",price:null,qty:null},
+   {item:"Herb",price:null,qty:null},
+   {item:"Tonic",price:null,qty:3},
+   {item:"Friend Ball",price:null,qty:null},
+   {item:"Wheat Seeds",price:null,qty:null}]};
  /* 🛤 Captain Willa — the WALK-PATH mover: she patrols the plaza
     road end to end, pingponging with a pause at each end (the
     third movement style, beside Poppy's stay-put and the
@@ -3367,10 +3415,10 @@ function generateWorldProject(name,author,w,h,view,cart,seedStr){
  var p=makeProject(name,author,"blank",w,h,view,cart);
  var seed=seedHash(seedStr||"tilehearth"),rng=mulberry32(seed);
  p.seed=String(seedStr||"tilehearth");
- p.items=[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:""},
-  {id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎"},
-  {id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down."},
-  {id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle."}];
+ p.items=[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:"",value:4},
+  {id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎",value:6},
+  {id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down.",value:8},
+  {id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle.",value:60}];
  var W=w,H=h,N=W*H,cx=W/2,cy=H/2;
  var cell=Math.max(9,Math.round(Math.min(W,H)/7));
  var hv=new Float32Array(N),land=new Uint8Array(N),elev=new Uint8Array(N);
@@ -3559,11 +3607,33 @@ function defaultQuest(part){part=part||{};return{
  title:String(part.title||"A small favour"),item:String(part.item||"Wheat"),
  count:Math.min(99,Math.max(1,parseInt(part.count,10)||3)),
  reward:part.reward==null?25:Math.min(9999,Math.max(0,parseInt(part.reward,10)||0)),
+ xp:Math.min(99999,Math.max(0,parseInt(part.xp,10)||0)),
  offer:String(part.offer||"Could you gather a few things for me?"),
  progress:String(part.progress||"Still gathering? Thank you kindly."),
  done:String(part.done||"You did it! Here is your reward."),
  unlock:["immediate","hours3","hours6","nextMorning"].indexOf(part.unlock)>=0?part.unlock:"nextMorning"}}
+/* ---------- 🛒 shop on a person (Phase 5a) ----------
+   The shop lives on the merchant NPC's own card — no shop tab.
+   stock rows: {item, price, qty}; price null = the item's base
+   value x buyMult, qty null = unlimited (limited stock is
+   session/save state, never written back into the design).
+   Any person can enable one; Merchant-role people get the
+   section surfaced open. Shops system off hides the editor
+   section and the play screen; the data is kept. */
+function sanitizeShop(raw){
+ var sh=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ function mult(v,dflt){var n=parseFloat(v);if(isNaN(n))n=dflt;
+  return Math.max(0,Math.min(5,Math.round(n*100)/100))}
+ return{enabled:!!sh.enabled,
+  buyMult:mult(sh.buyMult,1),sellMult:mult(sh.sellMult,0.5),
+  restock:sh.restock==="daily"?"daily":"never",
+  stock:(Array.isArray(sh.stock)?sh.stock:[]).slice(0,36)
+   .filter(function(r){return r&&typeof r==="object"&&r.item})
+   .map(function(r){return{item:String(r.item).slice(0,48),
+    price:(r.price==null||r.price==="")?null:clampInt(r.price,0,99999,0),
+    qty:(r.qty==null||r.qty==="")?null:clampInt(r.qty,0,999,0)}})}}
 function normalizeNpc(n){
+ n.shop=sanitizeShop(n.shop);
  if(!Array.isArray(n.quests))n.quests=n.quest?[defaultQuest(n.quest)]:[];
  n.quests=n.quests.map(function(q){return defaultQuest(q)});
  n.questOrder=n.questOrder==null?true:!!n.questOrder;
@@ -3683,14 +3753,79 @@ var COMBAT_MODES=["off","collector","solo","party"];
 var COMBAT_LABEL={off:"Off — peaceful, no battles",collector:"Creature Collector",solo:"Solo Hero",party:"Party RPG"};
 var BATTLER_TYPES=["Normal","Leaf","Flame","Aqua","Spark","Stone","Frost","Shade"];
 var ARCHETYPES={
- balanced:{label:"Balanced",hp:50,atk:50,def:50,spd:50},
- tank:{label:"Tank — big HP & defence, slow",hp:78,atk:46,def:72,spd:28},
- speedy:{label:"Speedy — fast, lighter hits",hp:44,atk:52,def:40,spd:80},
- glass:{label:"Glass cannon — huge attack, fragile",hp:38,atk:82,def:34,spd:58}};
+ balanced:{label:"Balanced",hp:50,atk:50,def:50,spd:50,
+  growth:{hp:2,atk:2,def:2,spd:2},xpYield:60},
+ tank:{label:"Tank — big HP & defence, slow",hp:78,atk:46,def:72,spd:28,
+  growth:{hp:3,atk:1,def:3,spd:1},xpYield:80},
+ speedy:{label:"Speedy — fast, lighter hits",hp:44,atk:52,def:40,spd:80,
+  growth:{hp:1,atk:2,def:1,spd:3},xpYield:55},
+ glass:{label:"Glass cannon — huge attack, fragile",hp:38,atk:82,def:34,spd:58,
+  growth:{hp:1,atk:3,def:1,spd:2},xpYield:70}};
+/* ⭐ XP / leveling (Phase 5a): what a level grows is the
+   designer's choice — per-stat growth points added to the base
+   stat on every level-up, defaulted from the archetype. The
+   curve's medium speed is exactly the old xpNeed (level x 20),
+   so existing battle pacing is unchanged until a designer
+   picks fast/slow. XP system off = levels static as set on the
+   cards, no XP awarded anywhere (drops/coins still happen). */
+function growthForArchetype(key){var a=ARCHETYPES[key]||ARCHETYPES.balanced;
+ return{hp:a.growth.hp,atk:a.growth.atk,def:a.growth.def,spd:a.growth.spd}}
+function sanitizeGrowth(raw,arch){
+ var d=growthForArchetype(arch),g=(raw&&typeof raw==="object")?raw:{};
+ return{hp:clampInt(g.hp,0,20,d.hp),atk:clampInt(g.atk,0,20,d.atk),
+  def:clampInt(g.def,0,20,d.def),spd:clampInt(g.spd,0,20,d.spd)}}
+function xpCurveMult(){var c=project&&project.player?project.player.xpCurve:"medium";
+ return c==="fast"?12:c==="slow"?32:20}
+function xpNeed(level){return Math.max(1,level)*xpCurveMult()}
+function xpMaxLevel(){var m=project&&project.player?parseInt(project.player.maxLevel,10):100;
+ return Math.max(1,Math.min(100,isNaN(m)?100:m))}
+/* gain XP on one party instance; log(msg) narrates (battle log
+   or toast). Returns the level-up / learned-move lines. */
+function gainXp(inst,amount,log){
+ var lines=[];if(!inst||!(amount>0)||!sysOn("xp"))return lines;
+ var maxL=xpMaxLevel();
+ if(inst.level>=maxL){inst.xp=0;return lines}
+ inst.xp=(inst.xp||0)+amount;
+ while(inst.level<maxL&&inst.xp>=xpNeed(inst.level)){
+  inst.xp-=xpNeed(inst.level);inst.level++;
+  var gr=inst.growth||growthForArchetype(inst.archetype);
+  ["hp","atk","def","spd"].forEach(function(k){
+   inst.stats[k]=Math.max(1,(inst.stats[k]||50)+(gr[k]||0))});
+  var oldMax=inst.maxHp;inst.maxHp=instMaxHp(inst);
+  if(inst.hp>0)inst.hp=Math.min(inst.maxHp,inst.hp+(inst.maxHp-oldMax));
+  lines.push("★ "+inst.name+" grew to level "+inst.level+"!");
+  var def=battlerById(inst.defId);
+  if(def)(def.learnset||[]).forEach(function(l){
+   if(l.level===inst.level&&!inst.moves.some(function(sl){return sl.id===l.moveId})){
+    var mv=moveById(l.moveId);
+    if(mv){if(inst.moves.length<4){inst.moves.push({id:mv.id,left:mv.uses});
+      lines.push(inst.name+" learned "+mv.name+"!")}
+     else lines.push(inst.name+" could learn "+mv.name+", but knows 4 moves already.")}}});
+ }
+ if(inst.level>=maxL)inst.xp=0;
+ if(log)lines.forEach(log);
+ if(lines.length)sfx("levelup");
+ return lines}
+/* quest / overworld XP: every living party member gains the
+   full amount (battle XP keeps its split rule). Toasts the
+   level-ups; returns true when anyone actually gained. */
+function awardPartyXp(amount,sourceLabel){
+ if(!(amount>0)||!sysOn("xp")||typeof play==="undefined"||!play||
+    !play.party||!play.party.length)return false;
+ var any=false,ups=[];
+ play.party.forEach(function(inst){
+  if(inst.level>=xpMaxLevel())return;
+  any=true;ups=ups.concat(gainXp(inst,amount))});
+ if(any)toast("⭐ +"+amount+" XP"+(sourceLabel?" — "+sourceLabel:"")+
+  (ups.length?" · "+ups.join(" "):""));
+ return any}
 function combatMode(){return project&&project.player&&COMBAT_MODES.indexOf(project.player.combat)>=0?project.player.combat:"off"}
 function combatOn(){return combatMode()!=="off"}
 /* ---------- game SYSTEMS (the designer's checkboxes) ----------
-   project.systems = {creatures, farming, health, storage, quests}
+   project.systems = {creatures, farming, health, storage,
+   quests, xp, shops} — xp/shops default ON for older projects:
+   battle XP already existed (on preserves pacing), and a shop
+   with no stock changes nothing until a designer stocks one.
    booleans; Combat's "checkbox" IS the combat dial on the Player
    (off = unticked), so it is never stored twice. A project with no
    systems field at all (everything saved before systems existed)
@@ -3705,8 +3840,10 @@ var SYSTEM_DEFS=[
  {key:"farming",label:"🌾 Farming",line:"Crops, planting and watering."},
  {key:"health",label:"❤️ Health",line:"Hearts, damage / heal tiles and fainting. Off: hazards just respawn the hero, no HP is lost."},
  {key:"storage",label:"🧺 Storage & Bag",line:"Chests, the slotted bag and the hotbar. Off: item givers are hidden and inert in play — coins still work."},
- {key:"quests",label:"📜 Quests",line:"People's quests, the journal, tracker and generated jobs. NPC dialogue still works."}];
-function defaultSystems(){return{creatures:true,farming:true,health:true,storage:true,quests:true}}
+ {key:"quests",label:"📜 Quests",line:"People's quests, the journal, tracker and generated jobs. NPC dialogue still works."},
+ {key:"xp",label:"⭐ XP & leveling",line:"Battles and quests award XP; level-ups grow stats and unlock learnset moves. Off: levels stay exactly as set on the cards."},
+ {key:"shops",label:"🛒 Shops",line:"Merchant shops on a person's own card — stock, prices, buy & sell in play. Off hides shop UI; stock is kept."}];
+function defaultSystems(){return{creatures:true,farming:true,health:true,storage:true,quests:true,xp:true,shops:true}}
 function sysOn(key){
  if(key==="combat")return combatOn();
  if(typeof project==="undefined"||!project)return true;
@@ -3731,6 +3868,12 @@ function sysSet(key,on){
   project.systems[key]=!!on;
  }
  refreshSystemsVisibility();autosave();
+ /* ⭐/🛒 fields live on cards across tabs — refresh them so the
+    toggle is visible immediately, not on the next tab visit */
+ if((key==="xp"||key==="shops")&&typeof renderNpcs==="function"&&project.npcs){
+  try{renderNpcs()}catch(e){}
+  try{if(typeof renderHeroTab==="function")renderHeroTab()}catch(e){}
+  try{if(typeof renderCreaturesTab==="function")renderCreaturesTab()}catch(e){}}
 }
 function defaultTypeChart(){
  var chart={};
@@ -3810,6 +3953,8 @@ function defaultBattler(part){part=part||{};
   atkHit:clampInt(part.atkHit,1,100,attackDefaultsFor(arch).hit),
   atkRange:clampInt(part.atkRange,1,12,attackDefaultsFor(arch).range),
   atkDmg:clampInt(part.atkDmg,1,250,attackDefaultsFor(arch).dmg),
+  growth:sanitizeGrowth(part.growth,arch),
+  xpYield:clampInt(part.xpYield,0,1000,(ARCHETYPES[arch]||ARCHETYPES.balanced).xpYield),
   catchable:part.catchable!==false,isBoss:!!part.isBoss,
   disposition:DISPOSITIONS.indexOf(part.disposition)>=0?part.disposition:
    ((typeof combatMode==="function"&&combatMode()==="collector")?"trainable":"hostile")}}
@@ -3828,6 +3973,10 @@ function defaultPlayer(part){
     if(x.ind&&typeof x.ind==="object")slot.ind=x.ind;return slot}),
   partySize:clampInt(part.partySize,1,6,6),
   xpShare:part.xpShare==="all"?"all":"participants",
+  xpCurve:["fast","medium","slow"].indexOf(part.xpCurve)>=0?part.xpCurve:"medium",
+  maxLevel:clampInt(part.maxLevel,1,100,100),
+  heroGrowth:sanitizeGrowth(part.heroGrowth,part.heroArchetype),
+  heroXp:clampInt(part.heroXp,0,99999,0),
   catchItem:String(part.catchItem||"").slice(0,48),
   losePenalty:["home","homeCoins","none"].indexOf(part.losePenalty)>=0?part.losePenalty:"home",
   heroArchetype:ARCHETYPES[part.heroArchetype]?part.heroArchetype:"balanced",
@@ -3913,7 +4062,7 @@ function ensureCombatSeeds(p){
  if(combatMode.call(null)==="collector"||(p.player&&p.player.combat==="collector")){
   var names={};(p.items||[]).forEach(function(i){names[i.name]=1});
   if(p.player&&!p.player.catchItem){
-   if(!names["Friend Ball"])p.items.push({id:uid("i"),name:"Friend Ball",desc:"Throw it at a wild battler to befriend it.",spriteId:"",category:"Tool",useCoins:0,useText:"",heal:0});
+   if(!names["Friend Ball"])p.items.push({id:uid("i"),name:"Friend Ball",desc:"Throw it at a wild battler to befriend it.",spriteId:"",category:"Tool",useCoins:0,useText:"",heal:0,value:20});
    p.player.catchItem="Friend Ball";
   }
   if(p.player&&!p.player.startItems.some(function(c){return c.item===p.player.catchItem}))
@@ -3981,6 +4130,7 @@ function rollVariance(){
 function defaultInd(level,opts){
  opts=opts||{};
  return{level:clampInt(level,1,100,5),
+  xp:clampInt(opts.xp,0,99999,0),
   nickname:String(opts.nickname||"").slice(0,32),
   variance:opts.variance||zeroVariance(),
   moves:(opts.moves===undefined?null:opts.moves),
@@ -4003,6 +4153,7 @@ function sanitizeInd(raw,moveIds,defLevel){
  }
  function ov(val,lo,hi){return val==null||val===""?null:clampInt(val,lo,hi,lo)}
  return{level:clampInt(raw.level,1,100,defLevel||5),
+  xp:clampInt(raw.xp,0,99999,0),
   nickname:String(raw.nickname||"").slice(0,32),
   variance:variance,moves:moves,
   atkHit:ov(raw.atkHit,1,100),atkRange:ov(raw.atkRange,1,12),
@@ -4082,6 +4233,8 @@ function kindDefaultsForRole(role){
  else if(/creature|animal|monster|beast|dog|cat/.test(low)){arch="balanced";level=3}
  var atk=attackDefaultsFor(arch);
  return{role:r,archetype:arch,stats:statsForArchetype(arch),
+  growth:growthForArchetype(arch),
+  xpYield:(ARCHETYPES[arch]||ARCHETYPES.balanced).xpYield,
   types:["Normal"],level:level,learnset:[],spriteId:"",
   disposition:"friendly",canFight:canFight,
   atkHit:atk.hit,atkRange:atk.range,atkDmg:atk.dmg}}
@@ -4097,6 +4250,8 @@ function sanitizeNpcKind(raw,moveIds,assetIds){
  return{role:role,archetype:arch,
   stats:{hp:clampInt(st.hp,5,250,d.stats.hp),atk:clampInt(st.atk,5,250,d.stats.atk),
    def:clampInt(st.def,5,250,d.stats.def),spd:clampInt(st.spd,5,250,d.stats.spd)},
+  growth:sanitizeGrowth(raw.growth,arch),
+  xpYield:clampInt(raw.xpYield,0,1000,d.xpYield),
   types:types.slice(0,2),level:clampInt(raw.level,1,100,d.level),
   learnset:(Array.isArray(raw.learnset)?raw.learnset:[]).slice(0,24)
    .filter(function(l){return l&&typeof l==="object"&&(!moveIds||moveIds[String(l.moveId||"")])})
@@ -4127,6 +4282,8 @@ function kindAsDef(kind,npc){
   archetype:kind.archetype,stats:{hp:kind.stats.hp,atk:kind.stats.atk,
    def:kind.stats.def,spd:kind.stats.spd},
   level:kind.level,learnset:kind.learnset.slice(),
+  growth:kind.growth||growthForArchetype(kind.archetype),
+  xpYield:kind.xpYield==null?60:kind.xpYield,
   dropItem:"",dropChance:0,atkHit:kind.atkHit,atkRange:kind.atkRange,
   atkDmg:kind.atkDmg,catchable:false,isBoss:false,
   disposition:kind.disposition,_kind:kind}}
@@ -4175,6 +4332,9 @@ function indCardHtml(ctx){
   '<b>'+esc(ctx.title)+'</b>'+(ctx.subtitle?'<small>'+esc(ctx.subtitle)+'</small>':"")+"</div>";
  h+='<div class="row"><div><label class="f">Level</label>'+
   '<input type="number" class="indLevel" min="1" max="100" value="'+ind.level+'"'+dis+'></div>';
+ if(sysOn("xp"))
+  h+='<div><label class="f">⭐ XP toward next level (needs '+xpNeed(ind.level)+')</label>'+
+   '<input type="number" class="indXp" min="0" max="99999" value="'+(ind.xp||0)+'"'+dis+'></div>';
  if(ctx.showNickname!==false&&!hero)
   h+='<div><label class="f">Nickname (blank = species name)</label>'+
    '<input type="text" class="indNick" maxlength="32" value="'+esc(ind.nickname||"")+'"'+dis+'></div>';
@@ -4231,6 +4391,7 @@ function collectIndCard(card,ind){
  if(!card||!ind)return ind;
  var q=function(cls){return card.querySelector("."+cls)};
  if(q("indLevel"))ind.level=clampInt(q("indLevel").value,1,100,ind.level||5);
+ if(q("indXp"))ind.xp=clampInt(q("indXp").value,0,99999,0);
  if(q("indNick"))ind.nickname=q("indNick").value.trim().slice(0,32);
  if(q("indHeld"))ind.heldItem=q("indHeld").value||"";
  if(!ind.variance)ind.variance=zeroVariance();
@@ -4316,6 +4477,151 @@ function wireIndCards(root,resolve){
  });
 }
 
+
+/* ---------- 🛒 shop pricing (Phase 5a) ---------- */
+function itemValue(name){var d=(typeof project!=="undefined"&&project)?
+ (project.items||[]).filter(function(i){return i.name===name})[0]:null;
+ return d?Math.max(0,parseInt(d.value,10)||0):0}
+function shopOf(n){return n&&n.shop?sanitizeShop(n.shop):sanitizeShop(null)}
+function shopActive(n){
+ return !!(n&&sysOn("shops")&&sysOn("storage")&&n.shop&&
+  n.shop.enabled&&(n.shop.stock||[]).length)}
+function shopBuyPrice(n,row){
+ var base=row.price==null?itemValue(row.item):row.price;
+ return Math.max(0,Math.ceil(base*(n.shop.buyMult==null?1:n.shop.buyMult)))}
+function shopSellPrice(n,item){
+ return Math.max(0,Math.floor(itemValue(item)*
+  (n.shop.sellMult==null?0.5:n.shop.sellMult)))}
+function shopStockLeft(n,row){
+ if(row.qty==null)return null;
+ var held=(typeof play!=="undefined"&&play&&play.shopStock)?
+  play.shopStock[n.id]:null;
+ if(held&&held[row.item]!=null)return held[row.item];
+ return row.qty}
+function bagSpaceFor(item){
+ if(typeof play==="undefined"||!play)return 0;
+ var space=0;play.bag.forEach(function(sl){
+  if(!sl)space+=STACK_MAX;
+  else if(sl.item===item)space+=Math.max(0,STACK_MAX-sl.count)});
+ return space}
+
+/* ---------- 🌦 weather (Phase 5a) ----------
+   One home: Project -> World. Modes: off / fixed / cycle /
+   random-by-day; types clear / rain / snow. A scene can
+   override (always raining in the swamp, never indoors).
+   Rain does NOT water crops. Dials: encounter-rate and
+   movement-speed multipliers while it rains/snows (default
+   x1 = purely visual). State rides the save slots. */
+function sanitizeWeather(raw){
+ var w=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ function mult(v){var n=parseFloat(v);if(isNaN(n))n=1;
+  return Math.max(0,Math.min(3,Math.round(n*100)/100))}
+ return{mode:["off","fixed","cycle","random"].indexOf(w.mode)>=0?w.mode:"off",
+  fixed:["clear","rain","snow"].indexOf(w.fixed)>=0?w.fixed:"rain",
+  cycleSeq:["clear-rain","clear-rain-snow","rain-snow"].indexOf(w.cycleSeq)>=0?w.cycleSeq:"clear-rain-snow",
+  cycleHours:clampInt(w.cycleHours,1,48,6),
+  encounterMult:mult(w.encounterMult),
+  speedMult:Math.max(0.3,Math.min(1.5,mult(w.speedMult))),
+  rainSound:!!w.rainSound}}
+function weatherSettings(){
+ return sanitizeWeather(typeof project!=="undefined"&&project?project.weather:null)}
+function weatherLabel(w){return w==="rain"?"rain":w==="snow"?"snow":"clear"}
+function weatherIcon(w){return w==="rain"?"🌧":w==="snow"?"🌨":"☀"}
+function rollDailyWeather(){
+ var r=Math.random();return r<0.6?"clear":r<0.85?"rain":"snow"}
+function cycleWeatherAt(absH){
+ var w=weatherSettings(),seq=w.cycleSeq.split("-");
+ var idx=Math.floor(Math.max(0,absH)/Math.max(1,w.cycleHours))%seq.length;
+ return seq[idx]}
+/* the weather right now in play (scene override wins) */
+function currentWeather(){
+ if(typeof play==="undefined"||!play)return "clear";
+ var sc=typeof sceneById==="function"?sceneById(play.sceneId):null;
+ if(sc&&sc.weather)return sc.weather==="off"?"clear":sc.weather;
+ var w=weatherSettings();
+ if(w.mode==="off")return "clear";
+ if(w.mode==="fixed")return w.fixed;
+ if(w.mode==="cycle")return cycleWeatherAt(absHour());
+ return play.weather||"clear"}
+function weatherActive(){
+ if(typeof play==="undefined"||!play)return false;
+ var sc=typeof sceneById==="function"?sceneById(play.sceneId):null;
+ if(sc&&sc.weather)return sc.weather!=="off";
+ return weatherSettings().mode!=="off"}
+function weatherEncounterMult(){
+ return currentWeather()==="clear"?1:weatherSettings().encounterMult}
+function weatherSpeedMult(){
+ return currentWeather()==="clear"?1:weatherSettings().speedMult}
+function refreshWeather(announce){
+ if(typeof play==="undefined"||!play)return;
+ var w=weatherSettings();
+ if(w.mode==="random"&&play.weatherDay!==play.day){
+  play.weather=rollDailyWeather();play.weatherDay=play.day;
+  if(announce&&play.begun&&play.weather!=="clear")
+   toast(weatherIcon(play.weather)+" "+(play.weather==="rain"?"Rain":"Snow")+" today");
+ }
+ if(typeof updateClock==="function")updateClock();
+ updateRainSound()}
+/* soft rain loop: filtered noise, only while it rains, the
+   designer toggle is on, and sound is on for this machine.
+   Starts from the gesture-unlocked AudioContext only. */
+var rainNodes=null;
+function updateRainSound(){
+ var want=typeof play!=="undefined"&&play&&play.begun&&
+  currentWeather()==="rain"&&weatherSettings().rainSound&&
+  typeof soundEffectiveOn==="function"&&soundEffectiveOn()&&
+  typeof audioCtx!=="undefined"&&audioCtx;
+ if(want&&!rainNodes){
+  try{
+   var ac=audioCtx,len=ac.sampleRate*2;
+   var buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+   var last=0;
+   for(var i=0;i<len;i++){var white=Math.random()*2-1;
+    last=(last+0.02*white)/1.02;d[i]=last*3.2}
+   var src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+   var filt=ac.createBiquadFilter();filt.type="lowpass";filt.frequency.value=1400;
+   var g=ac.createGain();
+   var vol=(soundSettings().volume||70)/70;
+   g.gain.setValueAtTime(0.0001,ac.currentTime);
+   g.gain.exponentialRampToValueAtTime(Math.max(0.001,0.05*vol),ac.currentTime+1.2);
+   src.connect(filt);filt.connect(g);g.connect(ac.destination);src.start();
+   rainNodes={src:src,gain:g};
+  }catch(e){rainNodes=null}
+ }else if(!want&&rainNodes){
+  try{var rn=rainNodes;rainNodes=null;
+   rn.gain.gain.exponentialRampToValueAtTime(0.0008,audioCtx.currentTime+0.4);
+   setTimeout(function(){try{rn.src.stop()}catch(e){}},500);
+  }catch(e){rainNodes=null}
+ }}
+/* overlay particles: deterministic positions from the clock,
+   count capped by view area so weak laptops stay smooth */
+function drawWeather(vw,vh,t){
+ var w=currentWeather();if(w==="clear"||!weatherActive())return;
+ var reduced=false;
+ try{reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+ ctx.fillStyle=w==="rain"?"rgba(64,84,112,0.20)":"rgba(198,214,236,0.16)";
+ ctx.fillRect(0,0,vw,vh);
+ if(reduced)return;
+ if(w==="rain"){
+  var n=Math.min(110,Math.max(24,Math.round(vw*vh/520)));
+  ctx.strokeStyle="rgba(190,214,240,0.55)";ctx.lineWidth=1;
+  ctx.beginPath();
+  for(var i=0;i<n;i++){
+   var rx=hash(i,17)*vw,sp=190+hash(i,23)*130;
+   var ry=((hash(i,31)*vh+t*sp)%(vh+14))-7;
+   var rx2=rx+((t*26)%10)-5;
+   ctx.moveTo(rx2,ry);ctx.lineTo(rx2-2,ry+6)}
+  ctx.stroke();
+ }else{
+  var m=Math.min(80,Math.max(18,Math.round(vw*vh/700)));
+  ctx.fillStyle="rgba(255,255,255,0.85)";
+  for(var j=0;j<m;j++){
+   var sx=hash(j,41)*vw+Math.sin(t*0.9+j)*4;
+   var sy=((hash(j,53)*vh+t*(16+hash(j,59)*20))%(vh+6))-3;
+   var sz=hash(j,61)>0.7?2:1;
+   ctx.fillRect(Math.round(sx),Math.round(sy),sz,sz)}
+ }
+}
 
 /* ---------- 🎬 Scenes ----------
    A project is a list of scenes plus shared game data (items,
@@ -4467,6 +4773,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
   goalTargetId:String(raw.goalTargetId||""),
   titleText:String(raw.titleText||"").slice(0,64),
   skipTitle:!!raw.skipTitle,
+  weather:["clear","rain","snow","off"].indexOf(raw.weather)>=0?raw.weather:"",
   roofs:roofs,bgTiles:bgTiles,encounters:zones,
   spawn:{x:clampInt(sp.x,0,w-1,1),y:clampInt(sp.y,0,h-1,1)}};
 }
@@ -4607,7 +4914,8 @@ function normalizeProject(p){
    spriteId:assetIds[it.spriteId]?String(it.spriteId):"",
    iconId:assetIds[it.iconId]?String(it.iconId):"",
    category:migratedItemCategory(it),
-   useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),popupText:String(it.popupText||"").slice(0,200),heal:clampInt(it.heal,0,999,0)}});
+   useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),popupText:String(it.popupText||"").slice(0,200),heal:clampInt(it.heal,0,999,0),
+   value:clampInt(it.value,0,99999,0)}});
  /* 🌱 crops: designer-defined growth data, shared across scenes */
  p.crops=(Array.isArray(p.crops)?p.crops:[]).slice(0,100)
   .map(function(c){return sanitizeCrop(c,assetIds)}).filter(function(c){return !!c});
@@ -4684,6 +4992,11 @@ function normalizeProject(p){
  /* 💾 save slots: designer-set count 1..5 (default 3). The saves
     themselves live in the player's browser, never in the project. */
  p.saveSlots=clampInt(p.saveSlots,1,5,3);
+ /* 🌦 weather (Project -> World): projects from before weather
+    existed gain mode "off" — the sky they already had. Rain
+    never waters crops (David's ruling); weather is visual plus
+    the designer's encounter/speed dials, both default x1. */
+ p.weather=sanitizeWeather(p.weather);
  /* 🕹 slope sliding dial: steep slopes slide by default */
  p.slopeSlide=["off","steep","all"].indexOf(p.slopeSlide)>=0?p.slopeSlide:"steep";
  /* systems migration: no systems field = a project from before
@@ -4969,7 +5282,7 @@ function makeGeneratedQuest(n,index){
  var vals={item:item,count:count,name:n.name,role:n.role||"neighbour"};
  return{id:"gen-"+n.id+"-"+index,generated:true,enabled:true,
   title:t.titles[(index-1)%t.titles.length],item:item,count:count,
-  reward:count*10+5+(index%3)*5,
+  reward:count*10+5+(index%3)*5,xp:10+count*5,
   offer:fillText(t.offers[(index-1)%t.offers.length],vals),
   progress:fillText(t.progress,vals),done:t.done,unlock:n.generated.delay};
 }
@@ -5115,15 +5428,15 @@ function ensurePackCrops(p,onlySlugs){
   for(var si=0;si<5;si++){
    var a=ensurePackAsset(p,"pack:assets/pack/"+stageFolder+"/"+slug+"-"+(si+1)+"-"+CROP_STAGE_NAMES[si]+"-gba.png");
    stageIds.push(a?a.id:"")}
-  function ensureItem(name,iconSlug,cat,desc){
+  function ensureItem(name,iconSlug,cat,desc,value){
    var it=null;(p.items||[]).forEach(function(x){if(x.name===name)it=x});
    var icon=ensurePackAsset(p,"pack:assets/pack/inventory/"+iconSlug+".png");
-   if(!it){it={id:uid("i"),name:name,desc:desc,spriteId:icon?icon.id:"",iconId:icon?icon.id:"",category:cat,useCoins:0,useText:"",heal:0};
+   if(!it){it={id:uid("i"),name:name,desc:desc,spriteId:icon?icon.id:"",iconId:icon?icon.id:"",category:cat,useCoins:0,useText:"",heal:0,value:value||0};
     p.items.push(it)}
    else{if(icon&&!it.spriteId)it.spriteId=icon.id;if(icon&&!it.iconId)it.iconId=icon.id}
    return it}
-  ensureItem(seedName,slug+"-seed-gba","Material","Plant on Soil in playtest, then water it — it grows while its soil stays moist.");
-  ensureItem(produceName,slug+"-produce-gba","Food","Fresh from the field.");
+  ensureItem(seedName,slug+"-seed-gba","Material","Plant on Soil in playtest, then water it — it grows while its soil stays moist.",fantasy?8:3);
+  ensureItem(produceName,slug+"-produce-gba","Food","Fresh from the field.",fantasy?20:7);
   p.crops.push({id:uid("c"),name:cropName,seedItem:seedName,produceItem:produceName,
    hoursPerStage:hours,harvestStage:3,stageIds:stageIds,
    needsWater:true,waterHours:hours,witherHours:24});
@@ -5134,7 +5447,7 @@ function ensurePackCrops(p,onlySlugs){
   if(!Array.isArray(p.items))p.items=[];
   p.items.push({id:uid("i"),name:"Watering Can",
    desc:"Face a planted crop and press A to water it. Crops only grow while their soil is moist — the can never runs dry.",
-   spriteId:"",category:"Tool",useCoins:0,useText:"",heal:0})}
+   spriteId:"",category:"Tool",useCoins:0,useText:"",heal:0,value:30})}
  return added}
 
 /* ---------- 🌱 crops editor (tab) ---------- */
@@ -5280,6 +5593,9 @@ var CHECKS=[
  ["pack","🌾 In Sprite Studio, copy a hand-drawn New Pack sprite into your folder and use it — it draws at its tile footprint, never its file size"],
  ["gate","Place a 🚪 Gate (opens) thing in a fence run, then open and close it in playtest with A"],
  ["crops","🌱 Crops: define a crop in the Crops tab (stages, hours, sprites, watering), plant its seeds on a Soil tile in playtest, water it with the Watering Can (dry crops don't grow and eventually wither), advance the clock (T or sleep) and harvest the produce"],
+ ["levelup","⭐ XP: win a battle (or finish a quest with XP set) and watch a battler level up — growth and learnset moves ride along"],
+ ["shop","🛒 Shops: give a Merchant a shop on their People card (stock + prices), then buy and sell in playtest"],
+ ["weather","🌦 Weather: set Project → World weather to rain or snow and playtest under it (rain never waters crops)"],
  ["saved","Save the project file"],
  ["exported","Export the standalone game file"]
 ];
@@ -7537,9 +7853,54 @@ function selNpc(){return project.npcs.filter(function(n){return n.id===selNpcId}
 var npcUiState={};
 function npcUi(n){
  if(!npcUiState[n.id])
-  npcUiState[n.id]={sections:{basics:true,individual:true,dialogue:false,movement:false,quests:true,generated:false,trainer:true},quests:{}};
+  npcUiState[n.id]={sections:{basics:true,individual:true,dialogue:false,movement:false,quests:true,generated:false,trainer:true,
+   shop:!!((n.shop&&n.shop.enabled)||/merchant|trader|seller|shop/i.test(n.role||""))},quests:{}};
+ if(npcUiState[n.id].sections.shop==null)
+  npcUiState[n.id].sections.shop=!!((n.shop&&n.shop.enabled)||/merchant|trader|seller|shop/i.test(n.role||""));
  return npcUiState[n.id];
 }
+function shopSectionHtml(n){
+ var sh=shopOf(n);
+ var h='<label class="checkline" style="margin-top:0"><input type="checkbox" id="shopEnabled"'+(sh.enabled?" checked":"")+'><span><b>'+esc(n.name)+' runs a shop</b><small>Talking to them offers 🛒 Shop — buy from their stock, sell from your bag. Any person can run one; Merchants get this section open by default.</small></span></label>';
+ if(!sysOn("storage"))
+  h+='<p class="hint">🧺 Storage &amp; Bag is <b>off</b> for this game, so the shop stays dormant in play until it is ticked (Project → Systems) — stock below is kept.</p>';
+ h+='<div class="row"><div><label class="f">Buy prices ×</label><input type="number" id="shopBuyMult" min="0" max="5" step="0.05" value="'+sh.buyMult+'"></div>'+
+  '<div><label class="f">Sell prices × (of item value)</label><input type="number" id="shopSellMult" min="0" max="5" step="0.05" value="'+sh.sellMult+'"></div>'+
+  '<div><label class="f">Limited stock restocks</label><select id="shopRestock">'+
+  '<option value="never"'+(sh.restock!=="daily"?" selected":"")+">Never — sold out stays sold out</option>"+
+  '<option value="daily"'+(sh.restock==="daily"?" selected":"")+">Every morning</option></select></div></div>"+
+  '<label class="f">Stock — item · price (blank = item value × buy ×) · how many (blank = unlimited)</label><div id="shopStockRows">';
+ sh.stock.forEach(function(row,i){
+  var val=itemValue(row.item);
+  h+='<div class="row" style="margin-bottom:5px;align-items:end"><div style="flex:2"><select class="shopItem" data-i="'+i+'">'+itemNameOptions(row.item)+'</select></div>'+
+   '<div><input type="number" class="shopPrice" data-i="'+i+'" min="0" max="99999" value="'+(row.price==null?"":row.price)+'" placeholder="'+Math.ceil(val*sh.buyMult)+'" aria-label="Price in coins, blank for item value"></div>'+
+   '<div><input type="number" class="shopQty" data-i="'+i+'" min="0" max="999" value="'+(row.qty==null?"":row.qty)+'" placeholder="∞" aria-label="Stock quantity, blank for unlimited"></div>'+
+   '<button class="btn small danger shopDel" data-i="'+i+'" style="flex:none">✕</button></div>'+
+   '<p class="hint" style="margin:-2px 0 6px">'+esc(row.item)+' value '+val+' coins (Items tab)'+(val===0&&row.price==null?" — <b>no value set, so it would be free</b>; set a price here or a value in Items":"")+'</p>'});
+ h+='</div><button class="btn small" id="shopAdd" type="button">+ Add stock item</button>'+
+  ((project.items||[]).length?"":'<p class="hint">No items yet — add some in the Items tab first, then stock them here.</p>')+
+  '<p class="hint">Selling pays item value × sell × (rounded down); items with no value can\u2019t be sold. Prices are coins; quantities are per save slot.</p>';
+ return h}
+function shopSummary(n){
+ var sh=shopOf(n);
+ if(sh.enabled)return "open · "+sh.stock.length+" stock item"+(sh.stock.length===1?"":"s")+" · buy ×"+sh.buyMult+" · sell ×"+sh.sellMult;
+ if(/merchant|trader|seller|shop/i.test(n.role||""))return "merchant — no shop yet";
+ return "off"}
+function collectShopForm(n){
+ if(!$("shopEnabled"))return;
+ var stock=[];
+ document.querySelectorAll("#npcEditor .shopItem").forEach(function(sel,i){
+  if(!sel.value)return;
+  var pr=document.querySelectorAll("#npcEditor .shopPrice")[i];
+  var qt=document.querySelectorAll("#npcEditor .shopQty")[i];
+  stock.push({item:sel.value,
+   price:(pr&&pr.value!=="")?Math.max(0,Math.min(99999,parseInt(pr.value,10)||0)):null,
+   qty:(qt&&qt.value!=="")?Math.max(0,Math.min(999,parseInt(qt.value,10)||0)):null})});
+ n.shop={enabled:$("shopEnabled").checked,
+  buyMult:Math.max(0,Math.min(5,parseFloat($("shopBuyMult").value)||0)),
+  sellMult:Math.max(0,Math.min(5,parseFloat($("shopSellMult").value)||0)),
+  restock:$("shopRestock")?$("shopRestock").value:"never",
+  stock:stock.slice(0,36)}}
 function questOpen(n,q){
  var ui=npcUi(n);
  if(ui.quests[q.id]!=null)return !!ui.quests[q.id];
@@ -7610,6 +7971,7 @@ function applyHeroCardInd(){
  if(!heroCardInd||!project)return;
  var pl=project.player;
  pl.heroLevel=clampInt(heroCardInd.level,1,100,pl.heroLevel);
+ pl.heroXp=clampInt(heroCardInd.xp,0,99999,pl.heroXp||0);
  if(Array.isArray(heroCardInd.moves))pl.heroMoveIds=heroCardInd.moves.slice(0,4);
  else pl.heroMoveIds=[];
  if(heroCardInd.variance&&(heroCardInd.variance.hp||heroCardInd.variance.atk||
@@ -7647,7 +8009,7 @@ function renderHeroTab(){
   /* the hero IS an individual — same card as everyone else. The
      archetype is the hero's "template" (base stats); the card's
      effective stats are the hero's own, typed directly. */
-  heroCardInd={level:pl.heroLevel,nickname:"",variance:zeroVariance(),
+  heroCardInd={level:pl.heroLevel,xp:pl.heroXp||0,nickname:"",variance:zeroVariance(),
    moves:pl.heroMoveIds.slice(),atkHit:pl.heroAtkHit,
    atkRange:pl.heroAtkRange,atkDmg:pl.heroAtkDmg,heldItem:""};
   var heroDef={name:pl.name,color:"#2e8a7a",types:["Normal"],
@@ -7756,11 +8118,22 @@ function renderHeroTab(){
    "</p>"+heroBattlerHtml+
    (on&&combatMode()==="collector"?'<p class="hint">In Creature Collector games the hero doesn\'t fight personally — their party of creatures does — so the hero\'s own level, stats and moves wait dormant until the mode changes.</p>':""))+
   (on?npcSection(PLAYER_UI,"pparty","Party & battle rules",
-   "party size "+pl.partySize+" · XP: "+(pl.xpShare==="all"?"whole party":"participants")+" · lose: "+pl.losePenalty,
+   "party size "+pl.partySize+(sysOn("xp")?" · XP: "+(pl.xpShare==="all"?"whole party":"participants")+" · "+(pl.xpCurve||"medium")+" curve · max Lv "+(pl.maxLevel||100):" · XP off")+" · lose: "+pl.losePenalty,
    '<label class="f">Party size (1–6)</label><input type="number" id="plPartySize" min="1" max="6" value="'+pl.partySize+'">'+
-   '<label class="f">XP goes to</label><select id="plXpShare">'+
+   (sysOn("xp")?
+   '<label class="f">⭐ XP goes to (battles split it; quests give everyone the full amount)</label><select id="plXpShare">'+
     '<option value="participants"'+(pl.xpShare==="participants"?" selected":"")+">Battlers who fought (split)</option>"+
     '<option value="all"'+(pl.xpShare==="all"?" selected":"")+">The whole party (split)</option></select>"+
+   '<div class="row"><div><label class="f">⭐ Level curve</label><select id="plXpCurve">'+
+    [["fast","Fast — level × 12 XP"],["medium","Medium — level × 20 XP (classic)"],["slow","Slow — level × 32 XP"]].map(function(o){
+     return '<option value="'+o[0]+'"'+((pl.xpCurve||"medium")===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></div>"+
+   '<div><label class="f">⭐ Max level</label><input type="number" id="plMaxLevel" min="1" max="100" value="'+(pl.maxLevel||100)+'"></div></div>'+
+   (combatMode()!=="collector"?
+   '<label class="f">⭐ Hero growth per level-up (HP · ATK · DEF · SPD)</label>'+
+   '<div class="row">'+IND_STATS.map(function(k){
+     return '<div><input type="number" class="plHeroGrowth" data-stat="'+k+'" min="0" max="20" value="'+(pl.heroGrowth?pl.heroGrowth[k]:growthForArchetype(pl.heroArchetype)[k])+'" aria-label="Hero '+k.toUpperCase()+' growth per level"></div>'}).join("")+"</div>":"")+
+   '<p class="hint">Species growth and XP yield live on each species in 🐾 Creatures. Quest XP is set on each quest in People.</p>'
+   :'<p class="hint">⭐ XP &amp; leveling is <b>off</b> for this game (Project → Systems) — levels stay as set on the cards.</p>')+
    '<label class="f">When the party is beaten</label><select id="plLose">'+
     '<option value="home"'+(pl.losePenalty==="home"?" selected":"")+">Wake up at the start tile, healed</option>"+
     '<option value="homeCoins"'+(pl.losePenalty==="homeCoins"?" selected":"")+">Wake up at start, healed, lose 10% of coins</option>"+
@@ -7796,6 +8169,9 @@ function renderHeroTab(){
    inp.value=st[inp.getAttribute("data-stat")]});
   root.querySelectorAll('[data-indcard="hero"] .indVar').forEach(function(inp){
    inp.value=0});
+  var hgr2=growthForArchetype(archSel.value);
+  root.querySelectorAll(".plHeroGrowth").forEach(function(inp){
+   inp.value=hgr2[inp.getAttribute("data-stat")]});
   toast("Stats filled from "+ARCHETYPES[archSel.value].label+" — tweak any number, Save hero to keep")};
  /* 🃏 individual cards on this tab: hero + party slots */
  wireIndCards(root,function(key){
@@ -7938,6 +8314,11 @@ function collectPlayerForm(){
  if(document.querySelector(".plStartItem"))pl.startItems=items;
  if($("plPartySize"))pl.partySize=Math.max(1,Math.min(6,parseInt($("plPartySize").value,10)||6));
  if($("plXpShare"))pl.xpShare=$("plXpShare").value;
+ if($("plXpCurve"))pl.xpCurve=$("plXpCurve").value;
+ if($("plMaxLevel"))pl.maxLevel=Math.max(1,Math.min(100,parseInt($("plMaxLevel").value,10)||100));
+ var hgr={};document.querySelectorAll(".plHeroGrowth").forEach(function(inp){
+  hgr[inp.getAttribute("data-stat")]=Math.max(0,Math.min(20,parseInt(inp.value,10)||0))});
+ if(Object.keys(hgr).length)pl.heroGrowth=hgr;
  if($("plLose"))pl.losePenalty=$("plLose").value;
  if($("plCatchItem"))pl.catchItem=$("plCatchItem").value;
  if($("plHeroArch"))pl.heroArchetype=$("plHeroArch").value;
@@ -7945,6 +8326,8 @@ function collectPlayerForm(){
  if(heroCardEl){
   var lvlEl=heroCardEl.querySelector(".indLevel");
   if(lvlEl)pl.heroLevel=Math.max(1,Math.min(100,parseInt(lvlEl.value,10)||5));
+  var xpEl=heroCardEl.querySelector(".indXp");
+  if(xpEl)pl.heroXp=Math.max(0,Math.min(99999,parseInt(xpEl.value,10)||0));
   var stats={};
   heroCardEl.querySelectorAll(".indEffInput").forEach(function(inp){
    stats[inp.getAttribute("data-stat")]=Math.max(5,Math.min(250,parseInt(inp.value,10)||50))});
@@ -8055,6 +8438,11 @@ function kindEditorHtml(n){
   '<div class="row"><div><input type="number" id="kAtkHit" min="1" max="100" value="'+kind.atkHit+'" aria-label="Kind attack hit rate"></div>'+
   '<div><input type="number" id="kAtkRange" min="1" max="12" value="'+kind.atkRange+'" aria-label="Kind targeting range"></div>'+
   '<div><input type="number" id="kAtkDmg" min="1" max="250" value="'+kind.atkDmg+'" aria-label="Kind damage per hit"></div></div>'+
+  (sysOn("xp")?
+  '<label class="f">⭐ Growth per level-up (HP · ATK · DEF · SPD) · XP yield</label>'+
+  '<div class="row">'+IND_STATS.map(function(k){
+    return '<div><input type="number" class="kGrowth" data-stat="'+k+'" min="0" max="20" value="'+(kind.growth?kind.growth[k]:growthForArchetype(kind.archetype)[k])+'" aria-label="'+k.toUpperCase()+' growth per level"></div>'}).join("")+
+  '<div><input type="number" id="kXpYield" min="0" max="1000" value="'+(kind.xpYield==null?60:kind.xpYield)+'" aria-label="XP yield"></div></div>':"")+
   '<div class="row"><div><label class="f">Disposition</label><select id="kDisposition">'+dispositionOptions(kind.disposition)+"</select></div>"+
   '<div><label class="f">Default sprite (people without their own)</label><select id="kSprite">'+spriteOptions("character",kind.spriteId,"Built-in person")+"</select></div></div>"+
   '<label class="checkline"><input type="checkbox" id="kCanFight"'+(kind.canFight?" checked":"")+'><span><b>'+esc(kind.role)+'s can fight by default</b><small>New individuals of this kind start with battle stats. Hostile disposition + Party/Solo/Platform mode means they hunt in the overworld; Friendly never attacks.</small></span></label>'+
@@ -8082,6 +8470,10 @@ function collectKindForm(n){
  kind.atkHit=clampInt($("kAtkHit").value,1,100,kind.atkHit);
  kind.atkRange=clampInt($("kAtkRange").value,1,12,kind.atkRange);
  kind.atkDmg=clampInt($("kAtkDmg").value,1,250,kind.atkDmg);
+ if($("kXpYield"))kind.xpYield=clampInt($("kXpYield").value,0,1000,kind.xpYield==null?60:kind.xpYield);
+ var kgr={};document.querySelectorAll("#npcEditor .kGrowth").forEach(function(inp){
+  kgr[inp.getAttribute("data-stat")]=clampInt(inp.value,0,20,0)});
+ if(Object.keys(kgr).length)kind.growth=kgr;
  kind.disposition=$("kDisposition").value;
  kind.spriteId=$("kSprite")?$("kSprite").value:"";
  kind.canFight=$("kCanFight")?$("kCanFight").checked:kind.canFight;
@@ -8245,6 +8637,13 @@ function renderCreaturesTab(){
    '<div><input type="number" id="bAtkDmg" min="1" max="250" value="'+b.atkDmg+'" aria-label="Damage per hit"></div></div>'+
    '<p class="hint">Turn battles: the basic “Attack” hits with this Damage (as its power) and Hit Rate (as its accuracy); moves keep their own numbers. Overworld: a <b>Hostile</b> creature placed in the world notices the hero inside its Targeting Range, gives chase (leash ≈ 2× range from home), and strikes about once a second. Applies in Party RPG, Solo Hero and Platform games only — never in Creature Collector.</p>':
    '<p class="hint">Basic-attack stats (Hit Rate / Range / Damage) and overworld attacks apply only in Party RPG, Solo Hero and Platform games — this game is '+(combatMode()==="collector"?"a Creature Collector game, so its creatures use their moves exactly as always. The stats are kept on the battler and take effect if the game type changes.":"peaceful (combat Off), so they stay dormant until combat is switched to Solo Hero or Party RPG.")+'</p>')+
+   (sysOn("xp")?
+   '<label class="f">⭐ Growth per level-up — base-stat points added (HP · ATK · DEF · SPD)</label>'+
+   '<div class="row">'+IND_STATS.map(function(k){
+     return '<div><input type="number" class="bGrowth" data-stat="'+k+'" min="0" max="20" value="'+(b.growth?b.growth[k]:growthForArchetype(b.archetype)[k])+'" aria-label="'+k.toUpperCase()+' growth per level"></div>'}).join("")+"</div>"+
+   '<div class="row"><div><label class="f">⭐ XP yield (defeating one: yield × level ÷ 5'+(b.isBoss?", ×2 for a boss":"")+')</label>'+
+   '<input type="number" id="bXpYield" min="0" max="1000" value="'+(b.xpYield==null?60:b.xpYield)+'"></div></div>'+
+   '<p class="hint">Growth defaults come from the archetype — set a stat to 0 and it never grows. Curve speed and max level live in the 🦸 Hero tab.</p>':"")+
    '<div class="row"><div><label class="f">Drops item on defeat</label><select id="bDrop">'+itemNameOptions(b.dropItem,true)+'</select></div>'+
    '<div><label class="f">Drop chance %</label><input type="number" id="bDropChance" min="0" max="100" value="'+b.dropChance+'"></div></div>'+
    '<label class="f">Disposition</label><select id="bDisposition">'+dispositionOptions(dispositionOf(b))+"</select>"+
@@ -8276,8 +8675,10 @@ function renderCreaturesTab(){
   renderCreaturesTab();autosave();toast("Species added — give it a sprite, types, base stats and a move pool, then 📍 Place it")};
  var arch=$("bArch");
  if(arch)arch.onchange=function(){
-  var st=statsForArchetype(arch.value);
-  root.querySelectorAll(".bStat").forEach(function(inp){inp.value=st[inp.getAttribute("data-stat")]})};
+  var st=statsForArchetype(arch.value),gr=growthForArchetype(arch.value);
+  root.querySelectorAll(".bStat").forEach(function(inp){inp.value=st[inp.getAttribute("data-stat")]});
+  root.querySelectorAll(".bGrowth").forEach(function(inp){inp.value=gr[inp.getAttribute("data-stat")]});
+  var yEl=$("bXpYield");if(yEl)yEl.value=(ARCHETYPES[arch.value]||ARCHETYPES.balanced).xpYield};
  var la=$("bLearnAdd");
  if(la)la.onclick=function(){collectBattlerForm();var bb=selBattler();
   if(bb){bb.learnset.push({level:1,moveId:(project.moves[0]||{}).id||""});renderCreaturesTab();autosave()}};
@@ -8513,6 +8914,10 @@ function collectBattlerForm(){
  if($("bAtkHit"))b.atkHit=Math.max(1,Math.min(100,parseInt($("bAtkHit").value,10)||85));
  if($("bAtkRange"))b.atkRange=Math.max(1,Math.min(12,parseInt($("bAtkRange").value,10)||3));
  if($("bAtkDmg"))b.atkDmg=Math.max(1,Math.min(250,parseInt($("bAtkDmg").value,10)||8));
+ if($("bXpYield"))b.xpYield=Math.max(0,Math.min(1000,parseInt($("bXpYield").value,10)||0));
+ var grw={};document.querySelectorAll("#creaturesRoot .bGrowth").forEach(function(inp){
+  grw[inp.getAttribute("data-stat")]=Math.max(0,Math.min(20,parseInt(inp.value,10)||0))});
+ if(Object.keys(grw).length)b.growth=grw;
  b.dropItem=$("bDrop")?$("bDrop").value:"";
  b.dropChance=Math.max(0,Math.min(100,parseInt($("bDropChance").value,10)||0));
  b.catchable=$("bCatch")?$("bCatch").checked:true;
@@ -8615,6 +9020,7 @@ function renderNpcs(){
    '<div id="questCards">'+n.quests.map(function(q,i){return questCardHtml(n,q,i,n.quests.length)}).join("")+"</div>"+
    (n.quests.length?"":'<p class="hint">No preset quests yet — add one below, or just turn on generated quests and let their job do the asking.</p>')+
    '<button class="btn small primary" id="btnAddQuest">+ Add another quest</button>'):"")+
+  (sysOn("shops")?npcSection(n,"shop","🛒 Shop",shopSummary(n),shopSectionHtml(n)):"")+
   (combatOn()?npcSection(n,"trainer","⚔ Trainer team",
    n.trainer&&n.trainer.enabled?("team of "+n.trainer.team.length+" · "+(n.trainer.reward||0)+" coins"):"not a trainer",
    trainerHtml(n)):"")+
@@ -8660,12 +9066,12 @@ function renderNpcs(){
    var card=tog.closest(".questcard");
    setQuestOpen(card,card.classList.contains("closed"))}});
  $("npcCollapseAll").onclick=function(){
-  ["basics","individual","dialogue","movement","quests","generated","trainer"].forEach(function(id){
+  ["basics","individual","dialogue","movement","quests","shop","generated","trainer"].forEach(function(id){
    setSectionOpen(id,false)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,false)})};
  $("npcExpandAll").onclick=function(){
-  ["basics","individual","dialogue","movement","quests","generated","trainer"].forEach(function(id){
+  ["basics","individual","dialogue","movement","quests","shop","generated","trainer"].forEach(function(id){
    setSectionOpen(id,true)});
   ed.querySelectorAll(".questcard[data-qid]").forEach(function(c){
    setQuestOpen(c,true)})};
@@ -8682,12 +9088,14 @@ function renderNpcs(){
   function refresh(){
    var title=card.querySelector(".qTitle").value.trim()||"A favour";
    var sum=card.querySelector(".qsum");
+    var qx=card.querySelector(".qXp");
    if(sum)sum.textContent=title+" · "+card.querySelector(".qItem").value+
     " ×"+(card.querySelector(".qCount").value||1)+" · "+
-    (card.querySelector(".qReward").value||0)+" coins · "+
+    (card.querySelector(".qReward").value||0)+" coins"+
+    (qx&&parseInt(qx.value,10)>0?" · ⭐ "+qx.value+" XP":"")+" · "+
     (card.querySelector(".qEnabled").checked?"on":"off");
   }
-  card.querySelectorAll(".qTitle,.qItem,.qCount,.qReward,.qEnabled")
+  card.querySelectorAll(".qTitle,.qItem,.qCount,.qReward,.qXp,.qEnabled")
    .forEach(function(el){
     el.addEventListener("input",refresh);
     el.addEventListener("change",refresh)});
@@ -8792,6 +9200,24 @@ function renderNpcs(){
   var newInd=firstDef?rolledInd(firstDef,firstDef.level):setInd(5);
   n.trainer.team.push({battlerId:firstDef?firstDef.id:"",level:newInd.level,ind:newInd});
   renderNpcs();autosave();toast("Added to "+n.name+"'s team — its individual card is rolled and ready to tune")};
+ var shopAddBtn=$("shopAdd");
+ if(shopAddBtn)shopAddBtn.onclick=function(){collectNpcForm(n);
+  if(!n.shop)n.shop=sanitizeShop(null);
+  n.shop.enabled=true;
+  var firstItem=(project.items||[])[0];
+  n.shop.stock.push({item:firstItem?firstItem.name:"Apple",price:null,qty:null});
+  npcUi(n).sections.shop=true;
+  renderNpcs();autosave();toast("Stock added — pick the item, set a price or leave it at item value")};
+ document.querySelectorAll("#npcEditor .shopDel").forEach(function(b){
+  b.onclick=function(){collectNpcForm(n);
+   if(n.shop)n.shop.stock.splice(parseInt(b.getAttribute("data-i"),10),1);
+   renderNpcs();autosave()}});
+ document.querySelectorAll("#npcEditor .shopItem").forEach(function(sel){
+  sel.onchange=function(){collectNpcForm(n);renderNpcs();autosave()}});
+ var shopTgl=$("shopEnabled");
+ if(shopTgl)shopTgl.onchange=function(){collectNpcForm(n);renderNpcs();autosave();
+  toast(shopTgl.checked?n.name+" runs a shop now — add stock below, then talk to them in Playtest"
+   :n.name+"'s shop is closed — stock and prices are kept")};
  document.querySelectorAll("#npcEditor .trTeamB").forEach(function(sel){
   sel.onchange=function(){collectNpcForm(n);renderNpcs();autosave();
    var d=sel.value?battlerById(sel.value):null;
@@ -8841,9 +9267,12 @@ function renderNpcs(){
   toast("Species “"+nb.name+"” created in 🐾 Creatures — "+n.name+" is its first placed individual")};
  var kArchSel=$("kArch");
  if(kArchSel)kArchSel.onchange=function(){
-  var st=statsForArchetype(kArchSel.value);
+  var st=statsForArchetype(kArchSel.value),gr=growthForArchetype(kArchSel.value);
   ed.querySelectorAll(".kStat").forEach(function(inp){
-   inp.value=st[inp.getAttribute("data-stat")]})};
+   inp.value=st[inp.getAttribute("data-stat")]});
+  ed.querySelectorAll(".kGrowth").forEach(function(inp){
+   inp.value=gr[inp.getAttribute("data-stat")]});
+  var ky=$("kXpYield");if(ky)ky.value=(ARCHETYPES[kArchSel.value]||ARCHETYPES.balanced).xpYield};
  var kLearnAdd=$("kLearnAdd");
  if(kLearnAdd)kLearnAdd.onclick=function(){collectNpcForm(n);
   var kind=npcKindFor(n.role,true);
@@ -8985,7 +9414,7 @@ function questCardHtml(n,q,i,total){
   '<div class="qhead"><button class="qtoggle" aria-expanded="'+open+'" title="'+(open?"Fold this quest away":"Open this quest")+'">'+
    '<span class="qchev">'+(open?"▾":"▸")+'</span><b>Quest '+(i+1)+'</b>'+
    '<span class="qsum">'+esc(q.title)+" · "+esc(q.item)+" ×"+q.count+" · "+q.reward+
-    " coins · "+(q.enabled?"on":"off")+"</span></button>"+
+    " coins"+(q.xp?" · ⭐ "+q.xp+" XP":"")+" · "+(q.enabled?"on":"off")+"</span></button>"+
   '<span class="qheadbtns">'+
    '<button class="btn small qUp" data-i="'+i+'" title="Move earlier in the chain"'+(i===0?" disabled":"")+'>↑</button>'+
    '<button class="btn small qDown" data-i="'+i+'" title="Move later in the chain"'+(i===total-1?" disabled":"")+'>↓</button>'+
@@ -8995,7 +9424,8 @@ function questCardHtml(n,q,i,total){
   '<label class="f">Quest title</label><input type="text" class="qTitle" value="'+esc(q.title)+'">'+
   '<div class="row"><div><label class="f">Gather item</label><select class="qItem">'+questItemOptions(q.item)+"</select></div>"+
   '<div><label class="f">How many</label><input type="number" class="qCount" min="1" max="99" value="'+q.count+'"></div>'+
-  '<div><label class="f">Reward coins</label><input type="number" class="qReward" min="0" max="9999" value="'+q.reward+'"></div></div>'+
+  '<div><label class="f">Reward coins</label><input type="number" class="qReward" min="0" max="9999" value="'+q.reward+'"></div>'+
+  (sysOn("xp")?'<div><label class="f">⭐ Reward XP (each party member)</label><input type="number" class="qXp" min="0" max="99999" value="'+(q.xp||0)+'"></div>':"")+"</div>"+
   '<label class="f">Offer text (with Accept / Not now choice)</label><textarea class="qOffer">'+esc(q.offer)+"</textarea>"+
   '<label class="f">Reminder while gathering</label><textarea class="qProgress">'+esc(q.progress)+"</textarea>"+
   '<label class="f">Thank-you on completion</label><textarea class="qDone">'+esc(q.done)+"</textarea>"+
@@ -9037,6 +9467,7 @@ function collectNpcForm(n){
   }else if(n.ind&&!n.battlerId)n.ind.canFight=false;
  }
  collectTrainerForm(n);
+ collectShopForm(n);
  n.name=$("npcName").value.trim()||"Villager";n.role=$("npcRole").value.trim();
  n.color=$("npcColor").value;n.dialogue=$("npcDialogue").value;
  n.spriteId=$("npcSprite")?$("npcSprite").value:"";
@@ -9058,6 +9489,7 @@ function collectNpcForm(n){
    title:val("qTitle").trim()||"A favour",item:val("qItem"),
    count:Math.max(1,parseInt(val("qCount"),10)||1),
    reward:Math.max(0,parseInt(val("qReward"),10)||0),
+   xp:c.querySelector(".qXp")?Math.max(0,parseInt(val("qXp"),10)||0):(old?old.xp||0:0),
    offer:val("qOffer"),progress:val("qProgress"),done:val("qDone"),
    unlock:val("qUnlock")||(old?old.unlock:"nextMorning")});
  }
@@ -9370,6 +9802,16 @@ function renderItems(){
    toast(it.heal?it.name+" now heals "+it.heal+" HP in battle":it.name+" no longer heals in battle")};
   useRow.appendChild(useLab);useRow.appendChild(useCoins);useRow.appendChild(useText);useRow.appendChild(useHeal);
   d.appendChild(useRow);
+  var valRow=document.createElement("div");valRow.className="row";valRow.style.flex="1 1 100%";
+  var valLab=document.createElement("span");valLab.className="hint";valLab.style.alignSelf="center";
+  valLab.textContent="🛒 Base value (coins) — shop prices start here";
+  var valIn=document.createElement("input");valIn.type="number";valIn.min="0";valIn.max="99999";
+  valIn.value=it.value||0;valIn.style.flex="0 0 96px";
+  valIn.setAttribute("aria-label","Base value in coins for "+it.name);
+  valIn.onchange=function(){it.value=Math.max(0,Math.min(99999,parseInt(valIn.value,10)||0));autosave();
+   toast(it.value?it.name+" is worth "+it.value+" coins — shops buy/sell from that":it.name+" has no base value — shops need a set price to sell it, and it can't be sold")};
+  valRow.appendChild(valLab);valRow.appendChild(valIn);
+  d.appendChild(valRow);
   var popRow=document.createElement("div");popRow.className="row";popRow.style.flex="1 1 100%";
   var popLab=document.createElement("span");popLab.className="hint";popLab.style.alignSelf="center";
   popLab.textContent="Text pop up";
@@ -9429,10 +9871,11 @@ if($("newItemIconPicker")){
 $("btnAddItem").onclick=function(){var name=$("newItemName").value.trim();if(!name){toast("Give the item a name first");return}
  var iconId=newItemIconId||"";
  var cat=$("newItemCategory")?($("newItemCategory").value||"Material"):"Material";
- project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:"",iconId:iconId,category:cat,useCoins:0,useText:"",popupText:$("newItemPopup").value.trim(),heal:0});
+ project.items.push({id:uid("i"),name:name,desc:$("newItemDesc").value.trim(),spriteId:"",iconId:iconId,category:cat,useCoins:0,useText:"",popupText:$("newItemPopup").value.trim(),heal:0,
+  value:Math.max(0,Math.min(99999,parseInt($("newItemValue")?$("newItemValue").value:"0",10)||0))});
  if(iconId)markTest("sprite");
  newItemIconId="";if(newItemPicker)newItemPicker.reset();
- $("newItemName").value="";$("newItemDesc").value="";$("newItemPopup").value="";renderItems();renderNpcs();autosave();toast("Item added: "+name+" ("+cat+") — set a thing to give it via Inspect")};
+ $("newItemName").value="";$("newItemDesc").value="";$("newItemPopup").value="";if($("newItemValue"))$("newItemValue").value="0";renderItems();renderNpcs();autosave();toast("Item added: "+name+" ("+cat+") — set a thing to give it via Inspect")};
 
 /* ---------- project settings & budget ---------- */
 function syncSettings(){
@@ -9469,6 +9912,7 @@ function syncSettings(){
  var slopeSel=$("setSlopeSlide");
  if(slopeSel&&document.activeElement!==slopeSel)slopeSel.value=project.slopeSlide||"steep";
  syncSoundSettings();
+ syncWeatherSettings();
  if(typeof updateResizeInfo==="function")updateResizeInfo();
  var hzEcho=$("hazardHealthEcho");
  if(hzEcho)hzEcho.textContent=(project.hazardHealth!=null?project.hazardHealth:-1);
@@ -9524,6 +9968,42 @@ $("setSlopeSlide").addEventListener("change",function(){
  toast(this.value==="off"?"🕹 Slopes never slide — ramps are just walkable ground":
   this.value==="all"?"🕹 Every slope slides — momentum or a jump to climb":
   "🕹 Steep slopes slide — gentle ramps stay walkable, the tall pieces are slippery")});
+/* 🌦 Project -> World weather settings */
+function syncWeatherSettings(){
+ if(typeof project==="undefined"||!project)return;
+ var w=sanitizeWeather(project.weather);
+ function setVal(id,v){var el=$(id);if(el&&document.activeElement!==el)el.value=v}
+ setVal("setWeatherMode",w.mode);setVal("setWeatherFixed",w.fixed);
+ setVal("setWeatherCycle",w.cycleSeq);setVal("setWeatherCycleHours",w.cycleHours);
+ setVal("setWeatherEnc",w.encounterMult);setVal("setWeatherSpeed",w.speedMult);
+ var rs=$("setWeatherRainSound");
+ if(rs&&document.activeElement!==rs)rs.checked=!!w.rainSound;
+ var wf=$("weatherFields");if(wf)wf.classList.toggle("hidden",w.mode==="off");var fw=$("weatherFixedWrap");if(fw)fw.classList.toggle("hidden",w.mode!=="fixed");var cw=$("weatherCycleWrap");if(cw)cw.classList.toggle("hidden",w.mode!=="cycle");var chw=$("weatherCycleHoursWrap");if(chw)chw.classList.toggle("hidden",w.mode!=="cycle")}
+function collectWeatherSettings(){
+ if(!project.weather)project.weather=sanitizeWeather(null);
+ var w=project.weather;
+ if($("setWeatherMode"))w.mode=$("setWeatherMode").value;
+ if($("setWeatherFixed"))w.fixed=$("setWeatherFixed").value;
+ if($("setWeatherCycle"))w.cycleSeq=$("setWeatherCycle").value;
+ if($("setWeatherCycleHours"))w.cycleHours=Math.max(1,Math.min(48,parseInt($("setWeatherCycleHours").value,10)||6));
+ if($("setWeatherEnc"))w.encounterMult=Math.max(0,Math.min(3,parseFloat($("setWeatherEnc").value)||0));
+ if($("setWeatherSpeed"))w.speedMult=Math.max(0.3,Math.min(1.5,parseFloat($("setWeatherSpeed").value)||1));
+ if($("setWeatherRainSound"))w.rainSound=$("setWeatherRainSound").checked;
+ project.weather=sanitizeWeather(w);
+ syncWeatherSettings();autosave();
+ if(typeof play!=="undefined"&&play){refreshWeather(false)}}
+["setWeatherMode","setWeatherFixed","setWeatherCycle","setWeatherCycleHours",
+ "setWeatherEnc","setWeatherSpeed","setWeatherRainSound"].forEach(function(id){
+ var el=$(id);if(el)el.addEventListener("change",function(){
+  collectWeatherSettings();
+  if(id==="setWeatherMode"){
+   var m=project.weather.mode;
+   toast(m==="off"?"🌦 Weather off — clear skies everywhere (scene overrides still apply)"
+    :m==="fixed"?"🌦 Weather fixed — "+weatherLabel(project.weather.fixed)+" all the time; Playtest to see it"
+    :m==="cycle"?"🌦 Weather cycles every "+project.weather.cycleHours+" in-game hours"
+    :"🌦 Weather rolls each morning — the clock pill shows today's sky");
+   markTest("weather")}})});
+
 /* 🔊 Project → Sound: master, volume, per-effect toggles with ▶ tests */
 var soundGridBuilt=false;
 function renderSoundSettings(){
@@ -9775,7 +10255,8 @@ function applyPlaySystemsVisibility(){
  var he=$("health");if(he)he.style.display=health?"":"none";
  if(typeof play!=="undefined"&&play&&play.ui){
   var k=play.ui.kind;
-  if((!storage&&(k==="bag"||k==="storage"))||(!quests&&k==="quests")){
+  if((!storage&&(k==="bag"||k==="storage"||k==="shop"))||(!quests&&k==="quests")||
+     (k==="shop"&&!sysOn("shops"))){
    play.ui=null;play.held=null;
    var pn=$("panel");if(pn)pn.classList.remove("open");
   }
@@ -9867,6 +10348,7 @@ function openSceneModal(mode){
  var scNow=isRename?sceneById(project.activeSceneId):null;
  $("sceneTitleText").value=scNow?(scNow.titleText||""):"";
  $("sceneSkipTitle").checked=scNow?!!scNow.skipTitle:false;
+ if($("sceneWeather"))$("sceneWeather").value=scNow?(scNow.weather||""):"";
  if(isLevel){
   $("sceneName").value="Level "+((project.scenes||[]).length+1);
   $("sceneTemplate").value="platform";
@@ -9950,12 +10432,12 @@ function buildSceneData(name,w,h,template){
     tall:"🗼 Climbing tower — jump the one-way ledges zigzag to the top (hold jump for a higher leap; ↓ + jump drops through one). Touch treasure on the way up, mind the spikes at the bottom, and reach the Goal flag at the summit to finish the level."});
   return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
    objects:objects,npcs:[],collision:colS,elevation:{},rotations:{},
-   goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,
+   goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
    roofs:{},bgTiles:{},encounters:[],spawn:layS.spawn};
  }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
   objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
-  goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,
+  goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
   roofs:{},bgTiles:{},encounters:[],spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
 }
 $("btnSceneModalOk").onclick=function(){
@@ -9969,6 +10451,7 @@ $("btnSceneModalOk").onclick=function(){
   project.place=sc.place;
   sc.titleText=$("sceneTitleText").value.trim().slice(0,64);
   sc.skipTitle=$("sceneSkipTitle").checked;
+  sc.weather=$("sceneWeather")?$("sceneWeather").value:"";
   closeSceneModal();renderSceneBar();autosave();
   toast("Scene renamed to “"+sc.name+"”");return;
  }
@@ -9988,6 +10471,7 @@ $("btnSceneModalOk").onclick=function(){
  var ns=buildSceneData(name.slice(0,48),w,h,$("sceneTemplate").value);
  ns.titleText=$("sceneTitleText").value.trim().slice(0,64);
  ns.skipTitle=$("sceneSkipTitle").checked;
+ ns.weather=$("sceneWeather")?$("sceneWeather").value:"";
  project.scenes.push(ns);
  closeSceneModal();
  switchToScene(ns.id,false);
@@ -10294,11 +10778,11 @@ var WIZ_TITLES=["What kind of game is it?","Systems — what can players do?","W
    to tick) and Creatures follows Combat. */
 var wizSystems=defaultSystems(),wizCombatMode="collector";
 function wizKindDefaults(kind){
- if(kind==="open")return{systems:{creatures:true,farming:true,health:true,storage:true,quests:true},combat:true};
- if(kind==="scene")return{systems:{creatures:true,farming:false,health:true,storage:true,quests:true},combat:true};
- return{systems:{creatures:false,farming:false,health:true,storage:false,quests:false},combat:false}}
+ if(kind==="open")return{systems:{creatures:true,farming:true,health:true,storage:true,quests:true,xp:true,shops:true},combat:true};
+ if(kind==="scene")return{systems:{creatures:true,farming:false,health:true,storage:true,quests:true,xp:true,shops:true},combat:true};
+ return{systems:{creatures:false,farming:false,health:true,storage:false,quests:false,xp:true,shops:false},combat:false}}
 function syncWizSystemsUI(){
- var m={creatures:"wizSysCreatures",farming:"wizSysFarming",health:"wizSysHealth",storage:"wizSysStorage",quests:"wizSysQuests"};
+ var m={creatures:"wizSysCreatures",farming:"wizSysFarming",health:"wizSysHealth",storage:"wizSysStorage",quests:"wizSysQuests",xp:"wizSysXp",shops:"wizSysShops"};
  Object.keys(m).forEach(function(k){var el=$(m[k]);if(el)el.checked=!!wizSystems[k]});
  var cb=$("wizSysCombat"),sel=$("newCombat");
  if(sel)sel.disabled=!(cb&&cb.checked)}
@@ -10306,7 +10790,7 @@ function applyWizKindDefaults(){
  var d=wizKindDefaults(wizKind);wizSystems=d.systems;
  var cb=$("wizSysCombat");if(cb)cb.checked=d.combat;
  syncWizSystemsUI()}
-[["wizSysCreatures","creatures"],["wizSysFarming","farming"],["wizSysHealth","health"],["wizSysStorage","storage"],["wizSysQuests","quests"]].forEach(function(pair){
+[["wizSysCreatures","creatures"],["wizSysFarming","farming"],["wizSysHealth","health"],["wizSysStorage","storage"],["wizSysQuests","quests"],["wizSysXp","xp"],["wizSysShops","shops"]].forEach(function(pair){
  var el=$(pair[0]);if(el)el.addEventListener("change",function(){wizSystems[pair[1]]=el.checked})});
 var wizCombatEl=$("wizSysCombat");
 if(wizCombatEl)wizCombatEl.addEventListener("change",function(){
@@ -10319,7 +10803,7 @@ function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="pl
 function wizSystemsSummary(){
  var names=[];
  if($("wizSysCombat")&&$("wizSysCombat").checked)names.push("⚔️ Combat");
- [["wizSysCreatures","🐾 Creatures"],["wizSysFarming","🌾 Farming"],["wizSysHealth","❤️ Health"],["wizSysStorage","🧺 Storage & Bag"],["wizSysQuests","📜 Quests"]].forEach(function(pair){
+ [["wizSysCreatures","🐾 Creatures"],["wizSysFarming","🌾 Farming"],["wizSysHealth","❤️ Health"],["wizSysStorage","🧺 Storage & Bag"],["wizSysQuests","📜 Quests"],["wizSysXp","⭐ XP"],["wizSysShops","🛒 Shops"]].forEach(function(pair){
   var el=$(pair[0]);if(el&&el.checked)names.push(pair[1])});
  return names.length?names.join(" · "):"none — just People & Items"}
 function updateWizSummary(){
@@ -10402,7 +10886,9 @@ $("btnCreate").onclick=function(){
   farming:!$("wizSysFarming")||$("wizSysFarming").checked,
   health:!$("wizSysHealth")||$("wizSysHealth").checked,
   storage:!$("wizSysStorage")||$("wizSysStorage").checked,
-  quests:!$("wizSysQuests")||$("wizSysQuests").checked};
+  quests:!$("wizSysQuests")||$("wizSysQuests").checked,
+  xp:!$("wizSysXp")||$("wizSysXp").checked,
+  shops:!$("wizSysShops")||$("wizSysShops").checked};
  var cmb=($("wizSysCombat")&&$("wizSysCombat").checked&&$("newCombat"))?$("newCombat").value:"off";
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   project.systems.creatures=true;
@@ -10480,6 +10966,7 @@ function setPlayerSound(on,announce){
  if(announce)toast(playerSoundOn?
   (soundSettings().on?"🔊 Sound on":"🔊 Your sound is on — but this game's designer switched sound off (Project → Sound)"):
   "🔇 Sound off (your machine — Mute key or the Sound button brings it back)");
+ if(typeof updateRainSound==="function")updateRainSound();
  if(playerSoundOn)sfx("select")}
 function togglePlayerSound(){setPlayerSound(!playerSoundOn,true)}
 function ensureAudio(){
@@ -10539,6 +11026,7 @@ var SFX_DEFS={
  talk:{cat:"talk",play:function(){blip(660,.06,0,"square",0,.75)}},
  goal:{cat:"goal",play:function(){blip(523,.1);blip(659,.1,.1);blip(784,.1,.2);blip(1047,.22,.3)}},
  quest:{cat:"goal",play:function(){blip(523,.1);blip(659,.1,.1);blip(784,.1,.2);blip(1047,.2,.3)}},
+ levelup:{cat:"goal",play:function(){blip(659,.09);blip(880,.09,.08);blip(1175,.16,.16);blip(1568,.22,.26)}},
  select:{cat:"select",play:function(){blip(880,.045,0,"square",0,.7)}},
  advance:{cat:"select",play:function(){blip(880,.05,0,"square",0,.7)}}
 };
@@ -10657,6 +11145,7 @@ function startPlay(opts){
  play.activeSlot=Math.max(1,Math.min(saveSlotCount(),
   parseInt(opts.slot,10)||readSaveFile().lastSlot||1));
  play.playSeconds=0;play.saveTimer=0;play.onSlope=null;play.bounceCd=0;
+ play.shopStock={};play.weather=null;play.weatherDay=0;
  play.goalBusy=false;play.goalArmed=false; /* 🏁 starts disarmed: spawning on a goal cell must not fire it — stepping off and back on does */
  play.health=maxHealth();play.hurtCd=0;play.hurtFlash=0;play.healthTick=0;play._healthKey="";play.fainting=false;
  /* 🕹 platform physics state (unused by top-down kinds) */
@@ -10677,7 +11166,7 @@ function startPlay(opts){
  $("frame").classList.toggle("plat",isPlatform());
  setMode("play");markTest("playtest");
  $("playTitle").textContent="▶ "+project.name;
- setPlayView(play.view);updateTracker();updateClock();refreshSoundButton();
+ setPlayView(play.view);refreshWeather(false);updateTracker();updateClock();refreshSoundButton();
  if(startScreenOn()&&!opts.skipStart){
   /* 🎮 boot screen first; the level title card / place pop waits
      until Press Start or Continue actually begins the game */
@@ -10693,6 +11182,7 @@ function startPlay(opts){
 }
 function stopPlay(){
  if(play)writeActiveSlotSave(); /* flush the active slot on the way out */
+ var wasPlay=play;play=null;updateRainSound();play=wasPlay;
  hideStartScreen();
  if(play&&editorSceneBeforePlay&&project&&project.scenes&&
     project.activeSceneId!==editorSceneBeforePlay){
@@ -10742,7 +11232,7 @@ function loadPlayScene(sceneId,tx,ty,facing,noTitle){
  if(facing)play.dir=facing;
  play._lastTile=tx+","+ty;
  play.roofAlpha={};play.roofInside=null;play.encCooldown=2;
- snapCam();
+ snapCam();refreshWeather(false);updateClock();
  if(!noTitle&&maybeShowTitleCard(sceneId)){
   /* the title card replaces the place-name pop for this entry */
  }else{
@@ -10927,6 +11417,7 @@ function serializePlaySave(){
   taken:play.taken,opened:play.opened,appleDay:play.appleDay,
   gateOpen:play.gateOpen,planted:play.planted,
   party:play.party,trainersDone:play.trainersDone,npcHp:npcHp,
+  shopStock:play.shopStock||{},weather:play.weather,weatherDay:play.weatherDay||0,
   view:play.view}}
 function writeActiveSlotSave(){
  if(!play||!play.begun||play.noSave||play.startScreen)return false;
@@ -10972,6 +11463,14 @@ function applyPlaySave(data){
  play.gateOpen=plainObj(data.gateOpen);
  play.planted=plainObj(data.planted);
  play.trainersDone=plainObj(data.trainersDone);
+ play.shopStock={};
+ Object.keys(plainObj(data.shopStock)).slice(0,200).forEach(function(id){
+  var rows=plainObj(data.shopStock[id]),out={};
+  Object.keys(rows).slice(0,36).forEach(function(item){
+   out[String(item).slice(0,48)]=Math.max(0,Math.min(999,parseInt(rows[item],10)||0))});
+  play.shopStock[String(id).slice(0,64)]=out});
+ play.weather=["clear","rain","snow"].indexOf(data.weather)>=0?data.weather:null;
+ play.weatherDay=Math.max(0,parseInt(data.weatherDay,10)||0);
  if(Array.isArray(data.party)&&data.party.length&&
     data.party.every(function(m){return m&&typeof m==="object"&&m.defId}))
   play.party=data.party.slice(0,6);
@@ -10993,7 +11492,7 @@ function applyPlaySave(data){
  if(data.view&&VIEWS[data.view])setPlayView(data.view);
  play._lastTile=Math.floor(play.x/TILE)+","+Math.floor((play.y-2)/TILE);
  play.goalArmed=false;play.warpArmed=false;
- snapCam();updateHealthHud();updateTracker();updateClock();renderHotbar();
+ snapCam();updateHealthHud();refreshWeather(false);updateTracker();updateClock();renderHotbar();
  return true}
 /* ---- the start screen itself ---- */
 function startScreenOn(){
@@ -11254,10 +11753,12 @@ function darkness(){if(!play)return 0;var h=play.hour;
 function phaseName(h){return h<5?"Night":h<7.5?"Dawn":h<17.5?"Day":h<19.5?"Dusk":"Night"}
 var lastClock="";
 function updateClock(){if(!play)return;var h=Math.floor(play.hour),m=Math.floor((play.hour-h)*60);
- var hh=((h+11)%12)+1,txt=play.day+"|"+hh+":"+m+"|"+phaseName(play.hour);
+ var hh=((h+11)%12)+1,wNow=weatherActive()?currentWeather():"";
+ var txt=play.day+"|"+hh+":"+m+"|"+phaseName(play.hour)+"|"+wNow;
  if(txt===lastClock)return;lastClock=txt;
- $("clock").innerHTML="<b>"+(isNight()?"☾":"☀")+"</b> Day "+play.day+" · "+hh+":"+(m<10?"0":"")+m+(h<12?" AM":" PM");
- $("clock").title=phaseName(play.hour)}
+ $("clock").innerHTML="<b>"+(isNight()?"☾":"☀")+"</b> Day "+play.day+" · "+hh+":"+(m<10?"0":"")+m+(h<12?" AM":" PM")+
+  (wNow&&wNow!=="clear"?" · "+weatherIcon(wNow):"");
+ $("clock").title=phaseName(play.hour)+(wNow?" · "+weatherLabel(wNow):"")}
 /* quest availability: done / active / available / waiting (previous
    resolved, delay not yet up) / locked (previous not resolved yet) */
 function absHour(){return (play.day-1)*24+play.hour}
@@ -11332,6 +11833,14 @@ function onNewDay(){
  /* wheat and herbs regrow overnight, so quest chains never run dry */
  project.objects.forEach(function(o){
   if(o.type==="wheat"||o.type==="herb")delete play.taken[o.id]});
+ /* 🛒 daily-restock shops refill; 🌦 random weather re-rolls */
+ if(play.shopStock){
+  captureActiveScene();
+  (project.scenes||[]).forEach(function(sc){
+   (sc.npcs||[]).forEach(function(n){
+    if(n.shop&&n.shop.restock==="daily")delete play.shopStock[n.id]})});
+ }
+ refreshWeather(true);
  updateTracker();checkQuestPopups();
 }
 /* Minimal HUD, Minecraft/Stardew style: coins pill, one-line quest
@@ -11423,7 +11932,15 @@ function showPlace(name,sub){var el=$("place");el.querySelector(".name").textCon
  clearTimeout(placeTimer);placeTimer=setTimeout(function(){el.classList.remove("show")},2600)}
 
 /* dialogue */
-function say(lines,onDone){play.dlg={lines:lines,i:0,chars:0,onDone:onDone||null,sel:0};
+function say(lines,onDone){
+ /* 🌦 {weather} in any dialogue line reads the current sky */
+ lines=lines.map(function(l){
+  if(l&&l.text&&l.text.indexOf("{weather}")>=0){
+   var c={};for(var k in l)c[k]=l[k];
+   c.text=l.text.split("{weather}").join(weatherLabel(currentWeather()));
+   return c}
+  return l});
+ play.dlg={lines:lines,i:0,chars:0,onDone:onDone||null,sel:0};
  $("dialogue").style.display="block";showLine();sfx("talk");updatePrompt()}
 function showLine(){var line=play.dlg.lines[play.dlg.i];play.dlg.chars=0;play.dlg.sel=0;
  var who=$("dialogue").querySelector(".who");who.textContent=line.who||"";who.style.display=line.who?"block":"none";
@@ -11494,13 +12011,16 @@ function completeEntry(e,npc){
  slotsRemove(play.bag,q.item,q.count);
  play.coins+=q.reward||0;
  play.doneLog.push({title:q.title,giver:n.name,item:q.item,count:q.count,
-  reward:q.reward||0,doneAt:absHour(),generated:!!e.gen});
+  reward:q.reward||0,xp:q.xp||0,doneAt:absHour(),generated:!!e.gen});
  if(play.pinned===questKey(e))play.pinned=null;
  if(e.gen){e.gen.st="done";e.gen.doneAt=absHour()}
  else play.quests[q.id]={st:"done",doneAt:absHour()};
  sfx("quest");sparkle(npc.x,npc.y-14,"#ffd97a");markTest("completed");
+ var xpGot=(q.xp&&awardPartyXp(q.xp,q.title))?q.xp:0;
+ if(xpGot)markTest("levelup");
  var lines=[{who:n.name,text:q.done||"Thank you!"},
-  {who:"",text:"Quest complete: "+q.title+"! Received "+(q.reward||0)+" coins."}];
+  {who:"",text:"Quest complete: "+q.title+"! Received "+(q.reward||0)+" coins."+
+   (xpGot?" ⭐ +"+xpGot+" XP each.":"")}];
  var next=questEntries(n),i;
  var anotherReady=false;
  for(i=0;i<next.length;i++)if(entryCompletable(next[i]))anotherReady=true;
@@ -11522,6 +12042,19 @@ function talkNpc(npc){
  if(combatOn()&&n.trainer&&n.trainer.enabled&&n.trainer.team.length&&
     play&&!play.trainersDone[n.id]&&play.party&&play.party.some(function(i){return i.hp>0})){
   startTrainerBattle(npc);return}
+ /* 🛒 a shopkeeper offers the shop first; Chat runs the normal
+    quest/dialogue flow untouched */
+ if(shopActive(n)){
+  var fdx0=play.x-npc.x,fdy0=play.y-npc.y;
+  npc.dir=dirFromVector(Math.abs(fdx0)>6?Math.sign(fdx0):0,Math.abs(fdy0)>6?Math.sign(fdy0):0)||"down";
+  say([{who:n.name,text:n.dialogue||"Welcome in! Have a look at my wares.",
+   choice:["🛒 Shop","💬 Chat"],
+   onPick:function(pick){
+    if(pick===0)openShop(n);else talkNpcChat(npc)}}]);
+  return}
+ talkNpcChat(npc)}
+function talkNpcChat(npc){
+ var n=npc.ref;
  var fdx=play.x-npc.x,fdy=play.y-npc.y;
  npc.dir=dirFromVector(Math.abs(fdx)>6?Math.sign(fdx):0,Math.abs(fdy)>6?Math.sign(fdy):0)||"down";
  var entries=questEntries(n);
@@ -12070,7 +12603,7 @@ function updatePlatform(dt,pad){
  var mx=frozen?0:(((keys.right||touchKeys.right)?1:0)-((keys.left||touchKeys.left)?1:0)+(pad?pad.x:0));
  mx=Math.max(-1,Math.min(1,mx));
  var run=(keys.run||(pad&&pad.run));
- var maxSpeed=run?platRunSpeed():platWalkSpeed();
+ var maxSpeed=(run?platRunSpeed():platWalkSpeed())*weatherSpeedMult();
  var accel=play.onGround?900:620;
  var targetV=mx*maxSpeed;
  /* 🕹 steep-slope sliding: gravity wins on the ramp — footing is
@@ -12410,7 +12943,9 @@ function updatePlay(dt,t){
  if(!play.dlg&&!play.sleeping){play.hour+=dt*24/DAY_SECONDS;
   if(play.hour>=24){play.hour-=24;play.day++;onNewDay()}updateClock();
   var minute=Math.floor(absHour()*60);
-  if(minute!==play.lastMinute){play.lastMinute=minute;updateTracker();checkQuestPopups()}}
+  if(minute!==play.lastMinute){play.lastMinute=minute;updateTracker();checkQuestPopups();
+   if(weatherSettings().mode==="cycle")updateClock();
+   updateRainSound()}}
  if(play.dlg&&!lineFull()){play.dlg.chars+=dt*46;renderDlg()}
  checkTilePop();
  checkGoalStep();
@@ -12429,7 +12964,7 @@ function updatePlay(dt,t){
   mx=Math.max(-1,Math.min(1,mx));my=Math.max(-1,Math.min(1,my));
   if(!play.dlg&&!play.sleeping&&!play.goalBusy&&(mx||my)){
    play.dir=dirFromVector(mx,my);
-   var speed=(keys.run||pad.run)?112:74,len=Math.sqrt(mx*mx+my*my);
+   var speed=((keys.run||pad.run)?112:74)*weatherSpeedMult(),len=Math.sqrt(mx*mx+my*my);
    var vx=mx/len*speed*dt,vy=my/len*speed*dt;
    if(!collides(play.x+vx,play.y))play.x+=vx;
    if(!collides(play.x,play.y+vy))play.y+=vy;
@@ -12674,6 +13209,7 @@ function drawPlay(t){
    else if(entries.some(entryCompletable))marker="?";
    else if(entries.some(function(e){return e.status==="waiting"}))marker="◷";
    else if(entries.length&&entries.every(function(e){return e.status==="done"}))marker="♥";
+   if(!marker&&shopActive(n))marker="🛒";
    if(marker){var bounce=Math.sin(t*4)*1.5;ctx.font="bold 11px 'Trebuchet MS',sans-serif";ctx.textAlign="center";
     ctx.fillStyle="#2b1a05";ctx.fillText(marker,d.npc.x-camX+1,d.npc.y-camY-npcDy-19+bounce);
     ctx.fillStyle=marker==="♥"?"#e85a7a":marker==="◷"?"#bfe3ff":"#ffd97a";ctx.fillText(marker,d.npc.x-camX,d.npc.y-camY-npcDy-20+bounce)}
@@ -12746,6 +13282,7 @@ function drawPlay(t){
    grad.addColorStop(0,"rgba(255,205,110,0.8)");grad.addColorStop(1,"rgba(255,170,60,0)");
    ctx.fillStyle=grad;ctx.fillRect(gx-28,gy-28,56,56)});
   ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over"}
+ drawWeather(vw,vh,t);
 }
 function playFrame(ts){if(!play)return;rafId=requestAnimationFrame(playFrame);
  if(!lastTs)lastTs=ts;var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
@@ -12759,7 +13296,7 @@ function playFrame(ts){if(!play)return;rafId=requestAnimationFrame(playFrame);
    learnsets, drops, catching (Collector), and a soft lose penalty.
    The world freezes behind the battle overlay.
    ================================================================ */
-function xpNeed(level){return level*20}
+/* xpNeed / gainXp live with the ⭐ XP core near ARCHETYPES */
 function instMaxHp(inst){return Math.floor(inst.stats.hp*inst.level/50)+inst.level+10}
 function instStat(inst,k){
  var base=Math.floor(inst.stats[k]*inst.level/50)+5;
@@ -12787,7 +13324,11 @@ function makeInstance(def,level,ind){
  var stats=indEffectiveStats(def,ind);
  var inst={defId:def.id,name:(ind&&ind.nickname)||def.name,
   spriteId:def.spriteId||"",color:def.color,
-  types:def.types.slice(),level:lvl,xp:0,stats:stats,
+  types:def.types.slice(),level:lvl,xp:(ind&&ind.xp)||0,stats:stats,
+  archetype:def.archetype||"balanced",
+  growth:def.growth?{hp:def.growth.hp,atk:def.growth.atk,def:def.growth.def,spd:def.growth.spd}
+   :growthForArchetype(def.archetype),
+  xpYield:def.xpYield==null?60:def.xpYield,isBoss:!!def.isBoss,
   moves:(ind&&Array.isArray(ind.moves))
    ?ind.moves.map(function(id){var m=moveById(id);
      return m?{id:id,left:m.uses}:null}).filter(function(x){return !!x})
@@ -12803,8 +13344,9 @@ function makeInstance(def,level,ind){
 function makeHeroInstance(){
  var pl=project.player;
  var fake={id:"hero",name:pl.name,spriteId:"",color:"#2e8a7a",types:["Normal"],
-  stats:pl.heroStats,learnset:[]};
- var inst=makeInstance(fake,pl.heroLevel);
+  stats:pl.heroStats,learnset:[],archetype:pl.heroArchetype,
+  growth:pl.heroGrowth||growthForArchetype(pl.heroArchetype),xpYield:0};
+ var inst=makeInstance(fake,pl.heroLevel,{level:pl.heroLevel,xp:pl.heroXp||0});
  inst.spriteId=project.heroSpriteId||"";inst.isHero=true;inst.defId="hero";
  inst.atkHit=pl.heroAtkHit||85;inst.atkRange=pl.heroAtkRange||3;inst.atkDmg=pl.heroAtkDmg||8;
  if(pl.heroMoveIds.length)
@@ -12851,8 +13393,11 @@ function battleInfoHtml(inst,showXp){
   (inst.status?' <span class="bstatus">'+esc(inst.status.toUpperCase())+"</span>":"")+
   '<div class="bhp"><i class="'+(pct<=25?"low":"")+'" style="width:'+pct+'%"></i></div>'+
   "<span>HP "+Math.max(0,inst.hp)+" / "+inst.maxHp+"</span>"+
-  (showXp?'<div class="bhp" style="height:6px"><i style="width:'+
-   Math.min(100,Math.round(inst.xp/xpNeed(inst.level)*100))+'%;background:#4a90c2"></i></div>':"");
+  (showXp&&sysOn("xp")?(inst.level>=xpMaxLevel()
+   ?'<div><span>⭐ MAX level</span></div>'
+   :'<div class="bhp" style="height:6px"><i style="width:'+
+    Math.min(100,Math.round((inst.xp||0)/xpNeed(inst.level)*100))+'%;background:#4a90c2"></i></div>'+
+    "<span>⭐ "+(inst.xp||0)+" / "+xpNeed(inst.level)+" XP</span>"):"");
 }
 function battleLog(msg){
  var B=play.battle;if(!B)return;
@@ -12990,7 +13535,7 @@ function checkEncounterStep(){
   var el=z.entries.filter(function(e){
    var d=battlerById(e.battlerId);return d&&dispositionOf(d)!=="friendly"});
   if(el.length){zone=z;eligible=el}});
- if(!zone||Math.random()>zone.chance)return;
+ if(!zone||Math.random()>Math.min(1,zone.chance*weatherEncounterMult()))return;
  var total=0;eligible.forEach(function(e){total+=e.weight});
  var roll=Math.random()*total,pick=eligible[eligible.length-1];
  for(var i=0;i<eligible.length;i++){roll-=eligible[i].weight;
@@ -13091,27 +13636,23 @@ function poisonTick(inst){
 }
 function awardXpAndDrops(foe){
  var B=play.battle;
- var gain=foe.level*9+10;
- var eligible=play.party.filter(function(i){
-  return project.player.xpShare==="all"||i.participated});
- if(!eligible.length)eligible=[activeInst()].filter(function(x){return !!x});
- var each=Math.max(1,Math.floor(gain/eligible.length));
- eligible.forEach(function(inst){
-  inst.xp+=each;
-  battleLog(inst.name+" gained "+each+" XP.");
-  while(inst.xp>=xpNeed(inst.level)&&inst.level<100){
-   inst.xp-=xpNeed(inst.level);inst.level++;
-   var oldMax=inst.maxHp;inst.maxHp=instMaxHp(inst);
-   inst.hp+=inst.maxHp-oldMax;
-   battleLog("★ "+inst.name+" grew to level "+inst.level+"!");
-   var def=battlerById(inst.defId);
-   if(def)(def.learnset||[]).forEach(function(l){
-    if(l.level===inst.level&&!inst.moves.some(function(s){return s.id===l.moveId})){
-     var mv=moveById(l.moveId);
-     if(mv){if(inst.moves.length<4){inst.moves.push({id:mv.id,left:mv.uses});
-       battleLog(inst.name+" learned "+mv.name+"!")}
-      else battleLog(inst.name+" could learn "+mv.name+", but knows 4 moves already.")}}});
-  }});
+ if(sysOn("xp")){
+  /* ⭐ species XP yield x foe level / 5 (boss x2), split by the
+     Hero tab's XP-share rule; growth + learnset unlocks ride
+     gainXp, with battle-log + toast + level-up chime */
+  var gain=Math.max(1,Math.round((foe.xpYield==null?60:foe.xpYield)*foe.level/5));
+  if(foe.isBoss||foeIsBoss(foe))gain*=2;
+  var eligible=play.party.filter(function(i){
+   return project.player.xpShare==="all"||i.participated});
+  if(!eligible.length)eligible=[activeInst()].filter(function(x){return !!x});
+  var each=Math.max(1,Math.floor(gain/eligible.length));
+  var ups=[];
+  eligible.forEach(function(inst){
+   if(inst.level>=xpMaxLevel())return;
+   battleLog(inst.name+" gained "+each+" XP.");
+   ups=ups.concat(gainXp(inst,each,function(m){battleLog(m)}))});
+  if(ups.length){toast(ups.join(" "));markTest("levelup")}
+ }
  sfx("quest");
  if(B.kind==="wild"){
   var def2=battlerById(foe.defId);
@@ -13346,10 +13887,11 @@ function openPanel(kind,obj){
  play.ui={kind:kind,obj:obj||null};
  $("panel").classList.add("open");
  sfx("advance");renderPanel();updatePrompt();
- var first=$("panelBody").querySelector("button.slot,button.qrow,.ptabs .btn");
+ var first=$("panelBody").querySelector("button.slot,button.qrow,.ptabs .btn,.shopbtn:not([disabled])");
  if(first)first.focus();
 }
 function openBag(){openPanel("bag")}
+function openShop(n){markTest("shop");openPanel("shop",n)}
 function openStorage(o){markTest("storage");openPanel("storage",o)}
 function openJournal(){markTest("journal");openPanel("quests")}
 function toggleBag(){
@@ -13482,6 +14024,9 @@ function renderPanel(focus){
    finRow.appendChild(toEd);
   }
   body.appendChild(finRow);
+ }else if(ui.kind==="shop"){
+  $("panelTitle").textContent="🛒 "+ui.obj.name+"'s Shop";
+  renderShop(body,ui.obj);
  }else if(ui.kind==="quests"){
   $("panelTitle").textContent="📜 Quest Journal";
   renderJournal(body);
@@ -13535,6 +14080,87 @@ function renderPanel(focus){
   if(el)el.focus();
  }
 }
+/* 🛒 the shop screen: buy list (stock, prices, quantities),
+   sell list (bag items with a value), coins in the panel head.
+   Limited stock decrements into play.shopStock (save slots). */
+function renderShop(body,n){
+ var sh=shopOf(n);
+ if(play.ui.msg){
+  var msg=document.createElement("p");msg.className="hint";
+  msg.style.fontSize="13.5px";msg.textContent=play.ui.msg;body.appendChild(msg)}
+ body.appendChild(sectLabel("Buy — you have ● "+play.coins+" coins"));
+ if(!sh.stock.length){
+  var p0=document.createElement("p");p0.className="hint";
+  p0.textContent="Nothing in stock right now.";body.appendChild(p0)}
+ sh.stock.forEach(function(row){
+  var price=shopBuyPrice(n,row),left=shopStockLeft(n,row);
+  var owned=invCount(row.item),space=bagSpaceFor(row.item);
+  var d=itemDef(row.item);
+  var div=document.createElement("div");div.className="qrow";
+  div.innerHTML='<span class="qtitle">'+esc(row.item)+'</span> '+
+   '<span class="qsub">● '+price+' coins'+(left==null?"":" · "+left+" left")+
+   " · you have "+owned+"</span>"+
+   (d&&d.desc?'<div class="qsub">'+esc(d.desc)+"</div>":"");
+  var btns=document.createElement("div");btns.className="btnrow";
+  [1,5].forEach(function(qty){
+   var b=document.createElement("button");
+   b.className="btn small shopbtn";b.type="button";
+   b.textContent="Buy ×"+qty+" (● "+price*qty+")";
+   b.disabled=play.coins<price*qty||space<qty||(left!=null&&left<qty);
+   b.title=left!=null&&left<qty?"Sold out":play.coins<price*qty?"Not enough coins":
+    space<qty?"Your bag is full":"Buy "+qty+" × "+row.item;
+   b.onclick=function(){shopBuy(n,row,qty)};
+   btns.appendChild(b)});
+  div.appendChild(btns);body.appendChild(div)});
+ body.appendChild(sectLabel("Sell — from your bag"));
+ var sellable=[],seen={};
+ play.bag.forEach(function(sl){
+  if(sl&&!seen[sl.item]&&shopSellPrice(n,sl.item)>0){
+   seen[sl.item]=1;sellable.push(sl.item)}});
+ if(!sellable.length){
+  var p1=document.createElement("p");p1.className="hint";
+  p1.textContent="Nothing to sell — items need a base value (Items tab) before a shop will buy them.";
+  body.appendChild(p1)}
+ sellable.forEach(function(item){
+  var price=shopSellPrice(n,item),have=invCount(item);
+  var div=document.createElement("div");div.className="qrow";
+  div.innerHTML='<span class="qtitle">'+esc(item)+'</span> '+
+   '<span class="qsub">● '+price+' coins each · you have '+have+"</span>";
+  var btns=document.createElement("div");btns.className="btnrow";
+  var b1=document.createElement("button");
+  b1.className="btn small shopbtn";b1.type="button";
+  b1.textContent="Sell ×1 (● "+price+")";
+  b1.onclick=function(){shopSell(n,item,1)};btns.appendChild(b1);
+  if(have>1){
+   var bAll=document.createElement("button");
+   bAll.className="btn small shopbtn";bAll.type="button";
+   bAll.textContent="Sell all ×"+have+" (● "+price*have+")";
+   bAll.onclick=function(){shopSell(n,item,have)};btns.appendChild(bAll)}
+  div.appendChild(btns);body.appendChild(div)});
+ var hint=document.createElement("p");hint.className="hint";
+ hint.textContent="Buy prices start from each item's base value; selling pays value × "+sh.sellMult+".";
+ body.appendChild(hint);
+}
+function shopBuy(n,row,qty){
+ var price=shopBuyPrice(n,row)*qty,left=shopStockLeft(n,row);
+ if(play.coins<price){play.ui.msg="Not enough coins for that.";renderPanel();return}
+ if(left!=null&&left<qty){play.ui.msg="Sold out — no more "+row.item+".";renderPanel();return}
+ if(bagSpaceFor(row.item)<qty){play.ui.msg="Your bag is full — stash something first.";renderPanel();return}
+ play.coins-=price;
+ slotsAdd(play.bag,row.item,qty);
+ if(row.qty!=null){
+  if(!play.shopStock)play.shopStock={};
+  if(!play.shopStock[n.id])play.shopStock[n.id]={};
+  play.shopStock[n.id][row.item]=left-qty}
+ play.ui.msg="Bought "+row.item+" ×"+qty+" for ● "+price+".";
+ sfx("coin");markTest("shop");renderPanel();updateTracker()}
+function shopSell(n,item,qty){
+ qty=Math.min(qty,invCount(item));if(qty<=0)return;
+ var price=shopSellPrice(n,item)*qty;
+ slotsRemove(play.bag,item,qty);
+ play.coins+=price;
+ play.ui.msg="Sold "+item+" ×"+qty+" for ● "+price+".";
+ sfx("coin");markTest("shop");renderPanel();updateTracker()}
 function questRow(e,icon,sub,pinnable){
  var row=document.createElement(pinnable?"button":"div");
  row.className="qrow"+(play.pinned===questKey(e)?" pinned":"");
@@ -13614,7 +14240,7 @@ function renderJournal(body){
    row.innerHTML='<span class="qtitle">✓ '+esc(d.title)+"</span>"+
     (d.generated?' <span class="qsub">✦ generated</span>':"")+
     '<div class="qsub">'+esc(d.giver)+" · "+esc(d.item)+" ×"+d.count+
-    (d.reward?" · +"+d.reward+" coins":"")+" · "+fmtAbsHour(d.doneAt)+"</div>";
+    (d.reward?" · +"+d.reward+" coins":"")+(d.xp?" · ⭐ +"+d.xp+" XP":"")+" · "+fmtAbsHour(d.doneAt)+"</div>";
    body.appendChild(row);
   });
  }
