@@ -203,6 +203,8 @@ body.modal-open,html.modal-open{overflow:hidden!important}
 .slot .cnt{position:absolute;right:4px;bottom:1px;font-size:calc(12.5px*var(--ps));font-weight:900;text-shadow:1px 1px 0 #000}
 .slot .nm{font-size:calc(8.5px*var(--ps));line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-weight:700}
 .slot .num{position:absolute;left:4px;top:1px;font-size:calc(9px*var(--ps));color:var(--mut);font-weight:800}
+.slot .eqbadge{position:absolute;right:2px;top:1px;font-size:calc(11px*var(--ps));line-height:1;background:var(--amber2);color:#2b1a05;border-radius:50%;width:calc(15px*var(--ps));height:calc(15px*var(--ps));display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 0 0 1.5px #2b1a05}
+.slot.equipped{border-color:var(--amber2);background:rgba(74,58,20,.94)}
 #hotbar .slot{flex:1;aspect-ratio:1;max-height:calc(50px*var(--ps));min-height:0}
 #panel{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(96%,calc(540px*var(--ps)));max-height:calc(100% - 14px);overflow-y:auto;background:rgba(20,36,26,.97);border:3px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(0,0,0,.55);padding:12px 14px;display:none;line-height:1.4;color:var(--ink)}
 #panel.open{display:block}
@@ -248,7 +250,7 @@ button.qrow{cursor:pointer}
    position moves the health pill alone down there. */
 #health{font-size:calc(12.5px*var(--ps)*var(--hs,1));z-index:7}
 /* 🔫 action-combat weapon chip: current weapon + energy, under coins */
-#weaponHud{top:calc(42px*var(--ps));left:calc(8px*var(--ps));white-space:nowrap;display:none}
+#weaponHud{top:calc(74px*var(--ps));left:calc(8px*var(--ps));white-space:nowrap;display:none}
 #frame.plat #weaponHud{top:calc(32px*var(--psp));left:6px;font-size:calc(10.5px*var(--psp));padding:2px 8px;border-radius:14px}
 #weaponHud .wpnbar{display:inline-block;width:44px;height:7px;border-radius:4px;background:rgba(253,246,223,.25);vertical-align:0;margin:0 4px;overflow:hidden}
 #weaponHud .wpnbar i{display:block;height:100%;background:#4ab8e8;border-radius:4px}
@@ -790,7 +792,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
-      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity, run speed and optional 🦵 fall damage (off by default). The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), each weapon can carry a <b>held sprite</b> the hero visibly holds, swings and fires with (pack sword/bow/staff/axe art or your own sprites; no art = shot orb / swing arc only), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
+      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity, run speed and optional 🦵 fall damage (off by default). The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), each weapon can carry a <b>held sprite</b> the hero visibly holds, swings and fires with (pack sword/bow/staff/axe art or your own sprites; no art = shot orb / swing arc only), bag <b>items can be weapons too</b> (⚔ on the item in the Items tab — equip from bag/hotbar, held visibly, works in action combat and the top-down strike), people can visibly carry a <b>🖐 held item</b> (set on their card in People; hostile strikes swing it), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
       <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start (costing a heart while Health is on), treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. The platform palettes carry their own art set — grass, dirt, sand, snow, stone and castle terrain, boxes, doors, coins, goal flags, heroes, enemies and HUD icons (Kenney's Platformer Graphics Deluxe, CC0 — kenney.nl — plus a few extra sheets) — and top-down games never see it. Art style is chosen on the wizard's first step, before creation begins (Tiny16 / Open World or Classic for Open/Scene, Kenney Deluxe for Platform), the opt-in 🐸 Frogatto &amp; Friends monsters can join any editor, and the opt-in 🏰 drummyfish village pieces (whole houses, castle wall &amp; gate, storage crate, ground tiles) can join any top-down editor. Palette groups and Sprite Studio folders are organised by creator — Kenney, drummyfish, josehzz, rubberduck (LPC), Frogatto &amp; Friends, Tiny16 / Open World, Classic pack — so each set stays clearly its designer's. Combat starts off — tick it in the wizard or Project → Systems for turn battles, or switch on <b>🔫 Action combat</b> in the 🦸 Hero tab for real-time run-and-shoot with boss weapons. 🦵 <b>Fall damage</b> is an option in 🦸 Hero → Platform movement (off by default; tick it in the wizard's Systems step for a new Platform game): safe fall height, hearts per extra tiles and a cap, with bounce pads and water landings never hurting. People stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
@@ -1169,7 +1171,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       </div>
 
       <div id="tab-items" class="hidden">
-        <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. Every item also has a <b>category</b> (Food, Weapon, Tool…) picked from the dropdown — add your own category and it joins the list for every item, and when a player's bag holds more than one category, the bag shows filter chips for them. Each item also has its own <b>Inventory / HUD icon</b> — the picture shown in bag slots, the hotbar and storage. Pick one from the pack's item icons, Seeds &amp; Produce art, or any sprite in Sprite Studio; leave it on <b>Auto</b> and the game uses the pack icon that matches the item's name, or the item's sprite if there is no match. The icon is inventory-only: things placed on the map keep their own sprite, whatever icon their item uses. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
+        <p class="hint">Items are what quests ask for and things give — they stack in the player's bag and hotbar, and in chests, crates and fridges. A blank canvas starts with no items — add your own here, then set a thing's “Gives item” with Inspect. Give an item a “when used” effect and players can use it from the hotbar (X) or bag: coins, a message, or both. Tick <b>⚔ This item is a weapon</b> on an item and players can equip it from the bag/hotbar as the hero’s current weapon — held visibly (its icon is the held sprite), swung/shot in Platform action combat and swung in the top-down overworld strike; shops, chests, drops, quest rewards and the starting bag all hand it over like any item. Every item also has a <b>category</b> (Food, Weapon, Tool…) picked from the dropdown — add your own category and it joins the list for every item, and when a player's bag holds more than one category, the bag shows filter chips for them. Each item also has its own <b>Inventory / HUD icon</b> — the picture shown in bag slots, the hotbar and storage. Pick one from the pack's item icons, Seeds &amp; Produce art, or any sprite in Sprite Studio; leave it on <b>Auto</b> and the game uses the pack icon that matches the item's name, or the item's sprite if there is no match. The icon is inventory-only: things placed on the map keep their own sprite, whatever icon their item uses. (Starter templates bring wheat, apples, herbs and gems with them.)</p>
         <input type="text" class="tabsearch" id="itemsSearch" placeholder="Search items… (name, category…)" aria-label="Search items in this tab">
         <div id="itemList"></div>
         <label class="f">New item name</label><input type="text" id="newItemName" placeholder="e.g. Moonpetal">
@@ -2314,13 +2316,25 @@ function heroOverworldStrike(npc){
  var fdx=npc.x-play.x,fdy=npc.y-play.y;
  play.dir=dirFromVector(Math.abs(fdx)>4?Math.sign(fdx):0,Math.abs(fdy)>4?Math.sign(fdy):0)||play.dir;
  if((play.heroAtkCd||0)>0)return true;
- play.heroAtkCd=0.45;
+ /* ⚔ an equipped weapon item strikes with its own damage and
+    type (weakness wheel included); otherwise the hero's basic
+    Damage per hit, exactly as before. Hit Rate still governs. */
+ var iw=(typeof equippedItemWeaponDef==="function")?
+  equippedItemWeaponDef():null;
+ play.heroAtkCd=iw?Math.max(0.18,Math.min(0.8,1/Math.max(1,iw.fireRate||3))):0.45;
  play.heroStrikeT=0.18;play.heroStrikeDir=play.dir;
  var pl=project.player;
  if(Math.random()*100<(pl.heroAtkHit||85)){
-  var dmg=Math.max(1,pl.heroAtkDmg||8);
+  var rawDmg=iw?iw.damage:Math.max(1,pl.heroAtkDmg||8);
+  var mult=iw?typeEffectiveness(iw.type,def.types||["Normal"],
+   project?project.typeChart:null):1;
+  if(mult<=0){
+   pushFloater(npc.x,npc.y-24,"No effect!","#e8e4da");sfx("advance");
+   return true}
+  var dmg=Math.max(1,Math.round(rawDmg*mult));
   npc.owHp=Math.max(0,npc.owHp-dmg);
-  pushFloater(npc.x,npc.y-24,"−"+dmg,"#ff9a8a");sfx("hit");
+  pushFloater(npc.x,npc.y-24,"−"+dmg+(mult>1?" weak!":mult<1?" resisted":""),
+   mult>1?"#ffd97a":"#ff9a8a");sfx("hit");
   for(var i=0;i<5;i++)play.particles.push({x:npc.x+(Math.random()-0.5)*10,y:npc.y-8,vx:(Math.random()-0.5)*24,vy:-Math.random()*20,life:0.35,col:"#e85a4a"});
   if(npc.owHp<=0)killCreatureOw(npc,def,{});
  }else{
@@ -5118,6 +5132,10 @@ function normalizeNpc(n){
  n.generated={enabled:!!n.generated.enabled,
   delay:["immediate","hours3","hours6","nextMorning"].indexOf(n.generated.delay)>=0?n.generated.delay:"nextMorning"};
  n.battlerId=String(n.battlerId||"").slice(0,64);
+ /* 🖐 held item/weapon: empty = empty hands (every existing
+    person); heldSpriteId overrides the item's icon art */
+ n.heldItem=String(n.heldItem||"").slice(0,48);
+ n.heldSpriteId=String(n.heldSpriteId||"").slice(0,64);
  delete n.quest;return n;
 }
 /* Movement: every person either stays put, wanders (around home, or
@@ -6162,6 +6180,102 @@ function sanitizeWeapon(raw){
   energyMax:clampInt(w.energyMax,1,99,28),
   energyCost:clampInt(w.energyCost,1,20,1),
   color:/^#[0-9a-f]{6}$/i.test(w.color||"")?w.color:"#e8763a"}}
+/* ⚔ item weapons: an Item can BE a weapon (Items tab → ⚔ Weapon).
+   The definition lives on the item (it.weapon, null = ordinary
+   item, the default for every existing item); equipping it from
+   the bag makes it the hero's current weapon alongside the base
+   and boss weapons. Held art defaults to the item's inventory
+   icon; spriteId overrides it. energyMax 0 = infinite. */
+function sanitizeItemWeapon(raw){
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+ function tiles(v,lo,hi,d){var n=parseFloat(v);
+  return isNaN(n)?d:Math.max(lo,Math.min(hi,Math.round(n*10)/10))}
+ return{kind:["melee","projectile","both"].indexOf(raw.kind)>=0?raw.kind:"melee",
+  damage:clampInt(raw.damage,1,250,12),
+  range:tiles(raw.range,0.6,30,10),
+  meleeRange:tiles(raw.meleeRange,0.6,3,1.2),
+  speed:clampInt(raw.speed,80,600,270),
+  fireRate:clampInt(raw.fireRate,1,12,3),
+  type:BATTLER_TYPES.indexOf(raw.type)>=0?raw.type:"Normal",
+  icon:String(raw.icon||"⚔").slice(0,4)||"⚔",
+  color:/^#[0-9a-f]{6}$/i.test(raw.color||"")?raw.color:"#f2c14e",
+  energyMax:clampInt(raw.energyMax,0,99,0),
+  energyCost:clampInt(raw.energyCost,1,20,1),
+  spriteId:String(raw.spriteId||"").slice(0,64)}}
+function itemWeaponOf(it){return it?sanitizeItemWeapon(it.weapon):null}
+function isWeaponItemName(name){
+ var d=(typeof itemDef==="function")?itemDef(name):null;
+ return !!(d&&itemWeaponOf(d))}
+/* the runtime weapon definition for a weapon item — same shape
+   as a boss weapon, plus itemWeapon/itemName and the resolved
+   held-sprite asset (the item icon by default, which may be a
+   pack auto-icon that assetById cannot see, hence the object) */
+/* held art when the item has no icon of its own in this style
+   (e.g. a sword in a Kenney game): pack weapon art by name word,
+   else by kind — so an equipped weapon is never invisible */
+function weaponHeldFallbackAsset(it,w){
+ if(typeof PACK==="undefined")return null;
+ var folders=["Item Icons (New Pack)","Open World — Item Icons",
+  "Platformer — HUD & Icons"];
+ var words=String(it.name||"").toLowerCase().split(/[^a-z]+/)
+  .filter(function(x){return x.length>=3});
+ var kinds=w.kind==="projectile"?["bow","staff","wand","gun"]:
+  ["sword","axe","dagger","spear","mace","hammer"];
+ var terms=words.concat(kinds),entry=null;
+ for(var ti=0;ti<terms.length&&!entry;ti++){
+  for(var pi=0;pi<PACK.length;pi++){
+   var e=PACK[pi];
+   if(folders.indexOf(e.folder)<0)continue;
+   if(e.name.toLowerCase()===terms[ti]){entry=e;break}
+  }
+ }
+ if(!entry)return null;
+ if(typeof autoIconAssetCache!=="undefined"){
+  if(!autoIconAssetCache[entry.id]){
+   var t=packAssetFromEntry(entry);t.id="autoicon:"+entry.id;
+   autoIconAssetCache[entry.id]=t}
+  return autoIconAssetCache[entry.id]}
+ return packAssetFromEntry(entry)}
+function itemWeaponDef(it){
+ var w=itemWeaponOf(it);if(!w||!it)return null;
+ var spr=w.spriteId&&typeof assetById==="function"?assetById(w.spriteId):null;
+ if(!spr&&typeof itemIconAssetFor==="function")
+  spr=itemIconAssetFor(it.name,it);
+ if(!spr)spr=weaponHeldFallbackAsset(it,w);
+ return{id:"item:"+it.id,name:it.name,icon:w.icon,
+  spriteId:spr?spr.id:"",spriteAsset:spr||null,
+  type:w.type,kind:w.kind,damage:w.damage,speed:w.speed,
+  fireRate:w.fireRate,range:w.range,meleeRange:w.meleeRange,
+  energyMax:w.energyMax,energyCost:w.energyCost,color:w.color,
+  itemWeapon:true,itemName:it.name,itemId:it.id}}
+function itemWeaponDefById(id){
+ if(!id||String(id).indexOf("item:")!==0)return null;
+ var iid=String(id).slice(5),found=null;
+ ((typeof project!=="undefined"&&project&&project.items)||[])
+  .forEach(function(it){if(it.id===iid)found=it});
+ return found?itemWeaponDef(found):null}
+/* how many of an item the hero carries right now — the bag plus
+   a stack picked up in the bag panel (rearranging must not
+   unequip; placing it in a chest then does, via the count) */
+function carriedItemCount(name){
+ if(typeof play==="undefined"||!play)return 0;
+ var n=(typeof slotsCount==="function"&&play.bag)?slotsCount(play.bag,name):0;
+ if(play.held&&play.held.item===name)n+=play.held.count||0;
+ return n}
+function bagWeaponItemDefs(){
+ var out=[],seen={};
+ if(typeof play==="undefined"||!play)return out;
+ function consider(name){
+  if(!name||seen[name])return;seen[name]=1;
+  var d=(typeof itemDef==="function")?itemDef(name):null;
+  var def=d?itemWeaponDef(d):null;
+  if(def)out.push(def)}
+ (play.bag||[]).forEach(function(sl){if(sl)consider(sl.item)});
+ if(play.held)consider(play.held.item);
+ return out}
+function equippedItemWeaponDef(){
+ if(typeof play==="undefined"||!play||!play.action)return null;
+ return itemWeaponDefById(play.action.current)}
 function weaponById(id){
  var list=(typeof project!=="undefined"&&project&&project.weapons)||[];
  for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];
@@ -6218,39 +6332,87 @@ function initActionState(){
  if(A.fireDur==null)A.fireDur=0.14;
  if(A.fireDir==null)A.fireDir=1;
  if(A.fireSpriteId==null)A.fireSpriteId="";
- if(A.current!=="base"&&!weaponById(A.current))A.current="base";
- if(A.current!=="base"&&A.owned.indexOf(A.current)<0)A.current="base";
+ /* the equipped weapon must still be carried: a boss weapon in
+    the owned list, or a weapon item still in the bag. Selling,
+    storing, consuming or quest-turning-in the last copy of an
+    equipped item weapon unequips it back to the base weapon —
+    checked here because this runs every frame. */
+ if(A.current!=="base"){
+  var iw=itemWeaponDefById(A.current);
+  if(iw){if(carriedItemCount(iw.itemName)<=0)A.current="base"}
+  else if(!weaponById(A.current)||A.owned.indexOf(A.current)<0)
+   A.current="base";
+ }
 }
 function currentWeaponDef(){
  initActionState();
  if(play&&play.action.current!=="base"){
-  var w=weaponById(play.action.current);
+  var w=weaponById(play.action.current)||
+   itemWeaponDefById(play.action.current);
   if(w)return w}
  return baseWeaponDef()}
+/* every weapon the hero can switch to right now: the base
+   weapon, owned boss weapons, and weapon items in the bag */
 function ownedWeaponDefs(){
  initActionState();
  var out=[baseWeaponDef()];
  (play?play.action.owned:[]).forEach(function(id){
   var w=weaponById(id);if(w)out.push(w)});
+ bagWeaponItemDefs().forEach(function(w){out.push(w)});
  return out}
 function weaponEnergyLeft(w){
- if(!w||w.base||actionSettings().energy!=="meter")return null;
+ if(!w||w.base||!(w.energyMax>0))return null;
+ /* boss weapons drain only on the meter dial (as before); a
+    weapon item with an energy max set drains whenever it is
+    used in action combat — 0 (the default) is infinite */
+ if(!w.itemWeapon&&actionSettings().energy!=="meter")return null;
  initActionState();
  var v=play.action.energy[w.id];
  return v==null?w.energyMax:Math.max(0,Math.min(w.energyMax,v))}
 function equipWeapon(id,quiet){
  initActionState();if(!play)return false;
- if(id!=="base"&&(play.action.owned.indexOf(id)<0||!weaponById(id)))
-  return false;
+ if(id!=="base"){
+  var iw=itemWeaponDefById(id);
+  if(iw){if(carriedItemCount(iw.itemName)<=0)return false}
+  else if(play.action.owned.indexOf(id)<0||!weaponById(id))
+   return false;
+ }
  play.action.current=id;play.action.chargeT=0;
  updateWeaponHud();
+ if(typeof renderHotbar==="function")renderHotbar();
  if(!quiet){var w=currentWeaponDef();sfx("select");
   pushFloater(play.x,play.y-26,w.icon+" "+w.name,"#fdf6df")}
+ if(typeof writeActiveSlotSave==="function")writeActiveSlotSave();
+ return true}
+/* equip / unequip a weapon item by name — the bag, hotbar and
+   detail-strip actions all land here. Unequip returns to base. */
+function toggleEquipItemWeapon(name){
+ if(!play)return false;
+ var d=(typeof itemDef==="function")?itemDef(name):null;
+ var def=d?itemWeaponDef(d):null;
+ if(!def)return false;
+ initActionState();
+ if(play.action.current===def.id){
+  equipWeapon("base",true);
+  toast("Unequipped "+name+" — back to "+baseWeaponDef().name);
+  return true}
+ if(carriedItemCount(name)<=0)return false;
+ equipWeapon(def.id,true);
+ sfx("select");markTest("action");
+ var note="";
+ if(!actionActive()&&!(typeof attackStatsActive==="function"&&attackStatsActive()))
+  note=" — held visibly, but this game's combat mode has no hero strike to swing it with (Solo Hero / Party RPG, Platform, or 🔫 Action combat use it)";
+ else if(!actionActive())
+  note=" — press "+keyName(effectiveControls().attack.kb)+" to swing, or Action next to a hostile";
+ toast("⚔ Equipped "+name+" ("+def.type+" "+def.kind+", dmg "+def.damage+")"+note);
  return true}
 function cycleWeapon(){
- if(!play||!actionActive())return;
+ if(!play)return;
  var list=ownedWeaponDefs();
- if(list.length<2){toast("No boss weapons yet — defeat a boss that grants one");return}
+ if(list.length<2){
+  if(actionActive())
+   toast("No other weapons yet — boss weapons and ⚔ weapon items in your bag join the cycle");
+  return}
  var cur=currentWeaponDef().id,idx=0;
  list.forEach(function(w,i){if(w.id===cur)idx=i});
  equipWeapon(list[(idx+1)%list.length].id)}
@@ -6294,7 +6456,8 @@ function killCreatureOw(npc,def,opts){
  if(actionActive()){
   initActionState();
   var roll=Math.random();
-  if(actionSettings().energy==="meter"&&ownedWeaponDefs().length>1&&roll<0.38)
+  if(((actionSettings().energy==="meter"&&ownedWeaponDefs().length>1)||
+      ownedWeaponDefs().some(function(ow){return ow.itemWeapon&&ow.energyMax>0}))&&roll<0.38)
    play.action.pickups.push({x:npc.x,y:npc.y-8,vy:-46,kind:"energy",
     amount:6,life:9});
   else if(sysOn("health")&&play.health<maxHealth()&&roll<0.55)
@@ -6337,6 +6500,13 @@ function spendWeaponEnergy(w,mult){
   return false}
  play.action.energy[w.id]=left-cost;updateWeaponHud();
  return true}
+/* a weapon's own kind governs it — a melee sword never shoots
+   and a projectile bow never swings, whatever the global Attack
+   style says. The base weapon is the style dial itself. */
+function weaponAttackMode(w){
+ if(!w)return actionSettings().style;
+ if(w.base)return actionSettings().style;
+ return["melee","projectile","both"].indexOf(w.kind)>=0?w.kind:"projectile"}
 function heroShoot(w,charged){
  if(!spendWeaponEnergy(w,charged?3:1))return false;
  var dir=heroFacingDir(),a=actionSettings();
@@ -6345,6 +6515,7 @@ function heroShoot(w,charged){
  play.action.fireT=play.action.fireDur;
  play.action.fireDir=dir;
  play.action.fireSpriteId=w.spriteId||"";
+ play.action.fireSpriteAsset=w.spriteAsset||null;
  play.action.shots.push({x:play.x+dir*8,y:play.y-10,
   vx:dir*w.speed*(charged?1.25:1),vy:0,
   dmg:w.damage*(charged?3:1),type:w.type,color:w.color,
@@ -6354,10 +6525,12 @@ function heroShoot(w,charged){
 function heroSwing(w){
  if(!spendWeaponEnergy(w,1))return false;
  var dir=heroFacingDir(),a=actionSettings();
- var rangePx=(w.base?a.meleeRange:Math.max(0.6,w.range))*TILE;
+ var reach=w.base?a.meleeRange:
+  (w.meleeRange!=null?w.meleeRange:Math.max(0.6,w.range));
+ var rangePx=Math.max(0.6,reach)*TILE;
  initActionState();
  play.action.swing={t:0.16,dir:dir,range:rangePx,color:w.color,
-  spriteId:w.spriteId||""};
+  spriteId:w.spriteId||"",spriteAsset:w.spriteAsset||null};
  sfx("swing");
  play.npcs.slice().forEach(function(npc){
   if(npc.owHp==null)return;
@@ -6368,19 +6541,20 @@ function heroSwing(w){
    damageCreatureAction(npc,def,w.damage,w.type,dir,{knock:95})});
  return true}
 function heroTryAttack(w){
- var a=actionSettings();
+ var a=actionSettings(),mode=weaponAttackMode(w);
  play.action.cd=1/Math.max(1,w.fireRate||3);
- if(w.kind==="melee"||a.style==="melee")return heroSwing(w);
- if(a.style==="both"){
+ if(mode==="melee")return heroSwing(w);
+ if(mode==="both"){
   /* close quarters: a hostile right in front gets the swing,
      anything farther gets the shot — one button, both tools */
   var dir=heroFacingDir(),close=false;
+  var reach=(w.base?a.meleeRange:(w.meleeRange!=null?w.meleeRange:a.meleeRange))*TILE;
   play.npcs.forEach(function(npc){
    if(close||npc.owHp==null)return;
    var def=battlerDefForNpc(npc.ref);
    if(!def||dispositionOf(def)!=="hostile")return;
    var dx=npc.x-play.x;
-   if(Math.sign(dx||dir)===dir&&Math.abs(dx)<=a.meleeRange*TILE+8&&
+   if(Math.sign(dx||dir)===dir&&Math.abs(dx)<=reach+8&&
       Math.abs(npc.y-play.y)<=22)close=true});
   if(close)return heroSwing(w);
  }
@@ -6417,7 +6591,7 @@ function updateHostilePlatAction(npc,def,dt){
  if(beh==="shoot"){
   npc.dir=dx<0?"left":"right";
   if(Math.abs(dx)<=(range+3)*TILE&&Math.abs(dy)<=30&&npc.shootCd<=0){
-   npc.shootCd=1.7;
+   npc.shootCd=1.7;npc.fireT=0.16;npc.fireDir=dx<0?-1:1;
    initActionState();
    var dirS=dx<0?-1:1;
    play.action.eshots.push({x:npc.x+dirS*8,y:npc.y-10,
@@ -6464,11 +6638,11 @@ function updateActionCombat(dt,pad){
   A.bufferT=0;heroTryAttack(w)}
  if(held){
   A.chargeT=(A.chargeT||0)+dt;
-  if(a.charge&&w.kind==="projectile"&&a.style!=="melee"){
+  if(a.charge&&weaponAttackMode(w)!=="melee"){
    if(A.chargeT>0.15&&!A._chargeSfx){A._chargeSfx=true;sfx("charge")}
   }else if(A.cd<=0)heroTryAttack(w);
  }else{
-  if(A._held&&a.charge&&w.kind==="projectile"&&a.style!=="melee"&&
+  if(A._held&&a.charge&&weaponAttackMode(w)!=="melee"&&
      (A.chargeT||0)>=0.45&&!frozen)
    heroShoot(w,true);
   A.chargeT=0;A._chargeSfx=false;
@@ -6557,50 +6731,74 @@ function updateActionCombat(dt,pad){
   }
  }
 }
-/* 🗡 the held weapon: optional sprite art drawn at the hero's
-   hand. Weapon icons are drawn grip-bottom-left → tip-top-right,
-   so the sprite is anchored at its grip (24%, 76%) and rotated
-   so that diagonal points where the weapon points. No sprite =
-   nothing here — the arc/orb/ring below are the whole show,
-   exactly as before. Platform action combat holds it idle /
-   running, points it forward to fire (with a brief recoil),
-   levels it while charging, and rotates it through the melee
-   swing; the classic overworld strike swings the base weapon
-   (or the equipped one) in the facing direction too. */
+/* 🗡 held weapons & items: sprite art drawn at the hand.
+   Weapon icons are drawn grip-bottom-left → tip-top-right, so
+   the sprite is anchored at its grip (24%, 76%) and rotated so
+   that diagonal points where the weapon points. No sprite =
+   nothing here — the arc/orb/ring are the whole show, exactly
+   as before. Platform action combat holds it idle / running,
+   points it forward to fire (with a brief recoil), levels it
+   while charging, and rotates it through the melee swing; the
+   classic overworld strike swings it in the facing direction;
+   an equipped ⚔ weapon item is held visibly everywhere, and
+   people carry their 🖐 Held item the same way. */
+function drawHeldSprite(spr,cx,handY,angle,dir,handX,recoil,absolute,t,bodyH){
+ if(!spr)return;
+ var longest=Math.max(12,Math.min(20,(bodyH||18)*0.74));
+ var sc=longest/Math.max(spr.w,spr.h),dw=spr.w*sc,dh=spr.h*sc;
+ ctx.save();
+ ctx.imageSmoothingEnabled=false;
+ if(absolute){
+  ctx.translate(cx+handX,handY);
+ }else{
+  ctx.translate(cx,handY);ctx.scale(dir||1,1);
+  ctx.translate(handX+(recoil||0),0);
+ }
+ ctx.rotate(angle+Math.PI/4);
+ ctx.drawImage(assetCanvas(spr,assetFrameIndex(spr,t)),
+  -dw*0.24,-dh*0.76,dw,dh);
+ ctx.restore();
+}
+function heldBodyHeight(spriteId){
+ var spr=spriteId?assetById(spriteId):null;
+ return spr?spr.h*TILE/(spr.base||16):18}
 function drawHeldWeapon(camX,camY,t){
  if(!play||play.tactics||play.battle||play.sleeping)return;
  if(play.hurtFlash>0&&Math.floor(t*14)%2===0)return;
  var A=play.action||{};
  var cx=play.x-camX,feetY=play.y-camY-(play.level||0)*5;
  var bob=play.moving?(Math.floor(play.walkT*7)%2):0;
- var spriteId="",angle=0,dir=heroFacingDir(),handX=5,handY=feetY-7-bob,
+ var spr=null,angle=0,dir=heroFacingDir(),handX=5,handY=feetY-7-bob,
   recoil=0,absolute=false;
  if(actionActive()){
   var w=currentWeaponDef();
   if(A.swing&&A.swing.t>0){
-   spriteId=A.swing.spriteId||"";dir=A.swing.dir||dir;
+   spr=A.swing.spriteAsset||(A.swing.spriteId?assetById(A.swing.spriteId):null);
+   dir=A.swing.dir||dir;
    var frac=1-A.swing.t/0.16;
    frac=Math.max(0,Math.min(1,frac));
    var ease=frac*frac*(3-2*frac);
    angle=-1.25+ease*2.1;
    handX=4+3*Math.sin(frac*Math.PI);handY=feetY-10+3*frac;
   }else if((A.fireT||0)>0){
-   spriteId=A.fireSpriteId||"";dir=A.fireDir||dir;angle=0;
+   spr=A.fireSpriteAsset||(A.fireSpriteId?assetById(A.fireSpriteId):null);
+   dir=A.fireDir||dir;angle=0;
    handY=feetY-9-bob;
    recoil=-2.2*Math.max(0,Math.min(1,A.fireT/(A.fireDur||0.14)));
   }else{
-   spriteId=w.spriteId||"";
+   spr=w.spriteAsset||(w.spriteId?assetById(w.spriteId):null);
    var a=actionSettings();
    if(A._held&&a.charge&&(A.chargeT||0)>0.15&&
-      w.kind==="projectile"&&a.style!=="melee"){angle=-0.05;handY=feetY-8-bob}
+      weaponAttackMode(w)!=="melee"){angle=-0.05;handY=feetY-8-bob}
    else if(!play.onGround)angle=0.15;
    else if(play.moving)angle=0.3;
-   else angle=w.kind==="melee"||a.style==="melee"?0.62:0.42;
+   else angle=weaponAttackMode(w)==="melee"?0.62:0.42;
   }
  }else if((play.heroStrikeT||0)>0){
   /* classic strike (top-down, or Platform with action combat
      off): swing the equipped/base weapon toward the facing */
-  spriteId=currentWeaponDef().spriteId||"";
+  var cw=currentWeaponDef();
+  spr=cw.spriteAsset||(cw.spriteId?assetById(cw.spriteId):null);
   var sfrac=1-play.heroStrikeT/0.18;
   sfrac=Math.max(0,Math.min(1,sfrac));
   var sease=sfrac*sfrac*(3-2*sfrac);
@@ -6617,25 +6815,127 @@ function drawHeldWeapon(camX,camY,t){
    angle=base-1.1+sease*2;
    handX=Math.cos(base)*4;handY=feetY-9-bob+Math.sin(base)*3;
   }
- }else return;
- var spr=spriteId?assetById(spriteId):null;
- if(!spr)return;
- var heroSpr=project.heroSpriteId?assetById(project.heroSpriteId):null;
- var heroH=heroSpr?heroSpr.h*TILE/(heroSpr.base||16):18;
- var longest=Math.max(12,Math.min(20,heroH*0.74));
- var sc=longest/Math.max(spr.w,spr.h),dw=spr.w*sc,dh=spr.h*sc;
- ctx.save();
- ctx.imageSmoothingEnabled=false;
- if(absolute){
-  ctx.translate(cx+handX,handY);
  }else{
-  ctx.translate(cx,handY);ctx.scale(dir,1);
-  ctx.translate(handX+recoil,0);
+  /* ⚔ an equipped weapon item is held visibly even where action
+     combat is off — top-down idle/walking and Platform alike.
+     (Base/boss weapons keep their old strike-only look there.) */
+  var iw=equippedItemWeaponDef();
+  if(!iw)return;
+  spr=iw.spriteAsset||(iw.spriteId?assetById(iw.spriteId):null);
+  if(isPlatform()){
+   angle=play.moving?0.3:(weaponAttackMode(iw)==="melee"?0.62:0.42);
+  }else{
+   absolute=true;
+   var side=(play.dir||"").indexOf("left")>=0?-1:1;
+   angle=side>0?1.05:Math.PI-1.05;
+   handX=side*5;handY=feetY-7-bob;
+  }
  }
- ctx.rotate(angle+Math.PI/4);
- ctx.drawImage(assetCanvas(spr,assetFrameIndex(spr,t)),
-  -dw*0.24,-dh*0.76,dw,dh);
- ctx.restore();
+ drawHeldSprite(spr,cx,handY,angle,dir,handX,recoil,absolute,t,
+  heldBodyHeight(project.heroSpriteId));
+}
+/* 🖐 a person's held item: the item's icon by default (a weapon
+   item's held-sprite override rides along), or the person's own
+   held-sprite override / pack sprite. Nothing set = empty hands,
+   exactly as before. */
+function npcHeldAsset(n){
+ if(!n)return null;
+ if(n.heldSpriteId){
+  var over=assetById(n.heldSpriteId);
+  if(over)return over}
+ if(!n.heldItem)return null;
+ var d=(typeof itemDef==="function")?itemDef(n.heldItem):null;
+ if(!d)return null;
+ var w=itemWeaponOf(d);
+ if(w&&w.spriteId){
+  var ws=assetById(w.spriteId);
+  if(ws)return ws}
+ var icon=(typeof itemIconAssetFor==="function")?
+  itemIconAssetFor(d.name,d):null;
+ if(icon)return icon;
+ return w?weaponHeldFallbackAsset(d,w):null}
+function drawNpcHeld(npc,camX,camY,t){
+ if(!npc||!npc.ref)return;
+ var spr=npcHeldAsset(npc.ref);
+ if(!spr)return;
+ var cx=npc.x-camX,feetY=npc.y-camY-elevOffset(npc.level||0);
+ var bob=npc.moving?(Math.floor(npc.walkT*7)%2):0;
+ var angle,dir=(npc.dir||"").indexOf("left")>=0?-1:1,
+  handX=5,handY=feetY-7-bob,absolute=false;
+ if((npc.strikeT||0)>0){
+  /* hostile strike: swing toward the strike facing */
+  var sfrac=1-npc.strikeT/0.18;
+  sfrac=Math.max(0,Math.min(1,sfrac));
+  var sease=sfrac*sfrac*(3-2*sfrac);
+  if(isPlatform()){
+   angle=-1.25+sease*2.1;
+   handX=4+3*Math.sin(sfrac*Math.PI);handY=feetY-10+3*sfrac;
+  }else{
+   absolute=true;
+   var d=npc.strikeDir||npc.dir||"down";
+   var base={right:0,"down-right":Math.PI/4,down:Math.PI/2,
+    "down-left":3*Math.PI/4,left:Math.PI,"up-left":-3*Math.PI/4,
+    up:-Math.PI/2,"up-right":-Math.PI/4}[d];
+   if(base==null)base=Math.PI/2;
+   angle=base-1.1+sease*2;
+   handX=Math.cos(base)*4;handY=feetY-9-bob+Math.sin(base)*3;
+  }
+ }else if((npc.fireT||0)>0){
+  /* shoot behaviour: level it forward to fire */
+  dir=npc.fireDir||dir;angle=0;handY=feetY-9-bob;
+ }else if(isPlatform()){
+  angle=npc.moving?0.3:0.55;
+ }else{
+  absolute=true;
+  var side=dir;
+  angle=side>0?1.05:Math.PI-1.05;
+  handX=side*5;handY=feetY-7-bob;
+ }
+ drawHeldSprite(spr,cx,handY,angle,dir,handX,0,absolute,t,
+  heldBodyHeight(typeof npcSpriteId==="function"?npcSpriteId(npc.ref):""));
+}
+/* ⚔ Attack-key swing outside action combat (top-down, or
+   Platform with 🔫 off): with a weapon item equipped, Attack
+   swings it — a hostile inside its reach takes the overworld
+   strike, otherwise the swing still shows. Projectile kinds
+   strike up close here; shooting is Platform action combat. */
+function updateItemWeaponStrike(dt,pad){
+ if(!play||actionActive())return;
+ initActionState();
+ var A=play.action;
+ var frozen=play.dlg||play.ui||play.battle||play.sleeping||
+  play.goalBusy||play.fainting||play.startScreen||play.titleCard||
+  play.tactics||play.fishing;
+ var held=!frozen&&!!(keys.attack||touchKeys.attack||(pad&&pad.attack));
+ if(held&&!A._heldTop){
+  var iw=equippedItemWeaponDef();
+  if(iw&&(play.heroAtkCd||0)<=0){
+   var reachPx=Math.max(0.6,iw.meleeRange||1.2)*TILE+8;
+   var fv=(typeof dirVector==="function")?dirVector(play.dir||"down"):[0,1];
+   var best=null,bestD=1e9;
+   (play.npcs||[]).forEach(function(npc){
+    if(npc.owHp==null)return;
+    var def=battlerDefForNpc(npc.ref);
+    if(!def||dispositionOf(def)!=="hostile")return;
+    var dx=npc.x-play.x,dy=npc.y-play.y;
+    var dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist>reachPx)return;
+    if(isPlatform()){
+     if(Math.sign(dx||heroFacingDir())!==heroFacingDir()||
+        Math.abs(dy)>24)return;
+    }else if(dist>6&&(dx*fv[0]+dy*fv[1])/dist<-0.25)return;
+    if(dist<bestD){bestD=dist;best=npc}});
+   if(best&&typeof heroOverworldStrike==="function"&&
+      heroOverworldStrike(best)){
+    /* strike landed (or missed) — cooldown set there */
+   }else{
+    play.heroAtkCd=Math.max(0.18,Math.min(0.8,1/Math.max(1,iw.fireRate||3)));
+    play.heroStrikeT=0.18;play.heroStrikeDir=play.dir;
+    sfx("swing");
+   }
+  }
+ }
+ A._heldTop=held;
 }
 function drawActionCombat(camX,camY,t){
  if(!play||!play.action)return;
@@ -6692,7 +6992,11 @@ function drawActionCombat(camX,camY,t){
 }
 function updateWeaponHud(){
  var el=$("weaponHud");if(!el)return;
- if(typeof play==="undefined"||!play||!actionActive()){
+ /* shown in action combat (as before) and whenever a ⚔ weapon
+    item is equipped, top-down included */
+ var show=typeof play!=="undefined"&&play&&
+  (actionActive()||equippedItemWeaponDef());
+ if(!show){
   el.style.display="none";
   var bb0=$("btnB");if(bb0)bb0.style.display="none";
   var bw0=$("btnWpn");if(bw0)bw0.style.display="none";
@@ -6705,13 +7009,19 @@ function updateWeaponHud(){
   Math.round(left/w.energyMax*100)+'%"></i></span>'+left+"/"+w.energyMax;
  el.innerHTML=esc(w.icon+" "+w.name)+" · "+bar;
  el.title="Current weapon — "+keyName(effectiveControls().weapon.kb)+
-  " switches"+(left==null?"":" · energy refills from ⚡ capsules enemies drop");
+  " switches"+(left==null?"":" · energy refills from ⚡ capsules enemies drop")+
+  (w.itemWeapon?" · unequip from the bag":"");
  var bb=$("btnB");if(bb)bb.style.display="";
  var bw=$("btnWpn");if(bw)bw.style.display=
   ownedWeaponDefs().length>1?"":"none";
 }
 window.TilehearthAction={settings:actionSettings,active:actionActive,
  sanitizeAction:sanitizeAction,sanitizeWeapon:sanitizeWeapon,
+ sanitizeItemWeapon:sanitizeItemWeapon,itemWeaponDef:itemWeaponDef,
+ equippedItemWeapon:equippedItemWeaponDef,
+ toggleEquipItemWeapon:toggleEquipItemWeapon,
+ bagWeaponItems:bagWeaponItemDefs,ownedWeapons:ownedWeaponDefs,
+ npcHeldAsset:npcHeldAsset,drawNpcHeld:drawNpcHeld,
  baseWeapon:baseWeaponDef,currentWeapon:currentWeaponDef,
  cycleWeapon:cycleWeapon,equipWeapon:equipWeapon,
  grantWeapon:grantWeapon,damageCreature:damageCreatureAction,
@@ -6961,6 +7271,7 @@ function sanitizeScene(raw,assetIds,customIds,battlerIds){
    n.x=clampInt(n.x,0,w-1,1);n.y=clampInt(n.y,0,h-1,1);
    n.color=/^#[0-9a-f]{6}$/i.test(n.color||"")?n.color:"#c25a52";
    n.spriteId=assetIds[n.spriteId]?String(n.spriteId):"";
+   n.heldSpriteId=assetIds[n.heldSpriteId]?String(n.heldSpriteId):"";
    n.move=sanitizeMove(n.move,!!n.wander,w,h);
    n.wander=n.move.mode!=="stay";
    return normalizeNpc(n);
@@ -7167,7 +7478,13 @@ function normalizeProject(p){
    category:migratedItemCategory(it),
    useCoins:clampInt(it.useCoins,0,9999,0),useText:String(it.useText||"").slice(0,200),popupText:String(it.popupText||"").slice(0,200),heal:clampInt(it.heal,0,999,0),
    value:clampInt(it.value,0,99999,0),
-   rod:clampInt(it.rod,0,5,0),recipe:sanitizeRecipe(it.recipe)}});
+   rod:clampInt(it.rod,0,5,0),recipe:sanitizeRecipe(it.recipe),
+   /* ⚔ weapon items: absent/null = ordinary item (every
+      existing item); a held-sprite override pointing at a
+      deleted sprite falls back to the item icon */
+   weapon:(function(){var w=sanitizeItemWeapon(it.weapon);
+    if(w&&w.spriteId&&!assetIds[w.spriteId])w.spriteId="";
+    return w})()}});
  /* 🌱 crops: designer-defined growth data, shared across scenes */
  p.crops=(Array.isArray(p.crops)?p.crops:[]).slice(0,100)
   .map(function(c){return sanitizeCrop(c,assetIds)}).filter(function(c){return !!c});
@@ -7180,6 +7497,7 @@ function normalizeProject(p){
    n.x=clampInt(n.x,0,p.mapW-1,1);n.y=clampInt(n.y,0,p.mapH-1,1);
    n.color=/^#[0-9a-f]{6}$/i.test(n.color||"")?n.color:"#c25a52";
    n.spriteId=assetIds[n.spriteId]?String(n.spriteId):"";
+   n.heldSpriteId=assetIds[n.heldSpriteId]?String(n.heldSpriteId):"";
    n.move=sanitizeMove(n.move,!!n.wander,p.mapW,p.mapH);
    n.wander=n.move.mode!=="stay";
    return normalizeNpc(n);
@@ -8689,6 +9007,12 @@ function drawEditor(){
   edCtx.lineWidth=n.id===selNpcId?3:2;edCtx.strokeStyle=n.id===selNpcId?"#ffd97a":"#0a130d";edCtx.stroke();
   if(cell>=9){edCtx.fillStyle="#fff";edCtx.font="bold "+Math.max(10,cell*0.55)+"px Trebuchet MS";edCtx.textAlign="center";
   edCtx.fillText((n.name||"?").charAt(0).toUpperCase(),cx,cy+cell*0.2);}}
+  /* 🖐 held item, at their side in the editor too */
+  var heldSpr=(typeof npcHeldAsset==="function")?npcHeldAsset(n):null;
+  if(heldSpr&&cell>=9){
+   var hs=Math.min(cell*0.62/heldSpr.w,cell*0.62/heldSpr.h);
+   drawAssetImage(edCtx,heldSpr,0,cx+cell*0.14,ny+cell-heldSpr.h*hs,
+    heldSpr.w*hs,heldSpr.h*hs,false)}
   if(cell>=9&&(n.quests.some(function(q){return q.enabled})||(n.generated&&n.generated.enabled))){
    edCtx.fillStyle="#ffd97a";edCtx.font="bold 13px Trebuchet MS";edCtx.textAlign="center";
    edCtx.fillText("!",cx+cell*0.4,cy-cell*0.3)}
@@ -11054,7 +11378,7 @@ function renderHeroTab(){
   '<p class="hint">Give a weapon a <b>held sprite</b> and the hero visibly holds it in play — pointed forward/down at rest, levelled to fire, rotated through the melee swing, flipped with facing. Pack sword/bow/staff/axe art and your own Sprite Studio sprites are in the picker; leave it on <b>No art</b> and only the shot orb / swing arc shows, as before. Switching weapons swaps the held sprite.</p>'+
   '<p class="hint">Base-weapon damage is the hero\'s <b>Damage per hit</b> ('+pl.heroAtkDmg+', ⚔ Hero attack above). <b>Hit Rate is ignored in action combat</b> — aim is the player\'s skill; Hit Rate still governs turn battles and the overworld strike. The base weapon never runs out of energy. Friendly creatures can\'t be shot; only Hostile ones take hits.</p>'+
   '<h4>Boss weapons ('+((project.weapons)||[]).length+')</h4>'+
-  '<p class="hint">Designer-defined weapons a defeated boss grants permanently (saved in the save slots). Set which boss grants which on the species in 🐾 Creatures. Order the bosses so each weapon is the next boss\'s weakness and the type chart becomes the classic weakness wheel.</p>'+
+  '<p class="hint">Designer-defined weapons a defeated boss grants permanently (saved in the save slots). Set which boss grants which on the species in 🐾 Creatures. Order the bosses so each weapon is the next boss\'s weakness and the type chart becomes the classic weakness wheel. Bag items can be weapons too — tick <b>⚔ This item is a weapon</b> on an item in the Items tab and players equip it from the bag/hotbar; it joins this same cycle, held sprite and HUD. People can visibly carry things too: <b>🖐 Held item / weapon</b> on a person’s card in People.</p>'+
   wpnRows+
   '<div class="btnrow"><button class="btn small primary" id="wpnAdd" type="button">+ Add a boss weapon</button></div>';
  root.innerHTML=
@@ -12362,6 +12686,17 @@ function renderNpcs(){
    '<p class="hint">Pick a role from the list, or add a new one — a new role joins the dropdown for every other person too, and saves with the project.</p>'+
    '<div class="roleremove" id="npcRoleTools"></div>'+
    '<label class="f">Sprite (from Sprite Studio)</label><select id="npcSprite">'+spriteOptions("character",n.spriteId,"Built-in person (colour above)")+"</select>"+
+   '<label class="f">🖐 Held item / weapon</label><select id="npcHeldItem" aria-label="Held item for '+esc(n.name)+'">'+
+   '<option value="">— empty hands —</option>'+
+   (project.items||[]).map(function(it){
+    return '<option value="'+esc(it.name)+'"'+(n.heldItem===it.name?" selected":"")+">"+
+     (itemWeaponOf(it)?"⚔ ":"")+esc(it.name)+"</option>"}).join("")+
+   ((n.heldItem&&!itemDef(n.heldItem))?
+    '<option value="'+esc(n.heldItem)+'" selected>'+esc(n.heldItem)+' (missing item)</option>':"")+
+   "</select>"+
+   '<input type="hidden" id="npcHeldSpriteId" value="'+esc(n.heldSpriteId||"")+'">'+
+   '<div id="npcHeldSpritePick"></div>'+
+   '<p class="hint">Held visibly in play — idle, wandering, patrolling, flipped with facing, top-down and Platform. A guard can carry a spear, a farmer a tool. If they fight (hostile strike / shoot behaviour), the held item swings or levels with that attack; damage stays their attack values. Friendly people and trainers just carry it. The item icon is the held art unless you pick an override sprite below.</p>'+
    '<div class="btnrow"><button class="btn small" id="npcPlace">📍 Move: click map</button></div>')+
   (npcIndSectionVisible(n)?npcSection(n,"individual","🃏 Individual & template",
    npcIndividualSummary(n),npcIndividualHtml(n)):"")+
@@ -12508,6 +12843,37 @@ function renderNpcs(){
    if(ev.key==="Enter"){ev.preventDefault();doAddRole()}
    else if(ev.key==="Escape"){newRoleRow.classList.add("hidden");newRoleName.value=""}});
  }
+ (function(){
+  var mount=$("npcHeldSpritePick"),hidden=$("npcHeldSpriteId");
+  if(!mount||!hidden)return;
+  var picker=buildIconPicker({weapon:true,
+   emptyLabel:"Use item icon",
+   heldHint:"Drawn in "+n.name+"'s hand in play. Empty uses the held item's icon; pick pack art or your own sprite to override — or to give them something to hold with no item at all.",
+   getName:function(){return ($("npcHeldItem")&&$("npcHeldItem").value)||n.name},
+   getIconId:function(){return ""},
+   getSpriteId:function(){return hidden.value||""},
+   fallbackAsset:function(){
+    var nm=$("npcHeldItem")?$("npcHeldItem").value:n.heldItem;
+    var d=nm?itemDef(nm):null;
+    if(d){var w=itemWeaponOf(d);
+     if(w&&w.spriteId){var ws=assetById(w.spriteId);if(ws)return ws}
+     return itemIconAssetFor(d.name,d)}
+    return null},
+   onPick:function(id,label){
+    hidden.value=id;
+    if(id)markTest("sprite");
+    picker.refresh();
+    collectNpcForm(n);autosave();drawEditor();
+    toast(id?(n.name+" will hold the "+label+" sprite — Save person keeps it"):
+     (n.name+" will hold their item icon"))}});
+  picker.el.setAttribute("aria-label","Held sprite for "+n.name);
+  mount.appendChild(picker.el);
+  var heldSel=$("npcHeldItem");
+  if(heldSel)heldSel.onchange=function(){
+   collectNpcForm(n);autosave();drawEditor();picker.refresh();
+   toast(heldSel.value?(n.name+" now holds "+heldSel.value+" in play"):
+    (n.name+" has empty hands now"))};
+ })();
  $("npcPlace").onclick=function(){collectNpcForm(n);npcMapMode=null;areaDrag=null;cancelNpcPlace();
   toast("Click a tile on the map to move "+n.name);
   npcPlaceHandler=function(ev){cancelNpcPlace();
@@ -12836,6 +13202,8 @@ function collectNpcForm(n){
  n.color=$("npcColor").value;n.dialogue=$("npcDialogue").value;
  n.spriteId=$("npcSprite")?$("npcSprite").value:"";
  if(n.spriteId)markTest("sprite");
+ if($("npcHeldItem"))n.heldItem=$("npcHeldItem").value||"";
+ if($("npcHeldSpriteId"))n.heldSpriteId=$("npcHeldSpriteId").value||"";
  var pp=$("npcPathPause");if(pp)npcMove(n).pathPause=parseFloat(pp.value)||0;
  n.wander=npcMove(n).mode!=="stay";
  /* Quests system off: the quest sections aren't rendered, so the
@@ -12936,6 +13304,11 @@ function itemAutoPackEntry(name){
  if(/ produce$/.test(nm)){var b2=nm.slice(0,-8);if(map[b2])return map[b2]}
  var alias={"gold coin":"coin icon","tonic":"potion red","watering can":"seed packet"};
  if(alias[nm]&&map[alias[nm]])return map[alias[nm]];
+ /* material/adjective prefixes: "Iron Sword" finds "Sword" */
+ var words=nm.split(" ");
+ for(var wi=1;wi<words.length;wi++){
+  var suffix=words.slice(wi).join(" ");
+  if(suffix.length>=3&&map[suffix])return map[suffix]}
  if(nm==="herb"&&styleOf()==="tiny16"){
   var herb=PACK.filter(function(e){return e.src==="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAATCAYAAABPwleqAAAAaklEQVR42mNgGAX0A4zIHLtVPv9h7CdHHjAwMDAw3Jt0hTHvUgpcfJLeHEYMzcgakQ3wSbHAsBFmACMujQwMDAwGGhI4nTxJbw4jEyV+ZmJgYGA4FLaFEZvkljkncNoK10xRaI/6eSj4GQDtVi3cVftLXgAAAABJRU5ErkJggg=="})[0];
   if(herb)return herb}
@@ -12953,6 +13326,12 @@ function itemIconAssetFor(name,def){
    autoIconAssetCache[entry.id]=t}
   return autoIconAssetCache[entry.id]}
  if(def&&def.spriteId){var spr=assetById(def.spriteId);if(spr)return spr}
+ /* ⚔ a weapon item with no icon in this style shows its held
+    art in slots too, so bag and hand agree */
+ if(def&&typeof itemWeaponOf==="function"){
+  var wpn=itemWeaponOf(def);
+  if(wpn&&typeof weaponHeldFallbackAsset==="function")
+   return weaponHeldFallbackAsset(def,wpn)}
  return null}
 function itemIconSourceLabel(name,def){
  if(def&&def.iconId){var a=assetById(def.iconId);
@@ -12961,6 +13340,11 @@ function itemIconSourceLabel(name,def){
  if(e)return "Auto — pack match: "+e.name;
  if(def&&def.spriteId){var s=assetById(def.spriteId);
   if(s)return "Auto — item sprite: "+s.name}
+ if(def&&typeof itemWeaponOf==="function"){
+  var wpn=itemWeaponOf(def);
+  if(wpn&&typeof weaponHeldFallbackAsset==="function"){
+   var fb=weaponHeldFallbackAsset(def,wpn);
+   if(fb)return "Auto — weapon art: "+fb.name}}
  return "Auto — no match, slots show the item's initial"}
 function drawItemIconPreview(ctx,asset,name,size){
  ctx.clearRect(0,0,size,size);
@@ -12982,7 +13366,10 @@ function drawItemIconPreview(ctx,asset,name,size){
 function buildIconPicker(cfg){
  var weapon=!!cfg.weapon;
  function currentId(){return weapon?(cfg.getSpriteId?cfg.getSpriteId():""):cfg.getIconId()}
- var chooseLabel=weapon?"🖼 Choose held sprite…":"🖼 Choose icon…";
+ var chooseLabel=weapon?(cfg.chooseLabel||"🖼 Choose held sprite…"):"🖼 Choose icon…";
+ /* ⚔/🖐 item & NPC held pickers: empty means "use the item icon"
+    (cfg.emptyLabel + cfg.fallbackAsset), not "no art" */
+ var emptyLabel=cfg.emptyLabel||"No held art";
  var wrap=document.createElement("div");wrap.className="iconpick";
  var head=document.createElement("div");head.className="iphead";
  var prev=document.createElement("canvas");prev.width=40;prev.height=40;prev.className="iprev";
@@ -12992,8 +13379,11 @@ function buildIconPicker(cfg){
  chooseBtn.className="btn small";chooseBtn.textContent=chooseLabel;
  head.appendChild(chooseBtn);
  var autoBtn=document.createElement("button");autoBtn.type="button";
- autoBtn.className="btn small";autoBtn.textContent=weapon?"✕ No art":"✦ Auto";
- autoBtn.title=weapon?"Clear the held sprite — the hero holds nothing, arc/orb only"
+ autoBtn.className="btn small";
+ autoBtn.textContent=weapon?(cfg.emptyLabel?"✦ "+cfg.emptyLabel:"✕ No art"):"✦ Auto";
+ autoBtn.title=weapon?(cfg.emptyLabel?
+   "Clear the override — "+cfg.emptyLabel.toLowerCase()+" instead":
+   "Clear the held sprite — the hero holds nothing, arc/orb only")
   :"Clear the picked icon — use the automatic icon instead";
  head.appendChild(autoBtn);
  wrap.appendChild(head);
@@ -13015,10 +13405,16 @@ function buildIconPicker(cfg){
  function refresh(){
   if(weapon){
    var wid=currentId(),wasset=wid?assetById(wid):null;
-   drawItemIconPreview(prev.getContext("2d"),wasset,wasset?wasset.name:"✕",40);
-   prev.title=wasset?("Held sprite: "+wasset.name):"No held art";
-   stat.innerHTML="<b>Held sprite:</b> "+(wasset?esc("✦ "+wasset.name):"none — arc/orb only")+
-    "<small>Drawn in the hero's hand in play — idle, swung and fired. The emoji icon above stays in the HUD.</small>";
+   var fb=!wasset&&cfg.fallbackAsset?cfg.fallbackAsset():null;
+   drawItemIconPreview(prev.getContext("2d"),wasset||fb,
+    wasset?wasset.name:(fb?fb.name:"✕"),40);
+   prev.title=wasset?("Held sprite: "+wasset.name):
+    (fb?("Held sprite: "+emptyLabel+" ("+fb.name+")"):emptyLabel);
+   stat.innerHTML="<b>Held sprite:</b> "+
+    (wasset?esc("✦ "+wasset.name):
+     fb?esc(emptyLabel+" — "+fb.name):esc(emptyLabel))+
+    "<small>"+esc(cfg.heldHint||
+     "Drawn in the hero's hand in play — idle, swung and fired. The emoji icon above stays in the HUD.")+"</small>";
   }else{
    var def=currentDef(),asset=itemIconAssetFor(def.name,def);
    drawItemIconPreview(prev.getContext("2d"),asset,def.name,40);
@@ -13062,10 +13458,12 @@ function buildIconPicker(cfg){
       var c=document.createElement("canvas");c.width=32;c.height=32;
       drawAssetImage(c.getContext("2d"),a,0,0,0,32,32,false);b.appendChild(c)})}}})}
   if(weapon){
-   group("Held art",[{label:"No held art",make:function(){
-    return makeTile("No held art","the hero holds nothing — arc/orb only",!curId,
-     function(){cfg.onPick("","No held art")},function(b){
-      var s=document.createElement("span");s.className="iauto";s.textContent="✕";b.appendChild(s)})}}]);
+   group("Held art",[{label:emptyLabel,make:function(){
+    return makeTile(emptyLabel,cfg.emptyLabel?
+     "the item's own icon is held":"the hero holds nothing — arc/orb only",!curId,
+     function(){cfg.onPick("",emptyLabel)},function(b){
+      var s=document.createElement("span");s.className="iauto";
+      s.textContent=cfg.emptyLabel?"✦":"✕";b.appendChild(s)})}}]);
    group("🗡 "+packFolderLabel("Item Icons (New Pack)"),packTiles("Item Icons (New Pack)"));
    group("🗡 "+packFolderLabel("Open World — Item Icons"),packTiles("Open World — Item Icons"));
    group("🕹 "+packFolderLabel("Platformer — HUD & Icons"),packTiles("Platformer — HUD & Icons"));
@@ -13110,7 +13508,7 @@ function buildIconPicker(cfg){
   chooseBtn.textContent=opening?"✕ Close picker":chooseLabel;
   if(opening){renderGrid();search.focus()}};
  search.addEventListener("input",renderGrid);
- autoBtn.onclick=function(){if(currentId())cfg.onPick("",weapon?"No held art":"Auto")};
+ autoBtn.onclick=function(){if(currentId())cfg.onPick("",weapon?emptyLabel:"Auto")};
  refresh();
  return api}
 
@@ -13285,6 +13683,88 @@ function renderItems(){
      :it.name+" is no longer a fishing rod")};
    rodRow.appendChild(rodIn);d.appendChild(rodRow);
   }
+  /* ⚔ weapon item: tick it and the item can be equipped from
+     the bag/hotbar as the hero's current weapon */
+  (function(it2){
+   var wpn=itemWeaponOf(it2);
+   var wrap=document.createElement("div");wrap.style.flex="1 1 100%";
+   var html='<label class="checkline"><input type="checkbox" class="wpnItemOn"'+(wpn?" checked":"")+'><span><b>⚔ This item is a weapon</b><small>Players equip it from the bag or hotbar ('+
+    esc(keyName(effectiveControls().use.kb))+' on its hotbar slot) and the hero visibly holds it — its icon is the held sprite. '+
+    (wpn?esc(wpn.type)+" "+wpn.kind+" · dmg "+wpn.damage:"Off = an ordinary item, exactly as before")+'.</small></span></label>';
+   if(wpn){
+    html+='<div class="row"><div style="flex:0 0 52px"><label class="f">HUD icon</label>'+
+     '<input type="text" class="wiIcon" maxlength="4" value="'+esc(wpn.icon)+'" aria-label="Weapon HUD icon for '+esc(it2.name)+'"></div>'+
+     '<div><label class="f">Kind</label><select class="wiKind" aria-label="Weapon kind for '+esc(it2.name)+'">'+
+     '<option value="melee"'+(wpn.kind==="melee"?" selected":"")+'>Melee — swing</option>'+
+     '<option value="projectile"'+(wpn.kind==="projectile"?" selected":"")+'>Projectile — shoot</option>'+
+     '<option value="both"'+(wpn.kind==="both"?" selected":"")+'>Both — swing close, shoot far</option></select></div></div>'+
+     '<div class="row"><div><label class="f">Type (weakness wheel)</label><select class="wiType">'+typeOptions(wpn.type)+'</select></div>'+
+     '<div><label class="f">Damage</label><input type="number" class="wiDamage" min="1" max="250" value="'+wpn.damage+'"></div></div>'+
+     '<div class="row"><div><label class="f">Melee reach (tiles)</label><input type="number" class="wiMeleeRange" min="0.6" max="3" step="0.1" value="'+wpn.meleeRange+'"></div>'+
+     '<div><label class="f">Shot range (tiles)</label><input type="number" class="wiRange" min="0.6" max="30" step="0.5" value="'+wpn.range+'"></div></div>'+
+     '<div class="row"><div><label class="f">Shot speed px/s</label><input type="number" class="wiSpeed" min="80" max="600" value="'+wpn.speed+'"></div>'+
+     '<div><label class="f">Fire / swing rate /s</label><input type="number" class="wiFireRate" min="1" max="12" value="'+wpn.fireRate+'"></div></div>'+
+     '<div class="row"><div><label class="f">Energy max (0 = infinite)</label><input type="number" class="wiEnergyMax" min="0" max="99" value="'+wpn.energyMax+'"></div>'+
+     '<div><label class="f">Energy / use</label><input type="number" class="wiEnergyCost" min="1" max="20" value="'+wpn.energyCost+'"></div></div>'+
+     '<div class="row"><div><label class="f">Shot / swing colour</label><input type="color" class="wiColor" value="'+esc(wpn.color)+'"></div></div>'+
+     '<div class="wiSpritePick"></div>'+
+     '<p class="hint">Where it fights: <b>Platform + 🔫 Action combat</b> (🦸 Hero tab) — '+
+     esc(keyName(effectiveControls().attack.kb))+' attacks'+(wpn.kind!=="melee"?" (hold to charge a piercing ×3 shot)":"")+', '+
+     esc(keyName(effectiveControls().weapon.kb))+' cycles base / boss / bag weapons. '+
+     '<b>Top-down Solo Hero / Party RPG</b> (and Platform with action combat off) — '+
+     esc(keyName(effectiveControls().attack.kb))+' swings it, or Action next to a hostile strikes with its damage &amp; type'+
+     (wpn.kind==="projectile"?" (a projectile weapon strikes up close there — shooting is Platform action combat)":"")+'. '+
+     'With Combat Off, Creature Collector or ♟ Tactics there is no hero strike, so it is held visibly but cannot attack; turn-battle Attack is unchanged either way. '+
+     'Shops, chests, drops, quest rewards and the starting bag all hand it over like any item — a starting-bag weapon starts equipped. '+
+     'Selling, storing or using up the last copy unequips it. Energy (if set) drains in action combat and ⚡ capsules refill it.</p>';
+   }
+   wrap.innerHTML=html;
+   d.appendChild(wrap);
+   function collect(){
+    if(!itemWeaponOf(it2))return;
+    function q(cls){var el=wrap.querySelector("."+cls);return el?el.value:""}
+    it2.weapon=sanitizeItemWeapon({kind:q("wiKind"),type:q("wiType"),
+     icon:q("wiIcon"),damage:q("wiDamage"),meleeRange:q("wiMeleeRange"),
+     range:q("wiRange"),speed:q("wiSpeed"),fireRate:q("wiFireRate"),
+     energyMax:q("wiEnergyMax"),energyCost:q("wiEnergyCost"),
+     color:q("wiColor"),spriteId:itemWeaponOf(it2).spriteId});
+   }
+   var onEl=wrap.querySelector(".wpnItemOn");
+   if(onEl)onEl.onchange=function(){
+    if(onEl.checked){
+     it2.weapon=sanitizeItemWeapon({});
+     if(!it2.category||it2.category==="Material")it2.category="Weapon";
+     toast(it2.name+" is a ⚔ weapon now — tune it below, then give it via a shop, chest, drop, quest or the starting bag");
+    }else{
+     it2.weapon=null;
+     toast(it2.name+" is an ordinary item again");
+    }
+    autosave();renderItems()};
+   wrap.querySelectorAll(".wiIcon,.wiType,.wiDamage,.wiMeleeRange,.wiRange,.wiSpeed,.wiFireRate,.wiEnergyMax,.wiEnergyCost,.wiColor")
+    .forEach(function(el){el.onchange=function(){collect();autosave()}});
+   var kindEl=wrap.querySelector(".wiKind");
+   if(kindEl)kindEl.onchange=function(){collect();autosave();renderItems();
+    toast(it2.name+" is now a "+kindEl.value+" weapon")};
+   var mount=wrap.querySelector(".wiSpritePick");
+   if(mount&&wpn){
+    var picker=buildIconPicker({weapon:true,
+     emptyLabel:"Use item icon",
+     heldHint:"Held in the hero's hand in play — idle, swung and fired. Empty uses this item's inventory icon; pick pack sword/bow/staff/axe art or your own sprite to override.",
+     getName:function(){return it2.name},
+     getIconId:function(){return it2.iconId||""},
+     getSpriteId:function(){var w=itemWeaponOf(it2);return w?w.spriteId:""},
+     fallbackAsset:function(){return itemIconAssetFor(it2.name,it2)},
+     onPick:function(id,label){
+      collect();
+      if(it2.weapon)it2.weapon.spriteId=id;
+      if(id)markTest("sprite");
+      autosave();picker.refresh();
+      toast(id?(it2.name+" will be held as the "+label+" sprite"):
+       (it2.name+" will be held as its item icon"))}});
+    picker.el.setAttribute("aria-label","Held sprite for "+it2.name);
+    mount.appendChild(picker.el);
+   }
+  })(it);
   /* 🍳 recipe: this item as a cooked dish */
   if(sysOn("cooking")){
    var recWrap=document.createElement("div");recWrap.style.flex="1 1 100%";
@@ -14844,6 +15324,10 @@ function useHotbar(){
  if(!play||play.dlg||play.ui||play.sleeping)return;
  var sl=play.bag[play.hotSel];
  if(!sl)return;
+ /* ⚔ a weapon item equips/unequips from the hotbar; its
+    when-used effect (if any) stays available from the bag */
+ if(typeof isWeaponItemName==="function"&&isWeaponItemName(sl.item)){
+  toggleEquipItemWeapon(sl.item);renderHotbar();return}
  if(applyUse(sl.item)){
   sl.count--;if(sl.count<=0)play.bag[play.hotSel]=null;
   updateTracker();
@@ -14896,6 +15380,11 @@ function startPlay(opts){
  play.heroAtkCd=0;play.heroStrikeT=0;play.floaters=[];initNpcOwHp(play.npcs);
  play.action={owned:[],energy:{},current:"base",shots:[],eshots:[],
   pickups:[],cd:0,chargeT:0,_held:false,swing:null};
+ /* ⚔ a weapon item in the starting bag starts equipped, held
+    visibly from the first frame */
+ (function(){
+  var first=bagWeaponItemDefs()[0];
+  if(first)play.action.current=first.id})();
  if(isPlatform())play.npcs.forEach(function(npc){platSettleNpc(npc)});
  refreshKeysLine();refreshPlaybarLabels();updateHealthHud();
  applyPlaySystemsVisibility();updateWeaponHud();
@@ -15268,8 +15757,19 @@ function applyPlaySave(data){
   var wd=weaponById(id),rawE=plainObj(wSave.energy)[id];
   play.action.energy[id]=rawE==null?wd.energyMax:
    Math.max(0,Math.min(wd.energyMax,parseInt(rawE,10)||0))});
+ /* ⚔ an equipped weapon item restores too — validated against
+    the restored bag, so a save whose sword is gone (or from
+    another game) falls back to base; its energy rides along */
+ bagWeaponItemDefs().forEach(function(wd){
+  if(!(wd.energyMax>0))return;
+  var rawE2=plainObj(wSave.energy)[wd.id];
+  if(rawE2!=null)play.action.energy[wd.id]=
+   Math.max(0,Math.min(wd.energyMax,parseInt(rawE2,10)||0))});
+ var savedItemWpn=wSave.current?itemWeaponDefById(wSave.current):null;
  play.action.current=(wSave.current&&
-  play.action.owned.indexOf(wSave.current)>=0)?wSave.current:"base";
+  (play.action.owned.indexOf(wSave.current)>=0||
+   (savedItemWpn&&carriedItemCount(savedItemWpn.itemName)>0)))?
+  wSave.current:"base";
  updateWeaponHud();
  play.shopStock={};
  Object.keys(plainObj(data.shopStock)).slice(0,200).forEach(function(id){
@@ -15727,7 +16227,16 @@ function slotButton(stack,opts){
   nm.textContent=stack.item;b.appendChild(nm);
   if(stack.count>1){var ct=document.createElement("span");
    ct.className="cnt";ct.textContent=stack.count;b.appendChild(ct)}
+  var eqW=(typeof equippedItemWeaponDef==="function")?
+   equippedItemWeaponDef():null;
+  var isEq=!!(eqW&&eqW.itemName===stack.item);
+  var isWpn=!!(def&&typeof itemWeaponOf==="function"&&itemWeaponOf(def));
+  if(isEq){b.classList.add("equipped");
+   var badge=document.createElement("span");badge.className="eqbadge";
+   badge.textContent="⚔";badge.title="Equipped weapon";
+   b.appendChild(badge)}
   b.title=stack.item+" ×"+stack.count+(def&&def.desc?" — "+def.desc:"")+
+   (isEq?" (⚔ equipped weapon)":isWpn?" (⚔ weapon — equip from the bag/hotbar)":"")+
    (itemUsable(stack.item)?" (usable)":"");
   b.setAttribute("aria-label",b.title);
  }else b.setAttribute("aria-label","Empty slot");
@@ -15735,6 +16244,7 @@ function slotButton(stack,opts){
 }
 function renderHotbar(){
  var bar=$("hotbar");if(!bar||!play)return;
+ if(typeof initActionState==="function")initActionState();
  bar.innerHTML="";
  var n=Math.min(9,play.bag.length);
  for(var i=0;i<n;i++)(function(i){
@@ -15745,6 +16255,7 @@ function renderHotbar(){
    else{play.hotSel=i;renderHotbar();sfx("advance")}};
   bar.appendChild(b);
  })(i);
+ if(typeof updateWeaponHud==="function")updateWeaponHud();
 }
 var placeTimer=null;
 function showPlace(name,sub){var el=$("place");el.querySelector(".name").textContent=name;
@@ -17058,6 +17569,8 @@ function updateNpcMovement(npc,dt,t){
 function hostileStrike(npc,def){
  if((npc.atkCd||0)>0)return;
  npc.atkCd=1;
+ npc.strikeT=0.18; /* 🖐 held item swings with the strike */
+ npc.strikeDir=npc.dir;
  if(Math.random()*100<(def.atkHit||85)){
   damageHero(def.atkDmg||1);
  }else{
@@ -17254,6 +17767,8 @@ function updatePlay(dt,t){
  if(!play.dlg&&!play.sleeping)checkTrainerSight(dt);
  /* 🔫 action combat: attack input, projectiles, capsules */
  if(plat)updateActionCombat(dt,pad);
+ /* ⚔ equipped weapon item: Attack swings outside action combat */
+ updateItemWeaponStrike(dt,pad);
  /* roof fade: the connected patch the hero is inside eases away to
     reveal the interior (people included); every other patch eases
     back on. Runs even mid-conversation so stepping in mid-chat
@@ -17269,7 +17784,10 @@ function updatePlay(dt,t){
  /* people: stay put, wander their area, or walk their path —
     everyone pauses while a conversation is open */
  play.npcs.forEach(function(npc){
-  npc.moving=false;if(play.dlg)return;
+  npc.moving=false;
+  if(npc.strikeT>0)npc.strikeT-=dt;
+  if(npc.fireT>0)npc.fireT-=dt;
+  if(play.dlg)return;
   var hd=hostileDefForNpc(npc.ref);
   if(hd){updateHostileNpc(npc,hd,dt,plat);return}
   if(plat)return; /* 🕹 platform people stand on their ground — no wandering off cliffs */
@@ -17511,6 +18029,7 @@ function drawPlay(t){
   else if(d.npc){
    var npcDy=elevOffset(d.npc.level);
    drawPerson(d.npc.x-camX,d.npc.y-camY-npcDy,d.npc.dir,d.npc.walkT,d.npc.moving,d.npc.ref.color,false,npcSpriteId(d.npc.ref));
+   drawNpcHeld(d.npc,camX,camY,t);
    if(d.npc.flashT>0){ctx.globalAlpha=Math.min(0.75,d.npc.flashT*5);
     ctx.fillStyle="#ffffff";
     ctx.fillRect(d.npc.x-camX-7,d.npc.y-camY-npcDy-19,14,19);
@@ -19718,6 +20237,8 @@ function slotClick(kind,idx,shift){
    else toast("No room on the other side");
   }else if(itemUsable(sl.item)){
    if(applyUse(sl.item)){sl.count--;if(sl.count<=0)slots[idx]=null}
+  }else if(typeof isWeaponItemName==="function"&&isWeaponItemName(sl.item)){
+   toggleEquipItemWeapon(sl.item);
   }else{
    var d=itemDef(sl.item);toast(sl.item+(d&&d.desc?" — "+d.desc:""));
   }
@@ -19775,6 +20296,17 @@ function detailStrip(){
    "<small>"+esc(def&&def.desc?def.desc:"")+
    " Tap a slot to place it"+(play.ui.kind==="storage"?" · shift-click quick-moves":"")+".</small>";
   d.appendChild(t);
+  if(typeof isWeaponItemName==="function"&&isWeaponItemName(play.held.item)){
+   var eqNow=equippedItemWeaponDef();
+   var eqBtn=document.createElement("button");
+   eqBtn.className="btn small primary";eqBtn.type="button";
+   eqBtn.textContent=(eqNow&&eqNow.itemName===play.held.item)?
+    "⚔ Unequip":"⚔ Equip weapon";
+   eqBtn.onclick=function(){
+    toggleEquipItemWeapon(play.held.item);
+    renderPanel();updateTracker()};
+   d.appendChild(eqBtn);
+  }
   if(itemUsable(play.held.item)){
    var use=document.createElement("button");
    use.className="btn small primary";use.textContent="Use one";
@@ -19788,7 +20320,7 @@ function detailStrip(){
  }else{
   t.innerHTML=play.ui.kind==="storage"
    ?"Tap a stack to pick it up, tap a slot to place it. <b>Shift-click</b> quick-moves between your bag and this storage."
-   :"Tap a stack to pick it up. <b>Shift-click</b> uses an item. The first 9 slots are your hotbar — <b>1–9</b> select, <b>X</b> uses.";
+   :"Tap a stack to pick it up. <b>Shift-click</b> uses an item (or equips a ⚔ weapon). The first 9 slots are your hotbar — <b>1–9</b> select, <b>X</b> uses / equips.";
   d.appendChild(t);
  }
  return d;
@@ -19840,20 +20372,31 @@ function renderPanel(focus){
   body.appendChild(detailStrip());
  }else{
   $("panelTitle").textContent="🎒 Your Bag";
-  /* 🔫 weapons row: equip from the pause menu too, not only the
-     cycle key — energy shown when the meter dial is on */
-  if(typeof actionActive==="function"&&actionActive()){
-   body.appendChild(sectLabel("🔫 Weapons — tap to equip ("+
+  /* 🔫/⚔ weapons row: equip from the bag too, not only the
+     cycle key — base, boss weapons and weapon items in the bag.
+     Tapping the equipped weapon item unequips it to base. */
+  if((typeof actionActive==="function"&&actionActive())||
+     bagWeaponItemDefs().length){
+   body.appendChild(sectLabel("⚔ Weapons — tap to equip ("+
     keyName(effectiveControls().weapon.kb)+" cycles in play)"));
    var wRow=document.createElement("div");wRow.className="btnrow";
    ownedWeaponDefs().forEach(function(wd){
     var wb=document.createElement("button");
     wb.type="button";
-    wb.className="btn small wpnbtn"+(currentWeaponDef().id===wd.id?" active":"");
+    var isCur=currentWeaponDef().id===wd.id;
+    wb.className="btn small wpnbtn"+(isCur?" active":"");
     var wl=weaponEnergyLeft(wd);
-    wb.textContent=wd.icon+" "+wd.name+" · "+wd.type+" · dmg "+wd.damage+
-     (wl==null?"":" · ⚡"+wl+"/"+wd.energyMax);
-    wb.onclick=function(){equipWeapon(wd.id,true);renderPanel()};
+    wb.textContent=(isCur?"⚔ ":"")+wd.icon+" "+wd.name+" · "+wd.type+
+     " "+wd.kind+" · dmg "+wd.damage+
+     (wl==null?"":" · ⚡"+wl+"/"+wd.energyMax)+
+     (isCur&&wd.itemWeapon?" · equipped — tap to unequip":
+      isCur?" · equipped":"");
+    wb.setAttribute("aria-label",(isCur&&wd.itemWeapon?
+     "Unequip ":"Equip ")+wd.name);
+    wb.onclick=function(){
+     if(wd.itemWeapon)toggleEquipItemWeapon(wd.itemName);
+     else equipWeapon(wd.id,true);
+     renderPanel();updateTracker()};
     wRow.appendChild(wb)});
    body.appendChild(wRow);
   }
@@ -19971,13 +20514,16 @@ function shopBuy(n,row,qty){
   if(!play.shopStock)play.shopStock={};
   if(!play.shopStock[n.id])play.shopStock[n.id]={};
   play.shopStock[n.id][row.item]=left-qty}
- play.ui.msg="Bought "+row.item+" ×"+qty+" for ● "+price+".";
+ play.ui.msg="Bought "+row.item+" ×"+qty+" for ● "+price+"."+
+  ((typeof isWeaponItemName==="function"&&isWeaponItemName(row.item))?
+   " ⚔ It's a weapon — equip it from your bag.":"");
  sfx("coin");markTest("shop");renderPanel();updateTracker()}
 function shopSell(n,item,qty){
  qty=Math.min(qty,invCount(item));if(qty<=0)return;
  var price=shopSellPrice(n,item)*qty;
  slotsRemove(play.bag,item,qty);
  play.coins+=price;
+ if(typeof initActionState==="function")initActionState();
  play.ui.msg="Sold "+item+" ×"+qty+" for ● "+price+".";
  sfx("coin");markTest("shop");renderPanel();updateTracker()}
 /* 🍳 the cooking panel: recipes for this station (plus anywhere
@@ -20746,8 +21292,13 @@ function deleteAsset(a){
   if(Array.isArray(sc.tiles))for(var ti=0;ti<sc.tiles.length;ti++)
    if(sc.tiles[ti]===a.id)sc.tiles[ti]=0});
  project.objects=project.objects.filter(function(o){return o.assetId!==a.id});
- project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId=""});
- project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId="";if(it.iconId===a.id)it.iconId=""});
+ project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId="";
+  if(n.heldSpriteId===a.id)n.heldSpriteId=""});
+ (project.scenes||[]).forEach(function(sc){
+  (sc.npcs||[]).forEach(function(n){
+   if(n.heldSpriteId===a.id)n.heldSpriteId=""})});
+ project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId="";if(it.iconId===a.id)it.iconId="";
+  if(it.weapon&&it.weapon.spriteId===a.id)it.weapon.spriteId=""});
  if(project.heroSpriteId===a.id)project.heroSpriteId="";
  if(project.action&&project.action.baseSpriteId===a.id)
   project.action.baseSpriteId="";
