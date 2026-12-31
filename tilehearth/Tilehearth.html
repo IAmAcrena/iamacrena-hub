@@ -790,9 +790,9 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
-      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity and run speed. The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
+      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity, run speed and optional 🦵 fall damage (off by default). The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
-      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start (costing a heart while Health is on), treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. The platform palettes carry their own art set — grass, dirt, sand, snow, stone and castle terrain, boxes, doors, coins, goal flags, heroes, enemies and HUD icons (Kenney's Platformer Graphics Deluxe, CC0 — kenney.nl — plus a few extra sheets) — and top-down games never see it. Art style is chosen on the wizard's first step, before creation begins (Tiny16 / Open World or Classic for Open/Scene, Kenney Deluxe for Platform), the opt-in 🐸 Frogatto &amp; Friends monsters can join any editor, and the opt-in 🏰 drummyfish village pieces (whole houses, castle wall &amp; gate, storage crate, ground tiles) can join any top-down editor. Palette groups and Sprite Studio folders are organised by creator — Kenney, drummyfish, josehzz, rubberduck (LPC), Frogatto &amp; Friends, Tiny16 / Open World, Classic pack — so each set stays clearly its designer's. Combat starts off — tick it in the wizard or Project → Systems for turn battles, or switch on <b>🔫 Action combat</b> in the 🦸 Hero tab for real-time run-and-shoot with boss weapons. People stand on their ground.</li>
+      <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start (costing a heart while Health is on), treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. The platform palettes carry their own art set — grass, dirt, sand, snow, stone and castle terrain, boxes, doors, coins, goal flags, heroes, enemies and HUD icons (Kenney's Platformer Graphics Deluxe, CC0 — kenney.nl — plus a few extra sheets) — and top-down games never see it. Art style is chosen on the wizard's first step, before creation begins (Tiny16 / Open World or Classic for Open/Scene, Kenney Deluxe for Platform), the opt-in 🐸 Frogatto &amp; Friends monsters can join any editor, and the opt-in 🏰 drummyfish village pieces (whole houses, castle wall &amp; gate, storage crate, ground tiles) can join any top-down editor. Palette groups and Sprite Studio folders are organised by creator — Kenney, drummyfish, josehzz, rubberduck (LPC), Frogatto &amp; Friends, Tiny16 / Open World, Classic pack — so each set stays clearly its designer's. Combat starts off — tick it in the wizard or Project → Systems for turn battles, or switch on <b>🔫 Action combat</b> in the 🦸 Hero tab for real-time run-and-shoot with boss weapons. 🦵 <b>Fall damage</b> is an option in 🦸 Hero → Platform movement (off by default; tick it in the wizard's Systems step for a new Platform game): safe fall height, hearts per extra tiles and a cap, with bounce pads and water landings never hurting. People stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
       <li><b>Systems, your way</b> — tick only what your game uses (Project → Systems, or the wizard): combat, creatures, farming, health, storage, quests, XP, shops, 🎣 fishing, 🍳 cooking and 🏠 recruitment each add their own editor surfaces, tools or play features where they belong — unticked systems stay out of your way and their data is kept.</li>
       <li><b>Save &amp; export</b> — keep the project file, or export a standalone game file that runs offline on any PC.</li>
@@ -1230,6 +1230,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
             <option value="off">Never slide — slopes are just ramps</option>
           </select>
           <p class="hint">Slope pieces collide as a <b>ramp</b>, not a square block: the hero's feet follow the surface up and down under normal gravity, no jump needed. The Kenney <b>Hill Left</b> (rises to the right ↗) and <b>Hill Right</b> (rises to the left ↖) pieces come marked as ramps; to adjust any sprite's slope collider, open it in <b>Sprite Studio → 🕹 Slope (Platform)</b>. Sliding is gravity winning on a steep ramp — the hero slips downhill and needs momentum or a jump to climb.</p>
+          <p class="hint">🦵 <b>Fall damage</b> is a Platform option in <b>🦸 Hero → 🕹 Platform movement</b> (off by default): safe fall height, hearts per extra tiles, and a cap. It needs ❤️ Health on to cost hearts.</p>
         </div>
         <h4>🌦 World &amp; weather</h4>
         <label class="f">Weather</label>
@@ -1621,6 +1622,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <label class="checkline"><input type="checkbox" id="wizSysCreatures"><span><b>🐾 Creatures</b><small>Monsters, creatures and animals — with or without combat. Combat needs Creatures, so ticking Combat keeps this on.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysFarming"><span><b>🌾 Farming</b><small>Crops, planting and watering.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysHealth"><span><b>❤️ Health</b><small>Hearts, damage and healing tiles, fainting.</small></span></label>
+      <label class="checkline hidden" id="wizFallRow"><input type="checkbox" id="wizFallDamage"><span><b>🦵 Fall damage (Platform)</b><small>Landing from a long drop costs hearts — safe up to 6 tiles, then 1 heart per 4 extra tiles. Tune it later in 🦸 Hero → Platform movement. Ticking this keeps ❤️ Health on.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysStorage"><span><b>🧺 Storage &amp; Bag</b><small>Chests, the slotted bag and the hotbar.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysQuests"><span><b>📜 Quests</b><small>People's quests, the journal and generated jobs.</small></span></label>
       <label class="checkline"><input type="checkbox" id="wizSysXp"><span><b>⭐ XP &amp; leveling</b><small>Battles and quests award XP; level-ups grow stats and unlock moves.</small></span></label>
@@ -2221,6 +2223,7 @@ function faintHero(){
    if(play.vx!=null){play.vx=0;play.vy=0}
    snapCam()}
   play.health=maxHealth();play.hurtCd=1.5;play.healthTick=0;
+  play._fallApex=play.y;play._fallLeaveY=play.y;play._fallImmune=true;
   updateHealthHud();updateTracker();
   $("fade").style.opacity="0";play.fainting=false;
   showPlace(project.place||project.name,"you wake up at the start");
@@ -2345,7 +2348,8 @@ window.TilehearthHealth={maxHealth:maxHealth,tileHealthFor:tileHealthFor,
  heroOverworldStrike:heroOverworldStrike,applyHealthHudLayout:applyHealthHudLayout};
 window.TilehearthHero={platJumpVel:platJumpVel,platGravity:platGravity,
  platWalkSpeed:platWalkSpeed,platRunSpeed:platRunSpeed,heroJumpTiles:heroJumpTiles,
- heroJumpReadout:heroJumpReadout};
+ heroJumpReadout:heroJumpReadout,fallDamageSettings:fallDamageSettings,
+ fallDamageFor:fallDamageFor,fallDamageReadout:fallDamageReadout};
 
 
 /* ---------- tiles & things catalogue ---------- */
@@ -5503,7 +5507,16 @@ function defaultPlayer(part){
   heroJump:clampInt(part.heroJump,80,520,252),
   heroGravity:clampInt(part.heroGravity,150,1400,640),
   heroWalkSpeed:clampInt(part.heroWalkSpeed,30,240,96),
-  heroRunSpeed:clampInt(part.heroRunSpeed,40,320,132)};
+  heroRunSpeed:clampInt(part.heroRunSpeed,40,320,132),
+  /* 🦵 fall damage (Hero tab -> Platform movement): OFF by
+     default, so every existing Platform game lands exactly as
+     before. When switched on: safe up to fallSafe tiles, then
+     1 heart per fallPer extra tiles, capped at fallCap hearts
+     per landing (0 = no cap). */
+  fallDamage:!!part.fallDamage,
+  fallSafe:clampInt(part.fallSafe,1,40,6),
+  fallPer:clampInt(part.fallPer,1,20,4),
+  fallCap:clampInt(part.fallCap,0,20,0)};
 }
 function sanitizeTrainer(tr,battlerIds){
  if(!tr||typeof tr!=="object")return{enabled:false,team:[],pre:"",post:"",reward:0,sight:0};
@@ -7801,6 +7814,7 @@ var CHECKS=[
  ["dmgpaint","Platform: paint 🗡 Damage with value 2 on one floor patch and 3 on another — with Health on, standing on them drains 2 and 3 per tick"],
  ["bounce","Platform: paint 🌀 Bounce (try strength 8) on a mushroom cap or plain ground, then land on it in playtest and fly"],
  ["slope","Platform: place a Slope piece and walk up and down it in playtest — feet follow the ramp; the tall slope slides unless Project → Slope sliding says otherwise"],
+ ["falldmg","Platform: switch on 🦵 Fall damage in 🦸 Hero → Platform movement (Health on), then in playtest drop a short way (no hearts lost) and a long way past the safe height (hearts lost, dust and a thud)"],
  ["startscreen","Turn on the 🎮 Game start screen in Project, Playtest, and start from Press Start — then play a bit, restart, and Continue from your autosaved slot"],
  ["rotate","Rotate with R (or Inspect) while painting — and watch paths, walls, water and fences corner themselves"],
  ["journal","Open the quest journal (Q) and pin a quest to track it"],
@@ -10830,6 +10844,13 @@ function renderHeroTab(){
   '<div><label class="f">Walk speed (px/s)</label><input type="number" id="heroWalkSpeed" min="30" max="240" value="'+pl.heroWalkSpeed+'"></div>'+
   '<div><label class="f">Run speed (px/s)</label><input type="number" id="heroRunSpeed" min="40" max="320" value="'+pl.heroRunSpeed+'"></div></div>'+
   '<p class="hint">Gravity is how hard the hero is pulled back down — higher feels snappier and lowers the jump unless Jump strength rises with it; lower feels floaty. Walk / Run are the hero\'s top sideways speeds in Platform play.</p>'+
+  '<h4>🦵 Fall damage (Platform)</h4>'+
+  '<label class="checkline"><input type="checkbox" id="heroFallDamage"'+(pl.fallDamage?" checked":"")+'><span><b>Fall damage ON</b><small>Landing from a long drop costs hearts. Off (the default) — drops never hurt, exactly as before. Needs ❤️ Health on (Project → Systems) to have hearts to lose.</small></span></label>'+
+  '<div class="row"><div><label class="f">Safe fall height (tiles)</label><input type="number" id="heroFallSafe" min="1" max="40" step="1" value="'+(pl.fallSafe==null?6:pl.fallSafe)+'"></div>'+
+  '<div><label class="f">Extra tiles per heart</label><input type="number" id="heroFallPer" min="1" max="20" step="1" value="'+(pl.fallPer==null?4:pl.fallPer)+'"></div>'+
+  '<div><label class="f">Max hearts per landing (0 = no cap)</label><input type="number" id="heroFallCap" min="0" max="20" step="1" value="'+(pl.fallCap||0)+'"></div></div>'+
+  '<p class="hint" id="heroFallReadout">'+esc(fallDamageReadout())+'</p>'+
+  '<p class="hint">Measured from where you left the ground to where you land — your jump height never counts against you, so a normal jump landing back at its own level never hurts. Jump off a cliff, though, and landing more than the safe height below your takeoff does hurt. Bounce pads, water landings, spawning, warping and respawning never hurt; landing on spikes or damage paint is never charged twice.</p>'+
   '<div class="btnrow"><button class="btn small" id="heroMoveReset">Reset movement to defaults</button><button class="btn small primary" id="heroTestJump">▶ Test jump — playtest now</button></div>'+
   '<p class="hint">Test jump saves these numbers first, then drops you into Playtest so you can feel the jump straight away.</p>';
  var attackBody;
@@ -10937,7 +10958,7 @@ function renderHeroTab(){
    '<label class="f">Sprite (from Sprite Studio)</label><select id="plSprite">'+spriteOptions("character",project.heroSpriteId,"Built-in hero")+"</select>"+
    '<p class="hint">Start tile: <b>'+project.spawn.x+", "+project.spawn.y+'</b> — move it with the map\'s <b>Hero start</b> tool. The ★ Player entry in People is this same hero\'s placement anchor.</p>')+
   npcSection(PLAYER_UI,"pmove","🕹 Platform movement",
-   "jump "+heroJumpTiles().toFixed(1)+" tiles · gravity "+pl.heroGravity+" · walk "+pl.heroWalkSpeed+" / run "+pl.heroRunSpeed+(isPlatform()?"":" · Platform games only"),
+   "jump "+heroJumpTiles().toFixed(1)+" tiles · gravity "+pl.heroGravity+" · walk "+pl.heroWalkSpeed+" / run "+pl.heroRunSpeed+(pl.fallDamage?" · 🦵 fall damage safe "+(pl.fallSafe==null?6:pl.fallSafe)+" tiles":"")+(isPlatform()?"":" · Platform games only"),
    moveBody)+
   npcSection(PLAYER_UI,"pstart","Start of game — coins, bag &amp; contents",
    pl.startCoins+" coins · "+pl.startItems.length+" starting item(s) · bag "+(project.bagSize||12),
@@ -11126,6 +11147,21 @@ function renderHeroTab(){
  if($("heroJumpTiles"))$("heroJumpTiles").addEventListener("input",jumpTilesSync);
  if($("heroJumpVel"))$("heroJumpVel").addEventListener("input",jumpVelSync);
  if($("heroGravity"))$("heroGravity").addEventListener("input",jumpVelSync);
+ /* 🦵 fall damage readout follows the dials live */
+ function fallReadoutSync(){
+  var el=$("heroFallReadout");if(!el)return;
+  el.textContent=fallDamageReadout({on:!!($("heroFallDamage")&&$("heroFallDamage").checked),
+   safe:Math.max(1,Math.min(40,parseInt($("heroFallSafe")?$("heroFallSafe").value:"",10)||6)),
+   per:Math.max(1,Math.min(20,parseInt($("heroFallPer")?$("heroFallPer").value:"",10)||4)),
+   cap:Math.max(0,Math.min(20,parseInt($("heroFallCap")?$("heroFallCap").value:"",10)||0))});
+ }
+ ["heroFallDamage","heroFallSafe","heroFallPer","heroFallCap"].forEach(function(id){
+  if($(id)){$(id).addEventListener("input",fallReadoutSync);
+   $(id).addEventListener("change",fallReadoutSync)}});
+ var fallTgl=$("heroFallDamage");
+ if(fallTgl)fallTgl.addEventListener("change",function(){
+  toast(fallTgl.checked?"🦵 Fall damage on — Save hero to keep it, then drop off something tall in Playtest":
+   "🦵 Fall damage off — Save hero to keep it")});
  root.querySelectorAll("[data-jpreset]").forEach(function(b){
   b.onclick=function(){
    var p=b.getAttribute("data-jpreset"),v=252,g=640;
@@ -11141,7 +11177,12 @@ function renderHeroTab(){
   if($("heroGravity"))$("heroGravity").value=640;
   if($("heroWalkSpeed"))$("heroWalkSpeed").value=96;
   if($("heroRunSpeed"))$("heroRunSpeed").value=132;
-  jumpVelSync();toast("Movement reset to the classic defaults — Save hero to keep them")};
+  if($("heroFallDamage"))$("heroFallDamage").checked=false;
+  if($("heroFallSafe"))$("heroFallSafe").value=6;
+  if($("heroFallPer"))$("heroFallPer").value=4;
+  if($("heroFallCap"))$("heroFallCap").value=0;
+  jumpVelSync();fallReadoutSync();
+  toast("Movement reset to the classic defaults (fall damage off) — Save hero to keep them")};
  var tj=$("heroTestJump");
  if(tj)tj.onclick=function(){
   collectPlayerForm();refreshSystemsVisibility();autosave();
@@ -11186,6 +11227,10 @@ function collectPlayerForm(){
  if($("heroGravity"))pl.heroGravity=Math.max(150,Math.min(1400,parseInt($("heroGravity").value,10)||640));
  if($("heroWalkSpeed"))pl.heroWalkSpeed=Math.max(30,Math.min(240,parseInt($("heroWalkSpeed").value,10)||96));
  if($("heroRunSpeed"))pl.heroRunSpeed=Math.max(40,Math.min(320,parseInt($("heroRunSpeed").value,10)||132));
+ if($("heroFallDamage"))pl.fallDamage=$("heroFallDamage").checked;
+ if($("heroFallSafe"))pl.fallSafe=Math.max(1,Math.min(40,parseInt($("heroFallSafe").value,10)||6));
+ if($("heroFallPer"))pl.fallPer=Math.max(1,Math.min(20,parseInt($("heroFallPer").value,10)||4));
+ if($("heroFallCap"))pl.fallCap=Math.max(0,Math.min(20,parseInt($("heroFallCap").value,10)||0));
  /* 🔫 action combat settings + boss weapons (Hero tab section) */
  if($("actEnabled")){
   project.action=sanitizeAction({
@@ -14167,7 +14212,7 @@ $("newSeed").addEventListener("input",updateNewSizeHint);
    everywhere, Back always available. Every dial the old one-screen
    wizard had is still here (cartridge + palette ride in Advanced
    on the view step). */
-var wizStep=1,wizKind="open",wizStyle="tiny16",wizFrogatto=false,wizDrummyfish=false;
+var wizStep=1,wizKind="open",wizStyle="tiny16",wizFrogatto=false,wizDrummyfish=false,wizFallDamage=false;
 var WIZ_TITLES=["What kind of game is it?","Systems — what can players do?","What is your game? — size & screen","Your starting canvas","Controls — how people play it","Name it — then into the Studio"];
 /* systems step state: the designer's ticks, before a project
    exists. Kind pre-ticks (changeable): Open = everything on;
@@ -14183,9 +14228,11 @@ function syncWizSystemsUI(){
  var m={creatures:"wizSysCreatures",farming:"wizSysFarming",health:"wizSysHealth",storage:"wizSysStorage",quests:"wizSysQuests",xp:"wizSysXp",shops:"wizSysShops",fishing:"wizSysFishing",cooking:"wizSysCooking",recruitment:"wizSysRecruitment"};
  Object.keys(m).forEach(function(k){var el=$(m[k]);if(el)el.checked=!!wizSystems[k]});
  var cb=$("wizSysCombat"),sel=$("newCombat");
- if(sel)sel.disabled=!(cb&&cb.checked)}
+ if(sel)sel.disabled=!(cb&&cb.checked);
+ var fr=$("wizFallRow");if(fr)fr.classList.toggle("hidden",wizKind!=="platform");
+ var fd=$("wizFallDamage");if(fd)fd.checked=!!wizFallDamage}
 function applyWizKindDefaults(){
- var d=wizKindDefaults(wizKind);wizSystems=d.systems;
+ var d=wizKindDefaults(wizKind);wizSystems=d.systems;wizFallDamage=false;
  var cb=$("wizSysCombat");if(cb)cb.checked=d.combat;
  syncWizSystemsUI()}
 [["wizSysCreatures","creatures"],["wizSysFarming","farming"],["wizSysHealth","health"],["wizSysStorage","storage"],["wizSysQuests","quests"],["wizSysXp","xp"],["wizSysShops","shops"],["wizSysFishing","fishing"],["wizSysCooking","cooking"],["wizSysRecruitment","recruitment"]].forEach(function(pair){
@@ -14195,6 +14242,16 @@ if(wizCombatEl)wizCombatEl.addEventListener("change",function(){
  if(wizCombatEl.checked){wizSystems.creatures=true;
   var wc=$("wizSysCreatures");if(wc)wc.checked=true}
  syncWizSystemsUI()});
+var wizFallEl=$("wizFallDamage");
+if(wizFallEl)wizFallEl.addEventListener("change",function(){
+ wizFallDamage=wizFallEl.checked;
+ if(wizFallDamage){wizSystems.health=true;
+  var wh=$("wizSysHealth");if(wh)wh.checked=true}});
+var wizHealthEl=$("wizSysHealth");
+if(wizHealthEl)wizHealthEl.addEventListener("change",function(){
+ /* fall damage needs hearts: unticking Health unticks it too */
+ if(!wizHealthEl.checked&&wizFallDamage){wizFallDamage=false;
+  var fd2=$("wizFallDamage");if(fd2)fd2.checked=false}});
 var wizModeEl=$("newCombat");
 if(wizModeEl)wizModeEl.addEventListener("change",function(){wizCombatMode=wizModeEl.value});
 function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="platform"?"🕹 Platform — side-view platformer":"🌍 Open — seamless open world"}
@@ -14238,6 +14295,7 @@ function wizEffective(){
  else if(kind==="platform"&&tmpl!=="blank"){tmpl="platform"}
  else if(tmpl==="tactics"){cmb="tactics"}
  return{kind:kind,tmpl:tmpl,combat:cmb,systems:systems,
+  fallDamage:kind==="platform"&&!!wizFallDamage,
   style:kind==="platform"?"kenney":wizStyle,frogatto:!!wizFrogatto,
   drummyfish:!!wizDrummyfish,
   pickedTmpl:$("newTemplate")?$("newTemplate").value:"blank"}}
@@ -14257,7 +14315,7 @@ function updateWizSummary(){
  var cmbLabel={off:"Off",collector:"Creature Collector",solo:"Solo Hero",party:"Party RPG",tactics:"♟ Tactics"}[eff.combat]||eff.combat;
  var tmplLabel={blank:"Blank canvas",generated:"🎲 Generate a world",village:"Village starter",farm:"Farm starter",woods:"Woods & pond",platform:"🕹 Platform starter level",action:"🔫 Action starter",tactics:"♟ Tactics starter"}[eff.tmpl]||eff.tmpl;
  $("wizSummary").innerHTML="Kind: <b>"+wizKindLabel(eff.kind)+"</b> · Art style: <b>"+esc(ART_STYLES[eff.style].name)+"</b>" +(eff.frogatto?" · Add-on: <b>🐸 Frogatto &amp; Friends monsters</b>":"")+
-  (eff.drummyfish?" · Add-on: <b>🏰 drummyfish village pieces</b>"+(eff.kind==="platform"?" (top-down editors)":""):"")+" · Systems: <b>"+esc(wizSystemsSummary(eff))+"</b> · Combat: <b>"+
+  (eff.drummyfish?" · Add-on: <b>🏰 drummyfish village pieces</b>"+(eff.kind==="platform"?" (top-down editors)":""):"")+(eff.fallDamage?" · 🦵 <b>Fall damage on</b> (safe 6 tiles, 1 ♥ per 4 extra)":"")+" · Systems: <b>"+esc(wizSystemsSummary(eff))+"</b> · Combat: <b>"+
   esc(cmbLabel)+
   "</b> · Map: <b>"+wh[0]+"×"+wh[1]+"</b> · View: <b>"+esc($("newView").value.toUpperCase())+
   "</b> · Starts: <b>"+esc(tmplLabel)+"</b>"+
@@ -14295,9 +14353,10 @@ document.querySelectorAll(".kindcard[data-kind]").forEach(function(c){
 $("btnWizNext").onclick=function(){showWizStep(wizStep+1)};
 $("btnWizBack").onclick=function(){showWizStep(wizStep-1)};
 function openNew(){wizControls=sanitizeControls(null);if(!$("newSeed").value)$("newSeed").value=randomSeedWord();
- wizKind="open";wizStyle="tiny16";wizFrogatto=false;wizDrummyfish=false;
+ wizKind="open";wizStyle="tiny16";wizFrogatto=false;wizDrummyfish=false;wizFallDamage=false;
  var wf=$("wizFrogatto");if(wf)wf.checked=false;
  var wd=$("wizDrummyfish");if(wd)wd.checked=false;
+ var wfd=$("wizFallDamage");if(wfd)wfd.checked=false;
  applyWizKindDefaults();renderWizStyleCards();
  /* every new game starts from the blank canvas unless the
     designer picks a starter this time — a template chosen for
@@ -14355,6 +14414,9 @@ $("btnCreate").onclick=function(){
  /* 🔫 the Action starter brings its own systems (see wizEffective),
     so the shooting is live the second it opens */
  if(eff.systems)project.systems=eff.systems;
+ if(eff.fallDamage){project.systems.health=true;
+  project.player.fallDamage=true;project.player.fallSafe=6;
+  project.player.fallPer=4;project.player.fallCap=0}
  if(cmb&&cmb!=="off"){project.player.combat=cmb;ensureCombatSeeds(project);
   project.systems.creatures=true;
   if(!(project.player.starters||[]).length&&project.battlers.length&&
@@ -14512,6 +14574,7 @@ var SFX_DEFS={
  pickup:{cat:"pickup",play:function(){blip(659,.08);blip(880,.11,.07)}},
  harvest:{cat:"pickup",play:function(){blip(523,.08);blip(784,.1,.07)}},
  hit:{cat:"hit",play:function(){blip(170,.16,0,"sawtooth",65,.9);noiseBurst(.12,0,.7)}},
+ thud:{cat:"hit",play:function(){noiseBurst(.16,0,.9);blip(96,.18,0,"sine",52,.9)}},
  heal:{cat:"heal",play:function(){blip(523,.12,0,"triangle");blip(659,.12,.09,"triangle");blip(784,.18,.18,"triangle")}},
  sleep:{cat:"heal",play:function(){blip(392,.25,0,"triangle");blip(523,.35,.25,"triangle")}},
  door:{cat:"door",play:function(){blip(440,.14,0,"triangle",660,.9);blip(880,.16,.12,"triangle",0,.7)}},
@@ -14659,6 +14722,7 @@ function startPlay(opts){
  /* 🕹 platform physics state (unused by top-down kinds) */
  play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
  play.dropT=0;play.hazardCd=0;play._jumpHeld=false;play._jumpCutDone=true;play._groundIsOneway=false;
+ play._fallApex=play.y;play._fallLeaveY=play.y;play._fallImmune=true; /* 🦵 the spawn drop never hurts */
  play.heroAtkCd=0;play.floaters=[];initNpcOwHp(play.npcs);
  play.action={owned:[],energy:{},current:"base",shots:[],eshots:[],
   pickups:[],cd:0,chargeT:0,_held:false,swing:null};
@@ -14774,6 +14838,7 @@ function loadPlayScene(sceneId,tx,ty,facing,noTitle){
  play.x=(tx+0.5)*TILE;play.y=(ty+0.85)*TILE;
  play.level=levelAt(tx,ty);
  play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;play.dropT=0;play.hazardCd=0.6;
+ play._fallApex=play.y;play._fallLeaveY=play.y;play._fallImmune=true; /* 🦵 warping in never hurts */
  if(facing)play.dir=facing;
  play._lastTile=tx+","+ty;
  play.roofAlpha={};play.roofInside=null;play.encCooldown=2;
@@ -16241,9 +16306,12 @@ function updateActorLevel(actor,isHero){
    through) and "hazard" (touch = back to the start tile). Spikes
    things are hazards you can see; Goal flag things finish the
    level. Falling out of the bottom of the world also returns the
-   hero to the scene's start tile. There is NO penalty for any of
-   this — no coins lost, no hearts — you just pop back to the
-   start and try again. People don't wander in platform mode: they
+   hero to the scene's start tile. By default there is NO penalty
+   for any of this — no coins lost, no hearts — you just pop back
+   to the start and try again. The one opt-in exception is
+   🦵 fall damage (Hero tab -> Platform movement, off by
+   default): landing from beyond the designer's safe height
+   costs hearts through the normal health system. People don't wander in platform mode: they
    stand at their tile, settled onto the ground beneath them.
    ================================================================ */
 var PLAT_HW=6,PLAT_H=15,PLAT_GRAV=640,PLAT_JUMP=252,PLAT_MAXFALL=270;
@@ -16262,6 +16330,66 @@ function platRunSpeed(){var pl=typeof project!=="undefined"&&project?project.pla
 function heroJumpTiles(){var j=platJumpVel(),g=platGravity();
  return j*j/(2*g)/TILE}
 function heroJumpReadout(){return "≈ "+heroJumpTiles().toFixed(1)+" tiles high at full hold"}
+/* 🦵 fall damage dials (Hero tab -> Platform movement, stored on
+   project.player): off unless the designer switches it on. */
+function fallDamageSettings(){var pl=typeof project!=="undefined"&&project?project.player:null;
+ function ci(v,lo,hi,fb){var n=parseInt(v,10);if(isNaN(n))n=fb;return Math.max(lo,Math.min(hi,n))}
+ return{on:!!(pl&&pl.fallDamage),safe:ci(pl&&pl.fallSafe,1,40,6),
+  per:ci(pl&&pl.fallPer,1,20,4),cap:ci(pl&&pl.fallCap,0,20,0)}}
+/* hearts for a fall of fallTiles (apex to landing): nothing up to
+   and including the safe height, the first heart just past it,
+   then another every `per` extra tiles, capped if cap > 0 */
+function fallDamageFor(fallTiles,fd){fd=fd||fallDamageSettings();
+ if(!fd.on)return 0;
+ var extra=fallTiles-fd.safe;
+ if(extra<=0.02)return 0;
+ var dmg=Math.ceil(extra/fd.per);
+ if(fd.cap>0)dmg=Math.min(fd.cap,dmg);
+ return dmg}
+function fallDamageReadout(fd){fd=fd||fallDamageSettings();
+ if(!fd.on)return "Off — landing never hurts, however far the drop.";
+ var s="Safe up to "+fd.safe+" tiles · first heart just past that, then +1 ♥ every "+
+  fd.per+" more tile"+(fd.per===1?"":"s")+
+  (fd.cap>0?" · never more than "+fd.cap+" ♥ per landing":" · no cap")+".";
+ var ex=[fd.safe+fd.per,fd.safe+fd.per*2,fd.safe+fd.per*4];
+ s+=" A "+ex[0]+"-tile fall costs "+fallDamageFor(ex[0],fd)+" ♥, "+ex[1]+
+  " tiles costs "+fallDamageFor(ex[1],fd)+" ♥, "+ex[2]+" tiles costs "+
+  fallDamageFor(ex[2],fd)+" ♥.";
+ if(typeof sysOn==="function"&&!sysOn("health"))
+  s+=" ⚠ Dormant right now: ❤️ Health is off (Project → Systems), so there are no hearts to lose.";
+ else if(typeof isPlatform==="function"&&!isPlatform())
+  s+=" Platform games only — dormant in this game.";
+ return s}
+/* 🦵 a landing after a real fall: dust scaled by the drop, a thud
+   and hearts through the normal health system (invulnerability
+   flash, faint-to-start at zero) when past the safe height.
+   Water breaks the fall. Called before platTouchChecks, so the
+   fall hit starts the invulnerability window and a hazard /
+   damage-paint landing is never charged twice.
+   David's rule (Dec 31, 2026): a jump is not immunity, but jump
+   height never counts against you — damage is measured on how
+   far BELOW where you left the ground you land (equivalently,
+   apex-to-landing fall vs safe height + jump height). A normal
+   jump landing back at its own level never hurts; jumping off a
+   cliff and landing far below takeoff does. dropTiles is that
+   below-takeoff distance; apexFallTiles only sizes the dust. */
+function platLandFall(dropTiles,apexFallTiles){
+ var dustFall=apexFallTiles==null?dropTiles:apexFallTiles;
+ if(dustFall>2){
+  var n=Math.min(14,4+Math.round(dustFall));
+  for(var i=0;i<n;i++)play.particles.push({x:play.x+(Math.random()-0.5)*16,y:play.y-1,
+   vx:(Math.random()-0.5)*(30+dustFall*4),vy:-Math.random()*20-4,
+   life:0.4,col:i%3?"#d9c9a6":"#fdf6df"});
+ }
+ var dmg=fallDamageFor(dropTiles);
+ if(dmg<=0)return;
+ var ftx=Math.floor(play.x/TILE),fty=Math.floor((play.y-1)/TILE);
+ if(typeof isWaterTile==="function"&&
+    (isWaterTile(tileAt(ftx,fty))||isWaterTile(tileAt(ftx,fty+1)))){
+  sfx("splash");return}
+ sfx("thud");
+ if(damageHero(dmg))markTest("falldmg");
+}
 /* 🕹 wide things collide across their whole drawn footprint, not
    just their anchor cell: a 3-cell bridge or platform span is solid
    (or one-way, or hazardous) on every cell it covers. The anchor
@@ -16404,7 +16532,7 @@ function platRespawn(reason){
  var sx=project.spawn.x,sy=project.spawn.y;
  play.x=(sx+0.5)*TILE;play.y=(sy+0.85)*TILE;
  play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
- play.onSlope=null;
+ play.onSlope=null;play._fallApex=play.y;play._fallLeaveY=play.y;play._fallImmune=true;
  play.hazardCd=1.1;play._lastTile=sx+","+sy;
  snapCam();sfx("hit");
  for(var i=0;i<7;i++)play.particles.push({x:play.x+(Math.random()-0.5)*12,y:play.y-2,
@@ -16640,7 +16768,7 @@ function updatePlatform(dt,pad){
    if(bTop!=null&&!play.onGround)play.y=bTop;
    play.vy=-platJumpVel()*(0.85+0.11*bStr);
    play.onGround=false;play.onSlope=null;play.coyote=0;play.jumpBuffer=0;
-   play._jumpCutDone=true;play.bounceCd=0.18;
+   play._jumpCutDone=true;play.bounceCd=0.18;play._fallImmune=true;
    sfx("bounce");markTest("bounce");
    for(var bpi=0;bpi<7;bpi++)play.particles.push({
     x:play.x+(Math.random()-0.5)*14,y:play.y-1,
@@ -16648,6 +16776,23 @@ function updatePlatform(dt,pad){
     life:0.4,col:bpi%2?"#ffc7ec":"#fdf6df"});
   }
  }
+ /* 🦵 fall tracking + landing: _fallLeaveY is where the feet
+    last left the ground (ledge edge / jump takeoff), _fallApex
+    the highest point since. Damage uses the drop below the
+    leave point — jump height is forgiven, so a normal jump
+    never hurts, but jumping off a cliff and landing far below
+    takeoff does (David's rule). Bounce pads and teleports
+    (spawn / warp / respawn / faint) grant one safe landing.
+    Landing resolves before platTouchChecks, so a hazard or
+    damage-paint landing is never double-punished. */
+ if(play.onGround&&!wasGround){
+  var leaveY=play._fallLeaveY==null?play._fallApex:play._fallLeaveY;
+  var dropTiles=leaveY==null?0:(play.y-leaveY)/TILE;
+  var apexFall=play._fallApex==null?dropTiles:(play.y-play._fallApex)/TILE;
+  if(!frozen&&!play._fallImmune)platLandFall(dropTiles,apexFall);
+ }
+ if(play.onGround){play._fallApex=play.y;play._fallLeaveY=play.y;play._fallImmune=false}
+ else if(play._fallApex==null||play.y<play._fallApex)play._fallApex=play.y;
  play.level=levelAt(Math.floor(play.x/TILE),Math.floor((play.y-1)/TILE));
  /* world edges + falling out */
  if(play.x<PLAT_HW)play.x=PLAT_HW;
