@@ -3170,7 +3170,7 @@ function layoutPlatformLevel(w,h,setT,setC,place,signText){
 }
 function makeProject(name,author,template,w,h,view,cart,kind){
  var wh=clampMapSize(w,h);w=wh[0];h=wh[1];
- var p={version:1,name:name||"My Little World",author:author||"",place:name||"My Little World",
+ var p={version:1,saveId:uid("g"),name:name||"My Little World",author:author||"",place:name||"My Little World",
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
   objects:[],npcs:[],bagSize:12,items:[{id:uid("i"),name:"Wheat",desc:"Golden sheaves.",useCoins:0,useText:"",value:4},{id:uid("i"),name:"Apple",desc:"Shiny and sweet.",useCoins:0,useText:"Crisp and sweet. 🍎",value:6},{id:uid("i"),name:"Herb",desc:"Smells of rain.",useCoins:0,useText:"Bitter, then warm all the way down.",value:8},{id:uid("i"),name:"Gem",desc:"It hums faintly.",useCoins:50,useText:"The gem dissolves into sparkle.",value:60}],
   customTiles:[],assets:[],folders:[],activeFolderId:"",heroSpriteId:"",paletteMode:(cart==="gbc"||cart==="gba")?cart:"pc",
@@ -3963,6 +3963,9 @@ function sampleProject(){
     combat demo. */
  var W=44,H=32;
  var p=makeProject("Hearthwick Village","Tilehearth","blank",W,H,"gba","none");
+ /* the sample keeps one stable save identity, so Play Hearthwick
+    always finds the same Continue saves (as title-keying did) */
+ p.saveId="hearthwick-sample";
  p.place="Hearthwick Village";
  function A(path){var a=ensurePackAsset(p,"pack:"+path);return a?a.id:""}
  function T(id,fallback){return id||fallback}
@@ -6803,6 +6806,13 @@ function normalizeProject(p){
  /* blank-canvas-born games stay blank (no seeded demo content);
     older projects have no flag and behave exactly as before */
  p.blankStart=!!p.blankStart;
+ /* 💾 save identity: new games carry a stable saveId so their
+    Continue slots are theirs alone — a fresh blank that happens
+    to share a title+author with another game never inherits its
+    bag/coins/party. Projects from before saveId existed keep
+    none and stay on the legacy title+author key, unchanged. */
+ if(!(typeof p.saveId==="string"&&/^[a-z0-9-]{1,64}$/i.test(p.saveId)))
+  delete p.saveId;
  /* 🔊 sound settings (Project → Sound): projects from before sound
     settings existed gain the defaults — on, volume 70, every effect
     on — which is exactly how they already sounded. */
@@ -6857,7 +6867,7 @@ function normalizeProject(p){
    npcs:p.npcs,collision:p.collision,elevation:p.elevation,
    rotations:p.rotations,goalCells:p.goalCells,noCollide:p.noCollide,dmgCells:p.dmgCells,bounceCells:p.bounceCells,goalDest:p.goalDest,
    goalTargetId:p.goalTargetId,roofs:p.roofs,bgTiles:p.bgTiles,encounters:p.encounters,
-   fishingZones:p.fishingZones,tactics:null,
+   fishingZones:p.fishingZones,tactics:null,titleText:"",skipTitle:false,weather:"",
    spawn:{x:p.spawn.x,y:p.spawn.y}}];
  }else{
   p.scenes=p.scenes.slice(0,64).map(function(rs){
@@ -12986,6 +12996,12 @@ function openSceneModal(mode){
   $("sceneTemplate").value="platform";
   if(PLAT_SIZE_VALUES.indexOf($("sceneSize").value)<0)$("sceneSize").value="96x16";
   $("sceneCustomRow").classList.add("hidden");
+ }else if(!isRename){
+  /* every Add scene starts from a blank meadow unless the
+     designer picks a template this time — a cave/interior/
+     platform pick from an earlier scene (or an earlier project)
+     never carries into the next one, blank games included */
+  $("sceneTemplate").value="blank";
  }
  /* 🕹 platform shapes + the platform level template only make
     sense in a Platform game; other kinds never see them, and a
@@ -13067,10 +13083,22 @@ function buildSceneData(name,w,h,template){
    goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
    roofs:{},bgTiles:{},encounters:[],fishingZones:[],tactics:null,spawn:layS.spawn};
  }
+ /* a blank scene in a Platform game gets the same plain solid
+    ground strip (and hero at the left) as a blank Platform
+    canvas from the wizard — somewhere to stand, nothing else
+    pre-placed. Interior/cave picks stay exactly as picked. */
+ var colB={},spawnB={x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)};
+ if(template==="blank"&&typeof project!=="undefined"&&project&&
+    project.gameKind==="platform"&&h>=3){
+  for(var gx2=0;gx2<w;gx2++){
+   set(gx2,h-2,1);colB[gx2+","+(h-2)]="solid";
+   set(gx2,h-1,6);colB[gx2+","+(h-1)]="solid"}
+  spawnB={x:1,y:h-3};
+ }
  return{id:uid("s"),name:name,place:name,mapW:w,mapH:h,tiles:tiles,
-  objects:objects,npcs:[],collision:{},elevation:{},rotations:{},
+  objects:objects,npcs:[],collision:colB,elevation:{},rotations:{},
   goalCells:{},noCollide:{},dmgCells:{},bounceCells:{},goalDest:"next",goalTargetId:"",titleText:"",skipTitle:false,weather:"",
-  roofs:{},bgTiles:{},encounters:[],fishingZones:[],tactics:null,spawn:{x:Math.floor(w/2),y:Math.min(h-2,Math.floor(h/2)+2)}};
+  roofs:{},bgTiles:{},encounters:[],fishingZones:[],tactics:null,spawn:spawnB};
 }
 $("btnSceneModalOk").onclick=function(){
  var name=$("sceneName").value.trim();
@@ -13334,12 +13362,24 @@ function downloadStudio(){
   "Tilehearth downloaded — one file, runs offline. Double-click it anytime!");
  });
 }
+/* switching projects (Create / Open / Play Hearthwick) clears
+   every editor selection and image cache that belonged to the
+   previous game — a warp inspector, battler/move/zone pick or
+   sprite image from the old project must never show up inside
+   the new one, blank canvas included */
+function resetProjectSwitchState(){
+ selectedWarp=null;warpPick=null;selPlayer=false;
+ selBattlerId=null;selMoveId=null;selZoneId=null;selFishZoneId=null;
+ customImages={};assetCache={};
+ var wi=$("warpInspector");if(wi)wi.classList.add("hidden");
+}
 function openProjectData(data){
  if(!data||!Array.isArray(data.tiles)||!data.mapW){toast("That file is not a Tilehearth project");return}
  project=normalizeProject(data);project.customTiles=project.customTiles||[];project.items=project.items||[];
  project.objects=project.objects||[];project.npcs=project.npcs||[];
- selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];inspected=null;customImages={};
- selAssetId=project.assets.length?project.assets[0].id:null;assetCache={};spriteUndoStack=[];spriteRedoStack=[];
+ selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];inspected=null;
+ selAssetId=project.assets.length?project.assets[0].id:null;spriteUndoStack=[];spriteRedoStack=[];
+ resetProjectSwitchState();
  autosave();markTest("created");setMode("editor");toast("Opened “"+project.name+"”");
 }
 function handleProjectFile(ev){var f=ev.target.files[0];if(!f)return;
@@ -13523,10 +13563,10 @@ document.querySelectorAll(".kindcard").forEach(function(c){
   document.querySelectorAll(".kindcard").forEach(function(q){
    q.classList.toggle("active",q===c)});
   $("wizPlatformNote").classList.toggle("hidden",wizKind!=="platform");
-  /* 🕹 Platform pairs with its starter level: preselect it so the
-     game is playable instantly (still changeable on step 3) */
-  if(wizKind==="platform"&&$("newTemplate").value==="blank"){$("newTemplate").value="platform";updateNewSizeHint()}
-  else if(wizKind!=="platform"&&$("newTemplate").value==="platform"){$("newTemplate").value="blank";updateNewSizeHint()}
+  /* kind cards never touch the Starting canvas pick: Blank canvas
+     stays blank in every kind (Platform included — plain ground
+     strip, nothing pre-placed), and a starter the designer picked
+     stays picked. The summary always describes the result. */
   applyWizKindDefaults();
   syncWizardSizes();
  }});
@@ -13614,6 +13654,7 @@ $("btnCreate").onclick=function(){
   }}
  selNpcId=project.npcs.length?project.npcs[0].id:null;undoStack=[];paintedCount=0;inspected=null;
  selAssetId=null;spriteUndoStack=[];spriteRedoStack=[];
+ resetProjectSwitchState();
  closeNew();autosave();markTest("created");setMode("editor");
  toast("Welcome to "+project.name+" ("+project.mapW+"×"+project.mapH+") — "+
   (eff.kind==="scene"?"a scene-based game: add scenes above the map, link them with 🚪 Warps — ":
@@ -13631,7 +13672,7 @@ $("newModal").addEventListener("click",function(ev){if(ev.target===this)closeNew
 /* ---------- header / home wiring ---------- */
 $("btnNew").onclick=openNew;$("btnNew2").onclick=openNew;
 $("btnContinue").onclick=function(){setMode("editor")};
-$("btnSample").onclick=function(){project=sampleProject();selNpcId=project.npcs[0].id;selAssetId=null;undoStack=[];inspected=null;spriteUndoStack=[];spriteRedoStack=[];updateUndoButtons();autosave();markTest("created");startPlay()};
+$("btnSample").onclick=function(){project=sampleProject();selNpcId=project.npcs[0].id;selAssetId=null;undoStack=[];inspected=null;spriteUndoStack=[];spriteRedoStack=[];resetProjectSwitchState();updateUndoButtons();autosave();markTest("created");startPlay()};
 $("btnOpen").onclick=function(){$("fileProject").click()};
 $("btnOpen2").onclick=function(){$("fileProject").click()};
 $("navHome").onclick=function(){stopPlay();setMode("home")};
@@ -14125,8 +14166,11 @@ $("titlecard").addEventListener("click",function(){dismissTitleCard()});
    save exists) and a sound toggle, extending the level title-card
    look. It is distinct from per-level title cards, which still
    show after it when a game begins. Saves live in the player's
-   browser (localStorage, keyed by game title + author so exported
-   copies of the same game share them), in designer-set slots
+   browser (localStorage, keyed by the game's stable saveId — it
+   travels in the project and its exports, so copies of the same
+   game share saves while a different game that merely shares a
+   title never inherits them; pre-saveId projects keep the legacy
+   title + author key), in designer-set slots
    (1–5). Play autosaves into the active slot every few seconds
    and on scene changes / leaving play; Continue resumes scene,
    position, coins, bag, storage, quests, party, clock, health
@@ -14135,6 +14179,8 @@ $("titlecard").addEventListener("click",function(){dismissTitleCard()});
 function saveSlotCount(){
  return Math.max(1,Math.min(5,parseInt(project&&project.saveSlots,10)||3))}
 function playSaveKey(){
+ if(project&&typeof project.saveId==="string"&&project.saveId)
+  return "tilehearth-saves-v1:id:"+encodeURIComponent(project.saveId);
  var name=String((project&&project.name)||"tilehearth").trim().toLowerCase();
  var author=String((project&&project.author)||"").trim().toLowerCase();
  return "tilehearth-saves-v1:"+encodeURIComponent(name)+"|"+encodeURIComponent(author)}
