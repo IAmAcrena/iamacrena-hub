@@ -237,6 +237,23 @@
     #view-pizza.controlsHidden .panel { flex-direction:column; }
     #view-pizza.controlsHidden #pizzaSvgWrap { width:min(96%,720px,calc(100vh - 290px)); }
   }
+  @media (max-width:600px){
+    #pizzaStage { min-height:0; padding-top:54px; }
+    #pizzaSvgWrap { width:min(88%,calc(100vh - 548px)); min-width:228px; }
+    #view-pizza.controlsHidden #pizzaSvgWrap { width:min(96%,calc(100vh - 250px)); }
+    #pizzaControls { padding:8px 10px 10px; }
+    #playerBar { margin-bottom:5px; gap:5px; }
+    .countBtn { width:34px; height:34px; }
+    .playerTab { min-height:32px; font-size:13px; padding:4px 9px; }
+    #playerNameRow { margin-bottom:5px; }
+    #playerNameInput { font-size:16px; padding:6px 10px; }
+    .toppingBtn { min-height:46px; font-size:13px; padding:3px 2px; }
+    .toppingBtn svg { width:22px; height:22px; }
+    #pizzaControls .hint { display:none; }
+    .pizzaActions { margin-top:7px; }
+    .pizzaActions .btn { min-height:46px; font-size:16px; padding:8px 10px; }
+    #pizzaSpinBtn { font-size:19px; }
+  }
   /* timer */
   #timerDisplay { font-size:110px; text-align:center; color:#fff; line-height:1.15; font-variant-numeric: tabular-nums; }
   #timerDisplay.done { color:#ff9d5c; }
