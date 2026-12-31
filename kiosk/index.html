@@ -178,7 +178,7 @@
       repeating-linear-gradient(90deg, rgba(183,44,36,.45) 0 34px, rgba(255,244,220,.45) 34px 68px);
   }
   #pizzaStage { position:relative; flex:1 1 auto; min-height:300px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding-top:58px; box-sizing:border-box; }
-  #pizzaSvgWrap { width:min(92%,560px,calc(100vh - 190px)); max-height:100%; }
+  #pizzaSvgWrap { width:68%; max-width:560px; max-height:100%; }
   #pizzaSvgWrap svg { display:block; width:100%; height:auto; max-height:100%; filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
   #pizzaMessage {
     position:absolute; top:12px; left:14px; right:14px; z-index:4; text-align:center; pointer-events:none;
@@ -217,7 +217,7 @@
     #pizzaControls { width:350px; border-top:none; border-left:2px solid #e0a458; display:flex; flex-direction:column; justify-content:center; }
     #toppingPicker { grid-template-columns:repeat(2,1fr); }
     .pizzaActions { flex-direction:column; }
-    #pizzaSvgWrap { width:min(88%,620px); }
+    #pizzaSvgWrap { width:86%; max-width:620px; }
   }
   @media (max-width:600px){
     #toppingPicker { grid-template-columns:repeat(4,1fr); gap:5px; }
@@ -232,15 +232,15 @@
   #pizzaMiniSpin { flex:0 1 340px; background:linear-gradient(180deg,#ffb84d,#d96c1e); color:#fff8ea; border-color:#ffe1ae; }
   #view-pizza.controlsHidden #pizzaControls { display:none; }
   #view-pizza.controlsHidden #pizzaMiniBar { display:flex; }
-  #view-pizza.controlsHidden #pizzaSvgWrap { width:min(96%,680px,calc(100vh - 290px)); }
+  #view-pizza.controlsHidden #pizzaSvgWrap { width:88%; max-width:680px; }
   @media (min-width:901px){
     #view-pizza.controlsHidden .panel { flex-direction:column; }
-    #view-pizza.controlsHidden #pizzaSvgWrap { width:min(96%,720px,calc(100vh - 290px)); }
+    #view-pizza.controlsHidden #pizzaSvgWrap { width:64%; max-width:720px; }
   }
   @media (max-width:600px){
     #pizzaStage { min-height:0; padding-top:54px; }
-    #pizzaSvgWrap { width:min(88%,calc(100vh - 548px)); min-width:228px; }
-    #view-pizza.controlsHidden #pizzaSvgWrap { width:min(96%,calc(100vh - 250px)); }
+    #pizzaSvgWrap { width:72%; max-width:300px; min-width:228px; }
+    #view-pizza.controlsHidden #pizzaSvgWrap { width:94%; max-width:420px; }
     #pizzaControls { padding:8px 10px 10px; }
     #playerBar { margin-bottom:5px; gap:5px; }
     .countBtn { width:34px; height:34px; }
@@ -253,6 +253,19 @@
     .pizzaActions { margin-top:7px; }
     .pizzaActions .btn { min-height:46px; font-size:16px; padding:8px 10px; }
     #pizzaSpinBtn { font-size:19px; }
+  }
+  @media (max-width:900px){
+    #pizzaStage { min-height:0; }
+    .toppingBtn { min-height:48px; }
+    .pizzaActions .btn { min-height:48px; }
+  }
+  @media (min-width:901px){
+    #pizzaControls { justify-content:flex-start; overflow-y:auto; padding-top:14px; }
+    .toppingBtn { min-height:44px; }
+    #pizzaControls .hint { display:none; }
+    .pizzaActions { flex-direction:row; flex-wrap:wrap; }
+    #pizzaSpinBtn { flex:1 1 100%; }
+    .pizzaActions .btn { min-height:46px; }
   }
   /* timer */
   #timerDisplay { font-size:110px; text-align:center; color:#fff; line-height:1.15; font-variant-numeric: tabular-nums; }
