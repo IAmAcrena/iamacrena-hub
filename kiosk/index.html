@@ -1186,7 +1186,7 @@ function spinPizza(){
   var start=pizzaHighlight>=0?pizzaHighlight:Math.floor(Math.random()*n);
   var steps=n*(4+Math.floor(Math.random()*3))+((winner-start+n)%n);
   if(steps<n*4) steps+=n;
-  var targets={2:3000,3:4000,4:5000,5:5500,6:6000,7:7500,8:9000};
+  var targets={2:3000,3:4000,4:5000,5:6000,6:7000,7:8000,8:9000};
   var rawTotal=0, ri;
   for(ri=0;ri<=steps;ri++) rawTotal+=52+Math.pow(ri/steps,2.4)*430;
   var delayScale=(targets[n]||5000)/rawTotal;
