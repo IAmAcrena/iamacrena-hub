@@ -790,7 +790,7 @@ body.pane-mode .pixwrap .statusbar{flex:none}
       <li><b>Draw your sprites</b> — in the Sprite Studio, tap any sprite in the foldered Core Pack to copy it into your own folder and make it yours, draw from blank, or import images and sheets. Even a messy presentation sheet works: Smart sheet import finds each sprite, removes the background, skips the labels, and files everything into its own folder automatically. Export folders as packs to reuse in other games.</li>
       <li><b>Place things</b> — trees, fences, wheat, signs, beds, your own sprite-things, and where the hero starts. Every thing has a <b>Collider</b> in Inspect (and every sprite in Sprite Studio): Solid, Walk-through, or Draw over player so the hero can slip behind it. Chests, crates and fridges are real storage: name them, size them, and stock them with starting contents.</li>
       <li><b>Add people &amp; quests</b> — click a person, write their lines, and chain as many quests as you like: keep them in order so each pops up after the last is resolved, or let their job generate new quests forever. Set each person's <b>Movement</b> too: stay put, wander inside an area you drag on the map, or walk a path of waypoints you click in order.</li>
-      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity, run speed and optional 🦵 fall damage (off by default). The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
+      <li><b>The 🦸 Hero &amp; combat (optional)</b> — the <b>🦸 Hero tab</b> holds everything about the player character: sprite and name, starting coins, bag size and contents, battle stats and basic Attack values, ❤ health (max, Hearts / Bar / Number display, its screen position and size, plus tiny above-head health readouts for creatures), and — for Platform games — jump strength, gravity, run speed and optional 🦵 fall damage (off by default). The pinned ★ Player entry at the top of People is just the hero's start-tile anchor and points to the Hero tab. The <b>Combat-mode dial</b> (Off / Creature Collector / Solo Hero / Party RPG / ♟ Tactics) lives in <b>Project → Systems in this game</b>, with the other system checkboxes — leave it Off for a peaceful game, no battles and no combat UI anywhere. Turn it on and the 🐾 Creatures tab fills with battlers — types, stats, learnsets, dispositions and attack settings — alongside a moves editor, an editable type chart, wild encounter zones painted on the map, trainer teams for your people, and a Test battle button in the ⚔ Combat tab. <b>♟ Tactics</b> fights Fire Emblem-style grid battles on the live map — hero + party units move within their ♟ Movement, then strike with a hit/damage forecast; terrain (forest cover, fort healing), height advantage, speed-based turn order and permadeath are designer dials in ⚔ Combat → ♟ Tactics, where you also mark scenes as battles. The wizard's ♟ Tactics starter template drops you straight into one. <b>🔫 Action combat</b> (🦸 Hero tab, Platform games with Combat on Solo Hero or Party RPG) is the real-time sibling: run, jump and shoot or swing in the world — tap Attack to fire, hold to charge, switch weapons with the weapon key. Boss species can grant their weapon when defeated (set on the species in 🐾 Creatures; weapons themselves are defined in the Hero tab), each weapon can carry a <b>held sprite</b> the hero visibly holds, swings and fires with (pack sword/bow/staff/axe art or your own sprites; no art = shot orb / swing arc only), the type chart doubles as the weakness wheel, and creatures can patrol, shoot back or guard their tile. The wizard's 🔫 Action starter template demos the whole loop. The Creatures tab is there even with combat Off, for placing and managing animals &amp; monsters as world creatures.</li>
       <li><b>Scenes (optional)</b> — a game can be one seamless open world, or many linked <b>scenes</b>: interiors, caves, dungeons. Add scenes with the 🎬 Scenes bar above the map, pick the <b>Start scene</b> in the Project tab, and link places with the <b>🚪 Warp</b> tool — step on a warp in play and you fade to the linked scene, bag, coins and quests in hand. The classic combo is one big overworld scene plus small interior scenes.</li>
       <li><b>Platform games</b> — pick <b>🕹 Platform</b> in the New Game wizard and the same world plays from the side: gravity, running and jumping (hold for higher, ↓+jump drops through ledges), <b>one-way ledges</b> and <b>Spikes / Hazard</b> paint that pop you back to the start (costing a heart while Health is on), treasure you collect by touch, and a <b>Goal flag</b> — or invisible <b>🏁 Goal paint</b>, an overlay like Elevation paint — to finish the level and move on to the next scene. The starter level template is playable instantly. Levels come in shapes — <b>Long</b> (side-scrolling), <b>Tall</b> (climbing towers, and the camera follows you up as well as across) or any <b>Custom</b> width × height you type — picked in the wizard, in Add scene, or later in Project → World size. Grass tiles are the sky; ground is any solid-collider tile. The platform palettes carry their own art set — grass, dirt, sand, snow, stone and castle terrain, boxes, doors, coins, goal flags, heroes, enemies and HUD icons (Kenney's Platformer Graphics Deluxe, CC0 — kenney.nl — plus a few extra sheets) — and top-down games never see it. Art style is chosen on the wizard's first step, before creation begins (Tiny16 / Open World or Classic for Open/Scene, Kenney Deluxe for Platform), the opt-in 🐸 Frogatto &amp; Friends monsters can join any editor, and the opt-in 🏰 drummyfish village pieces (whole houses, castle wall &amp; gate, storage crate, ground tiles) can join any top-down editor. Palette groups and Sprite Studio folders are organised by creator — Kenney, drummyfish, josehzz, rubberduck (LPC), Frogatto &amp; Friends, Tiny16 / Open World, Classic pack — so each set stays clearly its designer's. Combat starts off — tick it in the wizard or Project → Systems for turn battles, or switch on <b>🔫 Action combat</b> in the 🦸 Hero tab for real-time run-and-shoot with boss weapons. 🦵 <b>Fall damage</b> is an option in 🦸 Hero → Platform movement (off by default; tick it in the wizard's Systems step for a new Platform game): safe fall height, hearts per extra tiles and a cap, with bounce pads and water landings never hurting. People stand on their ground.</li>
       <li><b>Playtest instantly</b> — one button drops you into your world: hotbar along the bottom, a bag to carry things in, storage to stash them in, and a quest journal to track every favour.</li>
@@ -1454,8 +1454,8 @@ body.pane-mode .pixwrap .statusbar{flex:none}
         <div class="row" style="margin-top:8px;align-items:center">
           <button class="btn small active" id="sbrush1">Brush 1</button>
           <button class="btn small" id="sbrush2">Brush 2×2</button>
-          <button class="btn small" id="btnSpriteUndo" title="Undo the last pixel edit on this sprite (Ctrl+Z)">↩ Undo stroke</button>
-          <button class="btn small" id="btnSpriteRedo" title="Redo the pixel edit (Ctrl+Y)">↪ Redo</button>
+          <button class="btn small" id="btnSpriteUndo" title="Undo the last edit on this sprite (Ctrl+Z)">↩ Undo edit</button>
+          <button class="btn small" id="btnSpriteRedo" title="Redo the edit on this sprite (Ctrl+Y)">↪ Redo</button>
         </div>
         <div class="row" style="margin-top:8px">
           <label class="checkline" style="margin:0"><input type="checkbox" id="mirrorX"><span><b>Mirror left/right</b><small>Draw both sides at once — great for faces &amp; trees.</small></span></label>
@@ -2315,6 +2315,7 @@ function heroOverworldStrike(npc){
  play.dir=dirFromVector(Math.abs(fdx)>4?Math.sign(fdx):0,Math.abs(fdy)>4?Math.sign(fdy):0)||play.dir;
  if((play.heroAtkCd||0)>0)return true;
  play.heroAtkCd=0.45;
+ play.heroStrikeT=0.18;play.heroStrikeDir=play.dir;
  var pl=project.player;
  if(Math.random()*100<(pl.heroAtkHit||85)){
   var dmg=Math.max(1,pl.heroAtkDmg||8);
@@ -6135,6 +6136,7 @@ function sanitizeAction(raw){
   energy:a.energy==="meter"?"meter":"infinite",
   baseName:String(a.baseName||"Blaster").slice(0,32)||"Blaster",
   baseIcon:String(a.baseIcon||"🔫").slice(0,4)||"🔫",
+  baseSpriteId:String(a.baseSpriteId||"").slice(0,64),
   baseType:BATTLER_TYPES.indexOf(a.baseType)>=0?a.baseType:"Normal",
   baseColor:/^#[0-9a-f]{6}$/i.test(a.baseColor||"")?a.baseColor:"#ffd97a",
   projSpeed:clampInt(a.projSpeed,80,600,270),
@@ -6150,6 +6152,7 @@ function sanitizeWeapon(raw){
  return{id:String(w.id||uid("w")),
   name:String(w.name||"New weapon").slice(0,32)||"New weapon",
   icon:String(w.icon||"✨").slice(0,4)||"✨",
+  spriteId:String(w.spriteId||"").slice(0,64),
   type:BATTLER_TYPES.indexOf(w.type)>=0?w.type:"Normal",
   kind:w.kind==="melee"?"melee":"projectile",
   damage:clampInt(w.damage,1,250,14),
@@ -6189,7 +6192,7 @@ function actionDormantReason(){
    the hero's Damage per hit (Hit Rate does not apply here) */
 function baseWeaponDef(){
  var a=actionSettings(),pl=(project&&project.player)||{};
- return{id:"base",name:a.baseName,icon:a.baseIcon,type:a.baseType,
+ return{id:"base",name:a.baseName,icon:a.baseIcon,spriteId:a.baseSpriteId,type:a.baseType,
   kind:a.style==="melee"?"melee":"projectile",
   damage:Math.max(1,pl.heroAtkDmg||8),speed:a.projSpeed,
   fireRate:a.fireRate,range:a.style==="melee"?a.meleeRange:a.projRange,
@@ -6211,6 +6214,10 @@ function initActionState(){
  if(A._chargeSfx==null)A._chargeSfx=false;
  if(A.bufferT==null)A.bufferT=0;
  A.swing=A.swing||null;
+ if(A.fireT==null)A.fireT=0;
+ if(A.fireDur==null)A.fireDur=0.14;
+ if(A.fireDir==null)A.fireDir=1;
+ if(A.fireSpriteId==null)A.fireSpriteId="";
  if(A.current!=="base"&&!weaponById(A.current))A.current="base";
  if(A.current!=="base"&&A.owned.indexOf(A.current)<0)A.current="base";
 }
@@ -6334,6 +6341,10 @@ function heroShoot(w,charged){
  if(!spendWeaponEnergy(w,charged?3:1))return false;
  var dir=heroFacingDir(),a=actionSettings();
  initActionState();
+ play.action.fireDur=charged?0.2:0.14;
+ play.action.fireT=play.action.fireDur;
+ play.action.fireDir=dir;
+ play.action.fireSpriteId=w.spriteId||"";
  play.action.shots.push({x:play.x+dir*8,y:play.y-10,
   vx:dir*w.speed*(charged?1.25:1),vy:0,
   dmg:w.damage*(charged?3:1),type:w.type,color:w.color,
@@ -6345,7 +6356,8 @@ function heroSwing(w){
  var dir=heroFacingDir(),a=actionSettings();
  var rangePx=(w.base?a.meleeRange:Math.max(0.6,w.range))*TILE;
  initActionState();
- play.action.swing={t:0.16,dir:dir,range:rangePx,color:w.color};
+ play.action.swing={t:0.16,dir:dir,range:rangePx,color:w.color,
+  spriteId:w.spriteId||""};
  sfx("swing");
  play.npcs.slice().forEach(function(npc){
   if(npc.owHp==null)return;
@@ -6439,6 +6451,7 @@ function updateActionCombat(dt,pad){
  var frozen=play.dlg||play.ui||play.battle||play.sleeping||
   play.goalBusy||play.fainting||play.startScreen||play.titleCard;
  A.cd=Math.max(0,(A.cd||0)-dt);
+ A.fireT=Math.max(0,(A.fireT||0)-dt);
  if(A.swing){A.swing.t-=dt;if(A.swing.t<=0)A.swing=null}
  var held=!frozen&&!!(keys.attack||touchKeys.attack||(pad&&pad.attack));
  A.bufferT=Math.max(0,(A.bufferT||0)-dt);
@@ -6544,9 +6557,90 @@ function updateActionCombat(dt,pad){
   }
  }
 }
+/* 🗡 the held weapon: optional sprite art drawn at the hero's
+   hand. Weapon icons are drawn grip-bottom-left → tip-top-right,
+   so the sprite is anchored at its grip (24%, 76%) and rotated
+   so that diagonal points where the weapon points. No sprite =
+   nothing here — the arc/orb/ring below are the whole show,
+   exactly as before. Platform action combat holds it idle /
+   running, points it forward to fire (with a brief recoil),
+   levels it while charging, and rotates it through the melee
+   swing; the classic overworld strike swings the base weapon
+   (or the equipped one) in the facing direction too. */
+function drawHeldWeapon(camX,camY,t){
+ if(!play||play.tactics||play.battle||play.sleeping)return;
+ if(play.hurtFlash>0&&Math.floor(t*14)%2===0)return;
+ var A=play.action||{};
+ var cx=play.x-camX,feetY=play.y-camY-(play.level||0)*5;
+ var bob=play.moving?(Math.floor(play.walkT*7)%2):0;
+ var spriteId="",angle=0,dir=heroFacingDir(),handX=5,handY=feetY-7-bob,
+  recoil=0,absolute=false;
+ if(actionActive()){
+  var w=currentWeaponDef();
+  if(A.swing&&A.swing.t>0){
+   spriteId=A.swing.spriteId||"";dir=A.swing.dir||dir;
+   var frac=1-A.swing.t/0.16;
+   frac=Math.max(0,Math.min(1,frac));
+   var ease=frac*frac*(3-2*frac);
+   angle=-1.25+ease*2.1;
+   handX=4+3*Math.sin(frac*Math.PI);handY=feetY-10+3*frac;
+  }else if((A.fireT||0)>0){
+   spriteId=A.fireSpriteId||"";dir=A.fireDir||dir;angle=0;
+   handY=feetY-9-bob;
+   recoil=-2.2*Math.max(0,Math.min(1,A.fireT/(A.fireDur||0.14)));
+  }else{
+   spriteId=w.spriteId||"";
+   var a=actionSettings();
+   if(A._held&&a.charge&&(A.chargeT||0)>0.15&&
+      w.kind==="projectile"&&a.style!=="melee"){angle=-0.05;handY=feetY-8-bob}
+   else if(!play.onGround)angle=0.15;
+   else if(play.moving)angle=0.3;
+   else angle=w.kind==="melee"||a.style==="melee"?0.62:0.42;
+  }
+ }else if((play.heroStrikeT||0)>0){
+  /* classic strike (top-down, or Platform with action combat
+     off): swing the equipped/base weapon toward the facing */
+  spriteId=currentWeaponDef().spriteId||"";
+  var sfrac=1-play.heroStrikeT/0.18;
+  sfrac=Math.max(0,Math.min(1,sfrac));
+  var sease=sfrac*sfrac*(3-2*sfrac);
+  if(isPlatform()){
+   angle=-1.25+sease*2.1;handX=4+3*Math.sin(sfrac*Math.PI);
+   handY=feetY-10+3*sfrac;
+  }else{
+   absolute=true;
+   var d=play.heroStrikeDir||play.dir||"down";
+   var base={right:0,"down-right":Math.PI/4,down:Math.PI/2,
+    "down-left":3*Math.PI/4,left:Math.PI,"up-left":-3*Math.PI/4,
+    up:-Math.PI/2,"up-right":-Math.PI/4}[d];
+   if(base==null)base=Math.PI/2;
+   angle=base-1.1+sease*2;
+   handX=Math.cos(base)*4;handY=feetY-9-bob+Math.sin(base)*3;
+  }
+ }else return;
+ var spr=spriteId?assetById(spriteId):null;
+ if(!spr)return;
+ var heroSpr=project.heroSpriteId?assetById(project.heroSpriteId):null;
+ var heroH=heroSpr?heroSpr.h*TILE/(heroSpr.base||16):18;
+ var longest=Math.max(12,Math.min(20,heroH*0.74));
+ var sc=longest/Math.max(spr.w,spr.h),dw=spr.w*sc,dh=spr.h*sc;
+ ctx.save();
+ ctx.imageSmoothingEnabled=false;
+ if(absolute){
+  ctx.translate(cx+handX,handY);
+ }else{
+  ctx.translate(cx,handY);ctx.scale(dir,1);
+  ctx.translate(handX+recoil,0);
+ }
+ ctx.rotate(angle+Math.PI/4);
+ ctx.drawImage(assetCanvas(spr,assetFrameIndex(spr,t)),
+  -dw*0.24,-dh*0.76,dw,dh);
+ ctx.restore();
+}
 function drawActionCombat(camX,camY,t){
  if(!play||!play.action)return;
  var A=play.action;
+ drawHeldWeapon(camX,camY,t);
  (A.pickups||[]).forEach(function(pk){
   if(pk.life<2&&Math.floor(t*10)%2===0)return;
   var x=Math.round(pk.x-camX),y=Math.round(pk.y-camY)+
@@ -6621,6 +6715,7 @@ window.TilehearthAction={settings:actionSettings,active:actionActive,
  baseWeapon:baseWeaponDef,currentWeapon:currentWeaponDef,
  cycleWeapon:cycleWeapon,equipWeapon:equipWeapon,
  grantWeapon:grantWeapon,damageCreature:damageCreatureAction,
+ shoot:heroShoot,swing:heroSwing,drawHeld:drawHeldWeapon,
  update:updateActionCombat};
 
 /* ---------- 🌦 weather (Phase 5a) ----------
@@ -7184,9 +7279,11 @@ function normalizeProject(p){
     designer switches it on. Species weapon grants pointing at a
     deleted weapon are cleared, never left dangling. */
  p.action=sanitizeAction(p.action);
+ if(!assetIds[p.action.baseSpriteId])p.action.baseSpriteId="";
  p.weapons=(Array.isArray(p.weapons)?p.weapons:[])
   .filter(function(w){return w&&typeof w==="object"}).slice(0,40)
   .map(sanitizeWeapon);
+ p.weapons.forEach(function(w){if(!assetIds[w.spriteId])w.spriteId=""});
  var weaponIds={};p.weapons.forEach(function(w){weaponIds[w.id]=1});
  p.battlers.forEach(function(b){if(b.weaponId&&!weaponIds[b.weaponId])b.weaponId=""});
  /* 🕹 slope sliding dial: steep slopes slide by default */
@@ -8034,11 +8131,14 @@ var UNDO_MAP=["tiles","objects","spawn","mapW","mapH","collision","elevation","r
 var UNDO_ASSETS=["assets","folders","activeFolderId"];
 function updateUndoButtons(){
  var top=undoStack[undoStack.length-1];
- ["btnUndo","btnUndoSprites"].forEach(function(id){
-  var b=$(id);if(!b)return;
+ var b=$("btnUndo");
+ if(b){
   b.disabled=!top;
   b.title=top?"Undo "+top.label+" (Ctrl+Z)":"Nothing to undo yet";
- });
+ }
+ /* Sprite Studio's Undo is scoped to the open sprite's edits
+    (with delete/import recovery) — see updateSpriteUndoButtons */
+ if(typeof updateSpriteUndoButtons==="function")updateSpriteUndoButtons();
 }
 function pushUndo(label,fields){
  fields=fields||UNDO_MAP;
@@ -8096,7 +8196,10 @@ function doUndo(){
   var irU=$("inspRotate");if(irU)irU.classList.add("hidden");
   var igU=$("inspGateDir");if(igU)igU.classList.add("hidden")}
  if(entry.data.assets){assetCache={};
-  if(typeof spriteUndoStack!=="undefined"){spriteUndoStack=[];spriteRedoStack=[]}}
+  /* per-sprite edit histories survive a project undo (restoring a
+     deleted sprite brings its history back too); entries for
+     sprites that no longer exist are simply never offered */
+  if(typeof updateSpriteUndoButtons==="function")updateSpriteUndoButtons()}
  if(!project.collision)project.collision={};
  if(!project.elevation)project.elevation={};
  if(!project.roofs)project.roofs={};
@@ -10919,6 +11022,8 @@ function renderHeroTab(){
    '<div><label class="f">Energy / shot</label><input type="number" class="wpnEnergyCost" min="1" max="20" value="'+w.energyCost+'"></div>'+
    '<div><label class="f">Shot colour</label><input type="color" class="wpnColor" value="'+esc(w.color)+'"></div>'+
    '<div style="align-self:end"><button class="btn small danger wpnDel" type="button">✕ Delete weapon</button></div></div>'+
+   '<input type="hidden" class="wpnSpriteId" value="'+esc(w.spriteId||"")+'">'+
+   '<div class="wpnSpritePick"></div>'+
    '<p class="hint" style="margin:4px 0 0">Grant it from a boss species in 🐾 Creatures (“Weapon granted on defeat”). '+
    esc(w.type)+' hits use the type chart as the weakness wheel — creatures weak to '+esc(w.type)+' take double.</p></div>'}).join("");
  var actionBody=
@@ -10944,6 +11049,9 @@ function renderHeroTab(){
   '<div><label class="f">Fire rate /s</label><input type="number" id="actFireRate" min="1" max="12" value="'+act.fireRate+'"></div>'+
   '<div><label class="f">Shot range (tiles)</label><input type="number" id="actProjRange" min="2" max="30" step="0.5" value="'+act.projRange+'"></div>'+
   '<div><label class="f">Melee range (tiles)</label><input type="number" id="actMeleeRange" min="0.6" max="3" step="0.1" value="'+act.meleeRange+'"></div></div>'+
+  '<input type="hidden" id="actBaseSpriteId" value="'+esc(act.baseSpriteId||"")+'">'+
+  '<div id="actBaseSpritePick"></div>'+
+  '<p class="hint">Give a weapon a <b>held sprite</b> and the hero visibly holds it in play — pointed forward/down at rest, levelled to fire, rotated through the melee swing, flipped with facing. Pack sword/bow/staff/axe art and your own Sprite Studio sprites are in the picker; leave it on <b>No art</b> and only the shot orb / swing arc shows, as before. Switching weapons swaps the held sprite.</p>'+
   '<p class="hint">Base-weapon damage is the hero\'s <b>Damage per hit</b> ('+pl.heroAtkDmg+', ⚔ Hero attack above). <b>Hit Rate is ignored in action combat</b> — aim is the player\'s skill; Hit Rate still governs turn battles and the overworld strike. The base weapon never runs out of energy. Friendly creatures can\'t be shot; only Hostile ones take hits.</p>'+
   '<h4>Boss weapons ('+((project.weapons)||[]).length+')</h4>'+
   '<p class="hint">Designer-defined weapons a defeated boss grants permanently (saved in the save slots). Set which boss grants which on the species in 🐾 Creatures. Order the bosses so each weapon is the next boss\'s weakness and the type chart becomes the classic weakness wheel.</p>'+
@@ -11116,6 +11224,37 @@ function renderHeroTab(){
     if(bt.weaponId===wid)bt.weaponId=""});
    renderHeroTab();autosave();
    toast("Weapon deleted"+(w?": "+w.name:"")+" — boss grants pointing at it were cleared")}});
+ /* 🗡 held-sprite pickers: base weapon + each boss weapon. The
+    choice rides a hidden field and collects on Save hero (and
+    before any re-render), like every other Hero field. */
+ (function(){
+  function wireWeaponPicker(mount,hidden,nameOf,weaponName){
+   if(!mount||!hidden)return;
+   var picker=buildIconPicker({weapon:true,
+    getName:function(){return nameOf()},
+    getIconId:function(){return ""},
+    getSpriteId:function(){return hidden.value||""},
+    onPick:function(id,label){
+     hidden.value=id;
+     if(id)markTest("sprite");
+     picker.refresh();
+     toast(id?(weaponName()+" will hold the "+label+" sprite in play — Save hero to keep it")
+      :(weaponName()+" has no held art now — arc/orb only. Save hero to keep it"))}});
+   picker.el.setAttribute("aria-label","Held sprite for "+weaponName());
+   mount.appendChild(picker.el);
+  }
+  wireWeaponPicker($("actBaseSpritePick"),$("actBaseSpriteId"),
+   function(){return $("actBaseName")?$("actBaseName").value:"Blaster"},
+   function(){return $("actBaseName")&&$("actBaseName").value.trim()?
+    $("actBaseName").value.trim():"The base weapon"});
+  root.querySelectorAll(".wpnRow").forEach(function(row){
+   var nameIn=row.querySelector(".wpnName");
+   wireWeaponPicker(row.querySelector(".wpnSpritePick"),
+    row.querySelector(".wpnSpriteId"),
+    function(){return nameIn?nameIn.value:"Weapon"},
+    function(){return nameIn&&nameIn.value.trim()?nameIn.value.trim():"This weapon"});
+  });
+ })();
  var actEn=$("actEnabled");
  if(actEn)actEn.onchange=function(){
   collectPlayerForm();renderHeroTab();autosave();
@@ -11240,6 +11379,7 @@ function collectPlayerForm(){
    charge:$("actCharge")?$("actCharge").checked:true,
    baseName:$("actBaseName")?$("actBaseName").value:"Blaster",
    baseIcon:$("actBaseIcon")?$("actBaseIcon").value:"🔫",
+   baseSpriteId:$("actBaseSpriteId")?$("actBaseSpriteId").value:"",
    baseType:$("actBaseType")?$("actBaseType").value:"Normal",
    baseColor:$("actBaseColor")?$("actBaseColor").value:"#ffd97a",
    projSpeed:parseInt($("actProjSpeed")?$("actProjSpeed").value:"",10),
@@ -11253,7 +11393,8 @@ function collectPlayerForm(){
    function q(cls){var el=row.querySelector("."+cls);return el?el.value:""}
    newWeapons.push(sanitizeWeapon({
     id:row.getAttribute("data-wid"),
-    icon:q("wpnIcon"),name:q("wpnName"),type:q("wpnType"),
+    icon:q("wpnIcon"),name:q("wpnName"),spriteId:q("wpnSpriteId"),
+    type:q("wpnType"),
     kind:q("wpnKind"),
     damage:parseInt(q("wpnDamage"),10),speed:parseInt(q("wpnSpeed"),10),
     fireRate:parseInt(q("wpnFireRate"),10),
@@ -12832,26 +12973,35 @@ function drawItemIconPreview(ctx,asset,name,size){
  ctx.textBaseline="alphabetic"}
 /* Visual icon picker shared by the new-item form and every item's
    editor. cfg: {getName(), getIconId(), getSpriteId(), onPick(id)}.
+   With cfg.weapon it picks a weapon's held sprite instead: no
+   automatic pack match (empty = no held art, arc/orb only), and
+   the sword/bow/staff/axe item-icon folders are offered whatever
+   the project's art style, alongside the player's own sprites.
    The grid is built on open (and rebuilt per search keystroke), so
    it always reflects the project's current sprites. */
 function buildIconPicker(cfg){
+ var weapon=!!cfg.weapon;
+ function currentId(){return weapon?(cfg.getSpriteId?cfg.getSpriteId():""):cfg.getIconId()}
+ var chooseLabel=weapon?"🖼 Choose held sprite…":"🖼 Choose icon…";
  var wrap=document.createElement("div");wrap.className="iconpick";
  var head=document.createElement("div");head.className="iphead";
  var prev=document.createElement("canvas");prev.width=40;prev.height=40;prev.className="iprev";
  head.appendChild(prev);
  var stat=document.createElement("div");stat.className="istat";head.appendChild(stat);
  var chooseBtn=document.createElement("button");chooseBtn.type="button";
- chooseBtn.className="btn small";chooseBtn.textContent="🖼 Choose icon…";
+ chooseBtn.className="btn small";chooseBtn.textContent=chooseLabel;
  head.appendChild(chooseBtn);
  var autoBtn=document.createElement("button");autoBtn.type="button";
- autoBtn.className="btn small";autoBtn.textContent="✦ Auto";
- autoBtn.title="Clear the picked icon — use the automatic icon instead";
+ autoBtn.className="btn small";autoBtn.textContent=weapon?"✕ No art":"✦ Auto";
+ autoBtn.title=weapon?"Clear the held sprite — the hero holds nothing, arc/orb only"
+  :"Clear the picked icon — use the automatic icon instead";
  head.appendChild(autoBtn);
  wrap.appendChild(head);
  var gridWrap=document.createElement("div");gridWrap.className="ipgridwrap hidden";
  var search=document.createElement("input");search.type="text";
- search.placeholder="Search icons — try “emerald”, “seed”, “sword”…";
- search.setAttribute("aria-label","Search icons");
+ search.placeholder=weapon?"Search held sprites — try “sword”, “bow”, “staff”, “axe”…"
+  :"Search icons — try “emerald”, “seed”, “sword”…";
+ search.setAttribute("aria-label",weapon?"Search held sprites":"Search icons");
  gridWrap.appendChild(search);
  var grid=document.createElement("div");grid.className="ipgrid";gridWrap.appendChild(grid);
  var capNote=document.createElement("p");capNote.className="hint hidden";
@@ -12860,21 +13010,29 @@ function buildIconPicker(cfg){
  wrap.appendChild(gridWrap);
  var api={el:wrap,refresh:function(){refresh()},
   reset:function(){search.value="";gridWrap.classList.add("hidden");
-   chooseBtn.textContent="🖼 Choose icon…";refresh()}};
+   chooseBtn.textContent=chooseLabel;refresh()}};
  function currentDef(){return{name:cfg.getName(),iconId:cfg.getIconId(),spriteId:cfg.getSpriteId?cfg.getSpriteId():""}}
  function refresh(){
-  var def=currentDef(),asset=itemIconAssetFor(def.name,def);
-  drawItemIconPreview(prev.getContext("2d"),asset,def.name,40);
-  prev.title=itemIconSourceLabel(def.name,def);
-  stat.innerHTML="<b>Inventory / HUD icon:</b> "+esc(itemIconSourceLabel(def.name,def))+
-   "<small>Shown in the bag, hotbar &amp; storage — the item's look on the map is separate.</small>";
-  autoBtn.disabled=!cfg.getIconId();
-  autoBtn.style.opacity=cfg.getIconId()?"1":".45"}
+  if(weapon){
+   var wid=currentId(),wasset=wid?assetById(wid):null;
+   drawItemIconPreview(prev.getContext("2d"),wasset,wasset?wasset.name:"✕",40);
+   prev.title=wasset?("Held sprite: "+wasset.name):"No held art";
+   stat.innerHTML="<b>Held sprite:</b> "+(wasset?esc("✦ "+wasset.name):"none — arc/orb only")+
+    "<small>Drawn in the hero's hand in play — idle, swung and fired. The emoji icon above stays in the HUD.</small>";
+  }else{
+   var def=currentDef(),asset=itemIconAssetFor(def.name,def);
+   drawItemIconPreview(prev.getContext("2d"),asset,def.name,40);
+   prev.title=itemIconSourceLabel(def.name,def);
+   stat.innerHTML="<b>Inventory / HUD icon:</b> "+esc(itemIconSourceLabel(def.name,def))+
+    "<small>Shown in the bag, hotbar &amp; storage — the item's look on the map is separate.</small>";
+  }
+  autoBtn.disabled=!currentId();
+  autoBtn.style.opacity=currentId()?"1":".45"}
  function makeTile(label,sub,sel,pick,paint){
   var b=document.createElement("button");b.type="button";
   b.className="icontile"+(sel?" sel":"");
   b.title=label+(sub?" — "+sub:"");
-  b.setAttribute("aria-label","Use "+label+" as the icon");
+  b.setAttribute("aria-label","Use "+label+(weapon?" as the held weapon sprite":" as the icon"));
   paint(b);
   var nm=document.createElement("span");nm.className="itn";nm.textContent=label;
   b.appendChild(nm);
@@ -12882,7 +13040,7 @@ function buildIconPicker(cfg){
   return b}
  function renderGrid(){
   grid.innerHTML="";capNote.classList.add("hidden");
-  var q=search.value.trim().toLowerCase(),shown=0,capped=false,curId=cfg.getIconId();
+  var q=search.value.trim().toLowerCase(),shown=0,capped=false,curId=currentId();
   function matches(label){return !q||label.toLowerCase().indexOf(q)>=0}
   function group(title,tiles){
    var live=tiles.filter(function(t){return matches(t.label)});
@@ -12903,11 +13061,22 @@ function buildIconPicker(cfg){
      function(){cfg.onPick(a.id,a.name)},function(b){
       var c=document.createElement("canvas");c.width=32;c.height=32;
       drawAssetImage(c.getContext("2d"),a,0,0,0,32,32,false);b.appendChild(c)})}}})}
-  group("Automatic",[{label:"Auto icon",make:function(){
-   return makeTile("Auto icon","pack match by name, else the item sprite",!curId,
-    function(){cfg.onPick("","Auto")},function(b){
-     var s=document.createElement("span");s.className="iauto";s.textContent="✦";b.appendChild(s)})}}]);
-  if(styleOf()==="tiny16"){
+  if(weapon){
+   group("Held art",[{label:"No held art",make:function(){
+    return makeTile("No held art","the hero holds nothing — arc/orb only",!curId,
+     function(){cfg.onPick("","No held art")},function(b){
+      var s=document.createElement("span");s.className="iauto";s.textContent="✕";b.appendChild(s)})}}]);
+   group("🗡 "+packFolderLabel("Item Icons (New Pack)"),packTiles("Item Icons (New Pack)"));
+   group("🗡 "+packFolderLabel("Open World — Item Icons"),packTiles("Open World — Item Icons"));
+   group("🕹 "+packFolderLabel("Platformer — HUD & Icons"),packTiles("Platformer — HUD & Icons"));
+  }else{
+   group("Automatic",[{label:"Auto icon",make:function(){
+    return makeTile("Auto icon","pack match by name, else the item sprite",!curId,
+     function(){cfg.onPick("","Auto")},function(b){
+      var s=document.createElement("span");s.className="iauto";s.textContent="✦";b.appendChild(s)})}}]);
+  }
+  if(weapon){
+  }else if(styleOf()==="tiny16"){
    group("🍞 "+packFolderLabel("Open World — Food Icons"),packTiles("Open World — Food Icons"));
    group("🎒 "+packFolderLabel("Open World — Item Icons"),packTiles("Open World — Item Icons"));
   }else if(styleOf()==="kenney"){
@@ -12933,15 +13102,15 @@ function buildIconPicker(cfg){
   var loose=(project.assets||[]).filter(function(a){return !filed[a.id]});
   if(loose.length)group("📁 Other sprites",assetTiles(loose,function(a){return a.kind}));
   if(!shown){var p=document.createElement("p");p.className="hint";
-   p.textContent="No icons match “"+search.value.trim()+"”.";grid.appendChild(p)}
+   p.textContent="No "+(weapon?"held sprites":"icons")+" match “"+search.value.trim()+"”.";grid.appendChild(p)}
   if(capped)capNote.classList.remove("hidden")}
  chooseBtn.onclick=function(){
   var opening=gridWrap.classList.contains("hidden");
   gridWrap.classList.toggle("hidden");
-  chooseBtn.textContent=opening?"✕ Close picker":"🖼 Choose icon…";
+  chooseBtn.textContent=opening?"✕ Close picker":chooseLabel;
   if(opening){renderGrid();search.focus()}};
  search.addEventListener("input",renderGrid);
- autoBtn.onclick=function(){if(cfg.getIconId())cfg.onPick("","Auto")};
+ autoBtn.onclick=function(){if(currentId())cfg.onPick("",weapon?"No held art":"Auto")};
  refresh();
  return api}
 
@@ -13559,7 +13728,7 @@ document.querySelectorAll("[data-psize]").forEach(function(b){
 $("btnClearObjects").onclick=function(){pushUndo("removing all things");project.objects=[];inspected=null;$("inspectorFields").classList.add("hidden");var igC=$("inspGateDir");if(igC)igC.classList.add("hidden");minimapDirty=true;drawEditor();autosave();updateBudget();toast("All things removed — Undo brings them back")};
 $("btnResetMap").onclick=function(){pushUndo("resetting the map");project.tiles=blankTiles(project.mapW,project.mapH);project.collision={};project.elevation={};project.roofs={};project.bgTiles={};project.rotations={};project.goalCells={};project.noCollide={};project.dmgCells={};project.bounceCells={};roofRev++;minimapDirty=true;drawEditor();autosave();toast("Map reset to meadow (collision, elevation, roofs, background, rotations, goal, no-collider, damage & bounce paint cleared too) — Undo brings it back")};
 $("btnUndo").onclick=doUndo;
-$("btnUndoSprites").onclick=doUndo;
+$("btnUndoSprites").onclick=function(){doSpriteStudioUndo()};
 document.querySelectorAll(".tabs .btn").forEach(function(b){b.onclick=function(){
  document.querySelectorAll(".tabs .btn").forEach(function(q){q.classList.toggle("active",q===b)});
  ["people","hero","creatures","combat","items","crops","fishing","project","test"].forEach(function(t){$("tab-"+t).classList.toggle("hidden",t!==b.getAttribute("data-tab"))});
@@ -14119,6 +14288,7 @@ function downloadStudio(){
 function resetProjectSwitchState(){
  selectedWarp=null;warpPick=null;selPlayer=false;
  selBattlerId=null;selMoveId=null;selZoneId=null;selFishZoneId=null;
+ spriteSwitchSeq=0;
  customImages={};assetCache={};
  var wi=$("warpInspector");if(wi)wi.classList.add("hidden");
 }
@@ -14723,7 +14893,7 @@ function startPlay(opts){
  play.vx=0;play.vy=0;play.onGround=false;play.coyote=0;play.jumpBuffer=0;
  play.dropT=0;play.hazardCd=0;play._jumpHeld=false;play._jumpCutDone=true;play._groundIsOneway=false;
  play._fallApex=play.y;play._fallLeaveY=play.y;play._fallImmune=true; /* 🦵 the spawn drop never hurts */
- play.heroAtkCd=0;play.floaters=[];initNpcOwHp(play.npcs);
+ play.heroAtkCd=0;play.heroStrikeT=0;play.floaters=[];initNpcOwHp(play.npcs);
  play.action={owned:[],energy:{},current:"base",shots:[],eshots:[],
   pickups:[],cd:0,chargeT:0,_held:false,swing:null};
  if(isPlatform())play.npcs.forEach(function(npc){platSettleNpc(npc)});
@@ -17050,6 +17220,7 @@ function updatePlay(dt,t){
  if(play.hurtCd>0)play.hurtCd-=dt;
  if(play.hurtFlash>0)play.hurtFlash-=dt;
  if(play.heroAtkCd>0)play.heroAtkCd-=dt;
+ if(play.heroStrikeT>0)play.heroStrikeT-=dt;
  checkHealthTile(dt);
  var pad=pollGamepad();
  var plat=isPlatform();
@@ -20308,7 +20479,7 @@ function addAsset(a,folder){
  project.activeFolderId=folder.id;
  if(typeof collapsedFolders!=="undefined")delete collapsedFolders[folder.id];
  selAssetId=a.id;spriteFrame=0;
- spriteUndoStack=[];spriteRedoStack=[];
+ /* other sprites keep their edit histories — undo is per-sprite */
  return folder;
 }
 function drawAppleIcon(g,x,y,s){
@@ -20540,7 +20711,8 @@ var selAssetId=null,spriteTool="pencil",spriteColor="#c25a52",spriteFrame=0;
 var collapsedFolders={"core-tiles":true,"core-objects":true,"core-characters":true,"core-items":true};
 PACK_FOLDERS.forEach(function(f){collapsedFolders["core-pack-"+f]=true}); /* 🌾 pack folders start collapsed — 500+ sprites is a lot of scrolling */
 var renamingFolderId=null;
-var spriteBrush=1,recentColors=[],spriteUndoStack=[],spriteRedoStack=[];
+var spriteBrush=1,recentColors=[],spriteUndoStack=[],spriteRedoStack=[],
+ spriteSwitchSeq=0;
 var shapeStart=null,shapeCur=null,pixelDrawing=false,lastPixelCell=null;
 function selAsset(){return assetById(selAssetId)}
 function renderSpriteStudio(){
@@ -20561,7 +20733,7 @@ function renderSpriteStudio(){
 function deleteAsset(a){
  if(!a)return;
  pushUndo("deleting sprite "+a.name,
-  ["tiles","objects","npcs","items","assets","folders","activeFolderId","heroSpriteId","bgTiles","roofs","scenes"]);
+  ["tiles","objects","npcs","items","assets","folders","activeFolderId","heroSpriteId","bgTiles","roofs","scenes","action","weapons"]);
  project.assets=project.assets.filter(function(x){return x!==a});
  for(var i=0;i<project.tiles.length;i++)if(project.tiles[i]===a.id)project.tiles[i]=0;
  [project.bgTiles,project.roofs].forEach(function(map){
@@ -20577,10 +20749,13 @@ function deleteAsset(a){
  project.npcs.forEach(function(n){if(n.spriteId===a.id)n.spriteId=""});
  project.items.forEach(function(it){if(it.spriteId===a.id)it.spriteId="";if(it.iconId===a.id)it.iconId=""});
  if(project.heroSpriteId===a.id)project.heroSpriteId="";
+ if(project.action&&project.action.baseSpriteId===a.id)
+  project.action.baseSpriteId="";
+ (project.weapons||[]).forEach(function(w){
+  if(w.spriteId===a.id)w.spriteId=""});
  if(selTile===a.id)selTile=4;
  if(selObject==="asset:"+a.id)selObject="tree";
  selAssetId=project.assets.length?project.assets[0].id:null;spriteFrame=0;
- spriteUndoStack=[];spriteRedoStack=[];
  if(selAsset())project.activeFolderId=selAsset().folderId;
  invalidateObjIndex();minimapDirty=true;
  autosave();renderSpriteStudio();
@@ -20601,7 +20776,13 @@ function assetRow(a){
  b.appendChild(span);
  b.onclick=function(){selAssetId=a.id;spriteFrame=0;
   project.activeFolderId=a.folderId;
-  spriteUndoStack=[];spriteRedoStack=[];renderSpriteStudio()};
+  /* switching sprites never clears edit history — each sprite's
+     undo walks its own edits. The switch is sequenced so the
+     studio Undo can't fall through to an older project action
+     (and jump back to the previous sprite) when this sprite has
+     no edits of its own yet. */
+  spriteSwitchSeq=++actionSeq;
+  renderSpriteStudio()};
  return b;
 }
 function coreRow(it){
@@ -20834,7 +21015,6 @@ $("filePack").addEventListener("change",function(ev){
     project.activeFolderId=undoEntry.data.activeFolderId;
     discardUndo(undoEntry);throw new Error("no assets")}
    selAssetId=first.id;spriteFrame=0;
-   spriteUndoStack=[];spriteRedoStack=[];
    autosave();renderSpriteStudio();
    toast("📦 Imported "+count+" sprite"+(count===1?"":"s")+" into "+
     (folderNames.length===1?"📁 "+folderNames[0]
@@ -20997,31 +21177,108 @@ function afterAssetEdit(rerenderProps){
     :colors.length+" colours used · "+a.paletteMode.toUpperCase()+" sprites hold "+limit+
      " + transparent."+(colors.length>limit?" <b>Over by "+(colors.length-limit)+"</b>.":" Fits the hardware.")}}
 }
+/* Per-sprite edit history: every entry is tagged with its sprite,
+   and undo/redo only ever touch the OPEN sprite's entries.
+   Switching sprites keeps every history intact — edit A, switch
+   to B, paint a mistake, Undo removes the mistake and stays on B;
+   A is untouched and its own undo still walks A's edits when you
+   return. seq shares the project-undo counter so the studio Undo
+   can tell a fresh stroke from a fresh delete/import. */
+function spriteHistoryTop(stack,assetId){
+ if(!stack)return null;
+ for(var i=stack.length-1;i>=0;i--)
+  if(stack[i].assetId===assetId)return stack[i];
+ return null}
+function spriteHistoryPop(stack,assetId){
+ for(var i=stack.length-1;i>=0;i--)
+  if(stack[i].assetId===assetId)return stack.splice(i,1)[0];
+ return null}
 function pushSpriteUndo(){
  var a=selAsset();if(!a)return;
- /* seq shares the project-undo counter, so Ctrl+Z in Sprite Studio
-    undoes whichever happened last: a pixel stroke or a delete/import */
- spriteUndoStack.push({json:JSON.stringify(a),seq:++actionSeq});
- if(spriteUndoStack.length>60)spriteUndoStack.shift();
- spriteRedoStack=[];
+ spriteUndoStack.push({assetId:a.id,json:JSON.stringify(a),seq:++actionSeq});
+ /* cap this sprite's history at 60, leaving other sprites alone */
+ var mine=spriteUndoStack.filter(function(e){return e.assetId===a.id});
+ while(mine.length>60){
+  spriteUndoStack.splice(spriteUndoStack.indexOf(mine.shift()),1)}
+ /* a fresh edit clears only this sprite's redo */
+ spriteRedoStack=spriteRedoStack.filter(function(e){return e.assetId!==a.id});
+ updateSpriteUndoButtons();
 }
-function restoreSpriteSnapshot(json){
- var a=selAsset();if(!a)return;
+function restoreSpriteSnapshot(json,assetId){
+ var a=selAsset();
+ if(!a||(assetId&&a.id!==assetId))return;
  var d=JSON.parse(json);
- ["name","kind","w","h","frames","animated","solid","collider","paletteMode","folderId","label","yieldItem","amount","text","imgSrc","base","strip","packId","hazard","behind","slope","connector","goal"]
+ ["name","kind","w","h","frames","animated","solid","collider","paletteMode","folderId","label","yieldItem","amount","text","imgSrc","base","strip","packId","hazard","behind","slope","connector","goal","soil","water","floor","blockW","blockH","storeSlots"]
   .forEach(function(k){if(k in d)a[k]=d[k];else delete a[k]});
  setAssetCollider(a,COLLIDERS.indexOf(a.collider)>=0?a.collider:(a.solid?"solid":"pass"));
  if(spriteFrame>=a.frames.length)spriteFrame=0;
  touchAsset(a);autosave();renderSpriteStudio();
 }
-$("btnSpriteUndo").onclick=function(){
- var a=selAsset();if(!a||!spriteUndoStack.length){toast("Nothing to undo");return}
- spriteRedoStack.push({json:JSON.stringify(a),seq:++actionSeq});
- restoreSpriteSnapshot(spriteUndoStack.pop().json)};
-$("btnSpriteRedo").onclick=function(){
- var a=selAsset();if(!a||!spriteRedoStack.length){toast("Nothing to redo");return}
- spriteUndoStack.push({json:JSON.stringify(a),seq:++actionSeq});
- restoreSpriteSnapshot(spriteRedoStack.pop().json)};
+function doSpriteUndo(){
+ var a=selAsset();
+ var entry=a?spriteHistoryPop(spriteUndoStack,a.id):null;
+ if(!a||!entry){toast("Nothing to undo on "+(a?a.name:"this sprite"));return false}
+ spriteRedoStack.push({assetId:a.id,json:JSON.stringify(a),seq:++actionSeq});
+ restoreSpriteSnapshot(entry.json,a.id);
+ return true}
+function doSpriteRedo(){
+ var a=selAsset();
+ var entry=a?spriteHistoryPop(spriteRedoStack,a.id):null;
+ if(!a||!entry){toast("Nothing to redo on "+(a?a.name:"this sprite"));return false}
+ spriteUndoStack.push({assetId:a.id,json:JSON.stringify(a),seq:++actionSeq});
+ restoreSpriteSnapshot(entry.json,a.id);
+ return true}
+/* What the Sprite Studio Undo button (and Ctrl+Z there) will do:
+   the open sprite's last edit, unless a delete/import happened
+   after it — then that, so "Undo brings it back" still holds.
+   A project action from before the last sprite switch is never
+   offered here: undoing it would jump back to the previous
+   sprite instead of fixing the one on screen. Map/project undo
+   in the editor is unchanged. */
+function spriteStudioUndoTarget(){
+ var a=(typeof selAsset==="function")?selAsset():null;
+ var sTop=a?spriteHistoryTop(spriteUndoStack,a.id):null;
+ var pTop=undoStack[undoStack.length-1];
+ if(pTop&&pTop.data&&pTop.data.assets&&
+    pTop.seq>(spriteSwitchSeq||0)&&(!sTop||pTop.seq>sTop.seq))
+  return{kind:"project",entry:pTop};
+ if(sTop)return{kind:"sprite",entry:sTop};
+ return null}
+function doSpriteStudioUndo(){
+ var target=spriteStudioUndoTarget();
+ if(!target){
+  var a=selAsset();
+  toast("Nothing to undo on "+(a?a.name:"this sprite")+" yet");
+  updateSpriteUndoButtons();return}
+ if(target.kind==="project")doUndo();
+ else doSpriteUndo();
+ updateSpriteUndoButtons();
+}
+function updateSpriteUndoButtons(){
+ if(typeof spriteUndoStack==="undefined")return;
+ var a=(typeof selAsset==="function"&&typeof project!=="undefined"&&project)
+  ?selAsset():null;
+ var sTop=a?spriteHistoryTop(spriteUndoStack,a.id):null;
+ var rTop=a?spriteHistoryTop(spriteRedoStack,a.id):null;
+ var bu=$("btnSpriteUndo");
+ if(bu){bu.disabled=!sTop;
+  bu.title=sTop?"Undo the last edit on "+a.name+" (Ctrl+Z)"
+   :"Nothing to undo on "+(a?a.name:"this sprite")}
+ var br=$("btnSpriteRedo");
+ if(br){br.disabled=!rTop;
+  br.title=rTop?"Redo the edit on "+a.name+" (Ctrl+Y)"
+   :"Nothing to redo on "+(a?a.name:"this sprite")}
+ var top=$("btnUndoSprites");
+ if(top){
+  var target=spriteStudioUndoTarget();
+  top.disabled=!target;
+  top.title=!target?"Nothing to undo on "+(a?a.name:"this sprite")+" yet"
+   :target.kind==="project"?"Undo "+target.entry.label+" (Ctrl+Z)"
+   :"Undo the last edit on "+a.name+" (Ctrl+Z)";
+ }
+}
+$("btnSpriteUndo").onclick=function(){doSpriteUndo()};
+$("btnSpriteRedo").onclick=function(){doSpriteRedo()};
 /* Pad / crop: pixels keep their exact size; the art is anchored
    top-left (grow right & down, crop right & bottom) or centred
    (grow / crop evenly on all sides). Every frame resizes. */
@@ -21544,12 +21801,8 @@ document.addEventListener("keydown",function(ev){
     $("smartModal").classList.contains("open"))return;
  if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyZ"){
   ev.preventDefault();
-  if(ev.shiftKey){$("btnSpriteRedo").click();return}
-  var pTop=undoStack[undoStack.length-1],
-      sTop=spriteUndoStack[spriteUndoStack.length-1];
-  if(sTop&&(!pTop||sTop.seq>pTop.seq))$("btnSpriteUndo").click();
-  else if(pTop)doUndo();
-  else toast("Nothing to undo");
+  if(ev.shiftKey){doSpriteRedo();return}
+  doSpriteStudioUndo();
   return}
  if((ev.ctrlKey||ev.metaKey)&&ev.code==="KeyY"){ev.preventDefault();$("btnSpriteRedo").click();return}
  var map={KeyB:"pencil",KeyE:"erase",KeyF:"fill",KeyI:"pick",KeyL:"line",KeyR:"rect",KeyO:"ellipse"};
@@ -21711,7 +21964,6 @@ $("fileSpriteSheet").addEventListener("change",function(ev){
   var folder=createFolder(base,true);
   sliced.forEach(function(a){a.folderId=folder.id;project.assets.push(a)});
   selAssetId=sliced[0].id;spriteFrame=0;
-  spriteUndoStack=[];spriteRedoStack=[];
   autosave();renderSpriteStudio();
   toast("Sliced "+sliced.length+" sprites into new folder 📁 "+folder.name+" — Undo removes the import");
  });
@@ -22264,7 +22516,6 @@ function doSmartImport(){
   return;
  }
  selAssetId=imported[0].id;spriteFrame=0;
- spriteUndoStack=[];spriteRedoStack=[];
  $("importKind").value=kind;
  var sizeSel=$("importSize");
  for(var i=0;i<sizeSel.options.length;i++)
