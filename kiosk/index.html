@@ -1235,8 +1235,11 @@ function spinPizza(){
   var steps=n*(4+Math.floor(Math.random()*3))+((winner-start+n)%n);
   if(steps<n*4) steps+=n;
   var targets={2:3000,3:4000,4:5000,5:6000,6:7000,7:8000,8:9000};
-  var rawTotal=0, ri;
-  for(ri=0;ri<=steps;ri++) rawTotal+=52+Math.pow(ri/steps,2.4)*430;
+  var rawTotal=0, ri, jitter=[];
+  for(ri=0;ri<=steps;ri++){
+    jitter.push(0.82+Math.random()*0.36);
+    rawTotal+=(52+Math.pow(ri/steps,2.4)*430)*jitter[ri];
+  }
   var delayScale=(targets[n]||5000)/rawTotal;
   var step=0;
   function advance(){
@@ -1254,7 +1257,7 @@ function spinPizza(){
     }
     step++;
     var t=step/steps;
-    var delay=(52+Math.pow(t,2.4)*430)*delayScale;
+    var delay=(52+Math.pow(t,2.4)*430)*delayScale*jitter[step];
     setTimeout(advance,delay);
   }
   advance();
