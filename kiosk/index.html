@@ -178,7 +178,7 @@
       repeating-linear-gradient(90deg, rgba(183,44,36,.45) 0 34px, rgba(255,244,220,.45) 34px 68px);
   }
   #pizzaStage { position:relative; flex:1 1 auto; min-height:300px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding-top:58px; box-sizing:border-box; }
-  #pizzaSvgWrap { width:68%; max-width:560px; max-height:100%; }
+  #pizzaSvgWrap { width:64%; max-width:560px; max-height:100%; }
   #pizzaSvgWrap svg { display:block; width:100%; height:auto; max-height:100%; filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
   #pizzaMessage {
     position:absolute; top:12px; left:14px; right:14px; z-index:4; text-align:center; pointer-events:none;
@@ -266,6 +266,41 @@
     .pizzaActions { flex-direction:row; flex-wrap:wrap; }
     #pizzaSpinBtn { flex:1 1 100%; }
     .pizzaActions .btn { min-height:46px; }
+  }
+  /* iPad old-Safari: fixed split so Spin can never fall off-screen */
+  #view-pizza { display:block; }
+  #pizzaStage { height:calc(100% - 348px); min-height:0; }
+  #pizzaControls { height:348px; overflow:hidden; box-sizing:border-box; }
+  #view-pizza.controlsHidden #pizzaStage { height:100%; }
+  @media (max-width:900px){
+    #pizzaControls .hint { display:none; }
+    .toppingBtn { min-height:44px; }
+  }
+  @media (min-width:901px){
+    #view-pizza { display:flex; }
+    #pizzaStage { height:auto; }
+    #pizzaControls { height:auto; overflow-y:auto; }
+  }
+  @media (max-width:600px){
+    #pizzaStage { height:calc(100% - 300px); }
+    #pizzaControls { height:300px; }
+    #view-pizza.controlsHidden #pizzaStage { height:100%; }
+  }
+  @media (min-width:901px){
+    #pizzaStage { flex:1 1 auto; min-width:0; }
+    #pizzaControls { flex:0 0 350px; }
+  }
+  @media (max-width:600px){
+    #pizzaStage { height:calc(100% - 332px); }
+    #pizzaControls { height:332px; }
+    #view-pizza.controlsHidden #pizzaStage { height:100%; }
+    #pizzaSvgWrap { width:64%; }
+  }
+  @media (min-width:901px){
+    #view-pizza .panel { width:100%; }
+    #pizzaStage { width:calc(100% - 350px); height:100%; }
+    #pizzaControls { width:350px; height:100%; box-sizing:border-box; }
+    #view-pizza.controlsHidden #pizzaStage { width:100%; }
   }
   /* timer */
   #timerDisplay { font-size:110px; text-align:center; color:#fff; line-height:1.15; font-variant-numeric: tabular-nums; }
