@@ -196,6 +196,9 @@
     border:2px solid rgba(255,220,170,.35); background:rgba(255,244,220,.10); color:#f3e9d2; }
   .playerTab.on { background:#ffd94d; color:#5b2d12; border-color:#fff3c4; }
   .playerTab:disabled, .countBtn:disabled { opacity:.45; }
+  #playerNameRow { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  #playerNameRow .plabel { color:#ffd9a8; font-size:16px; white-space:nowrap; }
+  #playerNameInput { flex:1; min-width:0; font-size:19px; padding:9px 12px; }
   #toppingPicker { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
   .toppingBtn {
     font-family:inherit; cursor:pointer; min-height:52px; border-radius:13px; padding:5px 4px;
@@ -414,6 +417,11 @@
           <span id="playerCount">4</span>
           <button class="countBtn" id="playerPlus" onclick="changePlayerCount(1)">+</button>
           <div id="playerTabs"></div>
+        </div>
+        <div id="playerNameRow">
+          <span class="plabel" id="playerNameLabel">Player 1 name</span>
+          <input type="text" id="playerNameInput" maxlength="16" placeholder="Player 1"
+            oninput="setPlayerName(this.value)" onchange="setPlayerName(this.value)">
         </div>
         <div id="toppingPicker"></div>
         <div class="hint" style="margin:0 0 8px">Tap a slice to select that player. Tap around the pan to seat them on that side of the table.</div>
@@ -875,7 +883,24 @@ if(!pizzaState.seats||pizzaState.seats.length<pizzaState.count){
 }
 pizzaState.count=Math.max(2,Math.min(8,pizzaState.count||4));
 pizzaState.active=Math.max(0,Math.min(pizzaState.count-1,pizzaState.active||0));
+if(!pizzaState.names) pizzaState.names=[];
+while(pizzaState.names.length<8)
+  pizzaState.names.push('Player '+(pizzaState.names.length+1));
 var pizzaOrder=[], pizzaHighlight=-1, pizzaWinner=-1, pizzaSpinning=false;
+function playerName(i){
+  var n=(pizzaState.names[i]||'').replace(/^\s+|\s+$/g,'');
+  return n||('Player '+(i+1));
+}
+function playerInitials(i){
+  var parts=playerName(i).split(/\s+/), out='';
+  for(var j=0;j<parts.length&&out.length<2;j++) out+=parts[j].charAt(0).toUpperCase();
+  return out||('P'+(i+1));
+}
+function setPlayerName(v){
+  pizzaState.names[pizzaState.active]=v.slice(0,16);
+  savePizza(); renderPizza(); renderToppingPicker();
+  if(!pizzaSpinning&&pizzaWinner<0) activeSliceMessage();
+}
 function resetPizzaOrder(){
   pizzaOrder=[];
   for(var i=0;i<pizzaState.count;i++) pizzaOrder.push(i);
@@ -977,8 +1002,9 @@ function renderPizza(){
     if(rot>90&&rot<270) rot+=180;
     html+='<text x="'+lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'" text-anchor="middle" '
       +'transform="rotate('+rot.toFixed(1)+' '+lp[0].toFixed(1)+' '+lp[1].toFixed(1)+')" '
-      +'font-family="Georgia,serif" font-weight="bold" font-size="'+(n<=4?27:22)+'" fill="#5b2d12" '
-      +'stroke="rgba(255,240,200,.85)" stroke-width="4" paint-order="stroke">Player '+(playerIdx+1)+'</text>';
+      +'font-family="Georgia,serif" font-weight="bold" font-size="'+(playerName(playerIdx).length>10?18:(n<=4?27:22))+'" fill="#5b2d12" '
+      +'stroke="rgba(255,240,200,.85)" stroke-width="4" paint-order="stroke">'
+      +playerName(playerIdx).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>';
     html+='</g>';
   }
   /* seat markers around the pan */
@@ -990,7 +1016,7 @@ function renderPizza(){
       +'<circle cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" r="34" fill="rgba(0,0,0,.35)"/>'
       +'<circle cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" r="31" fill="'+(activeSeat?'#ffd94d':'#fff6e0')+'" stroke="'+(activeSeat?'#fff3c4':'#c9a44c')+'" stroke-width="'+(activeSeat?5:3)+'"/>'
       +'<circle cx="'+sp[0].toFixed(1)+'" cy="'+sp[1].toFixed(1)+'" r="21" fill="none" stroke="rgba(160,110,60,.55)" stroke-width="2"/>'
-      +'<text x="'+sp[0].toFixed(1)+'" y="'+(sp[1]+7).toFixed(1)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="21" fill="#5b2d12">P'+(seatPlayer+1)+'</text>'
+      +'<text x="'+sp[0].toFixed(1)+'" y="'+(sp[1]+7).toFixed(1)+'" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="21" fill="#5b2d12">'+playerInitials(seatPlayer)+'</text>'
       +'</g>';
   }
   html+='<circle cx="300" cy="300" r="30" fill="#f7c948" stroke="#c96a1e" stroke-width="4"/>';
@@ -1009,10 +1035,18 @@ function renderToppingPicker(){
   $('toppingPicker').innerHTML=html;
   $('playerCount').textContent=pizzaState.count;
   var tabs='';
-  for(i=0;i<pizzaState.count;i++)
+  for(i=0;i<pizzaState.count;i++){
+    var nm=playerName(i);
+    if(nm.length>11) nm=nm.slice(0,10)+'…';
     tabs+='<button class="playerTab'+(i===pizzaState.active?' on':'')+'" '+(pizzaSpinning?'disabled':'')
-      +' onclick="selectPlayer('+i+')">P'+(i+1)+'</button>';
+      +' onclick="selectPlayer('+i+')">'+nm.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</button>';
+  }
   $('playerTabs').innerHTML=tabs;
+  $('playerNameLabel').textContent='Player '+(pizzaState.active+1)+' name';
+  var nameInput=$('playerNameInput');
+  if(document.activeElement!==nameInput) nameInput.value=pizzaState.names[pizzaState.active]||'';
+  nameInput.placeholder='Player '+(pizzaState.active+1);
+  nameInput.disabled=pizzaSpinning;
   $('playerMinus').disabled=pizzaSpinning||pizzaState.count<=2;
   $('playerPlus').disabled=pizzaSpinning||pizzaState.count>=8;
   $('pizzaSpinBtn').disabled=pizzaSpinning;
@@ -1023,7 +1057,7 @@ function pizzaMessage(main,sub){
   $('pizzaMessage').innerHTML=main+(sub?'<small>'+sub+'</small>':'');
 }
 function activeSliceMessage(){
-  pizzaMessage('Player '+(pizzaState.active+1)+"'s slice",
+  pizzaMessage(playerName(pizzaState.active)+"'s slice",
     sliceLabel(pizzaState.active)+' — tap toppings to customize');
 }
 function savePizza(){ store('pizza',pizzaState); }
@@ -1092,7 +1126,7 @@ function pizzaTap(e){
   resetPizzaOrder();
   pizzaWinner=-1; pizzaHighlight=-1;
   savePizza(); renderPizza(); renderToppingPicker();
-  pizzaMessage('Player '+(pizzaState.active+1)+' sits at '+seatDirection(angle),
+  pizzaMessage(playerName(pizzaState.active)+' sits at '+seatDirection(angle),
     'Their slice is the one closest to them');
 }
 function pizzaTick(final){
@@ -1145,7 +1179,7 @@ function spinPizza(){
       var playerIdx=pizzaOrder[winner];
       renderPizza(); renderToppingPicker();
       pizzaTick(true); pizzaConfetti();
-      pizzaMessage('&#127829; Player '+(playerIdx+1)+' goes first!',
+      pizzaMessage('&#127829; '+playerName(playerIdx)+' goes first!',
         sliceLabel(playerIdx)+' — spin again anytime');
       return;
     }
