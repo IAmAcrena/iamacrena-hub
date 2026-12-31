@@ -186,6 +186,16 @@
   }
   #pizzaMessage small { display:block; font-size:16px; color:#ffd9a8; margin-top:2px; }
   #pizzaControls { background:linear-gradient(180deg,rgba(43,24,14,.96),rgba(28,15,9,.98)); border-top:2px solid #e0a458; padding:10px 12px 12px; }
+  #playerBar { display:flex; align-items:center; gap:7px; margin-bottom:8px; flex-wrap:wrap; }
+  #playerBar .plabel { color:#ffd9a8; font-size:16px; }
+  .countBtn { font-family:inherit; cursor:pointer; width:38px; height:38px; border-radius:10px; font-size:21px;
+    border:1px solid rgba(255,220,170,.6); background:#fff0cf; color:#5b2d12; }
+  #playerCount { color:#fff3d6; font-size:21px; min-width:24px; text-align:center; }
+  #playerTabs { display:flex; gap:5px; flex-wrap:wrap; flex:1; justify-content:flex-end; }
+  .playerTab { font-family:inherit; cursor:pointer; min-height:38px; padding:5px 11px; border-radius:999px; font-size:15px;
+    border:2px solid rgba(255,220,170,.35); background:rgba(255,244,220,.10); color:#f3e9d2; }
+  .playerTab.on { background:#ffd94d; color:#5b2d12; border-color:#fff3c4; }
+  .playerTab:disabled, .countBtn:disabled { opacity:.45; }
   #toppingPicker { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
   .toppingBtn {
     font-family:inherit; cursor:pointer; min-height:52px; border-radius:13px; padding:5px 4px;
@@ -377,10 +387,17 @@
   <section id="view-pizza" class="view">
     <div class="panel">
       <div id="pizzaStage">
-        <div id="pizzaMessage">Who goes first?<small>Pick a topping for each player</small></div>
+        <div id="pizzaMessage">Who goes first?<small>Pick toppings for each player</small></div>
         <div id="pizzaSvgWrap"></div>
       </div>
       <div id="pizzaControls">
+        <div id="playerBar">
+          <span class="plabel">Players</span>
+          <button class="countBtn" id="playerMinus" onclick="changePlayerCount(-1)">-</button>
+          <span id="playerCount">4</span>
+          <button class="countBtn" id="playerPlus" onclick="changePlayerCount(1)">+</button>
+          <div id="playerTabs"></div>
+        </div>
         <div id="toppingPicker"></div>
         <div class="pizzaActions">
           <button class="btn big" id="pizzaSpinBtn" onclick="spinPizza()">&#127829; Spin the pizza!</button>
@@ -819,13 +836,35 @@ var toppings=[
   {id:'olive',name:'Olive'},
   {id:'pineapple',name:'Pineapple'}
 ];
+var defaultSlices=[
+  ['pepperoni'],['mushroom','onion'],['pepper','olive'],['sausage','bacon'],
+  ['pineapple','pepperoni'],['mushroom','pepper'],['onion','olive'],['bacon','pineapple']
+];
 var pizzaState=recall('pizza',null);
-if(!pizzaState||!pizzaState.selected) pizzaState={selected:['pepperoni','mushroom','pepper','onion']};
-var pizzaOrder=pizzaState.selected.slice();
-var pizzaHighlight=-1, pizzaWinner=-1, pizzaSpinning=false;
+if(!pizzaState||!pizzaState.players){
+  var migrated=(pizzaState&&pizzaState.selected&&pizzaState.selected.length>=2)
+    ? pizzaState.selected.map(function(id){ return [id]; })
+    : defaultSlices.slice();
+  pizzaState={count:Math.max(2,Math.min(8,migrated.length)),players:migrated,active:0};
+}
+while(pizzaState.players.length<8)
+  pizzaState.players.push(defaultSlices[pizzaState.players.length].slice());
+pizzaState.count=Math.max(2,Math.min(8,pizzaState.count||4));
+pizzaState.active=Math.max(0,Math.min(pizzaState.count-1,pizzaState.active||0));
+var pizzaOrder=[], pizzaHighlight=-1, pizzaWinner=-1, pizzaSpinning=false;
+function resetPizzaOrder(){
+  pizzaOrder=[];
+  for(var i=0;i<pizzaState.count;i++) pizzaOrder.push(i);
+}
+resetPizzaOrder();
 function toppingById(id){
   for(var i=0;i<toppings.length;i++) if(toppings[i].id===id) return toppings[i];
   return toppings[0];
+}
+function sliceLabel(playerIdx){
+  var list=pizzaState.players[playerIdx]||[];
+  if(!list.length) return 'Cheese only';
+  return list.map(function(id){ return toppingById(id).name; }).join(' + ');
 }
 function toppingIcon(id,size){
   var s=size||30, inner='';
@@ -861,11 +900,8 @@ function renderPizza(){
     html+='<circle cx="'+bp[0].toFixed(1)+'" cy="'+bp[1].toFixed(1)+'" r="'+(9+(i%3)*2)+'" fill="rgba(255,220,160,.35)"/>';
   }
   html+='<circle cx="300" cy="300" r="246" fill="#b63a2a"/>';
-  if(n===0){
-    html+='<circle cx="300" cy="300" r="238" fill="url(#cheeseGrad)"/>'
-      +'<text x="300" y="312" text-anchor="middle" font-size="34" fill="#7a4326" font-family="Georgia,serif">Pick some toppings!</text>';
-  }
   for(i=0;i<n;i++){
+    var playerIdx=pizzaOrder[i];
     var step=360/n, a0=-90+i*step, a1=a0+step, mid=a0+step/2;
     var p0=polar(cx,cy,R,a0), p1=polar(cx,cy,R,a1);
     var large=step>180?1:0;
@@ -873,34 +909,33 @@ function renderPizza(){
       +' A'+R+','+R+' 0 '+large+' 1 '+p1[0].toFixed(1)+','+p1[1].toFixed(1)+' Z';
     var pull=(i===pizzaWinner)?26:(i===pizzaHighlight?13:0);
     var off=polar(0,0,pull,mid);
-    var top=toppingById(pizzaOrder[i]);
+    var sliceToppings=pizzaState.players[playerIdx]||[];
     html+='<g class="pizzaSlice" transform="translate('+off[0].toFixed(1)+','+off[1].toFixed(1)+')">';
     html+='<path d="'+path+'" fill="url(#cheeseGrad)" stroke="#c96a1e" stroke-width="4" stroke-linejoin="round"/>';
+    if(playerIdx===pizzaState.active&&!pizzaSpinning&&pizzaWinner<0)
+      html+='<path d="'+path+'" fill="rgba(255,255,255,.16)" stroke="rgba(255,243,196,.8)" stroke-width="3" stroke-linejoin="round"/>';
     if(i===pizzaHighlight||i===pizzaWinner)
       html+='<path d="'+path+'" fill="rgba(255,255,255,'+(i===pizzaWinner?0.34:0.42)+')" stroke="#fff3c4" stroke-width="'+(i===pizzaWinner?8:5)+'" stroke-linejoin="round"/>';
-    /* cheese bubbles */
     var b;
     for(b=0;b<4;b++){
       var ba=mid+(b-1.5)*step*0.16, br=88+b*42+((i*17+b*23)%18);
       var bpt=polar(cx,cy,br,ba);
       html+='<circle cx="'+bpt[0].toFixed(1)+'" cy="'+bpt[1].toFixed(1)+'" r="'+(7+(b%2)*4)+'" fill="rgba(255,244,190,.55)"/>';
     }
-    /* toppings scattered on this slice */
-    var spots=[[0.42,0],[0.60,-0.24],[0.60,0.24],[0.78,0],[0.34,-0.30],[0.34,0.30]];
-    var maxSpots=n<=4?6:(n<=6?5:4);
+    var spots=[[0.42,0],[0.60,-0.24],[0.60,0.24],[0.78,0],[0.34,-0.30],[0.34,0.30],[0.72,-0.28],[0.72,0.28]];
+    var maxSpots=sliceToppings.length===0?0:(n<=4?8:(n<=6?6:5));
     for(b=0;b<maxSpots;b++){
       var ta=mid+spots[b][1]*step, tr=R*spots[b][0];
       var tpt=polar(cx,cy,tr,ta);
-      html+=toppingAt(top.id,tpt[0],tpt[1],n<=4?1.25:1.0,((i*37+b*53)%50)-25);
+      html+=toppingAt(sliceToppings[b%sliceToppings.length],tpt[0],tpt[1],n<=4?1.2:0.95,((i*37+b*53)%50)-25);
     }
-    /* label near rim */
-    var lp=polar(cx,cy,R-34,mid);
+    var lp=polar(cx,cy,R-32,mid);
     var rot=mid+90;
     if(rot>90&&rot<270) rot+=180;
     html+='<text x="'+lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'" text-anchor="middle" '
       +'transform="rotate('+rot.toFixed(1)+' '+lp[0].toFixed(1)+' '+lp[1].toFixed(1)+')" '
-      +'font-family="Georgia,serif" font-weight="bold" font-size="'+(n<=4?25:20)+'" fill="#5b2d12" '
-      +'stroke="rgba(255,240,200,.85)" stroke-width="4" paint-order="stroke">'+top.name+'</text>';
+      +'font-family="Georgia,serif" font-weight="bold" font-size="'+(n<=4?27:22)+'" fill="#5b2d12" '
+      +'stroke="rgba(255,240,200,.85)" stroke-width="4" paint-order="stroke">Player '+(playerIdx+1)+'</text>';
     html+='</g>';
   }
   html+='<circle cx="300" cy="300" r="30" fill="#f7c948" stroke="#c96a1e" stroke-width="4"/>';
@@ -909,42 +944,58 @@ function renderPizza(){
   $('pizzaSvgWrap').innerHTML=html;
 }
 function renderToppingPicker(){
+  var active=pizzaState.players[pizzaState.active]||[];
   var html='',i;
   for(i=0;i<toppings.length;i++){
-    var t=toppings[i], on=pizzaState.selected.indexOf(t.id)>=0;
+    var t=toppings[i], on=active.indexOf(t.id)>=0;
     html+='<button class="toppingBtn'+(on?' on':'')+'" '+(pizzaSpinning?'disabled':'')
       +' onclick="toggleTopping(\''+t.id+'\')">'+toppingIcon(t.id,30)+t.name+'</button>';
   }
   $('toppingPicker').innerHTML=html;
-  $('pizzaSpinBtn').disabled=pizzaSpinning||pizzaOrder.length<2;
-  $('pizzaShuffleBtn').disabled=pizzaSpinning||pizzaOrder.length<2;
+  $('playerCount').textContent=pizzaState.count;
+  var tabs='';
+  for(i=0;i<pizzaState.count;i++)
+    tabs+='<button class="playerTab'+(i===pizzaState.active?' on':'')+'" '+(pizzaSpinning?'disabled':'')
+      +' onclick="selectPlayer('+i+')">P'+(i+1)+'</button>';
+  $('playerTabs').innerHTML=tabs;
+  $('playerMinus').disabled=pizzaSpinning||pizzaState.count<=2;
+  $('playerPlus').disabled=pizzaSpinning||pizzaState.count>=8;
+  $('pizzaSpinBtn').disabled=pizzaSpinning;
+  $('pizzaShuffleBtn').disabled=pizzaSpinning;
 }
 function pizzaMessage(main,sub){
   $('pizzaMessage').innerHTML=main+(sub?'<small>'+sub+'</small>':'');
 }
-function syncPizzaOrder(){
-  var next=[],i;
-  for(i=0;i<pizzaOrder.length;i++)
-    if(pizzaState.selected.indexOf(pizzaOrder[i])>=0) next.push(pizzaOrder[i]);
-  for(i=0;i<pizzaState.selected.length;i++)
-    if(next.indexOf(pizzaState.selected[i])<0) next.push(pizzaState.selected[i]);
-  pizzaOrder=next;
+function activeSliceMessage(){
+  pizzaMessage('Player '+(pizzaState.active+1)+"'s slice",
+    sliceLabel(pizzaState.active)+' — tap toppings to customize');
+}
+function savePizza(){ store('pizza',pizzaState); }
+function selectPlayer(i){
+  if(pizzaSpinning) return;
+  pizzaState.active=i; pizzaWinner=-1; pizzaHighlight=-1;
+  savePizza(); renderPizza(); renderToppingPicker(); activeSliceMessage();
+}
+function changePlayerCount(d){
+  if(pizzaSpinning) return;
+  pizzaState.count=Math.max(2,Math.min(8,pizzaState.count+d));
+  if(pizzaState.active>=pizzaState.count) pizzaState.active=pizzaState.count-1;
+  resetPizzaOrder();
+  pizzaWinner=-1; pizzaHighlight=-1;
+  savePizza(); renderPizza(); renderToppingPicker();
+  pizzaMessage(pizzaState.count+' players','Customize each slice, then spin');
 }
 function toggleTopping(id){
   if(pizzaSpinning) return;
-  var idx=pizzaState.selected.indexOf(id);
-  if(idx>=0) pizzaState.selected.splice(idx,1);
-  else pizzaState.selected.push(id);
-  store('pizza',pizzaState);
-  syncPizzaOrder();
-  pizzaHighlight=-1; pizzaWinner=-1;
-  renderPizza(); renderToppingPicker();
-  var n=pizzaOrder.length;
-  pizzaMessage(n<2?'Pick at least 2 toppings':'Who goes first?',
-    n+' player'+(n===1?'':'s')+' — each topping is a slice');
+  var list=pizzaState.players[pizzaState.active];
+  var idx=list.indexOf(id);
+  if(idx>=0) list.splice(idx,1);
+  else list.push(id);
+  pizzaWinner=-1; pizzaHighlight=-1;
+  savePizza(); renderPizza(); renderToppingPicker(); activeSliceMessage();
 }
 function shufflePizza(){
-  if(pizzaSpinning||pizzaOrder.length<2) return;
+  if(pizzaSpinning) return;
   for(var i=pizzaOrder.length-1;i>0;i--){
     var j=Math.floor(Math.random()*(i+1)), tmp=pizzaOrder[i];
     pizzaOrder[i]=pizzaOrder[j]; pizzaOrder[j]=tmp;
@@ -1000,9 +1051,11 @@ function spinPizza(){
     pizzaTick(false);
     if(step>=steps){
       pizzaWinner=winner; pizzaHighlight=-1; pizzaSpinning=false;
+      var playerIdx=pizzaOrder[winner];
       renderPizza(); renderToppingPicker();
       pizzaTick(true); pizzaConfetti();
-      pizzaMessage('&#127829; '+toppingById(pizzaOrder[winner]).name+' goes first!','Spin again anytime');
+      pizzaMessage('&#127829; Player '+(playerIdx+1)+' goes first!',
+        sliceLabel(playerIdx)+' — spin again anytime');
       return;
     }
     step++;
@@ -1012,7 +1065,6 @@ function spinPizza(){
   }
   advance();
 }
-syncPizzaOrder();
 renderPizza();
 renderToppingPicker();
 /* timer */
