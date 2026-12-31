@@ -178,7 +178,7 @@
       repeating-linear-gradient(90deg, rgba(183,44,36,.45) 0 34px, rgba(255,244,220,.45) 34px 68px);
   }
   #pizzaStage { position:relative; flex:1 1 auto; min-height:300px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding-top:58px; box-sizing:border-box; }
-  #pizzaSvgWrap { width:min(92%,560px); max-height:100%; }
+  #pizzaSvgWrap { width:min(92%,560px,calc(100vh - 190px)); max-height:100%; }
   #pizzaSvgWrap svg { display:block; width:100%; height:auto; max-height:100%; filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)); }
   #pizzaMessage {
     position:absolute; top:12px; left:14px; right:14px; z-index:4; text-align:center; pointer-events:none;
@@ -220,6 +220,19 @@
     #toppingPicker { grid-template-columns:repeat(4,1fr); gap:5px; }
     .toppingBtn { font-size:13px; min-height:48px; }
     #pizzaMessage { font-size:24px; }
+  }
+  #pizzaMiniBar {
+    position:absolute; left:0; right:0; bottom:14px; z-index:6; display:none;
+    justify-content:center; gap:10px; padding:0 14px;
+  }
+  #pizzaMiniBar .btn { min-height:56px; font-size:20px; box-shadow:0 8px 20px rgba(0,0,0,.45); }
+  #pizzaMiniSpin { flex:0 1 340px; background:linear-gradient(180deg,#ffb84d,#d96c1e); color:#fff8ea; border-color:#ffe1ae; }
+  #view-pizza.controlsHidden #pizzaControls { display:none; }
+  #view-pizza.controlsHidden #pizzaMiniBar { display:flex; }
+  #view-pizza.controlsHidden #pizzaSvgWrap { width:min(96%,680px,calc(100vh - 290px)); }
+  @media (min-width:901px){
+    #view-pizza.controlsHidden .panel { flex-direction:column; }
+    #view-pizza.controlsHidden #pizzaSvgWrap { width:min(96%,720px,calc(100vh - 290px)); }
   }
   /* timer */
   #timerDisplay { font-size:110px; text-align:center; color:#fff; line-height:1.15; font-variant-numeric: tabular-nums; }
@@ -389,6 +402,10 @@
       <div id="pizzaStage" onclick="pizzaTap(event)">
         <div id="pizzaMessage">Who goes first?<small>Pick toppings for each player</small></div>
         <div id="pizzaSvgWrap"></div>
+        <div id="pizzaMiniBar">
+          <button class="btn big" id="pizzaMiniSpin" onclick="event.stopPropagation();spinPizza()">&#127829; Spin!</button>
+          <button class="btn dark" onclick="event.stopPropagation();togglePizzaControls(false)">Toppings &#9650;</button>
+        </div>
       </div>
       <div id="pizzaControls">
         <div id="playerBar">
@@ -403,6 +420,7 @@
         <div class="pizzaActions">
           <button class="btn big" id="pizzaSpinBtn" onclick="spinPizza()">&#127829; Spin the pizza!</button>
           <button class="btn dark" id="pizzaShuffleBtn" onclick="shufflePizza()">Shuffle slices</button>
+          <button class="btn dark" onclick="togglePizzaControls(true)">Minimize &#9660;</button>
         </div>
       </div>
     </div>
@@ -999,6 +1017,7 @@ function renderToppingPicker(){
   $('playerPlus').disabled=pizzaSpinning||pizzaState.count>=8;
   $('pizzaSpinBtn').disabled=pizzaSpinning;
   $('pizzaShuffleBtn').disabled=pizzaSpinning;
+  var mini=$('pizzaMiniSpin'); if(mini) mini.disabled=pizzaSpinning;
 }
 function pizzaMessage(main,sub){
   $('pizzaMessage').innerHTML=main+(sub?'<small>'+sub+'</small>':'');
@@ -1044,6 +1063,11 @@ function shufflePizza(){
   pizzaHighlight=-1; pizzaWinner=-1;
   savePizza(); renderPizza();
   pizzaMessage('Seats shuffled','Everyone still gets the slice closest to them');
+}
+function togglePizzaControls(hide){
+  var view=$('view-pizza');
+  if(hide) view.classList.add('controlsHidden');
+  else view.classList.remove('controlsHidden');
 }
 function pizzaTap(e){
   if(pizzaSpinning) return;
