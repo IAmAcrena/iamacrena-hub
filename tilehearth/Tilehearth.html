@@ -3168,7 +3168,7 @@ function layoutPlatformLevel(w,h,setT,setC,place,signText){
  place1("goalflag",w-2,gy-1);
  return{spawn:{x:1,y:gy-1},gy:gy,tall:false,stepX:stepX,flag:{x:w-2,y:gy-1}};
 }
-function makeProject(name,author,template,w,h,view,cart){
+function makeProject(name,author,template,w,h,view,cart,kind){
  var wh=clampMapSize(w,h);w=wh[0];h=wh[1];
  var p={version:1,name:name||"My Little World",author:author||"",place:name||"My Little World",
   view:view||"gba",cartridge:cart||"none",mapW:w,mapH:h,tiles:blankTiles(w,h),
@@ -3182,6 +3182,16 @@ function makeProject(name,author,template,w,h,view,cart){
     Templates below only happen when explicitly chosen. */
  if(template==="blank"){
   p.tiles=new Array(w*h).fill(0);p.items=[];
+  if(kind==="platform"){
+   /* a blank platform canvas: plain solid ground along the
+      bottom so the hero has somewhere to stand, hero at the
+      left — no ledges, treasure, signs, people or items
+      pre-placed. Blank means blank, in every kind. */
+   for(var gx=0;gx<w;gx++){
+    p.tiles[(h-2)*w+gx]=1;p.collision[gx+","+(h-2)]="solid";
+    p.tiles[(h-1)*w+gx]=6;p.collision[gx+","+(h-1)]="solid"}
+   p.spawn={x:1,y:h-3};
+  }
   return normalizeProject(p);
  }
  if(template==="platform"||template==="action"){
@@ -5224,6 +5234,15 @@ function ensureCombatSeeds(p){
  p=p||project;if(!p)return;
  if(!Array.isArray(p.moves))p.moves=[];
  if(!Array.isArray(p.battlers))p.battlers=[];
+ if(!p.typeChart||typeof p.typeChart!=="object")p.typeChart=defaultTypeChart();
+ if(!Array.isArray(p.encounters))p.encounters=[];
+ /* a blank-canvas game stays blank: no demo species, moves or
+    catch items are ever seeded into it — not at creation, and
+    not when combat dials change later. The designer adds their
+    own in 🐾 Creatures / ⚔ Combat / Items. Templates, the
+    generated world and Hearthwick don't carry the flag and
+    seed exactly as before. */
+ if(p.blankStart)return;
  if(!p.moves.length){
   p.moves.push(
    defaultMove({name:"Tackle",type:"Normal",power:40,accuracy:100,uses:30,effectKind:"damage"}),
@@ -6781,6 +6800,9 @@ function normalizeProject(p){
     saved before the option existed have no field — they stay OFF,
     unchanged. The wizard sets it ON for new Platform / Scene games. */
  p.titleScreens=(p.titleScreens==null)?false:!!p.titleScreens;
+ /* blank-canvas-born games stay blank (no seeded demo content);
+    older projects have no flag and behave exactly as before */
+ p.blankStart=!!p.blankStart;
  /* 🔊 sound settings (Project → Sound): projects from before sound
     settings existed gain the defaults — on, volume 70, every effect
     on — which is exactly how they already sounded. */
@@ -13372,7 +13394,9 @@ function updateNewSizeHint(){
   if(cart==="gbc"&&mapKB>256)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 512 KB GBC budget"+(mapKB>512?" — over budget before sprites or dialogue. Pick a smaller size or PC/web mode.":".");
   if(cart==="gba"&&mapKB>4096)msg+=" <b>Cartridge warning:</b> the map alone is ~"+fmtNum(mapKB)+" KB of the 8,192 KB GBA budget.";
   var effH=(typeof wizEffective==="function")?wizEffective():{tmpl:$("newTemplate").value,kind:wizKind};
-  if(effH.tmpl==="blank")msg+=" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
+  if(effH.tmpl==="blank")msg+=effH.kind==="platform"
+   ?" Starts as a <b>blank canvas</b> — plain solid ground along the bottom, hero at the left, nothing pre-placed."
+   :" Starts as a <b>blank canvas</b> — plain ground, hero in the middle, nothing pre-placed.";
   if(effH.tmpl==="village")msg+=" Starts as the <b>Village starter</b> — a little settlement with houses, a fenced farm and paths, and three neighbours to talk to. The layout and the cast roll fresh every time you create one, ready to reshape.";
   if(effH.tmpl==="farm")msg+=" Starts as the <b>Farm starter</b> — fields, a fenced plot with a gate, a farmhouse and two neighbours. The layout and the cast roll fresh every time, ready to plant and reshape.";
   if(effH.tmpl==="woods")msg+=" Starts as <b>Woods &amp; pond</b> — trees, water, a cottage clearing and two neighbours. The layout and the cast roll fresh every time, ready to explore and reshape.";
@@ -13435,9 +13459,12 @@ function wizKindLabel(k){return k==="scene"?"🎬 Scene — linked maps":k==="pl
    this, so they can never describe different games. Templates carry
    their kind with them: Platform/Action starters make a Platform
    game whatever card was picked; a Platform kind with a top-down
-   canvas (blank/generated/village/farm/woods/tactics) starts from
+   starter (generated/village/farm/woods/tactics) starts from
    the platform starter level instead, because a top-down map under
-   side-view physics is no use to anyone. The Action starter also
+   side-view physics is no use to anyone. Blank canvas is the one
+   exception — blank means blank in every kind, Platform included:
+   picking it never smuggles the starter level (or any demo
+   content) into the new game. The Action starter also
    brings its own systems + Solo Hero dial; the Tactics starter
    brings the Tactics dial. */
 function wizEffective(){
@@ -13450,7 +13477,7 @@ function wizEffective(){
    quests:false,xp:true,shops:false,fishing:false,cooking:false,
    recruitment:false}}
  else if(tmpl==="platform"){kind="platform"}
- else if(kind==="platform"){tmpl="platform"}
+ else if(kind==="platform"&&tmpl!=="blank"){tmpl="platform"}
  else if(tmpl==="tactics"){cmb="tactics"}
  return{kind:kind,tmpl:tmpl,combat:cmb,systems:systems,
   pickedTmpl:$("newTemplate")?$("newTemplate").value:"blank"}}
@@ -13507,6 +13534,11 @@ $("btnWizNext").onclick=function(){showWizStep(wizStep+1)};
 $("btnWizBack").onclick=function(){showWizStep(wizStep-1)};
 function openNew(){wizControls=sanitizeControls(null);if(!$("newSeed").value)$("newSeed").value=randomSeedWord();
  wizKind="open";applyWizKindDefaults();
+ /* every new game starts from the blank canvas unless the
+    designer picks a starter this time — a template chosen for
+    a previous game never carries into the next wizard */
+ $("newTemplate").value="blank";
+ if($("newCombat"))$("newCombat").value="collector";wizCombatMode="collector";
  document.querySelectorAll(".kindcard").forEach(function(q){
   q.classList.toggle("active",q.getAttribute("data-kind")==="open")});
  $("wizPlatformNote").classList.add("hidden");
@@ -13526,8 +13558,11 @@ $("btnCreate").onclick=function(){
    wh[0],wh[1],$("newView").value,$("newCart").value,($("newSeed").value||"").trim()||"tilehearth");
  }else{
   project=makeProject($("newName").value.trim()||"My Little World",$("newAuthor").value.trim(),
-   eff.tmpl,wh[0],wh[1],$("newView").value,$("newCart").value);
+   eff.tmpl,wh[0],wh[1],$("newView").value,$("newCart").value,eff.kind);
  }
+ /* born blank, stays blank: a blank-canvas game never receives
+    seeded demo species/moves/items (see ensureCombatSeeds) */
+ if(eff.tmpl==="blank")project.blankStart=true;
  project.controls=sanitizeControls(wizControls);
  project.gameKind=eff.kind;
  project.worldStyle=eff.kind==="scene"?"scenes":"open";
