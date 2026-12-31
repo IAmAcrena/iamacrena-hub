@@ -2529,7 +2529,7 @@ function packVisibleInStyle(e,style){
 function stylePackEntries(style){
  return PACK.filter(function(e){return packVisibleInStyle(e,style)})}
 
-var PLAT_SECTION_HINTS={"Platformer — Grass Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Dark Tiles": "The designer's dark tileset pieces: grass-topped and lava-topped ground, stone ledges (one-way) and dark fill. Lava tops hurt like Hazard paint.", "Platformer — Boxes & Blocks": "Boxes place as solid things — coin and item boxes give their treasure when opened with A. Brick Wall and Stone Wall paint as solid tiles.", "Platformer — Bridges & Ropes": "Bridges are one-way: walk across the top, jump up through from below. Ropes are decoration you walk in front of.", "Platformer — Lava & Water": "Lava hurts exactly like Hazard paint (the health change set in the Collision panel). Water is walk-through backdrop — no swimming yet.", "Platformer — Doors, Windows & Locks": "Doors, windows and locks are scenery you walk in front of — stack Door Top over Door Mid for a full doorway, and paint a Warp on it to make it lead somewhere.", "Platformer — Signs, Torches & Ladders": "Signs are readable (edit their text in Inspect). Torches are decoration, and ladders can't be climbed yet — heroes walk in front of them.", "Platformer — Collectibles": "Coins, gems, keys, the star and the heart are touch-to-collect in Platform play — they land in the bag under their item names (Gold Coin, Blue Gem, Blue Key…).", "Platformer — Goal Flags": "Touching a flag finishes the level, like the built-in Goal flag. Hanging flags are pure decoration.", "Platformer — Props & Scenery": "Scenery and props. Buttons, switches, springboards and bombs are decoration for now — paint 🌀 Bounce on a springboard's cap and it launches the hero.", "Platformer — Hazards": "Spikes and the fireball hurt exactly like Hazard paint (the health change set in the Collision panel).", "Platformer — Effects": "Pure decoration — swoosh slashes and brick particles to dress up a scene.", "Platformer — Backgrounds": "Backdrop panels, hills and clouds: they place behind everything and never block movement. Tile the sky panels side by side for a full backdrop.", "Platformer — Player Heroes": "Hero sprites — copy one in Sprite Studio and pick it in the 🦸 Hero tab, or place one here as a person. Stand / Front / Jump / Duck / Hurt frames for three heroes, plus the green-hat hero.", "Platformer — Enemies & Creatures": "Place as creatures you can edit in the People tab — link one to a species in 🐾 Creatures to make it hunt, patrol or shoot in Platform play.", "Platformer — HUD & Icons": "Hearts, numbers, keys and hero badges — pick these as item icons in the Items tab (they're listed in the icon picker for Platform games).", "Platformer — Dirt Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Sand Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Snow Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Stone Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Castle Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on."};
+var PLAT_SECTION_HINTS={"Platformer — Grass Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Dark Tiles": "The designer's dark tileset pieces: grass-topped and lava-topped ground, stone ledges (one-way) and dark fill. Lava tops hurt like Hazard paint.", "Platformer — Boxes & Blocks": "Boxes place as solid things — coin and item boxes give their treasure when opened with A. Brick Wall and Stone Wall paint as solid tiles.", "Platformer — Bridges & Ropes": "Bridges are one-way: walk across the top, jump up through from below. Ropes are decoration you walk in front of.", "Platformer — Lava & Water": "Lava hurts exactly like Hazard paint (the health change set in the Collision panel). Water is walk-through backdrop — no swimming yet.", "Platformer — Doors, Windows & Locks": "Doors, windows and locks are scenery you walk in front of — stack Door Top over Door Mid for a full doorway, and paint a Warp on it to make it lead somewhere.", "Platformer — Signs, Torches & Ladders": "Signs are readable (edit their text in Inspect). Torches are decoration, and ladders can't be climbed yet — heroes walk in front of them.", "Platformer — Collectibles": "Coins, gems, keys, the star and the heart are touch-to-collect in Platform play — they land in the bag under their item names (Gold Coin, Blue Gem, Blue Key…).", "Platformer — Goal Flags": "Touching a flag finishes the level, like the built-in Goal flag. Hanging flags are pure decoration.", "Platformer — Props & Scenery": "Scenery and props. Buttons, switches, springboards and bombs are decoration for now — paint 🌀 Bounce on a springboard's cap and it launches the hero.", "Platformer — Hazards": "Spikes and the fireball hurt exactly like Hazard paint (the health change set in the Collision panel).", "Platformer — Effects": "Pure decoration — swoosh slashes and brick particles to dress up a scene.", "Platformer — Backgrounds": "Backdrop panels, hills and clouds: they place behind everything and never block movement. On the Background layer, Fill tiles a panel across the whole connected area for a full backdrop.", "Platformer — Player Heroes": "Hero sprites — copy one in Sprite Studio and pick it in the 🦸 Hero tab, or place one here as a person. Stand / Front / Jump / Duck / Hurt frames for three heroes, plus the green-hat hero.", "Platformer — Enemies & Creatures": "Place as creatures you can edit in the People tab — link one to a species in 🐾 Creatures to make it hunt, patrol or shoot in Platform play.", "Platformer — HUD & Icons": "Hearts, numbers, keys and hero badges — pick these as item icons in the Items tab (they're listed in the icon picker for Platform games).", "Platformer — Dirt Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Sand Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Snow Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Stone Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on.", "Platformer — Castle Terrain": "Paint these as ground — Left / Mid / Right cap a run, Center fills underneath, Cliff and Hill pieces shape edges, and the Half pieces are one-way ledges you jump up through and land on."};
 function packEntryBySrc(src){return PACK_BY_SRC[src]||null}
 var packImages={},packRedrawTimer=null;
 function packImage(src){
@@ -7855,6 +7855,14 @@ function setMode(m){mode=m;
 
 /* ---------- editor state ---------- */
 var tool="paint",selTile=4,selObject="tree",brush=1,paintedCount=0,selNpcId=null,selPlayer=false,inspected=null,undoStack=[],actionSeq=0;
+/* 🌄 the backdrop panel most recently picked from the Background
+   palette, if any. Panels are placed things (a Kenney sky panel is
+   ~7×7 tiles at its true footprint), not paintable tiles, so Fill
+   needs to know the panel itself is the selection — otherwise Fill
+   floods with whatever tile was picked before it. Picking a normal
+   tile clears this; picking another thing leaves selObject pointing
+   elsewhere, which also disarms it (see selBackdropAsset). */
+var selBackdropId=null;
 var selBattlerId=null,selMoveId=null,selZoneId=null,chartAttacker="Leaf",encMode="paint";
 var selFishZoneId=null,fishMode="paint";
 var collisionMode="pass",elevLevel=1,goalMode="paint";
@@ -8499,6 +8507,22 @@ function drawEditor(){
     edCtx.strokeRect((bx4-camX)*cell+1,(by4-camY)*cell+1,cell-2,cell-2)}
    edCtx.setLineDash([])}
  }
+ /* 🌄 backdrop panels belong to the background: drawn over the
+    painted background tiles but UNDER the ground, so a filled sky
+    never covers the level itself (the ground dims over them while
+    the Background layer is active, like painted background). The
+    window reaches 8 cells past the view: a sky panel is ~7 tiles
+    wide/tall anchored at its bottom-centre cell, so a panel whose
+    anchor sits off-screen can still cover the view's edge */
+ if(layerVis.background)
+ for(var bpy=ty0;bpy<=Math.min(project.mapH-1,ty1+8);bpy++)
+  for(var bpx=Math.max(0,tx0-8);bpx<=Math.min(project.mapW-1,tx1+8);bpx++){
+   var bpo=objAtCell(bpx,bpy);
+   if(!bpo||bpo.type!=="custom")continue;
+   var bpa=assetById(bpo.assetId);
+   if(!bpa||!bpa.behind)continue;
+   drawObjectShape(edCtx,bpo,(bpx-camX)*cell,(bpy-camY)*cell,cell,0,rotationAt(bpx,bpy));
+  }
  /* ground layer; dimmed while painting background so the scenery
     underneath stays visible, hidden entirely by its 👁 toggle */
  if(layerVis.ground){
@@ -8509,12 +8533,16 @@ function drawEditor(){
    drawTileShape(edCtx,gt,(x-camX)*cell,(y-camY)*cell,cell+0.5,rotationAt(x,y),autoMaskFor(x,y,gt))}
   if(groundDim)edCtx.restore();
  }
- /* things, top row first so tall sprites overlap correctly */
+ /* things, top row first so tall sprites overlap correctly
+    (backdrop panels already drawn behind the ground, above) */
  if(layerVis.things)
  for(var oy=ty0;oy<=Math.min(project.mapH-1,ty1+1);oy++)
   for(var ox=Math.max(0,tx0-1);ox<=Math.min(project.mapW-1,tx1+1);ox++){
    var o=objAtCell(ox,oy);
-   if(o)drawObjectShape(edCtx,o,(ox-camX)*cell,(oy-camY)*cell,cell,0,rotationAt(ox,oy));
+   if(!o)continue;
+   if(o.type==="custom"){var oa2=assetById(o.assetId);
+    if(oa2&&oa2.behind)continue}
+   drawObjectShape(edCtx,o,(ox-camX)*cell,(oy-camY)*cell,cell,0,rotationAt(ox,oy));
   }
  function inView(x,y){return x>=tx0-1&&x<=tx1+1&&y>=ty0-1&&y<=ty1+1}
  /* spawn */
@@ -9008,6 +9036,7 @@ function paletteTileActive(id){
  return tool==="scatter"?scatterTiles.indexOf(id)>=0:
   (tool==="roof"||paletteLayer==="overhead")?selRoofTile===id:selTile===id}
 function paletteTilePick(id){
+ selBackdropId=null; /* a tile pick replaces any backdrop-panel pick */
  if(tool==="scatter"){toggleScatterTile(id);return}
  if(tool==="roof"||paletteLayer==="overhead"){
   selRoofTile=id;syncRoofPanel();buildPalettes();
@@ -9250,19 +9279,24 @@ function buildPalettes(){
    return e.folder==="Platformer — Backgrounds"});
   if(backdrops.length)tileSections.push({key:"plat-backdrops",
    title:"🕹 Kenney — Backdrop panels, place behind everything",defOpen:true,
-   hint:"Sky panels, hills and clouds: click the map to place one; it renders behind the play layer and never blocks movement. Tile the sky panels side by side for a full backdrop.",
+   hint:"Sky panels, hills and clouds: click the map to place one at its true size; it renders behind the play layer and never blocks movement. With the Fill tool, click the background to tile the panel across the whole connected area instead.",
    items:backdrops.map(function(e){
     var real=packAssetInProject(e.id),a=real||packPreviewAsset(e);
     return{label:e.name,el:makeSwatch(e.name,
-     e.name+" (🕹 backdrop panel — places behind everything)",
-     !!(real&&selObject==="asset:"+real.id),
+     e.name+" (🕹 backdrop panel — places behind everything; Fill tiles it across the background)",
+     !!(real&&selBackdropId===real.id&&selObject==="asset:"+real.id),
      function(g){drawTileShape(g,0,0,0,32);
       var sc=Math.min(28/a.w,28/a.h);
       drawAssetImage(g,a,0,16-a.w*sc/2,30-a.h*sc,a.w*sc,a.h*sc,false)},
      function(){var ra=ensurePackAsset(project,e.id);
-      if(ra){selObject="asset:"+ra.id;setTool("object",true);
+      if(ra){selObject="asset:"+ra.id;selBackdropId=ra.id;
+       /* Fill stays armed: picking a panel while Fill is active
+          means "fill with this", exactly like picking a tile */
+       if(tool!=="fill")setTool("object",true);
        buildPalettes();autosave();
-       toast("Placing "+ra.name+" — click the map; it sits behind the play layer")}},
+       toast(tool==="fill"
+        ?"Fill with "+ra.name+" — click the background and the panel tiles across the whole connected area"
+        :"Placing "+ra.name+" — click the map; it sits behind the play layer (Fill tiles it across the background)")}},
      "backdrop")}})});
  }
  renderPaletteSections($("tilePalette"),"tiles",tileSections);
@@ -9493,7 +9527,11 @@ function setTool(t,keepLayer){tool=t;document.querySelectorAll("#toolGrid .tool"
  if(t==="fishing")renderFishZoneSelect();
  if(t==="scatter")renderScatterPanel();
  if(project&&mode==="editor"){buildPalettes();drawEditor()}}
-document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){setTool(b.getAttribute("data-tool"))}});
+document.querySelectorAll("#toolGrid .tool").forEach(function(b){b.onclick=function(){
+ var t=b.getAttribute("data-tool");setTool(t);
+ if(t==="fill"&&paletteLayer==="background"){
+  var bd=selBackdropAsset();
+  if(bd)toast("Fill with "+bd.name+" — click the background and the panel tiles across the whole connected area")}}});
 document.querySelectorAll("[data-scatterpreset]").forEach(function(b){
  b.onclick=function(){
   var key=b.getAttribute("data-scatterpreset");
@@ -9617,9 +9655,9 @@ document.querySelectorAll("#elevationModes .tool").forEach(function(b){
    q.classList.toggle("active",q===b)});
   toast(elevLevel===0?"Painting ground level — flattens raised tiles":
    "Painting elevation level "+elevLevel+" — cliff edges will block, stairs connect")}});
-$("elevStairs").onclick=function(){selTile=16;setTool("paint");buildPalettes();
+$("elevStairs").onclick=function(){selTile=16;selBackdropId=null;setTool("paint");buildPalettes();
  toast("Painting Stairs — put them on a cliff-edge tile to climb between levels")};
-$("elevRamp").onclick=function(){selTile=17;setTool("paint");buildPalettes();
+$("elevRamp").onclick=function(){selTile=17;selBackdropId=null;setTool("paint");buildPalettes();
  toast("Painting Ramp — put it on a cliff-edge tile to climb between levels")};
 function syncAllowFall(){
  var on=!!(project&&project.allowFall);
@@ -9661,6 +9699,112 @@ function setLayerTile(layer,x,y,t){
 function activeTileLayer(){
  return paletteLayer==="background"||paletteLayer==="overhead"?
   paletteLayer:"ground"}
+/* 🌄 backdrop panels: placed things with behind=true, drawn
+   bottom-anchored and centred on their anchor cell at footprint
+   (w/base)×(h/base) tiles — a Kenney sky panel is 128px at base 18,
+   so one panel covers ~7×7 tiles. That footprint is why "fill the
+   background with a backdrop panel" used to land a single 7×7 chunk
+   (or, with Fill armed, flood with the previously picked tile: the
+   panel was never the Fill selection). Fill now tiles the panel at
+   its true footprint across the connected background region, the
+   same region a tile Fill would flood. */
+function selBackdropAsset(){
+ if(!selBackdropId||selObject!=="asset:"+selBackdropId)return null;
+ var a=assetById(selBackdropId);
+ return a&&a.behind?a:null}
+function backdropRect(a,ax,ay){
+ var base=a.base||16,fw=a.w/base,fh=a.h/base;
+ return{fw:fw,fh:fh,left:ax+0.5-fw/2,right:ax+0.5+fw/2,
+  top:ay+1-fh,bottom:ay+1}}
+/* the topmost backdrop panel covering a cell (drawn last = largest
+   anchor row, then column), so Erase on the Background layer can
+   name and remove the panel you can actually see there, not just
+   one whose anchor cell you happen to click */
+function backdropAtCell(x,y){
+ var best=null;
+ for(var ay=y;ay<=y+10;ay++)for(var ax=x-10;ax<=x+10;ax++){
+  var o=objAtCell(ax,ay);
+  if(!o||o.type!=="custom")continue;
+  var a=assetById(o.assetId);
+  if(!a||!a.behind)continue;
+  var r=backdropRect(a,ax,ay);
+  if(x+1>r.left&&x<r.right&&y+1>r.top&&y<r.bottom)best=o}
+ return best}
+function fillBackdropPanels(a,x,y){
+ var W=project.mapW,H=project.mapH,target=bgAt(x,y);
+ var seen=new Uint8Array(W*H),stack=[y*W+x],region=[];
+ var minX=x,maxX=x,minY=y,maxY=y;
+ while(stack.length){var idx=stack.pop();if(seen[idx])continue;seen[idx]=1;
+  var cx=idx%W,cy=(idx-cx)/W;
+  if(bgAt(cx,cy)!==target)continue;
+  region.push(idx);
+  if(cx<minX)minX=cx;if(cx>maxX)maxX=cx;
+  if(cy<minY)minY=cy;if(cy>maxY)maxY=cy;
+  if(cx+1<W)stack.push(idx+1);if(cx>0)stack.push(idx-1);
+  if(cy+1<H)stack.push(idx+W);if(cy>0)stack.push(idx-W)}
+ if(!region.length)return 0;
+ /* a small panel over a huge world would place a thing every tile
+    or two — tens of thousands of objects. Refuse before touching
+    anything, with the count, rather than bogging the project down */
+ var estBase=a.base||16,estStepX=Math.max(1,Math.round(a.w/estBase)),
+     estStepY=Math.max(1,Math.round(a.h/estBase));
+ var estCols=Math.ceil((maxX-minX+1)/estStepX)+1,
+     estRows=Math.ceil((maxY-minY+1)/estStepY)+1;
+ if(estCols*estRows>6000)return -(estCols*estRows);
+ var inRegion=new Uint8Array(W*H);
+ region.forEach(function(i){inRegion[i]=1});
+ /* panels already covering this region are replaced, exactly as a
+    tile Fill replaces the tiles it floods — Undo brings them back */
+ project.objects=project.objects.filter(function(o){
+  if(o.type!=="custom")return true;
+  var oa=assetById(o.assetId);
+  if(!oa||!oa.behind)return true;
+  var r=backdropRect(oa,o.x,o.y);
+  for(var ry=Math.max(0,Math.floor(r.top));ry<=Math.min(H-1,Math.ceil(r.bottom)-1);ry++)
+   for(var rx=Math.max(0,Math.floor(r.left));rx<=Math.min(W-1,Math.ceil(r.right)-1);rx++)
+    if(inRegion[ry*W+rx])return false;
+  return true});
+ invalidateObjIndex();
+ /* tile on a fixed map-wide grid (anchors ≡ the same residue every
+    fill) so neighbouring fills line up seam-to-seam; the step is the
+    footprint rounded to whole tiles, so panels overlap a hair
+    rather than leaving gaps */
+ var base=a.base||16,fw=a.w/base,fh=a.h/base;
+ var stepX=Math.max(1,Math.round(fw)),stepY=Math.max(1,Math.round(fh));
+ var baseAx=Math.floor(-0.5+fw/2),baseAy=Math.floor(fh-1);
+ function gridStart(baseA,step,limit){
+  /* largest grid anchor at or before limit — the first panel is
+     the one covering the region's near edge, not a redundant
+     sliver-touching neighbour before it */
+  return baseA+Math.floor((limit-baseA)/step)*step}
+ var placed=0,used={};
+ for(var ay=gridStart(baseAy,stepY,minY+fh-1);ay+1-fh<maxY+1;ay+=stepY)
+  for(var ax=gridStart(baseAx,stepX,minX-0.5+fw/2);ax+0.5-fw/2<maxX+1;ax+=stepX){
+   var r2=backdropRect(a,ax,ay),touches=false;
+   for(var ty=Math.max(0,Math.floor(r2.top));ty<=Math.min(H-1,Math.ceil(r2.bottom)-1)&&!touches;ty++)
+    for(var tx=Math.max(0,Math.floor(r2.left));tx<=Math.min(W-1,Math.ceil(r2.right)-1);tx++)
+     if(inRegion[ty*W+tx]){touches=true;break}
+   if(!touches)continue;
+   /* anchor inside the map and on a free cell: if a thing already
+      sits on the grid anchor, nudge to the nearest free cell rather
+      than hiding that thing under the panel's anchor */
+   var anchor=null;
+   for(var rad=0;rad<=Math.max(stepX,stepY)&&!anchor;rad++)
+    for(var dy=-rad;dy<=rad&&!anchor;dy++)
+     for(var dx=-rad;dx<=rad;dx++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==rad)continue;
+      var nx=Math.max(0,Math.min(W-1,ax+dx)),
+          ny=Math.max(0,Math.min(H-1,ay+dy));
+      if(used[nx+","+ny]||objAtCell(nx,ny))continue;
+      anchor={x:nx,y:ny};break}
+   if(!anchor)continue;
+   used[anchor.x+","+anchor.y]=1;
+   project.objects.push({id:uid("o"),type:"custom",assetId:a.id,
+    x:anchor.x,y:anchor.y,label:a.label||"",
+    yieldItem:a.yieldItem||"",amount:a.amount||0,text:a.text||""});
+   placed++}
+ invalidateObjIndex();
+ return placed}
 /* 🧽 Erase honesty: eraseTargetAt names exactly what Erase will
    remove at a cell, and applyTool removes that same thing — the
    hover readout and the click can never disagree. On the
@@ -9676,11 +9820,13 @@ function eraseTargetAt(x,y){
  if(inZone)spared.push("encounter zone stays (⚔ Encounters tool)");
  var inFish=sysOn("fishing")&&(project.fishingZones||[]).some(function(z){return z.cells[cellKey(x,y)]});
  if(inFish)spared.push("fishing zone stays (🎣 Fishing tool)");
- function T(kind,label){return{kind:kind,label:label,spared:spared}}
+ function T(kind,label,obj){return{kind:kind,label:label,spared:spared,obj:obj||null}}
  if(paletteLayer==="background"){
+  var bp=backdropAtCell(x,y);
+  if(bp)return T("thing","backdrop panel "+objDisplayName(bp)+" (behind everything)",bp);
   var bg=bgAt(x,y);
   return bg!=null?T("bg","background tile "+tileDisplayName(bg)):
-   T("none","no background tile here — switch layer to erase what's on top")}
+   T("none","no background tile or backdrop panel here — switch layer to erase what's on top")}
  if(paletteLayer==="overhead"){
   var rf=roofAt(x,y);
   return rf!=null?T("roof","overhead tile "+tileDisplayName(rf)):
@@ -9702,6 +9848,8 @@ function eraseTargetAt(x,y){
    ov==="hazard"?"hazard ▲":"solid ✕")+")");
  var gt=tileAt(x,y);
  if(gt!==-1)return T("ground",tileDisplayName(gt)+" tile → Empty (background shows through)");
+ var bp2=backdropAtCell(x,y);
+ if(bp2)return T("thing","backdrop panel "+objDisplayName(bp2)+" (behind everything)",bp2);
  if(bgAt(x,y)!=null)return T("bg","background tile "+tileDisplayName(bgAt(x,y)));
  return T("none","nothing to erase here")}
 function eraseReadout(x,y){
@@ -9922,7 +10070,7 @@ function applyTool(cell,first){
  if(tool==="erase"){
   var et=eraseTargetAt(x,y);
   if(et.kind==="thing"){
-   var o=objAtCell(x,y);
+   var o=et.obj||objAtCell(x,y);
    project.objects=project.objects.filter(function(q){return q!==o});
    setCellRotation(x,y,0);invalidateObjIndex();
   }else if(et.kind==="person"){
@@ -9966,6 +10114,21 @@ function applyTool(cell,first){
  if(tool==="fill"){
   if(!first)return;
   var fLayer=activeTileLayer();
+  /* 🌄 a picked backdrop panel is the Fill selection on the
+     Background layer: tile it at its true footprint across the
+     connected region instead of flooding with a stale tile */
+  var bdAsset=fLayer==="background"&&!scatterFill?selBackdropAsset():null;
+  if(bdAsset){
+   var bdCount=fillBackdropPanels(bdAsset,x,y);
+   if(bdCount>0){paintedCount+=bdCount;markTest("sprite");
+    if(bdCount>=10)markTest("painted")}
+   minimapDirty=true;drawEditor();autosave();updateBudget();
+   toast(bdCount>0
+    ?"🌄 Background filled with "+bdAsset.name+" — "+bdCount+" panel"+(bdCount===1?"":"s")+" tiled across the area (Undo takes it back)"
+    :bdCount<0
+     ?"That area would need about "+(-bdCount).toLocaleString()+" "+bdAsset.name+" panels — fill a smaller area, or pick a bigger backdrop panel"
+     :"No room to tile "+bdAsset.name+" there — its anchor cells are all taken");
+   return}
   var fTile=fLayer==="overhead"?selRoofTile:selTile;
   var target=layerTileAt(fLayer,x,y);
   function layerCell(idx2){
@@ -10076,7 +10239,7 @@ edCanvas.addEventListener("pointerdown",function(ev){ev.preventDefault();
   encounter:"painting an encounter zone",
   scatter:"scatter painting"}[tool];
  if(undoLabel&&!(tool==="object"&&objAtCell(cell0.x,cell0.y))&&
-    !(tool==="fill"&&!scatterFill&&
+    !(tool==="fill"&&!scatterFill&&!selBackdropAsset()&&
      layerTileAt(activeTileLayer(),cell0.x,cell0.y)===
       (activeTileLayer()==="overhead"?selRoofTile:selTile)))
   pushUndo(undoLabel,tool==="encounter"?["encounters"]:
@@ -13801,7 +13964,7 @@ $("fileTilesheet").addEventListener("change",function(ev){
     var idx2=y*cols+x;if(idx2<added.length){project.tiles[(oy+y)*project.mapW+ox+x]=added[idx2].id;placed++}}
    minimapDirty=true;
   }
-  selTile=added[0].id;setTool("paint");buildPalettes();drawEditor();autosave();updateBudget();
+  selTile=added[0].id;selBackdropId=null;setTool("paint");buildPalettes();drawEditor();autosave();updateBudget();
   toast("Sliced "+added.length+" tiles into 📁 "+folder.name+(placed?" and laid them on the map":"")+" — paint with them, or edit any in Sprite Studio");
   URL.revokeObjectURL(url);
  };
@@ -16836,6 +16999,7 @@ var STARS=[];for(var si=0;si<70;si++)STARS.push([hash(si,7),hash(3,si),hash(si,s
    ★ spots, Draw-over-player tiles/things, and higher ground south
    of the hero (standing behind a plateau hides your feet). */
 var ELEV_PX=5;
+var playBackdropCover=null; /* cells a backdrop panel covers this frame */
 function elevOffset(lvl){return (lvl||0)*ELEV_PX}
 function drawPlayTile(tx,ty,camX,camY,t){
  var lvl=levelAt(tx,ty),dy=-elevOffset(lvl);
@@ -16844,6 +17008,7 @@ function drawPlayTile(tx,ty,camX,camY,t){
  if(ptile===-1)return; /* empty ground: background (drawn first) shows */
  if(isPlatform()&&ptile===0){
   if(bgAt(tx,ty)!=null)return; /* painted background replaces the sky here */
+  if(playBackdropCover&&playBackdropCover[tx+","+ty])return; /* so does a backdrop panel */
   /* 🕹 in Platform mode, plain Grass is the sky backdrop — the
      level's real ground is solid Stone/Soil/Wall with colliders */
   var skyMix=Math.max(0,Math.min(1,ty/Math.max(1,project.mapH)));
@@ -16852,7 +17017,8 @@ function drawPlayTile(tx,ty,camX,camY,t){
    ctx.fillRect(px+2,py+6,10,3);ctx.fillRect(px+5,py+4,5,2)}
   return;
  }
- if(isPlatform()&&typeof ptile==="string"&&bgAt(tx,ty)==null){
+ if(isPlatform()&&typeof ptile==="string"&&bgAt(tx,ty)==null&&
+    !(playBackdropCover&&playBackdropCover[tx+","+ty])){
   /* 🕹 sprite tiles with transparent parts (the Deluxe Half
      ledges) sit on the same sky gradient, not the canvas base */
   var skyMix2=Math.max(0,Math.min(1,ty/Math.max(1,project.mapH)));
@@ -16892,6 +17058,26 @@ function drawPlay(t){
    drawTileShape(ctx,bgt,btx*TILE-camX,bty*TILE-camY,TILE,
     rotationAt(btx,bty),null)}
  }
+ /* 🖼 backdrop panels: behind the ground like the painted
+    background, never over the level itself. Cells a panel covers
+    are remembered so Platform grass-sky (and the sky gradient
+    under transparent sprite tiles) yields to the panel there,
+    exactly as it yields to a painted background tile. The window
+    reaches 8 cells past the view — a sky panel is ~7 tiles tall
+    anchored at its bottom row, so its anchor can sit well below
+    the screen while its top still covers the view */
+ playBackdropCover={};
+ for(var by2=Math.max(0,ty0-2);by2<=Math.min(project.mapH-1,ty1+8);by2++)
+  for(var bx2=Math.max(0,tx0-8);bx2<=Math.min(project.mapW-1,tx1+8);bx2++){
+   var bo=objAtCell(bx2,by2);
+   if(!bo||bo.type!=="custom"||play.taken[bo.id])continue;
+   var ba=assetById(bo.assetId);
+   if(!ba||!ba.behind)continue;
+   drawObjectShape(ctx,bo,bo.x*TILE-camX,bo.y*TILE-camY-elevOffset(levelAt(bo.x,bo.y)),TILE,t,rotationAt(bo.x,bo.y));
+   var br=backdropRect(ba,bo.x,bo.y);
+   for(var bcy=Math.max(ty0,Math.floor(br.top));bcy<=Math.min(ty1,Math.ceil(br.bottom)-1);bcy++)
+    for(var bcx=Math.max(tx0,Math.floor(br.left));bcx<=Math.min(tx1,Math.ceil(br.right)-1);bcx++)
+     playBackdropCover[bcx+","+bcy]=1}
  for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++)
   drawPlayTile(tx,ty,camX,camY,t);
  /* 🌱 planted crops, drawn on their soil at the current growth
@@ -16916,15 +17102,6 @@ function drawPlay(t){
    drawAssetImage(ctx,sa,0,px2*TILE-camX+(TILE-dw2)/2,
     py2*TILE-camY-elevOffset(levelAt(px2,py2))+TILE-dh2,dw2,dh2,false)});
  }
- /* 🖼 backdrop things (Platformer background panels): drawn here,
-    behind everything, and skipped by the entity pass below */
- for(var by2=Math.max(0,ty0-2);by2<=Math.min(project.mapH-1,ty1+2);by2++)
-  for(var bx2=Math.max(0,tx0-4);bx2<=Math.min(project.mapW-1,tx1+4);bx2++){
-   var bo=objAtCell(bx2,by2);
-   if(!bo||bo.type!=="custom"||play.taken[bo.id])continue;
-   var ba=assetById(bo.assetId);
-   if(!ba||!ba.behind)continue;
-   drawObjectShape(ctx,bo,bo.x*TILE-camX,bo.y*TILE-camY-elevOffset(levelAt(bo.x,bo.y)),TILE,t,rotationAt(bo.x,bo.y))}
  if(isPlatform()){
   /* painted one-way ledges and hazard cells get a clear read in
      play: a pale plank top for one-way, steel spikes for hazard */
@@ -20829,9 +21006,9 @@ function wireAssetProps(a){
  }
  var use=$("useAsset");
  if(use)use.onclick=function(){
-  if(a.kind==="tile"){selTile=a.id;setTool("paint");setMode("editor");
+  if(a.kind==="tile"){selTile=a.id;selBackdropId=null;setTool("paint");setMode("editor");
    toast("Painting with ✦ "+a.name+" — click the map")}
-  else{selObject="asset:"+a.id;setTool("object");setMode("editor");
+  else{selObject="asset:"+a.id;selBackdropId=a.behind?a.id:null;setTool("object");setMode("editor");
    toast("Placing ✦ "+a.name+" — click the map")}};
  var hero=$("useAsHero");
  if(hero)hero.onclick=function(){project.heroSpriteId=a.id;markTest("sprite");autosave();
