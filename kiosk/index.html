@@ -302,6 +302,9 @@
     #pizzaControls { width:350px; height:100%; box-sizing:border-box; }
     #view-pizza.controlsHidden #pizzaStage { width:100%; }
   }
+  #view-pizza { display:none; }
+  #view-pizza.active { display:block; }
+  @media (min-width:901px){ #view-pizza.active { display:flex; } }
   /* timer */
   #timerDisplay { font-size:110px; text-align:center; color:#fff; line-height:1.15; font-variant-numeric: tabular-nums; }
   #timerDisplay.done { color:#ff9d5c; }
